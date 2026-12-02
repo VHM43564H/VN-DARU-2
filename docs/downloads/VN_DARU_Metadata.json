@@ -30,8 +30,8 @@
     "cohen_kappa": 0.6436
   },
   "sha256_checksums": {
-    "VN_DARU_Weekly_Index.csv": "d38c4332b305906d574513f52ee1423519ce289df1018b2aab618330e907b30c",
-    "VN_DARU_10Papers_Panel.csv": "6078acc4f87f4ec35144f9f17cdfff2789a407b44476e259997500cad5726181",
-    "VN_DARU_Article_Manifest_Public.csv": "3a6095095e1727171ab58eeadc530043b2bafd65c065a11e27392ee44cc844d4"
+    "VN_DARU_Weekly_Index.csv": "c2925f7ef3f045ef597ba2941e1459219d9275f75bba36b3a309a60dda46e45e",
+    "VN_DARU_10Papers_Panel.csv": "4686c6c5e4232a64825e1d097af60620a000718f0f3c846fdc4b5f22602ed885",
+    "VN_DARU_Article_Manifest_Public.csv": "9b451e4590335a0c8222ef187d9c9839e9be7441ea00029b5c9277b0370be60e"
   }
 }
