@@ -42,10 +42,10 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow" data-i18n="hero_eyebrow">Hạ tầng Dữ liệu Mở Học thuật &amp; Chính sách Tài chính (CC-BY 4.0)</span>
-        <h1 data-i18n="hero_h1">VN-DARU (v2.1): Bất định Chính sách Tài sản số (D×R×U), Chú ý Pháp lý (VN-DARA) &amp; Chỉ số Cấp phép Ngoại sinh</h1>
+        <span class="eyebrow" data-i18n="hero_eyebrow">Hạ tầng Dữ liệu Mở Học thuật &amp; Chính sách Tài chính (CC-BY 4.0 • Release v2.2.0)</span>
+        <h1 data-i18n="hero_h1">VN-DARU (v2.2): Bất định Chính sách Tài sản số (D×R×U), Chú ý Pháp lý (VN-DARA) &amp; Chỉ số Cấp phép Đã Lọc Tên Doanh Nghiệp</h1>
         <p data-i18n="hero_desc">
-          Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026): ổn định mẫu số trung vị trượt 13 tuần trên <strong>3.578.216 URL Sitemap</strong> của 10 báo quốc gia, kiểm toán recall ngoài bộ lọc (397 URL), phân loại đa nhiệm kiểm định ngoại mẫu 2025–2026 (<code>OOT AUC = 0,912 / 0,817</code>), co giãn Empirical-Bayes, dải tin cậy Bootstrap 1.000 lượt và đối chiếu GDELT độc lập không trùng 10 báo (<code>r = 0,901</code> theo tháng).
+          Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026): tỷ lệ gộp vật lý (<code>Mean = 100</code>) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn, kiểm toán recall 1.240 URL ngoài bộ lọc, phân loại đa tác vụ hiệu chuẩn Platt (<code>N = 400</code>, <code>0</code> vi phạm phân cấp), 200 vòng bootstrap cụm tin toàn trình, đối chiếu GDELT khớp tên miền và sổ cái 19 câu hỏi pháp lý (tới tháng 11/2026).
         </p>
         <div class="hero-btns">
           <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-primary" data-i18n="btn_dl_csv">⬇ Tải Chuỗi Tuần CSV (2021–2026+)</a>
@@ -84,19 +84,19 @@
         <div class="kpi-sub" id="kpiPeakSub">--</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi3_lbl">Điểm Gãy Cấu Trúc (sup-Wald &amp; Bai–Perron)</div>
-        <div class="kpi-val">F = 33.21</div>
+        <div class="kpi-label" data-i18n="kpi3_lbl">Điểm Gãy Cấu Trúc (Block-Bootstrap)</div>
+        <div class="kpi-val">F = 32.98</div>
         <div class="kpi-sub" id="kpiShiftSub">--</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi4_lbl">Panel 85 DN (Cụm 2 Chiều, Ngoại Sinh)</div>
-        <div class="kpi-val">t = +3.18</div>
-        <div class="kpi-sub" data-i18n="kpi4_sub">p = 0,002 • JZS BF₁₀ = 12,38 (23.903 tuần-DN)</div>
+        <div class="kpi-label" data-i18n="kpi4_lbl">Panel 85 DN (Cụm 2 Chiều, Đã Lọc Tên DN)</div>
+        <div class="kpi-val">t = +2.87</div>
+        <div class="kpi-sub" data-i18n="kpi4_sub">Hoán vị p = 0,001 • Romano–Wolf p = 0,012 (25.479 tuần-DN)</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi5_lbl">Đối Chiếu Độc Lập GDELT &amp; Sổ Cái Luật</div>
-        <div class="kpi-val">r = 0.901</div>
-        <div class="kpi-sub" data-i18n="kpi5_sub">GDELT ngoài 10 báo (tháng) • Sổ cái r = 0,673</div>
+        <div class="kpi-label" data-i18n="kpi5_lbl">Đối Chiếu GDELT Khớp Tên Miền &amp; Sổ Cái</div>
+        <div class="kpi-val">r = 0.885</div>
+        <div class="kpi-sub" data-i18n="kpi5_sub">GDELT khớp miền (tháng) • Sổ cái 19 câu hỏi r = 0,716</div>
       </div>
     </section>
 
@@ -146,32 +146,32 @@
         <div class="dl-grid">
           <div class="dl-card">
             <div>
-              <h4>1. VN_DARU_Weekly_Index.csv</h4>
-              <p data-i18n="dl1_desc">309+ tuần liên tục × 29 biến số: VN-DARU BBD, Nationwide (165 báo), PolicyPure, VN-DAAI, Tạo/Giải tỏa bất định &amp; 4 chỉ số con.</p>
+              <h4>1. VN_DARU_Weekly_Index.csv (v2.2)</h4>
+              <p data-i18n="dl1_desc">308 tuần ISO đầy đủ: VN-DARU (tỷ lệ gộp chuẩn 100), trung vị một phía thời gian thực, dải Bootstrap 95%, VN-DARA, GDELT khớp tên miền &amp; sổ cái 19 câu hỏi pháp lý.</p>
               <div class="hash-tag" id="hashWeekly">SHA-256: verifying...</div>
             </div>
             <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-primary" data-i18n="dl_btn_csv">⬇ Tải CSV Chuỗi Tuần</a>
           </div>
           <div class="dl-card">
             <div>
-              <h4>2. VN_DARU_10Papers_Panel.csv</h4>
-              <p data-i18n="dl2_desc">Bảng dữ liệu cấp đầu báo (10 báo chủ lực × 309+ tuần): mẫu số tổng bài xuất bản thực tế &amp; số bài pháp lý tài sản số.</p>
+              <h4>2. VN_DARU_10Papers_Panel.csv (v2.2)</h4>
+              <p data-i18n="dl2_desc">Bảng cấp đầu báo (mẫu 10 báo quốc gia được chọn × 308 tuần): tổng bài thô, mẫu số trung vị 13 tuần (hai phía &amp; một phía), số tin VN-DARA &amp; VN-DARU.</p>
               <div class="hash-tag" id="hashPanel">SHA-256: verifying...</div>
             </div>
             <a href="downloads/VN_DARU_10Papers_Panel.csv" download class="btn btn-outline" data-i18n="dl_btn_panel">⬇ Tải Bảng 10 Báo CSV</a>
           </div>
           <div class="dl-card">
             <div>
-              <h4>3. VN_DARU_Article_Manifest_Public.csv</h4>
-              <p data-i18n="dl3_desc">38.099 URL bài báo (165 tên miền) kèm xác suất học máy liên tục (<code>ml_prob_vn_reg</code>), nhãn 4 trụ cột &amp; mã băm tiêu đề SHA-256.</p>
+              <h4>3. VN_DARU_Article_Manifest_Public.csv (v2.2)</h4>
+              <p data-i18n="dl3_desc">38.089 URL ứng viên (308 tuần đầy đủ) kèm phân tầng nội dung, xác suất hiệu chuẩn Platt &amp; 0 cột văn bản báo chí bản quyền.</p>
               <div class="hash-tag" id="hashManifest">SHA-256: verifying...</div>
             </div>
-            <a href="downloads/VN_DARU_Article_Manifest_Public.csv" download class="btn btn-outline" data-i18n="dl_btn_man">⬇ Tải Manifest (8.6 MB)</a>
+            <a href="downloads/VN_DARU_Article_Manifest_Public.csv" download class="btn btn-outline" data-i18n="dl_btn_man">⬇ Tải Manifest CSV</a>
           </div>
           <div class="dl-card" id="briefs">
             <div>
-              <h4 data-i18n="dl4_title">4. Bản Tin VN-DARU Policy Brief (Số 01 — H2/2026)</h4>
-              <p data-i18n="dl4_desc">Báo cáo điều hành 2 trang PDF song ngữ Việt–Anh: Giải phẫu động lực Thuế, Cấp phép &amp; AML quý vừa qua và hàm ý cho Ngân hàng – CTCK.</p>
+              <h4 data-i18n="dl4_title">4. Bản Tin VN-DARU Policy Brief (Số 01 — Phiên bản v2.2)</h4>
+              <p data-i18n="dl4_desc">Báo cáo 2 trang PDF song ngữ (v2.2): Điểm gãy cấu trúc Block-Bootstrap, Sổ cái 19 câu hỏi pháp lý (gồm TT 15, TT 32, TT 41, NĐ 284/2026) &amp; kết quả 85 doanh nghiệp.</p>
               <div class="hash-tag">PDF • 2 Pages • Bilingual VI–EN • 300 DPI</div>
             </div>
             <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" target="_blank" class="btn btn-teal" data-i18n="dl_btn_brief">📄 Tải Policy Brief PDF</a>

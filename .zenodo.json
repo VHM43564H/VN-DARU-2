@@ -1,8 +1,8 @@
 {
-  "title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.1.0, 2021-2026)",
+  "title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.2.0, 2021-2026)",
   "upload_type": "dataset",
   "publication_date": "2026-12-02",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "access_right": "open",
   "license": "CC-BY-4.0",
   "creators": [
@@ -15,7 +15,7 @@
       "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
     }
   ],
-  "description": "<p><strong>VN-DARU (Release v2.1.0)</strong> provides construct-validated weekly and monthly series of strict domestic digital-asset policy uncertainty (<code>VN_DARU</code>, with 1,000-draw bootstrap 95% CIs), domestic regulatory attention (<code>VN_DARA</code>), firm-purged exogenous licensing indicators (<code>SUB_licensing_Exo</code>), statutory sub-indices, and a 14-question official statutory ledger across 308 complete ISO weeks (January 2021 – November 2026) in Vietnam. Zero copyrighted article prose is redistributed.</p>",
+  "description": "<p><strong>VN-DARU (Release v2.2.0)</strong> provides construct-validated weekly and monthly series of strict domestic digital-asset policy uncertainty (<code>VN_DARU</code>, pooled physical rate Mean=100 across 3,573,983 XML sitemap entries from a selected panel of 10 national Vietnamese outlets, with 1,000-draw weekly bootstrap CIs and 200-iteration end-to-end story-cluster classifier-refit bootstrap), domestic regulatory attention (<code>VN_DARA</code>), licensing news excluding sample-firm articles (<code>SUB_licensing_Exo</code>), statutory sub-indices, domain-matched disjoint GDELT benchmarks, and a 19-question official statutory ledger through November 2026. Zero copyrighted article prose is redistributed.</p>",
   "keywords": [
     "VN-DARU",
     "VN-DARA",

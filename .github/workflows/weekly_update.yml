@@ -2,7 +2,7 @@ name: VN-DARU Weekly Auto-Update & GitHub Pages Deploy
 
 on:
   schedule:
-    # Runs automatically every Monday at 01:00 UTC (08:00 AM ICT — Vietnam Standard Time)
+    # Every Monday at 08:00 ICT (01:00 UTC)
     - cron: '0 1 * * 1'
   workflow_dispatch:
     inputs:
@@ -43,27 +43,32 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install lightweight dependencies
+      - name: Install pinned dependencies
         run: pip install -r requirements.txt
 
-      - name: Run incremental Monday XML sitemap crawler & BBD index updater
+      - name: Run incremental Monday XML sitemap crawler & v2.2 index updater
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python -u scripts/weekly_incremental_update.py
 
-      - name: Rebuild interactive web portal JSON bundle & verify SHA-256 checksums
+      - name: Rebuild interactive web portal JSON bundle & update SHA-256 checksums
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python -u scripts/build_portal_bundle.py --verify-only-source
+
+      - name: Strict CI Gate — Verify SHA-256 Checksums, Byte Sizes & Zero Copyrighted Prose
+        run: |
+          python -u scripts/build_portal_bundle.py --verify-checksums
 
       - name: Commit & push newly completed weekly observations (if updated)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "vn-daru-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/downloads/*.csv docs/downloads/*.json docs/data/vndaru_portal_data.json CHANGELOG.md
+          git add docs/downloads/*.csv docs/downloads/*.json docs/data/vndaru_portal_data.json docs/data/vndaru_portal_data.js CHANGELOG.md
           if ! git diff --cached --quiet; then
             LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
-            git commit -m "chore(data): automated Monday VN-DARU update through ISO week ${LAST_WEEK}"
+            git commit -m "chore(data): automated Monday VN-DARU v2.2 update through ISO week ${LAST_WEEK}"
             git push origin HEAD:main
           else
             echo "No new complete ISO week beyond latest published row; skipping data commit."
@@ -84,6 +89,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy VN-DARU Portal to GitHub Pages / vndaru.org
+      - name: Deploy VN-DARU Portal to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

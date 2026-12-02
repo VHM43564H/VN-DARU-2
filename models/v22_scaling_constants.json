@@ -1,0 +1,56 @@
+{
+  "method_version": "v2.2",
+  "frozen_window": "2021-01-04 to 2026-11-23 (308 complete ISO weeks)",
+  "mu_rate_daru_per10k": 1.2459345086489437,
+  "mu_rate_dara_per10k": 7.895372554350859,
+  "mu_rate_lic_per10k": 2.013005824101416,
+  "mu_rate_lic_exo_per10k": 1.5433752031255248,
+  "mu_rate_lic_u_exo_per10k": 0.48775570507778904,
+  "mu_rate_aml_per10k": 1.1169141300540235,
+  "mu_rate_tax_per10k": 0.46236147022021723,
+  "mu_rate_prop_per10k": 1.086896681888143,
+  "mu_rate_daai_per10k": 36.308232822208446,
+  "bbd_cap3_mu": 0.2984722586200903,
+  "outlets_10": {
+    "BaoChinhPhu": {
+      "median_weekly_denom": 283.0,
+      "bbd_cap3_sd_per10k": 5.1243
+    },
+    "NhanDan": {
+      "median_weekly_denom": 1006.0,
+      "bbd_cap3_sd_per10k": 1.8888
+    },
+    "CafeF": {
+      "median_weekly_denom": 1820.5,
+      "bbd_cap3_sd_per10k": 5.1711
+    },
+    "VnEconomy": {
+      "median_weekly_denom": 380.0,
+      "bbd_cap3_sd_per10k": 9.2333
+    },
+    "TinNhanhCK": {
+      "median_weekly_denom": 436.5,
+      "bbd_cap3_sd_per10k": 6.8454
+    },
+    "TuoiTre": {
+      "median_weekly_denom": 1170.5,
+      "bbd_cap3_sd_per10k": 2.9691
+    },
+    "ThanhNien": {
+      "median_weekly_denom": 1978.5,
+      "bbd_cap3_sd_per10k": 1.6707
+    },
+    "DanTri": {
+      "median_weekly_denom": 1574.5,
+      "bbd_cap3_sd_per10k": 1.2062
+    },
+    "VietNamNet": {
+      "median_weekly_denom": 1413.0,
+      "bbd_cap3_sd_per10k": 2.9563
+    },
+    "VTV": {
+      "median_weekly_denom": 1165.0,
+      "bbd_cap3_sd_per10k": 4.6318
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Lock exact byte-for-byte LF / binary representation so SHA-256 checksums match identically across Windows and Linux CI
+*.csv -text
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.tex text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.yml text eol=lf
+*.cff text eol=lf
+*.pdf binary
+*.png binary

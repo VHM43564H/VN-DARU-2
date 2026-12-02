@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-title: "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.1.0)"
-message: "If you use the VN-DARU / VN-DARA indices, firm-purged sub-indices, or statutory ledger, please cite this open dataset."
+title: "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.2.0)"
+message: "If you use the VN-DARU / VN-DARA indices, firm-excluded sub-indices, or 19-question statutory ledger, please cite this open dataset."
 type: dataset
 url: "https://vhm43564h.github.io/VN-DARU-2/"
 repository-code: "https://github.com/VHM43564H/VN-DARU-2"
@@ -13,7 +13,7 @@ authors:
     given-names: Thi My Huong
     affiliation: "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
     email: "Huongttm@hub.edu.vn"
-version: "2.1.0"
+version: "2.2.0"
 date-released: "2026-12-02"
 license: CC-BY-4.0
 keywords:
