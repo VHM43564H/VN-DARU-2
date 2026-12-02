@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "VN-DARU 2 (Big Data Edition): Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices"
+message: "If you use the VN-DARU 2 dataset, statutory sub-indices, or automated weekly pipeline, please cite this official open repository."
+type: dataset
+url: "https://vhm43564h.github.io/VN-DARU-2/"
+repository-code: "https://github.com/VHM43564H/VN-DARU-2"
+authors:
+  - family-names: Huynh
+    given-names: Tan Toi
+    affiliation: "Agribank, Ho Chi Minh City, Vietnam"
+    email: "Huynhtantoi.law@gmail.com"
+  - family-names: Tran
+    given-names: Thi My Huong
+    affiliation: "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
+    email: "Huongttm@hub.edu.vn"
+version: "2.0.0"
+date-released: "2026-12-02"
+license: CC-BY-4.0
+keywords:
+  - VN-DARU 2
+  - VN-DARU
+  - Digital-Asset Regulatory Uncertainty
+  - Big Data News Index
+  - Baker Bloom Davis EPU
+  - Cryptocurrency Pilot Regulation
+  - Vietnam

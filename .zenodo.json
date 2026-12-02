@@ -1,0 +1,28 @@
+{
+  "title": "VN-DARU 2 (Big Data Edition): Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (2021-2026+)",
+  "upload_type": "dataset",
+  "publication_date": "2026-12-02",
+  "version": "2.0.0",
+  "access_right": "open",
+  "license": "CC-BY-4.0",
+  "creators": [
+    {
+      "name": "Huynh, Tan Toi",
+      "affiliation": "Agribank, Ho Chi Minh City, Vietnam"
+    },
+    {
+      "name": "Tran, Thi My Huong",
+      "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
+    }
+  ],
+  "description": "<p><strong>VN-DARU 2 (Big Data Edition)</strong> upgrades first-generation metadata-only digital-asset policy indices by integrating <strong>3,578,216 published articles</strong> across complete XML sitemaps of 10 flagship Vietnamese national newspapers (eliminating GDELT's 5-week June 2025 blackout and domain churn) with <strong>14,257,610 Vietnamese GDELT BigQuery records</strong> across 165 domains, clean HTML <code>&lt;article&gt;</code> body extraction stripping sidebar Bitcoin tickers, and a supervised full-text ML classifier (<code>ROC-AUC = 0.9354</code>) removing 36.4% imported foreign-news leakage.</p>",
+  "keywords": [
+    "VN-DARU 2",
+    "VN-DARU",
+    "Digital-Asset Regulatory Uncertainty",
+    "Big Data News Archive",
+    "Economic Policy Uncertainty",
+    "Vietnam"
+  ],
+  "notes": "Live interactive portal and automated Monday updates: https://vhm43564h.github.io/VN-DARU-2/"
+}
