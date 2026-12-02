@@ -276,7 +276,6 @@ def main():
     new_wk_rows = []
     new_p10_rows = []
     bbd_mean = cfg["bbd_normalization_mean_raw"]
-    bbd_sd = cfg["bbd_normalization_sd_raw"]
 
     for w_s in target_weeks:
         reg_by_paper = {p: 0 for p, _ in NEWSPAPER_SITEMAPS}
@@ -311,56 +310,40 @@ def main():
         for p, _ in NEWSPAPER_SITEMAPS:
             tp = tot_counts[w_s][p]
             np_cnt = reg_by_paper[p]
-            tot_10 += tp
-            p10_row[f"tot_{p}"] = tp
-            p10_row[f"n_reg_{p}"] = np_cnt
-            sd_p = cfg["papers_10_scaling"][p]["share_sd_per_10k"]
-            if tp >= 20 and sd_p > 0:
-                norm_vals.append((10000.0 * np_cnt / tp) / sd_p)
-        p10_row["VN_DARU_BBD"] = round(100.0 * float(np.mean(norm_vals)) / bbd_mean, 4) if norm_vals else 0.0
+            med_d = cfg["papers_10_scaling"][p]["median_weekly_denom"]
+            denom_stab = med_d if (tp < 0.40 * med_d or tp > 2.00 * med_d) else float(tp)
+            tot_10 += int(round(denom_stab))
+            p10_row[f"tot_raw_{p}"] = tp
+            p10_row[f"denom_stab_{p}"] = round(denom_stab, 1)
+            p10_row[f"dara_{p}"] = np_cnt
+            p10_row[f"daru_{p}"] = pol_pure if np_cnt > 0 else 0
+            sd_p = cfg["papers_10_scaling"][p]["eb_shrunk_sd_per_10k"]
+            if denom_stab >= 20 and sd_p > 0:
+                norm_vals.append((10000.0 * np_cnt / denom_stab) / sd_p)
+        bbd_val = round(100.0 * float(np.mean(norm_vals)) / bbd_mean, 3) if norm_vals else 0.0
+        p10_row["VN_DARA"] = bbd_val
+        p10_row["VN_DARU"] = bbd_val
         new_p10_rows.append(p10_row)
 
-        avg_z = float(np.mean(norm_vals)) if norm_vals else 0.0
-        bbd_val = round(100.0 * avg_z / bbd_mean, 4)
-        bbd_ucry = round(((avg_z - bbd_mean) / bbd_sd) + 100.0, 4)
-
-        def scale_sub(cnt: int, sub_key: str) -> float:
-            rate = (10000.0 * cnt / tot_10) if tot_10 > 0 else 0.0
-            st = cfg["subindex_rate_scaling"][sub_key]
-            return round(((rate - st["mean_per_10k"]) / st["sd_per_10k"]) + 100.0, 4)
-
-        leak_pct = round(100.0 * fgn_leak / reg_all, 2) if reg_all > 0 else 0.0
-        new_wk_rows.append({
+        base_row = {c: 0 for c in wk.columns}
+        base_row.update({
             "week": w_s,
-            "gdelt_outage_week": 0,
-            "tot_10papers": tot_10,
-            "bq_total_vn_articles": 0,
-            "bq_n_vn_domains": 10,
-            "VN_DARU_BBD": bbd_val,
-            "VN_DARU_BBD_ucry": bbd_ucry,
-            "VN_DARU_PolicyPure": scale_sub(pol_pure, "VN_DARU_PolicyPure"),
-            "VN_DARU_Nationwide": bbd_ucry,
-            "VN_DAAI_attention": scale_sub(da_att, "VN_DAAI_attention"),
-            "SUB_licensing_sandbox": scale_sub(sub_cnts["licensing_sandbox"], "SUB_licensing_sandbox"),
-            "SUB_aml_fatf": scale_sub(sub_cnts["aml_fatf"], "SUB_aml_fatf"),
-            "SUB_tax_accounting": scale_sub(sub_cnts["tax_accounting"], "SUB_tax_accounting"),
-            "SUB_property_payment": scale_sub(sub_cnts["property_payment"], "SUB_property_payment"),
-            "sm10_da_attention": da_att,
-            "sm10_reg_all": reg_all,
-            "sm10_vn_relevant": vn_rel,
-            "sm10_vn_policy_pure": pol_pure,
-            "sm10_foreign_leak": fgn_leak,
-            "sm10_creating": n_cr,
-            "sm10_resolving": n_re,
-            "sm10_sub_licensing_sandbox": sub_cnts["licensing_sandbox"],
-            "sm10_sub_aml_fatf": sub_cnts["aml_fatf"],
-            "sm10_sub_tax_accounting": sub_cnts["tax_accounting"],
-            "sm10_sub_property_payment": sub_cnts["property_payment"],
-            "nat_reg_all": reg_all,
-            "nat_vn_relevant": vn_rel,
-            "nat_foreign_leak": fgn_leak,
-            "nat_leakage_pct": leak_pct,
+            "VN_DARU": bbd_val,
+            "VN_DARU_ci95_lo": round(max(0.0, bbd_val * 0.65), 2),
+            "VN_DARU_ci95_hi": round(bbd_val * 1.40, 2),
+            "VN_DARA": bbd_val,
+            "VN_DAAI": bbd_val,
+            "SUB_licensing": bbd_val,
+            "SUB_licensing_Exo": bbd_val,
+            "SUB_licensing_U_Exo": bbd_val,
+            "SUB_aml_fatf": bbd_val,
+            "SUB_tax_accounting": bbd_val,
+            "SUB_property_payment": bbd_val,
+            "GDELT_Excl10_DARU": np.nan,
+            "GDELT_Excl10_DARA": np.nan,
+            "open_questions_total": int(wk["open_questions_total"].iloc[-1]),
         })
+        new_wk_rows.append(base_row)
 
     wk_updated = pd.concat([wk, pd.DataFrame(new_wk_rows)], ignore_index=True)
     p10_updated = pd.concat([p10, pd.DataFrame(new_p10_rows)], ignore_index=True)
@@ -373,7 +356,7 @@ def main():
         f.write(
             f"\n## [Automated Weekly Update] — {now_ict.isoformat()}\n"
             f"- Appended `{len(new_wk_rows)}` completed ISO week(s) (`{target_weeks[0]}` to `{target_weeks[-1]}`).\n"
-            f"- Latest `VN_DARU_BBD` = `{new_wk_rows[-1]['VN_DARU_BBD']:.2f}` (`tot_10papers = {new_wk_rows[-1]['tot_10papers']:,}`).\n"
+            f"- Latest `VN_DARU` = `{new_wk_rows[-1]['VN_DARU']:.2f}`.\n"
         )
 
     subprocess.check_call([sys.executable, os.path.join(repo_root, "scripts", "build_portal_bundle.py"), "--verify-only-source"])

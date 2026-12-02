@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VN-DARU 2 (Big Data Edition) — Vietnam Digital-Asset Regulatory Uncertainty Index</title>
-  <meta name="description" content="VN-DARU 2 (Big Data Edition) — Multi-archive Big Data policy uncertainty index overcoming Version 1 metadata limitations, updated automatically every Monday." />
-  <meta name="keywords" content="VN-DARU 2, VN-DARU, Digital-Asset Regulatory Uncertainty, Big Data, Vietnam, Cryptocurrency Pilot, Huynh Tan Toi, Tran Thi My Huong" />
+  <title>VN-DARU | ASEAN-DARU — Vietnam Digital-Asset Regulatory Uncertainty Index</title>
+  <meta name="description" content="VN-DARU (Vietnam Digital-Asset Regulatory Uncertainty Index) — Open weekly policy uncertainty benchmark, statutory sub-indices, and bilingual Policy Briefs by Huynh Tan Toi & Tran Thi My Huong." />
+  <meta name="keywords" content="VN-DARU, ASEAN-DARU, Digital-Asset Regulatory Uncertainty, Economic Policy Uncertainty, Vietnam, Cryptocurrency Pilot, Huynh Tan Toi, Tran Thi My Huong" />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
@@ -14,19 +14,18 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <span class="brand-badge">VN-DARU 2 • BIG DATA</span>
+        <span class="brand-badge">VN-DARU / ASEAN-DARU</span>
         <div>
-          <div class="brand-title" data-i18n="site_title">VN-DARU 2: Cổng Dữ Liệu Mở Bất Định Pháp Lý Tài Sản Số Việt Nam</div>
-          <div class="brand-sub" data-i18n="site_sub">Kiến trúc Big Data Đa kho lưu trữ khắc phục triệt để hạn chế Version 1 • Chu kỳ Thí điểm 2025–2030</div>
+          <div class="brand-title" data-i18n="site_title">Cổng Dữ Liệu Mở Bất Định Pháp Lý Tài Sản Số Việt Nam</div>
+          <div class="brand-sub" data-i18n="site_sub">Chu kỳ Thí điểm Thị trường Tài sản Mã hóa 2025–2030 • Chuẩn Baker–Bloom–Davis &amp; Học máy Toàn văn</div>
         </div>
       </div>
       <div class="nav-actions">
         <a href="#explorer" class="nav-link" data-i18n="nav_chart">Biểu đồ</a>
-        <a href="#v2upgrade" class="nav-link" data-i18n="nav_v2">Big Data vs Ver 1</a>
         <a href="#downloads" class="nav-link" data-i18n="nav_data">Tải CSV</a>
-        <a href="downloads/VN_DARU_2_Policy_Brief_Latest.pdf" target="_blank" class="nav-link" data-i18n="nav_brief">Báo cáo PDF</a>
+        <a href="#briefs" class="nav-link" data-i18n="nav_brief">Policy Brief</a>
         <a href="#cite" class="nav-link" data-i18n="nav_cite">Trích dẫn</a>
-        <a href="https://github.com/VHM43564H/VN-DARU-2" target="_blank" class="nav-link">GitHub</a>
+        <a href="#changelog" class="nav-link">Changelog</a>
         <span class="cron-pill" title="GitHub Actions cron: '0 1 * * 1' (Every Monday 08:00 ICT)">
           <span class="cron-dot"></span>
           <span data-i18n="cron_badge">Tự động cập nhật: Thứ Hai 08:00 ICT</span>
@@ -44,14 +43,14 @@
     <div class="container hero-grid">
       <div>
         <span class="eyebrow" data-i18n="hero_eyebrow">Hạ tầng Dữ liệu Mở Học thuật &amp; Chính sách Tài chính (CC-BY 4.0)</span>
-        <h1 data-i18n="hero_h1">VN-DARU: Chỉ số Bất định Pháp lý Tài sản số Việt Nam &amp; 4 Chỉ số Thành phần Luật định</h1>
+        <h1 data-i18n="hero_h1">VN-DARU (v2.1): Bất định Chính sách Tài sản số (D×R×U), Chú ý Pháp lý (VN-DARA) &amp; Chỉ số Cấp phép Ngoại sinh</h1>
         <p data-i18n="hero_desc">
-          Xây dựng từ <strong>3.578.216 bài báo</strong> (100% XML Sitemap của 10 đầu báo quốc gia chủ lực, không khuyết tuần) kết hợp <strong>14.257.610 bản ghi GDELT toàn quốc</strong> trên 165 tên miền <code>.vn</code> và mô hình học máy toàn văn (<code>ROC-AUC = 0,9354</code>) loại bỏ 36,4% nhiễu tin ngoại lai.
+          Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026): ổn định mẫu số trung vị trượt 13 tuần trên <strong>3.578.216 URL Sitemap</strong> của 10 báo quốc gia, kiểm toán recall ngoài bộ lọc (397 URL), phân loại đa nhiệm kiểm định ngoại mẫu 2025–2026 (<code>OOT AUC = 0,912 / 0,817</code>), co giãn Empirical-Bayes, dải tin cậy Bootstrap 1.000 lượt và đối chiếu GDELT độc lập không trùng 10 báo (<code>r = 0,901</code> theo tháng).
         </p>
         <div class="hero-btns">
           <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-primary" data-i18n="btn_dl_csv">⬇ Tải Chuỗi Tuần CSV (2021–2026+)</a>
-          <a href="downloads/VN_DARU_2_Policy_Brief_Latest.pdf" target="_blank" class="btn btn-teal" data-i18n="btn_dl_brief">📄 Mở Báo Cáo PDF Song Ngữ Mới Nhất</a>
-          <a href="https://github.com/VHM43564H/VN-DARU-2" target="_blank" class="btn btn-outline">★ GitHub: VN-DARU-2</a>
+          <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" target="_blank" class="btn btn-teal" data-i18n="btn_dl_brief">📄 Đọc Policy Brief Số 01 (PDF Song ngữ)</a>
+          <a href="#cite" class="btn btn-outline" data-i18n="btn_how_cite">❝ How to Cite (BibTeX / APA)</a>
         </div>
       </div>
       <div class="author-card">
@@ -85,19 +84,19 @@
         <div class="kpi-sub" id="kpiPeakSub">--</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi3_lbl">Nhảy Bậc Chế Độ Hậu Luật 71</div>
-        <div class="kpi-val">BF<sub>10</sub> = 214.0</div>
+        <div class="kpi-label" data-i18n="kpi3_lbl">Điểm Gãy Cấu Trúc (sup-Wald &amp; Bai–Perron)</div>
+        <div class="kpi-val">F = 33.21</div>
         <div class="kpi-sub" id="kpiShiftSub">--</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi4_lbl">Lan Tỏa Vào CTCK &amp; Ngân Hàng Đủ Chuẩn</div>
-        <div class="kpi-val">BF<sub>10</sub> = 287.1</div>
-        <div class="kpi-sub" data-i18n="kpi4_sub">23.903 tuần-DN (PolicyPure BF₁₀ = 796,4)</div>
+        <div class="kpi-label" data-i18n="kpi4_lbl">Panel 85 DN (Cụm 2 Chiều, Ngoại Sinh)</div>
+        <div class="kpi-val">t = +3.18</div>
+        <div class="kpi-sub" data-i18n="kpi4_sub">p = 0,002 • JZS BF₁₀ = 12,38 (23.903 tuần-DN)</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi5_lbl">Quy Mô Kho Lưu Trữ Đã Quét</div>
-        <div class="kpi-val">17.84M</div>
-        <div class="kpi-sub" data-i18n="kpi5_sub">3,58M Sitemap (10 báo) + 14,26M GDELT</div>
+        <div class="kpi-label" data-i18n="kpi5_lbl">Đối Chiếu Độc Lập GDELT &amp; Sổ Cái Luật</div>
+        <div class="kpi-val">r = 0.901</div>
+        <div class="kpi-sub" data-i18n="kpi5_sub">GDELT ngoài 10 báo (tháng) • Sổ cái r = 0,673</div>
       </div>
     </section>
 
@@ -117,10 +116,10 @@
 
       <div class="controls-row">
         <div class="tab-group" role="tablist">
-          <button class="tab-btn active" onclick="setChartMode('headline', this)" data-i18n="tab_head">1. VN-DARU Tổng hợp (Mean = 100)</button>
-          <button class="tab-btn" onclick="setChartMode('compare', this)" data-i18n="tab_cmp">2. Đối chiếu: 10 Báo vs. 165 Báo vs. PolicyPure</button>
-          <button class="tab-btn" onclick="setChartMode('subindices', this)" data-i18n="tab_sub">3. Bộ 4 Chỉ số Thành phần Luật định</button>
-          <button class="tab-btn" onclick="setChartMode('spillover', this)" data-i18n="tab_spill">4. Lan tỏa Cổ phiếu Ngân hàng – Chứng khoán</button>
+          <button class="tab-btn active" onclick="setChartMode('headline', this)" data-i18n="tab_head">1. VN-DARU (D×R×U) &amp; Dải Bootstrap 95%</button>
+          <button class="tab-btn" onclick="setChartMode('compare', this)" data-i18n="tab_cmp">2. VN-DARU vs. VN-DARA vs. GDELT Độc lập</button>
+          <button class="tab-btn" onclick="setChartMode('subindices', this)" data-i18n="tab_sub">3. Cấp phép Ngoại sinh &amp; Chỉ số Con</button>
+          <button class="tab-btn" onclick="setChartMode('spillover', this)" data-i18n="tab_spill">4. Kiểm định Panel 85 DN &amp; Giả dược</button>
         </div>
         <label class="toggle-label" id="maToggleWrap">
           <input type="checkbox" id="chkMA" checked onchange="renderChart()" />
@@ -133,49 +132,6 @@
         <div id="chartTooltip" class="chart-tooltip"></div>
       </div>
       <div id="chartLegend" class="legend-bar"></div>
-    </section>
-
-    <!-- Big Data vs Version 1 Methodological Upgrade Panel -->
-    <section class="panel" id="v2upgrade">
-      <div class="panel-header">
-        <div>
-          <div class="panel-title" data-i18n="v2_title">Vì Sao Nâng Cấp Lên VN-DARU 2? — Kiến Trúc Big Data Khắc Phục Hạn Chế Version 1</div>
-          <div class="panel-subtitle" data-i18n="v2_sub">Giải quyết tận gốc 4 sai lệch đo lường của dữ liệu đếm bài metadata thế hệ đầu tại thị trường Việt Nam.</div>
-        </div>
-      </div>
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th data-i18n="v2_th1">Tiêu chí kỹ thuật</th>
-              <th data-i18n="v2_th2">Hạn chế của Version 1 (Metadata GDELT đơn nguồn)</th>
-              <th data-i18n="v2_th3">Giải pháp Big Data trong VN-DARU 2</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong data-i18n="v2_r1c1">1. Độ phủ &amp; Lấp khuyết hệ thống</strong></td>
-              <td data-i18n="v2_r1c2">Mất trắng 5 tuần sập hệ thống GDELT tháng 6/2025 (đúng kỳ thông qua Luật 71 &amp; NQ 222) và sụt giảm -12,5% số tên miền .vn sau T7/2025.</td>
-              <td data-i18n="v2_r1c3">Quét <strong>3.578.216 bài báo</strong> từ 100% XML Sitemap gốc của 10 báo chủ lực + <strong>14.257.610 bản ghi GDELT toàn quốc</strong> (165 tên miền), đạt <strong>309+ tuần liên tục, 0 tuần khuyết</strong>, chuẩn hóa mẫu số theo Baker–Bloom–Davis (2016).</td>
-            </tr>
-            <tr>
-              <td><strong data-i18n="v2_r2c1">2. Nhiễu bảng giá thanh bên</strong></td>
-              <td data-i18n="v2_r2c2">Widget "Giá Bitcoin hôm nay" ở cột bên báo điện tử làm trình thu thập gắn nhầm nhãn tài sản số cho tin kinh tế thông thường (r = 0,249).</td>
-              <td data-i18n="v2_r2c3">Tải HTML trực tiếp và <strong>tách riêng khối nội dung &lt;article&gt; sạch</strong> (loại bỏ toàn bộ aside, nav, footer, widget giá) trên 38.099 URL ứng viên.</td>
-            </tr>
-            <tr>
-              <td><strong data-i18n="v2_r3c1">3. Rò rỉ tin quốc tế (SEC/MiCA)</strong></td>
-              <td data-i18n="v2_r3c2">Lọc theo URL slug tiếng Việt không tách được bài dịch về Mỹ/SEC/ETF/MiCA (chiếm tới 36,4% tổng tin pháp lý).</td>
-              <td data-i18n="v2_r3c3">Tổ hợp <strong>Học máy Toàn văn TF-IDF + Từ điển Pháp lý</strong> kiểm định mù (N = 240, <strong>ROC-AUC = 0,9354</strong>, κ = 0,644) lọc thuần túy chính sách nội địa Việt Nam.</td>
-            </tr>
-            <tr>
-              <td><strong data-i18n="v2_r4c1">4. Phân rã chuyên sâu &amp; Tự động hóa</strong></td>
-              <td data-i18n="v2_r4c2">Chỉ có 1 chuỗi gộp tĩnh, lẫn tin bắt lừa đảo hình sự nhỏ lẻ với tin lập pháp.</td>
-              <td data-i18n="v2_r4c3">Tách riêng <strong>PolicyPure</strong>, chiều hướng Tạo/Giải tỏa bất định, <strong>4 chỉ số thành phần luật định</strong>, và tự động cập nhật CSV + Báo cáo PDF mỗi sáng Thứ Hai qua GitHub Actions.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </section>
 
     <!-- Download Center & Policy Brief Box -->
@@ -214,14 +170,11 @@
           </div>
           <div class="dl-card" id="briefs">
             <div>
-              <h4 data-i18n="dl4_title">4. Báo Cáo VN-DARU 2 Policy Brief (PDF 2 trang, Tự động Thứ Hai)</h4>
-              <p data-i18n="dl4_desc">Báo cáo điều hành 2 trang PDF song ngữ Việt–Anh cập nhật tự động hàng tuần từ dữ liệu mới nhất (kèm bản gốc Issue 01).</p>
-              <div class="hash-tag">Auto-Generated Every Monday • 2 Pages • VI–EN</div>
+              <h4 data-i18n="dl4_title">4. Bản Tin VN-DARU Policy Brief (Số 01 — H2/2026)</h4>
+              <p data-i18n="dl4_desc">Báo cáo điều hành 2 trang PDF song ngữ Việt–Anh: Giải phẫu động lực Thuế, Cấp phép &amp; AML quý vừa qua và hàm ý cho Ngân hàng – CTCK.</p>
+              <div class="hash-tag">PDF • 2 Pages • Bilingual VI–EN • 300 DPI</div>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a href="downloads/VN_DARU_2_Policy_Brief_Latest.pdf" target="_blank" class="btn btn-teal" data-i18n="dl_btn_brief">📄 PDF Mới Nhất</a>
-              <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" target="_blank" class="btn btn-outline">Issue 01</a>
-            </div>
+            <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" target="_blank" class="btn btn-teal" data-i18n="dl_btn_brief">📄 Tải Policy Brief PDF</a>
           </div>
         </div>
       </section>

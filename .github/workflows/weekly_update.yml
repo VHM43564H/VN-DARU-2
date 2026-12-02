@@ -1,4 +1,4 @@
-name: VN-DARU 2 Weekly Auto-Update, PDF Brief & GitHub Pages Deploy
+name: VN-DARU Weekly Auto-Update & GitHub Pages Deploy
 
 on:
   schedule:
@@ -6,8 +6,8 @@ on:
     - cron: '0 1 * * 1'
   workflow_dispatch:
     inputs:
-      regenerate_pdf:
-        description: 'Regenerate latest 2-page bilingual PDF brief and redeploy Pages'
+      force_rebuild:
+        description: 'Force rebuild portal JSON bundle even if no new complete ISO week exists'
         required: false
         default: 'true'
   push:
@@ -18,7 +18,6 @@ on:
       - 'scripts/**'
       - 'models/**'
       - 'CHANGELOG.md'
-      - '.github/workflows/weekly_update.yml'
 
 permissions:
   contents: write
@@ -26,55 +25,48 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "vndaru2-weekly-pages"
+  group: "vndaru-weekly-pages"
   cancel-in-progress: false
 
 jobs:
   update-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout VN-DARU-2 repository
+      - name: Checkout VN-DARU repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Python 3.11 & Unicode Vietnamese fonts
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install system DejaVu Unicode fonts & Python dependencies
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
-          pip install -r requirements.txt
+      - name: Install lightweight dependencies
+        run: pip install -r requirements.txt
 
       - name: Run incremental Monday XML sitemap crawler & BBD index updater
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python -u scripts/weekly_incremental_update.py
 
-      - name: Rebuild interactive web portal JSON/JS bundle & verify SHA-256 checksums
+      - name: Rebuild interactive web portal JSON bundle & verify SHA-256 checksums
         run: |
           python -u scripts/build_portal_bundle.py --verify-only-source
 
-      - name: Generate automated 2-page bilingual PDF Policy Brief from latest weekly data
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          python -u scripts/generate_weekly_pdf_brief.py
-
-      - name: Commit & push updated weekly data and automated PDF report
+      - name: Commit & push newly completed weekly observations (if updated)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "vn-daru-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/downloads/*.csv docs/downloads/*.json docs/downloads/VN_DARU_2_Policy_Brief_Latest.pdf docs/data/vndaru_portal_data.json docs/data/vndaru_portal_data.js CHANGELOG.md
+          git add docs/downloads/*.csv docs/downloads/*.json docs/data/vndaru_portal_data.json CHANGELOG.md
           if ! git diff --cached --quiet; then
             LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
-            git commit -m "chore(auto-update): VN-DARU 2 weekly data & bilingual PDF brief (${LAST_WEEK})"
+            git commit -m "chore(data): automated Monday VN-DARU update through ISO week ${LAST_WEEK}"
             git push origin HEAD:main
           else
-            echo "No data changes beyond committed state; proceeding directly to Pages deployment."
+            echo "No new complete ISO week beyond latest published row; skipping data commit."
           fi
 
       - name: Configure GitHub Pages
@@ -92,6 +84,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy VN-DARU 2 Portal to GitHub Pages
+      - name: Deploy VN-DARU Portal to GitHub Pages / vndaru.org
         id: deployment
         uses: actions/deploy-pages@v4

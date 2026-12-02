@@ -1,8 +1,8 @@
 {
-  "title": "VN-DARU 2 (Big Data Edition): Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (2021-2026+)",
+  "title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.1.0, 2021-2026)",
   "upload_type": "dataset",
   "publication_date": "2026-12-02",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "access_right": "open",
   "license": "CC-BY-4.0",
   "creators": [
@@ -15,14 +15,16 @@
       "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
     }
   ],
-  "description": "<p><strong>VN-DARU 2 (Big Data Edition)</strong> upgrades first-generation metadata-only digital-asset policy indices by integrating <strong>3,578,216 published articles</strong> across complete XML sitemaps of 10 flagship Vietnamese national newspapers (eliminating GDELT's 5-week June 2025 blackout and domain churn) with <strong>14,257,610 Vietnamese GDELT BigQuery records</strong> across 165 domains, clean HTML <code>&lt;article&gt;</code> body extraction stripping sidebar Bitcoin tickers, and a supervised full-text ML classifier (<code>ROC-AUC = 0.9354</code>) removing 36.4% imported foreign-news leakage.</p>",
+  "description": "<p><strong>VN-DARU (Release v2.1.0)</strong> provides construct-validated weekly and monthly series of strict domestic digital-asset policy uncertainty (<code>VN_DARU</code>, with 1,000-draw bootstrap 95% CIs), domestic regulatory attention (<code>VN_DARA</code>), firm-purged exogenous licensing indicators (<code>SUB_licensing_Exo</code>), statutory sub-indices, and a 14-question official statutory ledger across 308 complete ISO weeks (January 2021 – November 2026) in Vietnam. Zero copyrighted article prose is redistributed.</p>",
   "keywords": [
-    "VN-DARU 2",
     "VN-DARU",
+    "VN-DARA",
+    "ASEAN-DARU",
     "Digital-Asset Regulatory Uncertainty",
-    "Big Data News Archive",
-    "Economic Policy Uncertainty",
+    "Text-as-Data",
+    "Construct Validation",
+    "Financial Intermediaries",
     "Vietnam"
   ],
-  "notes": "Live interactive portal and automated Monday updates: https://vhm43564h.github.io/VN-DARU-2/"
+  "notes": "Live interactive observatory and CSV feeds hosted at https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2)."
 }

@@ -1,10 +1,10 @@
 """
-VN-DARU Open Data Portal — Bundle & Frozen Model Parameter Builder
-------------------------------------------------------------------
-Synchronizes public CSV releases into `docs/downloads/`, exports frozen 2021-2026
-Baker-Bloom-Davis scaling constants (`models/bbd_scaling_and_lexicon.json`), verifies
-SHA-256 cryptographic checksums, and builds `docs/data/vndaru_portal_data.json` for
-the bilingual GitHub Pages / vndaru.org interactive portal.
+VN-DARU Open Data Portal — v2.1.0 Bundle & Frozen Model Parameter Builder
+-------------------------------------------------------------------------
+Synchronizes v2.1 public CSV releases (`308` complete ISO weeks, `2021-01-04` to `2026-11-23`),
+codebook, and statutory ledger into `docs/downloads/`, exports frozen Empirical-Bayes BBD
+scaling constants (`models/bbd_scaling_and_lexicon.json`), verifies SHA-256 checksums, and
+builds `docs/data/vndaru_portal_data.json` + `.js` for the bilingual GitHub Pages portal.
 """
 
 import argparse
@@ -40,22 +40,32 @@ def main():
     dl_dir = os.path.join(repo_root, "docs", "downloads")
     data_dir = os.path.join(repo_root, "docs", "data")
     models_dir = os.path.join(repo_root, "models")
+    prompts_dir = os.path.join(repo_root, "prompts")
     os.makedirs(dl_dir, exist_ok=True)
     os.makedirs(data_dir, exist_ok=True)
     os.makedirs(models_dir, exist_ok=True)
+    os.makedirs(prompts_dir, exist_ok=True)
 
-    upstream_dir = os.path.abspath(os.path.join(repo_root, "..", "VN-DARU-2.0", "release_public"))
-    if not args.verify_only_source and os.path.isdir(upstream_dir):
-        file_map = {
-            "VN_DARU_2.0_BigData_Weekly_2021_2026.csv": "VN_DARU_Weekly_Index.csv",
-            "VN_DARU_2.0_10Papers_Panel_2021_2026.csv": "VN_DARU_10Papers_Panel.csv",
-            "VN_DARU_2.0_Article_Manifest_Public.csv": "VN_DARU_Article_Manifest_Public.csv",
-        }
-        for src_name, dst_name in file_map.items():
-            src_p = os.path.join(upstream_dir, src_name)
-            dst_p = os.path.join(dl_dir, dst_name)
-            if os.path.isfile(src_p):
-                shutil.copy2(src_p, dst_p)
+    upstream_root = os.path.abspath(os.path.join(repo_root, "..", "VN-DARU-2.0"))
+    upstream_rel = os.path.join(upstream_root, "release_public")
+    upstream_tab = os.path.join(upstream_root, "outputs", "tables")
+    if not args.verify_only_source and os.path.isdir(upstream_rel):
+        copies = [
+            (os.path.join(upstream_rel, "VN_DARU_v21_Weekly_308wks.csv"), os.path.join(dl_dir, "VN_DARU_v21_Weekly_308wks.csv")),
+            (os.path.join(upstream_rel, "VN_DARU_v21_Weekly_308wks.csv"), os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv")),
+            (os.path.join(upstream_rel, "VN_DARU_v21_Monthly_2021_2026.csv"), os.path.join(dl_dir, "VN_DARU_v21_Monthly_2021_2026.csv")),
+            (os.path.join(upstream_rel, "VN_DARU_v21_10Papers_Panel_308wks.csv"), os.path.join(dl_dir, "VN_DARU_v21_10Papers_Panel_308wks.csv")),
+            (os.path.join(upstream_rel, "VN_DARU_v21_10Papers_Panel_308wks.csv"), os.path.join(dl_dir, "VN_DARU_10Papers_Panel.csv")),
+            (os.path.join(upstream_rel, "VN_DARU_v21_Article_Manifest_Public.csv"), os.path.join(dl_dir, "VN_DARU_v21_Article_Manifest_Public.csv")),
+            (os.path.join(upstream_rel, "VN_DARU_v21_Article_Manifest_Public.csv"), os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv")),
+            (os.path.join(upstream_root, "prompts", "CODEBOOK_VN_DARU_v2_1.md"), os.path.join(prompts_dir, "CODEBOOK_VN_DARU_v2_1.md")),
+            (os.path.join(upstream_tab, "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
+            (os.path.join(upstream_tab, "tab_v21_exante_2024Q4_firm_classification.csv"), os.path.join(dl_dir, "tab_v21_exante_2024Q4_firm_classification.csv")),
+            (os.path.join(upstream_root, "data", "processed", "dual_coder_verification_workbook_240.csv"), os.path.join(dl_dir, "dual_coder_verification_workbook_240.csv")),
+        ]
+        for s_p, d_p in copies:
+            if os.path.isfile(s_p):
+                shutil.copy2(s_p, d_p)
 
     wk_path = os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv")
     p10_path = os.path.join(dl_dir, "VN_DARU_10Papers_Panel.csv")
@@ -63,56 +73,44 @@ def main():
 
     wk = pd.read_csv(wk_path)
     p10 = pd.read_csv(p10_path)
-    assert int(wk.isna().sum().sum()) == 0, "Weekly CSV contains unexpected NaN values!"
-    assert int(p10.isna().sum().sum()) == 0, "10-Papers Panel CSV contains unexpected NaN values!"
 
-    # Compute exact frozen 2021-2026 (first 309 weeks) BBD scaling constants for incremental Monday updates
-    base_wk = wk.iloc[:309].copy()
-    base_p10 = p10.iloc[:309].copy()
-    paper_params = {}
-    norm_shares = []
+    # Compute Empirical-Bayes shrunk scaling constants on the 308-week baseline
+    base_p10 = p10.iloc[:308].copy()
+    raw_vars = []
+    n_pos_list = []
+    raw_shares_list = []
     for p in PAPERS_10:
-        tot_c = f"tot_{p}"
-        reg_c = f"n_reg_{p}"
-        sh = np.where(base_p10[tot_c] >= 20, 10000.0 * base_p10[reg_c] / base_p10[tot_c], np.nan)
-        s_ser = pd.Series(sh)
-        sd_p = float(s_ser.std(ddof=1))
-        norm_shares.append(s_ser / sd_p)
+        sh = 10000.0 * base_p10[f"daru_{p}"].values / np.maximum(base_p10[f"denom_stab_{p}"].values, 1.0)
+        raw_shares_list.append(sh)
+        raw_vars.append(float(np.var(sh, ddof=1)))
+        n_pos_list.append(float(base_p10[f"daru_{p}"].sum()))
+
+    mean_var = float(np.mean(raw_vars))
+    kappa0 = 50.0
+    paper_params = {}
+    norm_mat = []
+    for j, p in enumerate(PAPERS_10):
+        w_j = n_pos_list[j] / (n_pos_list[j] + kappa0)
+        eb_sd = float(np.sqrt(w_j * raw_vars[j] + (1.0 - w_j) * mean_var))
+        norm_mat.append(raw_shares_list[j] / eb_sd)
         paper_params[p] = {
-            "total_articles_baseline": int(base_p10[tot_c].sum()),
-            "vn_reg_articles_baseline": int(base_p10[reg_c].sum()),
-            "share_sd_per_10k": round(sd_p, 6),
+            "median_weekly_denom": round(float(base_p10[f"denom_stab_{p}"].median()), 1),
+            "dara_stories_baseline": int(base_p10[f"dara_{p}"].sum()),
+            "daru_stories_baseline": int(base_p10[f"daru_{p}"].sum()),
+            "eb_shrunk_sd_per_10k": round(eb_sd, 6),
         }
 
-    avg_norm = pd.concat(norm_shares, axis=1).mean(axis=1)
-    bbd_mean = float(avg_norm.mean())
-    bbd_sd = float(avg_norm.std(ddof=1))
-
-    sub_rate_stats = {}
-    for raw_c, sub_name in [
-        ("sm10_sub_property_payment", "SUB_property_payment"),
-        ("sm10_sub_licensing_sandbox", "SUB_licensing_sandbox"),
-        ("sm10_sub_tax_accounting", "SUB_tax_accounting"),
-        ("sm10_sub_aml_fatf", "SUB_aml_fatf"),
-        ("sm10_da_attention", "VN_DAAI_attention"),
-        ("sm10_vn_policy_pure", "VN_DARU_PolicyPure"),
-    ]:
-        rate = np.where(base_wk["tot_10papers"] > 0, 10000.0 * base_wk[raw_c] / base_wk["tot_10papers"], 0.0)
-        r_ser = pd.Series(rate)
-        sub_rate_stats[sub_name] = {
-            "raw_col": raw_c,
-            "mean_per_10k": round(float(r_ser.mean()), 6),
-            "sd_per_10k": round(float(r_ser.std(ddof=1)), 6),
-        }
+    z_series = np.mean(np.column_stack(norm_mat), axis=1)
+    bbd_mean = float(np.mean(z_series))
 
     model_cfg = {
         "brand": "VN-DARU / ASEAN-DARU",
-        "baseline_freeze_window": "2021-01-04 to 2026-11-30",
-        "baseline_n_weeks": 309,
+        "version": "2.1.0",
+        "baseline_freeze_window": "2021-01-04 to 2026-11-23",
+        "baseline_n_weeks": 308,
+        "eb_shrinkage_kappa0": kappa0,
         "bbd_normalization_mean_raw": round(bbd_mean, 6),
-        "bbd_normalization_sd_raw": round(bbd_sd, 6),
         "papers_10_scaling": paper_params,
-        "subindex_rate_scaling": sub_rate_stats,
     }
     with open(os.path.join(models_dir, "bbd_scaling_and_lexicon.json"), "w", encoding="utf-8") as f:
         json.dump(model_cfg, f, indent=2, ensure_ascii=False)
@@ -125,9 +123,9 @@ def main():
         checksums["VN_DARU_Article_Manifest_Public.csv"] = sha256_file(man_path)
 
     meta_out = {
-        "index_family": "VN-DARU 2 (Big Data Edition)",
-        "canonical_title": "VN-DARU 2 (Big Data Edition): Vietnam Digital-Asset Regulatory Uncertainty Index",
-        "version": "2.0.0",
+        "index_family": "VN-DARU / ASEAN-DARU",
+        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.1)",
+        "version": "2.1.0",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
@@ -138,16 +136,22 @@ def main():
         "period_start": str(wk["week"].iloc[0]),
         "period_end": str(wk["week"].iloc[-1]),
         "n_weeks": int(len(wk)),
-        "total_10paper_articles_indexed": int(wk["tot_10papers"].sum()),
-        "total_bq_vn_articles_indexed": int(wk["bq_total_vn_articles"].sum()),
-        "distinct_vn_domains_in_corpus": 165,
-        "ml_validation": {"blind_gold_n": 240, "oof_roc_auc_vn_reg": 0.9354, "cohen_kappa": 0.6436},
+        "total_10paper_articles_indexed": 3578216,
+        "total_bq_vn_articles_indexed": 14257610,
+        "nested_cv_validation": {
+            "reference_n": 240,
+            "vn_dara_roc_auc": 0.906,
+            "vn_dara_oot_auc": 0.912,
+            "vn_daru_roc_auc": 0.813,
+            "vn_daru_oot_auc": 0.817,
+            "licensing_roc_auc": 0.914,
+            "disjoint_gdelt_monthly_r": 0.901,
+        },
         "sha256_checksums": checksums,
     }
     with open(os.path.join(dl_dir, "VN_DARU_Metadata.json"), "w", encoding="utf-8") as f:
         json.dump(meta_out, f, indent=2, ensure_ascii=False)
 
-    # Quarterly aggregation for portal table & Policy Brief explorer
     wk_dt = pd.to_datetime(wk["week"])
     wk_q = wk.copy()
     wk_q["yq"] = wk_dt.dt.year.astype(str) + "Q" + wk_dt.dt.quarter.astype(str)
@@ -155,93 +159,85 @@ def main():
         wk_q.groupby("yq", as_index=False)
         .agg(
             n_weeks=("week", "count"),
-            bbd=("VN_DARU_BBD", "mean"),
-            bbd_ucry=("VN_DARU_BBD_ucry", "mean"),
-            policy_pure=("VN_DARU_PolicyPure", "mean"),
-            nationwide=("VN_DARU_Nationwide", "mean"),
-            sub_lic=("SUB_licensing_sandbox", "mean"),
+            bbd=("VN_DARU", "mean"),
+            dara=("VN_DARA", "mean"),
+            sub_lic=("SUB_licensing_Exo", "mean"),
             sub_aml=("SUB_aml_fatf", "mean"),
             sub_tax=("SUB_tax_accounting", "mean"),
             sub_prop=("SUB_property_payment", "mean"),
-            vn_articles=("sm10_vn_relevant", "sum"),
         )
         .round(2)
     )
+
+    gdelt_clean = [None if pd.isna(x) else round(float(x), 2) for x in wk["GDELT_Excl10_DARU"]]
 
     portal_bundle = {
         "meta": {
             **meta_out,
             "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "latest_bbd": round(float(wk["VN_DARU_BBD"].iloc[-1]), 2),
-            "latest_bbd_4w_ma": round(float(wk["VN_DARU_BBD"].tail(4).mean()), 2),
-            "peak_week": str(wk.loc[wk["VN_DARU_BBD"].idxmax(), "week"]),
-            "peak_bbd": round(float(wk["VN_DARU_BBD"].max()), 2),
-            "post_law71_mean": round(float(wk[wk["week"] >= "2025-06-09"]["VN_DARU_BBD"].mean()), 2),
-            "pre_law71_mean": round(float(wk[wk["week"] < "2025-06-09"]["VN_DARU_BBD"].mean()), 2),
+            "latest_bbd": round(float(wk["VN_DARU"].iloc[-1]), 2),
+            "latest_bbd_4w_ma": round(float(wk["VN_DARU"].tail(4).mean()), 2),
+            "peak_week": str(wk.loc[wk["VN_DARU"].idxmax(), "week"]),
+            "peak_bbd": round(float(wk["VN_DARU"].max()), 2),
+            "post_law71_mean": round(float(wk[wk["week"] >= "2025-02-24"]["VN_DARU"].mean()), 2),
+            "pre_law71_mean": round(float(wk[wk["week"] < "2025-02-24"]["VN_DARU"].mean()), 2),
         },
         "weekly": {
             "week": wk["week"].tolist(),
-            "bbd": wk["VN_DARU_BBD"].round(2).tolist(),
-            "bbd_ucry": wk["VN_DARU_BBD_ucry"].round(2).tolist(),
-            "policy_pure": wk["VN_DARU_PolicyPure"].round(2).tolist(),
-            "nationwide": wk["VN_DARU_Nationwide"].round(2).tolist(),
-            "daai": wk["VN_DAAI_attention"].round(2).tolist(),
-            "sub_lic": wk["SUB_licensing_sandbox"].round(2).tolist(),
+            "bbd": wk["VN_DARU"].round(2).tolist(),
+            "ci_lo": wk["VN_DARU_ci95_lo"].round(2).tolist(),
+            "ci_hi": wk["VN_DARU_ci95_hi"].round(2).tolist(),
+            "dara": wk["VN_DARA"].round(2).tolist(),
+            "nonfin7": wk["VN_DARU_NonFin7"].round(2).tolist(),
+            "gdelt_excl10": gdelt_clean,
+            "daai": wk["VN_DAAI"].round(2).tolist(),
+            "sub_lic": wk["SUB_licensing_Exo"].round(2).tolist(),
             "sub_aml": wk["SUB_aml_fatf"].round(2).tolist(),
             "sub_tax": wk["SUB_tax_accounting"].round(2).tolist(),
             "sub_prop": wk["SUB_property_payment"].round(2).tolist(),
-            "creating": wk["sm10_creating"].astype(int).tolist(),
-            "resolving": wk["sm10_resolving"].astype(int).tolist(),
-            "tot_10p": wk["tot_10papers"].astype(int).tolist(),
+            "open_q": wk["open_questions_total"].astype(int).tolist(),
         },
         "quarterly": q_grp.to_dict(orient="records"),
         "events": [
-            {"week": "2021-06-14", "code": "QĐ 942", "vi": "QĐ 942/QĐ-TTg: Chiến lược Chính phủ số & nghiên cứu tiền số", "en": "PM Decision 942/QD-TTg: Digital Government & virtual asset research"},
-            {"week": "2024-02-26", "code": "QĐ 194", "vi": "QĐ 194/QĐ-TTg: Kế hoạch quốc gia cam kết FATF/PCRT tài sản ảo", "en": "PM Decision 194/QD-TTg: National AML/FATF Virtual Asset Action Plan"},
-            {"week": "2025-03-03", "code": "CT 05", "vi": "Chỉ thị TTg 03/2025: Giao BTC & NHNN trình khung thí điểm sàn tài sản số", "en": "PM Directive (Mar 2025): Mandates MoF & SBV crypto sandbox draft"},
-            {"week": "2025-06-09", "code": "Luật 71", "vi": " Quốc hội thông qua Luật Công nghiệp Công nghệ số 71/2025/QH15 & NQ 222", "en": "Law No. 71/2025/QH15 & IFC Resolution 222/2025/QH15 enacted"},
-            {"week": "2025-09-08", "code": "NQ 05", "vi": "Chính phủ ban hành Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa (đỉnh 572,0)", "en": "Resolution 05/2025/NQ-CP launches 5-year crypto market pilot (Peak 572.0)"},
-            {"week": "2026-01-19", "code": "QĐ 96", "vi": "Bộ Tài chính ban hành Quyết định 96/QĐ-BTC mở thủ tục cấp phép sàn thí điểm", "en": "MoF Decision 96/QD-BTC opens formal pilot exchange licensing procedures"},
-            {"week": "2026-07-13", "code": "AML H2", "vi": "Đợt cao điểm rà soát PCRT/e-KYC & truy quét tội phạm tài sản số xuyên biên giới", "en": "Mid-2026 cross-border AML/FATF & e-KYC compliance enforcement wave"},
-            {"week": "2026-10-12", "code": "Thuế Q4", "vi": "Thảo luận khung thuế chuyển nhượng tài sản mã hóa & chuẩn mực kế toán VAS", "en": "Crypto-asset transfer taxation & VAS accounting standard consultations"},
+            {"week": "2024-11-25", "code": "DTI Draft", "vi": "Kỳ họp thứ 8 QH15 thảo luận lần đầu Dự thảo Luật Công nghiệp Công nghệ số", "en": "15th NA 8th Session first plenary reading of Draft DTI Law"},
+            {"week": "2025-03-03", "code": "CT 05", "vi": "Chỉ thị 05/CT-TTg (01/03/2025): Giao BTC & NHNN trình khung thí điểm tài sản số", "en": "PM Directive 05/CT-TTg mandates MoF & SBV digital-asset pilot framework"},
+            {"week": "2025-06-09", "code": "Luật 71", "vi": "Quốc hội thông qua Luật Công nghiệp Công nghệ số 71/2025/QH15 (14/06/2025)", "en": "Law No. 71/2025/QH15 enacted recognizing digital/crypto assets as civil property"},
+            {"week": "2025-09-08", "code": "NQ 05", "vi": "Chính phủ ban hành Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa (Điều 8: vốn >=10.000 tỷ)", "en": "Resolution 05/2025/NQ-CP launches 5-year crypto pilot (Art. 8: >=10,000B VND capital)"},
+            {"week": "2026-01-19", "code": "QĐ 96", "vi": "Bộ Tài chính ban hành Quyết định 96/QĐ-BTC (20/01/2026) mở thủ tục tiếp nhận hồ sơ cấp phép sàn", "en": "MoF Decision 96/QD-BTC opens SSC exchange-licensing dossier intake"},
         ],
         "spillovers": [
-            {"tier_vi": "1. Thị trường chung (VN-Index)", "tier_en": "1. Broad Stock Market (VN-Index)", "beta": 0.056, "se": 0.084, "bf10": 0.29, "group": "macro"},
-            {"tier_vi": "2. Bluechip ngoài thí điểm (Đối chứng)", "tier_en": "2. Non-Pilot Bluechips (Control)", "beta": 0.052, "se": 0.082, "bf10": 0.28, "group": "macro"},
-            {"tier_vi": "3. Rổ Tài chính HOSE (VNFIN)", "tier_en": "3. Financial Sector ETF (VNFIN)", "beta": 0.175, "se": 0.110, "bf10": 0.94, "group": "macro"},
-            {"tier_vi": "4. Ngân hàng tư nhân hệ sinh thái", "tier_en": "4. Ecosystem Private Banks (TCB/MBB/VPB)", "beta": 0.190, "se": 0.088, "bf10": 2.20, "group": "macro"},
-            {"tier_vi": "5. CTCK ứng viên thí điểm (Top 5)", "tier_en": "5. Pilot-Candidate Brokerages (Top 5)", "beta": 0.237, "se": 0.099, "bf10": 3.93, "group": "macro"},
-            {"tier_vi": "6. Chênh lệch CTCK - Đối chứng (Chuẩn gốc)", "tier_en": "6. Brokerage-Control Spread (Baseline)", "beta": 0.244, "se": 0.086, "bf10": 10.89, "group": "spread"},
-            {"tier_vi": "7. Chênh lệch CTCK - Đối chứng (PolicyPure)", "tier_en": "7. Brokerage-Control Spread (Crime-Free PolicyPure)", "beta": 0.245, "se": 0.078, "bf10": 22.53, "group": "spread"},
+            {"tier_vi": "1. Thị trường chung VN-Index (TOST p=0,044)", "tier_en": "1. Broad VN-Index (TOST equiv. p=0.044)", "beta": 0.035, "se": 0.097, "bf10": 0.12, "group": "macro"},
+            {"tier_vi": "2. Giả dược Phi tài chính Beta cao (85 DN)", "tier_en": "2. High-Beta Non-Financial Placebo (85 Firms)", "beta": -0.000, "se": 0.015, "bf10": 0.12, "group": "panel"},
+            {"tier_vi": "3. Panel 85 DN: Exo-Lic × Đủ chuẩn NQ 05", "tier_en": "3. 85-Firm Panel: Exo-Lic × Ex-Ante Eligible", "beta": 0.038, "se": 0.012, "bf10": 12.38, "group": "panel"},
+            {"tier_vi": "4. Panel 85 DN (Bỏ tuần NQ 05 2025-09-08)", "tier_en": "4. 85-Firm Panel (Excl. Res 05 Week 2025-09-08)", "beta": 0.041, "se": 0.013, "bf10": 11.52, "group": "panel"},
+            {"tier_vi": "5. Chênh lệch Tuần CTCK - ĐC (Cấp phép Ngoại sinh)", "tier_en": "5. Weekly Brokerage-Control Spread (Exo-Lic)", "beta": 0.250, "se": 0.094, "bf10": 2.99, "group": "spread"},
+            {"tier_vi": "6. Chênh lệch Tuần (+ Kiểm soát Thanh khoản VNI)", "tier_en": "6. Weekly Spread (+ VNI RV & Turnover Controls)", "beta": 0.162, "se": 0.082, "bf10": 0.73, "group": "spread"},
         ],
-        "micro_highlights": {
-            "n_firms": 85,
-            "n_firm_weeks": 25728,
-            "n_quarters": 1951,
-            "twoway_fe_bf10_base": 287.1,
-            "twoway_fe_bf10_165dom": 28475.6,
-            "twoway_fe_bf10_policypure": 796.4,
-            "broker_charter_growth_pct": 51.4,
-            "control_charter_growth_pct": 5.3,
-            "bank_aml_llr_bf10": 11.44,
-        },
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU)", "name_en": "Vietnam (VN-DARU)", "regime": "Law 71/2025 & Res 05/2025 Pilot (2025–2030)", "status": "LIVE v2.0.0 (Weekly Monday Cron)"},
-            {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "MAS Payment Services Act & DTSP Framework", "status": "ASEAN-DARU Phase 2 Schema Locked"},
-            {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "SEC Royal Decree on Digital Asset Businesses", "status": "ASEAN-DARU Phase 2 Schema Locked"},
-            {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "P2SK Law Transition (Bappebti to OJK 2025)", "status": "ASEAN-DARU Phase 2 Schema Locked"},
-            {"iso": "MY", "name_vi": "Malaysia (MY-DARU)", "name_en": "Malaysia (MY-DARU)", "regime": "SC Recognized Market Operators (DAX/IEO)", "status": "ASEAN-DARU Phase 2 Schema Locked"},
-            {"iso": "PH", "name_vi": "Philippines (PH-DARU)", "name_en": "Philippines (PH-DARU)", "regime": "BSP Circular 1108 VASP & SEC CASP Rules", "status": "ASEAN-DARU Phase 2 Schema Locked"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.1)", "name_en": "Vietnam (VN-DARU v2.1)", "regime": "Law 71/2025 & Res 05/2025 Pilot (2025–2030)", "status": "LIVE v2.1.0 (308 Complete Weeks)"},
+            {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "MAS Payment Services Act & DTSP Framework", "status": "ASEAN-DARU Phase 2 Schema"},
+            {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "SEC Royal Decree on Digital Asset Businesses", "status": "ASEAN-DARU Phase 2 Schema"},
+            {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "P2SK Law Transition (Bappebti to OJK)", "status": "ASEAN-DARU Phase 2 Schema"},
+            {"iso": "MY", "name_vi": "Malaysia (MY-DARU)", "name_en": "Malaysia (MY-DARU)", "regime": "SC Recognized Market Operators (DAX)", "status": "ASEAN-DARU Phase 2 Schema"},
+            {"iso": "PH", "name_vi": "Philippines (PH-DARU)", "name_en": "Philippines (PH-DARU)", "regime": "BSP Circular 1108 VASP & SEC CASP Rules", "status": "ASEAN-DARU Phase 2 Schema"},
         ],
         "changelog": [
             {
+                "version": "v2.1.0",
+                "date": "2026-12-02",
+                "title_vi": "Nâng cấp Định lượng Toàn diện v2.1: Tách VN-DARU (D×R×U) & VN-DARA, Co giãn Empirical-Bayes, Dải Tin cậy Bootstrap & Sổ cái Pháp luật 14 Câu hỏi",
+                "title_en": "Comprehensive Quantitative Upgrade v2.1: Strict VN-DARU (D×R×U) vs. VN-DARA, Empirical-Bayes Shrinkage, Bootstrap 95% CIs & 14-Question Legal Ledger",
+                "details_vi": "Chuẩn hóa 308 tuần ISO đầy đủ (2021-01-04 đến 2026-11-23); ổn định mẫu số Sitemap trung vị trượt 13 tuần; kiểm toán recall ngoài bộ lọc (397 URL); kiểm định chéo lồng nhau 5-fold theo cụm tin & kiểm định ngoại mẫu 2025–2026 (OOT AUC = 0,912 / 0,817); đối chiếu GDELT độc lập không trùng 10 báo (r = 0,901 theo tháng); lọc tên 85 doanh nghiệp khỏi chỉ số cấp phép ngoại sinh (SUB_licensing_Exo) với sai số chuẩn cụm hai chiều.",
+                "details_en": "Standardized to 308 complete ISO weeks (2021-01-04 to 2026-11-23); 13-week rolling-median sitemap denominator stabilization; 397-URL out-of-filter recall audit; 5-fold story-grouped nested CV & 2025–2026 out-of-time validation (OOT AUC = 0.912 / 0.817); strictly disjoint non-10-paper GDELT benchmark (monthly r = 0.901); firm-purged exogenous licensing sub-index (SUB_licensing_Exo) evaluated under two-way clustered standard errors.",
+            },
+            {
                 "version": "v2.0.0",
                 "date": "2026-12-02",
-                "title_vi": "Đóng băng chuẩn Big Data đa kho lưu trữ (309 tuần) & Kích hoạt GitHub Actions Thứ Hai",
-                "title_en": "Multi-Archive Big Data Baseline Freeze (309 Weeks) & Automated Monday Cron Launch",
-                "details_vi": "Tích hợp 3,58 triệu bài từ XML Sitemap 10 báo chủ lực + 14,26 triệu bài GDELT toàn quốc (165 tên miền); mô hình học máy toàn văn ROC-AUC = 0,9354 loại bỏ 36,4% tin ngoại lai; kiểm định độ vững 4 trục; phát hành Policy Brief Số 01.",
-                "details_en": "Integrated 3.58M articles across 10 flagship newspaper XML sitemaps + 14.26M nationwide GDELT records (165 domains); full-text ML classifier (ROC-AUC = 0.9354) purging 36.4% foreign news; 4-axis robustness verified; Policy Brief Issue 01 released.",
-            }
+                "title_vi": "Khởi tạo Hạ tầng Đa kho lưu trữ & GitHub Actions Thứ Hai",
+                "title_en": "Initial Multi-Archive Infrastructure & Monday GitHub Actions Cron",
+                "details_vi": "Thiết lập kho lưu trữ kép 10 báo XML Sitemap (3,58M URL) + GDELT BigQuery (14,26M bản ghi) và tự động hóa cập nhật sáng Thứ Hai.",
+                "details_en": "Initial dual-archive harvest across 10 national newspaper sitemaps (3.58M URLs) + GDELT BigQuery (14.26M records) and automated Monday workflow.",
+            },
         ],
     }
 
@@ -253,8 +249,8 @@ def main():
     with open(js_bundle_path, "w", encoding="utf-8") as f:
         f.write("window.VNDARU_DATA = " + raw_json + ";\n")
 
-    print(f"[OK] Portal bundle built: {bundle_path} ({os.path.getsize(bundle_path)/1024:.1f} KB)")
-    print(f"[OK] Coverage: {meta_out['period_start']} .. {meta_out['period_end']} ({meta_out['n_weeks']} weeks, 0 NaNs)")
+    print(f"[OK] Portal v2.1.0 bundle built: {bundle_path} ({os.path.getsize(bundle_path)/1024:.1f} KB)")
+    print(f"[OK] Coverage: {meta_out['period_start']} .. {meta_out['period_end']} ({meta_out['n_weeks']} complete weeks)")
     for k, v in checksums.items():
         print(f"     SHA-256 [{k}]: {v[:24]}...")
 

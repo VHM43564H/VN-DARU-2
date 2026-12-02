@@ -1,91 +1,70 @@
 {
   "brand": "VN-DARU / ASEAN-DARU",
-  "baseline_freeze_window": "2021-01-04 to 2026-11-30",
-  "baseline_n_weeks": 309,
-  "bbd_normalization_mean_raw": 0.579686,
-  "bbd_normalization_sd_raw": 0.567467,
+  "version": "2.1.0",
+  "baseline_freeze_window": "2021-01-04 to 2026-11-23",
+  "baseline_n_weeks": 308,
+  "eb_shrinkage_kappa0": 50.0,
+  "bbd_normalization_mean_raw": 0.368477,
   "papers_10_scaling": {
     "BaoChinhPhu": {
-      "total_articles_baseline": 86936,
-      "vn_reg_articles_baseline": 47,
-      "share_sd_per_10k": 18.975927
+      "median_weekly_denom": 283.0,
+      "dara_stories_baseline": 41,
+      "daru_stories_baseline": 14,
+      "eb_shrunk_sd_per_10k": 8.667475
     },
     "NhanDan": {
-      "total_articles_baseline": 341614,
-      "vn_reg_articles_baseline": 100,
-      "share_sd_per_10k": 5.567355
+      "median_weekly_denom": 1006.0,
+      "dara_stories_baseline": 133,
+      "daru_stories_baseline": 55,
+      "eb_shrunk_sd_per_10k": 6.81119
     },
     "CafeF": {
-      "total_articles_baseline": 581691,
-      "vn_reg_articles_baseline": 977,
-      "share_sd_per_10k": 20.176619
+      "median_weekly_denom": 1820.5,
+      "dara_stories_baseline": 899,
+      "daru_stories_baseline": 458,
+      "eb_shrunk_sd_per_10k": 11.938533
     },
     "VnEconomy": {
-      "total_articles_baseline": 117018,
-      "vn_reg_articles_baseline": 228,
-      "share_sd_per_10k": 30.390095
+      "median_weekly_denom": 380.0,
+      "dara_stories_baseline": 233,
+      "daru_stories_baseline": 99,
+      "eb_shrunk_sd_per_10k": 14.96998
     },
     "TinNhanhCK": {
-      "total_articles_baseline": 136651,
-      "vn_reg_articles_baseline": 234,
-      "share_sd_per_10k": 28.683481
+      "median_weekly_denom": 436.5,
+      "dara_stories_baseline": 177,
+      "daru_stories_baseline": 79,
+      "eb_shrunk_sd_per_10k": 11.682687
     },
     "TuoiTre": {
-      "total_articles_baseline": 380891,
-      "vn_reg_articles_baseline": 206,
-      "share_sd_per_10k": 7.484541
+      "median_weekly_denom": 1170.5,
+      "dara_stories_baseline": 239,
+      "daru_stories_baseline": 117,
+      "eb_shrunk_sd_per_10k": 6.550345
     },
     "ThanhNien": {
-      "total_articles_baseline": 612769,
-      "vn_reg_articles_baseline": 309,
-      "share_sd_per_10k": 6.571859
+      "median_weekly_denom": 1978.5,
+      "dara_stories_baseline": 299,
+      "daru_stories_baseline": 96,
+      "eb_shrunk_sd_per_10k": 5.871798
     },
     "DanTri": {
-      "total_articles_baseline": 490678,
-      "vn_reg_articles_baseline": 23,
-      "share_sd_per_10k": 1.665971
+      "median_weekly_denom": 1574.5,
+      "dara_stories_baseline": 128,
+      "daru_stories_baseline": 19,
+      "eb_shrunk_sd_per_10k": 7.735437
     },
     "VietNamNet": {
-      "total_articles_baseline": 478884,
-      "vn_reg_articles_baseline": 336,
-      "share_sd_per_10k": 8.66252
+      "median_weekly_denom": 1413.0,
+      "dara_stories_baseline": 341,
+      "daru_stories_baseline": 147,
+      "eb_shrunk_sd_per_10k": 6.874797
     },
     "VTV": {
-      "total_articles_baseline": 351084,
-      "vn_reg_articles_baseline": 270,
-      "share_sd_per_10k": 12.464763
-    }
-  },
-  "subindex_rate_scaling": {
-    "SUB_property_payment": {
-      "raw_col": "sm10_sub_property_payment",
-      "mean_per_10k": 1.322269,
-      "sd_per_10k": 1.78148
-    },
-    "SUB_licensing_sandbox": {
-      "raw_col": "sm10_sub_licensing_sandbox",
-      "mean_per_10k": 4.738273,
-      "sd_per_10k": 5.886148
-    },
-    "SUB_tax_accounting": {
-      "raw_col": "sm10_sub_tax_accounting",
-      "mean_per_10k": 0.879015,
-      "sd_per_10k": 1.682167
-    },
-    "SUB_aml_fatf": {
-      "raw_col": "sm10_sub_aml_fatf",
-      "mean_per_10k": 3.924049,
-      "sd_per_10k": 4.246111
-    },
-    "VN_DAAI_attention": {
-      "raw_col": "sm10_da_attention",
-      "mean_per_10k": 42.406815,
-      "sd_per_10k": 29.631393
-    },
-    "VN_DARU_PolicyPure": {
-      "raw_col": "sm10_vn_policy_pure",
-      "mean_per_10k": 6.634447,
-      "sd_per_10k": 6.649024
+      "median_weekly_denom": 1165.0,
+      "dara_stories_baseline": 323,
+      "daru_stories_baseline": 137,
+      "eb_shrunk_sd_per_10k": 8.084003
     }
   }
 }

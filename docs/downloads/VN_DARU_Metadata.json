@@ -1,7 +1,7 @@
 {
-  "index_family": "VN-DARU 2 (Big Data Edition)",
-  "canonical_title": "VN-DARU 2 (Big Data Edition): Vietnam Digital-Asset Regulatory Uncertainty Index",
-  "version": "2.0.0",
+  "index_family": "VN-DARU / ASEAN-DARU",
+  "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.1)",
+  "version": "2.1.0",
   "authors": [
     {
       "name": "Huynh Tan Toi",
@@ -19,15 +19,18 @@
   "portal_url": "https://vhm43564h.github.io/VN-DARU-2/",
   "repo_url": "https://github.com/VHM43564H/VN-DARU-2",
   "period_start": "2021-01-04",
-  "period_end": "2026-11-30",
-  "n_weeks": 309,
+  "period_end": "2026-11-23",
+  "n_weeks": 308,
   "total_10paper_articles_indexed": 3578216,
   "total_bq_vn_articles_indexed": 14257610,
-  "distinct_vn_domains_in_corpus": 165,
-  "ml_validation": {
-    "blind_gold_n": 240,
-    "oof_roc_auc_vn_reg": 0.9354,
-    "cohen_kappa": 0.6436
+  "nested_cv_validation": {
+    "reference_n": 240,
+    "vn_dara_roc_auc": 0.906,
+    "vn_dara_oot_auc": 0.912,
+    "vn_daru_roc_auc": 0.813,
+    "vn_daru_oot_auc": 0.817,
+    "licensing_roc_auc": 0.914,
+    "disjoint_gdelt_monthly_r": 0.901
   },
   "sha256_checksums": {
     "VN_DARU_Weekly_Index.csv": "c2925f7ef3f045ef597ba2941e1459219d9275f75bba36b3a309a60dda46e45e",
