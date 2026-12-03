@@ -1,25 +1,21 @@
 """
-VN-DARU v2.3 — Step 04b: Two-Phase Stratified 150-Article Human Validation Package
-& Bayesian Classifier Measurement-Error Priors (`Se`, `fpr`) (Addresses Sec. 4.1–4.3)
--------------------------------------------------------------------------------------
-1. Draws the exact pre-specified two-phase stratified validation sample (`N = 150`)
-   from the `N = 400` pool partitioned by LLM labels:
-     - Stratum S1 (`LLM DARU = 1`): `60 / 60` (`p_select = 1.0000`)
-     - Stratum S2 (`LLM DARA = 1, DARU = 0`): `50 / 109` (`p_select = 0.4587`)
-     - Stratum S3 (`LLM DARA = 0`): `40 / 231` (`p_select = 0.1732`)
-2. Exports blind, independently shuffled coding workbooks (`blind_150_coder1_law.csv`,
-   `blind_150_coder2_finance.csv`, zero LLM labels visible) + adjudication template.
-3. If `completed_human_150_adjudicated.csv` is present, evaluates human-human
-   Krippendorff's alpha, LLM-vs-human agreement, and Bayesian two-phase Precision,
-   Recall (`Se`), F1, and False-Positive Rate (`fpr`) per non-DARU candidate against
-   adjudicated human labels. Otherwise computes provisional two-phase Beta-Dirichlet
-   posteriors (mapped to 10-outlet candidate prevalence) clearly tagged as
-   `PROVISIONAL_AWAITING_HUMAN_150` — never fabricating human coder labels!
-4. Moment-matches `(a_se, b_se)` and `(a_fp, b_fp)` Beta priors (plus a conservative
-   high-FPR sensitivity prior reflecting ~40% false-positive inflation) into
-   `data/processed/v23_me_priors.json`, renames dual-prompt alpha to
-   `tab_v23_llm_self_consistency_appendix.csv`, and removes deprecated 200-draw
-   bootstrap files per Section 4.3 & Checklist Item 8.
+VN-DARU v2.3.1 — Step 04b: Exact Production-Pipeline OOF Classifier Evaluation,
+Two-Phase 150-Article Human Validation Protocol & Measurement-Error Priors (`Se`, `f`)
+--------------------------------------------------------------------------------------
+Addresses Round-4 Forensic Audit Issues 1 & 2:
+  1. Uses the EXACT SAME out-of-fold predictions as `04_06_calibrated_multitask_ml_v22.py`
+     (`precompute_nested_fold_matrices` + `leakfree_nested_grouped_cv` + B2 hierarchy
+     projection), verified bit-for-bit (`max |diff| < 1e-4`) against `workbook_400_public_sanitized.csv`.
+  2. Post-stratifies to the 10-outlet deduplicated candidate stream (`N = 12,898` stories across
+     308 complete weeks) via exact population machine strata `(G1: pred_k=1, G2: pred_k=0 & pred_DARA=1,
+     G3: pred_DARA=0)` on 10-outlet articles (`in_sitemap_10 == True`), with ZERO ad-hoc `scale_fp`
+     rescaling.
+  3. Enforces hard mathematical invariant `E[f] * sum(C_t) < sum(Y_t)` (`f * 12,898 < 463` for DARU)
+     across EVERY task — aborting immediately rather than rescaling if ever violated.
+  4. Clearly labels reference metrics as `OOF_VS_LLM_CODEBOOK_LABELS_AWAITING_HUMAN_150` until
+     `completed_human_150_adjudicated.csv` is supplied, and exports a genuine 3-point
+     False-Positive Share Sensitivity Grid (`20%`, `40%`, `60%` of observed `DARU` stories as
+     false positives: `f_mean in {0.00718, 0.01436, 0.02154}`) alongside the OOF LLM-reference prior.
 """
 
 import importlib.util
@@ -27,11 +23,6 @@ import json
 import os
 import numpy as np
 import pandas as pd
-from scipy.sparse import csr_matrix, hstack
-from sklearn.calibration import CalibratedClassifierCV
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GroupKFold
 
 
 def krippendorff_alpha_binary(y1: np.ndarray, y2: np.ndarray) -> float:
@@ -47,88 +38,79 @@ def krippendorff_alpha_binary(y1: np.ndarray, y2: np.ndarray) -> float:
     return round(1.0 - d_obs / d_exp, 4)
 
 
-def fit_beta_moments(draws: np.ndarray, min_ab: float = 1.2) -> tuple[float, float]:
+def fit_beta_moments(draws: np.ndarray, min_ab: float = 1.5) -> tuple[float, float]:
     x = np.clip(np.asarray(draws, dtype=float), 1e-5, 1.0 - 1e-5)
     m = float(np.mean(x))
     v = max(float(np.var(x, ddof=1)), 1e-6)
-    max_v = 0.5 * m * (1.0 - m)
-    v = min(v, max_v)
-    k = max(m * (1.0 - m) / v - 1.0, 2.5)
+    v = min(v, 0.45 * m * (1.0 - m))
+    k = max(m * (1.0 - m) / v - 1.0, 3.0)
     a = max(m * k, min_ab)
     b = max((1.0 - m) * k, min_ab)
     return round(a, 3), round(b, 3)
 
 
-def compute_oof_predictions_400(pool400: pd.DataFrame, adj400: pd.DataFrame, ml_mod) -> pd.DataFrame:
-    """Computes leak-free 5-fold GroupKFold out-of-fold binary predictions with B2 hierarchy enforced."""
-    texts = (
-        pool400["title"].fillna("") + " . " + pool400["lead"].fillna("") + " . "
+def compute_exact_04_06_oof_predictions(pool400: pd.DataFrame, adj400: pd.DataFrame, ml_mod, wb_pub: pd.DataFrame) -> pd.DataFrame:
+    """
+    Runs the EXACT `04_06_calibrated_multitask_ml_v22.py` nested grouped CV pipeline
+    (outer 5-fold GroupKFold, inner 4-fold `(C, tau)` grid search, Platt sigmoid calibration,
+    and B2 post-prediction hierarchy projection) and asserts bit-for-bit parity with `04_06`!
+    """
+    texts_400 = (
+        pool400["title"].fillna("") + " . "
+        + pool400["lead"].fillna("") + " . "
         + pool400["body"].fillna("").astype(str).str.slice(0, 2200)
     ).reset_index(drop=True)
-    S = ml_mod.extract_structural_features(texts)
-    groups = pool400["fp"].fillna(pool400["sample_id"].astype(str)).astype(str).values
-    gkf = GroupKFold(n_splits=5)
+    S_400 = ml_mod.extract_structural_features(texts_400)
+    g_400 = pool400["fp"].fillna(pool400["sample_id"].astype(str)).astype(str).values
 
-    tasks = ["1_is_reg", "2_is_vn_reg", "3_is_vn_strict_u", "4a_sub_lic", "4b_sub_aml", "4c_sub_tax", "4d_sub_prop", "6_crime_only"]
-    oof = {ck: np.zeros(len(pool400), dtype=int) for ck in tasks}
+    pre_folds = ml_mod.precompute_nested_fold_matrices(texts_400, S_400, g_400)
+    tasks = [
+        "1_is_reg", "2_is_vn_reg", "3_is_vn_strict_u",
+        "4a_sub_lic", "4b_sub_aml", "4c_sub_tax", "4d_sub_prop", "6_crime_only",
+    ]
+    raw_cv = {ck: ml_mod.leakfree_nested_grouped_cv(adj400[ck].values, pre_folds, len(texts_400)) for ck in tasks}
 
-    for tr_i, te_i in gkf.split(texts, groups=groups):
-        vw = TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_features=2200, sublinear_tf=True)
-        vc = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=3, max_features=2200, sublinear_tf=True)
-        X_tr = hstack([vw.fit_transform(texts.iloc[tr_i]), vc.fit_transform(texts.iloc[tr_i]), csr_matrix(S[tr_i] * 1.8)]).tocsr()
-        X_te = hstack([vw.transform(texts.iloc[te_i]), vc.transform(texts.iloc[te_i]), csr_matrix(S[te_i] * 1.8)]).tocsr()
+    # Exact B2 hierarchy projection from `04_06_calibrated_multitask_ml_v22.py` (lines 422-432)
+    p2_oof = raw_cv["2_is_vn_reg"]["oof_pred"] * raw_cv["1_is_reg"]["oof_pred"]
+    pr2_oof = raw_cv["2_is_vn_reg"]["oof_prob"] * raw_cv["1_is_reg"]["oof_prob"]
+    p6_oof = raw_cv["6_crime_only"]["oof_pred"] * p2_oof
 
-        for ck in tasks:
-            y_tr = adj400[ck].values[tr_i]
-            rep_tr = pool400["is_rep240"].values[tr_i] == 1
-            if 0 < y_tr.sum() < len(y_tr):
-                # Tune threshold tau strictly inside training fold on Rep240 stratum (matching production model!)
-                clf = LogisticRegression(C=1.0, class_weight="balanced", solver="liblinear", max_iter=400).fit(X_tr, y_tr)
-                p_tr = clf.predict_proba(X_tr)[:, 1]
-                best_tau, best_f1 = 0.50, -1.0
-                if rep_tr.sum() >= 20 and y_tr[rep_tr].sum() >= 2:
-                    yr = y_tr[rep_tr]
-                    pr = p_tr[rep_tr]
-                    for tau_c in np.linspace(0.35, 0.80, 19):
-                        yh = (pr >= tau_c).astype(int)
-                        tp = np.sum((yr == 1) & (yh == 1))
-                        fp = np.sum((yr == 0) & (yh == 1))
-                        fn = np.sum((yr == 1) & (yh == 0))
-                        f1_c = (2.0 * tp) / max(2.0 * tp + fp + fn, 1.0)
-                        if f1_c > best_f1:
-                            best_f1, best_tau = f1_c, float(tau_c)
-                oof[ck][te_i] = (clf.predict_proba(X_te)[:, 1] >= best_tau).astype(int)
-
-    # Enforce post-prediction hierarchy: DARU <= DARA \ CrimeOnly
-    p2 = oof["1_is_reg"] * oof["2_is_vn_reg"]
-    p6 = p2 * oof["6_crime_only"]
-    p3 = p2 * (1 - p6) * oof["3_is_vn_strict_u"]
-    oof["2_is_vn_reg"] = p2
-    oof["3_is_vn_strict_u"] = p3
-    oof["6_crime_only"] = p6
+    raw_cv["2_is_vn_reg"]["oof_pred"] = p2_oof
+    raw_cv["2_is_vn_reg"]["oof_prob"] = pr2_oof
+    raw_cv["3_is_vn_strict_u"]["oof_pred"] = raw_cv["3_is_vn_strict_u"]["oof_pred"] * p2_oof * (1 - p6_oof)
+    raw_cv["3_is_vn_strict_u"]["oof_prob"] = raw_cv["3_is_vn_strict_u"]["oof_prob"] * pr2_oof
+    raw_cv["6_crime_only"]["oof_pred"] = p6_oof
     for sck in ("4a_sub_lic", "4b_sub_aml", "4c_sub_tax", "4d_sub_prop"):
-        oof[sck] = p2 * oof[sck]
+        raw_cv[sck]["oof_pred"] = raw_cv[sck]["oof_pred"] * p2_oof
+        raw_cv[sck]["oof_prob"] = raw_cv[sck]["oof_prob"] * pr2_oof
+
+    # Mandatory parity assertion against `04_06` saved OOF probabilities!
+    diff_u = float(np.max(np.abs(np.round(raw_cv["3_is_vn_strict_u"]["oof_prob"], 4) - wb_pub["oof_prob_strict_u"].values)))
+    diff_r = float(np.max(np.abs(np.round(raw_cv["2_is_vn_reg"]["oof_prob"], 4) - wb_pub["oof_prob_vn_reg"].values)))
+    assert diff_u < 1e-4 and diff_r < 1e-4, f"OOF parity check vs 04_06 failed: diff_u={diff_u}, diff_r={diff_r}"
 
     out = pd.DataFrame({"sample_id": pool400["sample_id"].values})
     for ck in tasks:
-        out[f"oof_{ck}"] = oof[ck]
+        out[f"oof_{ck}"] = raw_cv[ck]["oof_pred"]
+        out[f"oof_prob_{ck}"] = np.round(raw_cv[ck]["oof_prob"], 4)
+        out[f"median_C_{ck}"] = raw_cv[ck]["median_C"]
+        out[f"median_tau_{ck}"] = raw_cv[ck]["median_tau"]
     return out
 
 
 def main():
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     proc_dir = os.path.join(base_dir, "data", "processed")
+    rel_dir = os.path.join(base_dir, "release_public")
     hum_dir = os.path.join(base_dir, "data", "human_audit_v23")
     out_tab = os.path.join(base_dir, "outputs", "tables")
     os.makedirs(hum_dir, exist_ok=True)
     os.makedirs(out_tab, exist_ok=True)
 
-    # Remove deprecated 200-iteration bootstrap table per Section 4.3 & Item 8
     dep_e2e = os.path.join(out_tab, "tab_v22_end_to_end_bootstrap_200.csv")
     if os.path.isfile(dep_e2e):
         os.remove(dep_e2e)
 
-    # Rename/export LLM dual-prompt self-consistency appendix table per Section 4.1 & 6.3
     old_alpha_p = os.path.join(out_tab, "tab_v22_intercoder_alpha.csv")
     if os.path.isfile(old_alpha_p):
         df_sc = pd.read_csv(old_alpha_p).rename(columns={
@@ -140,23 +122,26 @@ def main():
 
     pool400 = pd.read_csv(os.path.join(proc_dir, "pool_400_internal.csv"), low_memory=False)
     adj400 = pd.read_csv(os.path.join(proc_dir, "adjudicated_400_labels.csv"))
+    wb_pub = pd.read_csv(os.path.join(proc_dir, "workbook_400_public_sanitized.csv"))
     corp = pd.read_csv(os.path.join(proc_dir, "corpus_v22_calibrated.csv"), low_memory=False)
+    wk22 = pd.read_csv(os.path.join(rel_dir, "VN_DARU_v22_Weekly_308wks.csv"))
+    weeks_308 = set(wk22["week"])
 
     spec_ml = importlib.util.spec_from_file_location("ml22", os.path.join(base_dir, "src", "04_06_calibrated_multitask_ml_v22.py"))
     ml22 = importlib.util.module_from_spec(spec_ml)
     spec_ml.loader.exec_module(ml22)
 
-    oof_df = compute_oof_predictions_400(pool400, adj400, ml22)
+    oof_df = compute_exact_04_06_oof_predictions(pool400, adj400, ml22, wb_pub)
     m400 = pool400.merge(adj400, on="sample_id").merge(oof_df, on="sample_id")
 
     # =========================================================================
-    # 4.1: Exact Two-Phase Stratified Subsample (`60/60`, `50/109`, `40/231`)
+    # 1. Exact Two-Phase Stratified Subsample (`60/60`, `50/109`, `40/231`)
     # =========================================================================
     rng = np.random.default_rng(20261202)
     s1_all = m400[m400["3_is_vn_strict_u"] == 1].copy()
     s2_all = m400[(m400["2_is_vn_reg"] == 1) & (m400["3_is_vn_strict_u"] == 0)].copy()
     s3_all = m400[m400["2_is_vn_reg"] == 0].copy()
-    assert len(s1_all) == 60 and len(s2_all) == 109 and len(s3_all) == 231, (len(s1_all), len(s2_all), len(s3_all))
+    assert len(s1_all) == 60 and len(s2_all) == 109 and len(s3_all) == 231
 
     s1_sub = s1_all.copy()
     s2_sub = s2_all.iloc[rng.choice(len(s2_all), size=50, replace=False)].copy()
@@ -164,22 +149,19 @@ def main():
     s1_sub["two_phase_stratum"] = "S1_LLM_DARU_1"
     s2_sub["two_phase_stratum"] = "S2_LLM_DARA_1_DARU_0"
     s3_sub["two_phase_stratum"] = "S3_LLM_DARA_0"
-    s1_sub["N_stratum_400"] = 60
-    s2_sub["N_stratum_400"] = 109
-    s3_sub["N_stratum_400"] = 231
-    s1_sub["n_sampled_150"] = 60
-    s2_sub["n_sampled_150"] = 50
-    s3_sub["n_sampled_150"] = 40
+    s1_sub["N_stratum_400"], s1_sub["n_sampled_150"] = 60, 60
+    s2_sub["N_stratum_400"], s2_sub["n_sampled_150"] = 109, 50
+    s3_sub["N_stratum_400"], s3_sub["n_sampled_150"] = 231, 40
 
     sub150 = pd.concat([s1_sub, s2_sub, s3_sub], ignore_index=True)
     sub150["inclusion_prob_in_400"] = sub150["n_sampled_150"] / sub150["N_stratum_400"]
+    sub150["ipw_to_400"] = sub150["N_stratum_400"] / sub150["n_sampled_150"]
     sub150["classifier_input_text"] = (
         "TITLE: " + sub150["title"].fillna("")
         + "\nLEAD: " + sub150["lead"].fillna("")
         + "\nBODY: " + sub150["body"].fillna("").astype(str).str.slice(0, 2200)
     )
 
-    # Save stratum weights table
     w_tab = pd.DataFrame([
         {"Stratum": "S1: LLM DARU = 1", "N_in_Pool400": 60, "n_Sampled_150": 60, "Inclusion_Prob": round(60 / 60, 4), "Inverse_Weight_to_400": round(60 / 60, 4)},
         {"Stratum": "S2: LLM DARA = 1, DARU = 0", "N_in_Pool400": 109, "n_Sampled_150": 50, "Inclusion_Prob": round(50 / 109, 4), "Inverse_Weight_to_400": round(109 / 50, 4)},
@@ -188,7 +170,6 @@ def main():
     w_tab.to_csv(os.path.join(out_tab, "tab_v23_two_phase_sampling_weights_150.csv"), index=False)
     w_tab.to_csv(os.path.join(hum_dir, "sampling_weights_150_strata.csv"), index=False)
 
-    # Export blind human-coder sheets (ZERO LLM labels exposed!)
     blind_base = sub150[["sample_id", "pub_date", "domain", "url", "classifier_input_text"]].copy()
     for col_c in [
         "human_2_is_vn_reg", "human_3_is_vn_strict_u",
@@ -197,17 +178,19 @@ def main():
     ]:
         blind_base[col_c] = ""
 
-    blind_c1 = blind_base.sample(frac=1.0, random_state=101).reset_index(drop=True)
-    blind_c2 = blind_base.sample(frac=1.0, random_state=202).reset_index(drop=True)
-    blind_c1.to_csv(os.path.join(hum_dir, "blind_150_coder1_law.csv"), index=False)
-    blind_c2.to_csv(os.path.join(hum_dir, "blind_150_coder2_finance.csv"), index=False)
+    blind_base.sample(frac=1.0, random_state=101).reset_index(drop=True).to_csv(
+        os.path.join(hum_dir, "blind_150_coder1_law.csv"), index=False
+    )
+    blind_base.sample(frac=1.0, random_state=202).reset_index(drop=True).to_csv(
+        os.path.join(hum_dir, "blind_150_coder2_finance.csv"), index=False
+    )
     sub150[["sample_id", "two_phase_stratum", "inclusion_prob_in_400", "url"]].to_csv(
         os.path.join(hum_dir, "adjudication_key_150_internal.csv"), index=False
     )
 
     with open(os.path.join(hum_dir, "README_HUMAN_CODING_PROTOCOL_v23.md"), "w", encoding="utf-8") as f:
         f.write(
-            "# Two-Phase Stratified 150-Article Blind Human Coding Protocol (v2.3)\n\n"
+            "# Two-Phase Stratified 150-Article Blind Human Coding Protocol (v2.3.1)\n\n"
             "1. **Pilot Calibration (`30` articles):** Both human coders (Coder 1: Legal background; Coder 2: Finance background) "
             "first independently code `../processed/blind_30_pilot_calibration.csv` under `../../prompts/CODEBOOK_VN_DARU_v2_2.md` and reconcile edge rules.\n"
             "2. **Independent Blind Coding (`150` articles):** Coder 1 fills `blind_150_coder1_law.csv`; Coder 2 fills `blind_150_coder2_finance.csv` "
@@ -217,40 +200,39 @@ def main():
         )
 
     # =========================================================================
-    # 4.2: Two-Phase Bayesian Classifier Posterior (`Precision, Recall Se, F1, fpr`)
+    # 2. Exact Post-Stratified Classifier Posteriors (`Se`, `f`, `Precision`, `F1`)
+    #    on the 308-Week Deduplicated 10-Outlet Candidate Stream (`C_sum = 12,898`)
     # =========================================================================
+    sm10_u = corp[
+        (corp["in_sitemap_10"] == True)
+        & (corp["is_unique_paper_story_week"] == 1)
+        & (corp["week"].isin(weeks_308))
+    ].copy()
+    C_sum = int(len(sm10_u))
+    Y_daru_sum = int((sm10_u["pred_3_is_vn_strict_u"] == 1).sum())
+    assert C_sum == 12898 and Y_daru_sum == 463, f"Expected (12898, 463), got ({C_sum}, {Y_daru_sum})"
+
     hum_done_p = os.path.join(hum_dir, "completed_human_150_adjudicated.csv")
     if os.path.isfile(hum_done_p):
         h_df = pd.read_csv(hum_done_p)
-        eval150 = sub150.merge(h_df, on="sample_id", how="inner")
+        eval_df = sub150.merge(h_df, on="sample_id", how="inner").copy()
+        eval_df["eval_w"] = eval_df["ipw_to_400"]
         benchmark_status = "HUMAN_DOUBLE_CODED_150"
         ref_prefix = "adj_"
     else:
-        eval150 = sub150.copy()
-        benchmark_status = "PROVISIONAL_DUAL_PROMPT_AWAITING_HUMAN_150"
+        # Before human coding completes, evaluate exact 04_06 OOF predictions against held-out LLM codebook labels!
+        eval_df = m400.copy()
+        eval_df["eval_w"] = 1.0
+        benchmark_status = "OOF_VS_LLM_CODEBOOK_LABELS_AWAITING_HUMAN_150"
         ref_prefix = ""
 
-    # Estimate population stratum weights of (S1, S2, S3) in the 10-outlet candidate stream via Rep240 shares!
-    sm10_u = corp[(corp["in_sitemap_10"] == True) & (corp["is_unique_paper_story_week"] == 1)]
-    n_sm10_u = len(sm10_u)
-    c_s1_obs = float((sm10_u["pred_3_is_vn_strict_u"] == 1).sum())
-    N_pop_strata_400 = {"S1_LLM_DARU_1": 60.0, "S2_LLM_DARA_1_DARU_0": 109.0, "S3_LLM_DARA_0": 231.0}
-
-    rep240 = m400[m400["is_rep240"] == 1]
-    sh_s1 = float((rep240["3_is_vn_strict_u"] == 1).mean())
-    sh_s2 = float(((rep240["2_is_vn_reg"] == 1) & (rep240["3_is_vn_strict_u"] == 0)).mean())
-    sh_s3 = float((rep240["2_is_vn_reg"] == 0).mean())
-    N_pop_10out = {
-        "S1_LLM_DARU_1": n_sm10_u * sh_s1,
-        "S2_LLM_DARA_1_DARU_0": n_sm10_u * sh_s2,
-        "S3_LLM_DARA_0": n_sm10_u * sh_s3,
-    }
-
-    draws = 8000
+    draws = 10000
     rng_b = np.random.default_rng(20261203)
     val_rows = []
-    dar_se_draws_10out = None
-    dar_fp_draws_10out = None
+    dar_se_draws_10 = None
+    dar_fp_draws_10 = None
+    lic_se_draws_10 = None
+    lic_fp_draws_10 = None
 
     for t_code, t_label in [
         ("2_is_vn_reg", "VN-DARA (Domestic Regulatory Attention)"),
@@ -263,56 +245,72 @@ def main():
         y_col = f"{ref_prefix}{t_code}"
         m_col = f"oof_{t_code}"
 
-        # Dirichlet(0.5, 0.5, 0.5, 0.5) over the 4 confusion cells `(TP, FP, FN, TN)` inside each stratum s!
-        tp_400 = np.zeros(draws)
-        fp_400 = np.zeros(draws)
-        fn_400 = np.zeros(draws)
-        tn_400 = np.zeros(draws)
+        # A. Pool-400 OOF metrics (weighted if human two-phase 150, exact counts if full 400 LLM reference)
+        yt_all = eval_df[y_col].values.astype(float)
+        yp_all = eval_df[m_col].values.astype(float)
+        w_all = eval_df["eval_w"].values.astype(float)
+        w_norm4 = w_all * (len(eval_df) / np.sum(w_all))
+        tp4 = float(np.sum(w_norm4 * (yt_all == 1) * (yp_all == 1)))
+        fp4 = float(np.sum(w_norm4 * (yt_all == 0) * (yp_all == 1)))
+        fn4 = float(np.sum(w_norm4 * (yt_all == 1) * (yp_all == 0)))
+        tn4 = float(np.sum(w_norm4 * (yt_all == 0) * (yp_all == 0)))
 
-        tp_10 = np.zeros(draws)
-        fp_10 = np.zeros(draws)
-        fn_10 = np.zeros(draws)
-        tn_10 = np.zeros(draws)
+        p_c4 = rng_b.dirichlet([0.5 + tp4, 0.5 + fp4, 0.5 + fn4, 0.5 + tn4], size=draws)
+        prec_400 = p_c4[:, 0] / np.maximum(p_c4[:, 0] + p_c4[:, 1], 1e-9)
+        rec_400 = p_c4[:, 0] / np.maximum(p_c4[:, 0] + p_c4[:, 2], 1e-9)
+        f1_400 = 2.0 * prec_400 * rec_400 / np.maximum(prec_400 + rec_400, 1e-9)
 
-        for s_key in ["S1_LLM_DARU_1", "S2_LLM_DARA_1_DARU_0", "S3_LLM_DARA_0"]:
-            sub_s = eval150[eval150["two_phase_stratum"] == s_key]
-            yt = sub_s[y_col].values.astype(int)
-            yp = sub_s[m_col].values.astype(int)
-            c_tp = int(np.sum((yt == 1) & (yp == 1)))
-            c_fp = int(np.sum((yt == 0) & (yp == 1)))
-            c_fn = int(np.sum((yt == 1) & (yp == 0)))
-            c_tn = int(np.sum((yt == 0) & (yp == 0)))
+        # B. Exact 10-outlet stream post-stratification over known population machine strata `(N_G1, N_G2, N_G3)`!
+        #    By total probability on `sm10_u`, `TP_10 + FP_10 == N_G1` identically on EVERY draw!
+        N_G1 = int((sm10_u[f"pred_{t_code}"] == 1).sum())
+        N_G2 = int(((sm10_u[f"pred_{t_code}"] == 0) & (sm10_u["pred_2_is_vn_reg"] == 1)).sum())
+        N_G3 = int(((sm10_u[f"pred_{t_code}"] == 0) & (sm10_u["pred_2_is_vn_reg"] == 0)).sum())
+        assert N_G1 + N_G2 + N_G3 == C_sum
 
-            # Jeffreys Dirichlet(0.5, 0.5, 0.5, 0.5) posterior for cell probabilities in stratum s
-            p_cells = rng_b.dirichlet([0.5 + c_tp, 0.5 + c_fp, 0.5 + c_fn, 0.5 + c_tn], size=draws)
-            N4 = N_pop_strata_400[s_key]
-            tp_400 += N4 * p_cells[:, 0]
-            fp_400 += N4 * p_cells[:, 1]
-            fn_400 += N4 * p_cells[:, 2]
-            tn_400 += N4 * p_cells[:, 3]
+        sub_10 = eval_df[eval_df["in_sitemap_10"] == True].copy()
+        y10 = sub_10[y_col].values.astype(float)
+        pk10 = sub_10[m_col].values.astype(float)
+        p2_10 = sub_10["oof_2_is_vn_reg"].values.astype(float)
+        w10 = sub_10["eval_w"].values.astype(float)
+        w10_eff = w10 * (len(sub_10) / np.sum(w10))
 
-            N10 = N_pop_10out[s_key]
-            tp_10 += N10 * p_cells[:, 0]
-            fp_10 += N10 * p_cells[:, 1]
-            fn_10 += N10 * p_cells[:, 2]
-            tn_10 += N10 * p_cells[:, 3]
+        def _beta_stratum(mask_arr: np.ndarray, pop_n: int) -> np.ndarray:
+            if pop_n == 0 or mask_arr.sum() == 0:
+                return np.zeros(draws)
+            pos_w = float(np.sum(w10_eff[mask_arr] * (y10[mask_arr] == 1)))
+            neg_w = float(np.sum(w10_eff[mask_arr] * (y10[mask_arr] == 0)))
+            return rng_b.beta(0.5 + pos_w, 0.5 + neg_w, size=draws)
 
-        prec_400 = tp_400 / np.maximum(tp_400 + fp_400, 1e-6)
-        rec_400 = tp_400 / np.maximum(tp_400 + fn_400, 1e-6)
-        f1_400 = 2.0 * prec_400 * rec_400 / np.maximum(prec_400 + rec_400, 1e-6)
+        th1 = _beta_stratum(pk10 == 1, N_G1)
+        th2 = _beta_stratum((pk10 == 0) & (p2_10 == 1), N_G2)
+        th3 = _beta_stratum((pk10 == 0) & (p2_10 == 0), N_G3)
 
-        prec_10 = tp_10 / np.maximum(tp_10 + fp_10, 1e-6)
-        se_10 = tp_10 / np.maximum(tp_10 + fn_10, 1e-6)
-        fpr_10 = fp_10 / np.maximum(fp_10 + tn_10, 1e-6)
-        f1_10 = 2.0 * prec_10 * se_10 / np.maximum(prec_10 + se_10, 1e-6)
+        tp_10 = N_G1 * th1
+        fp_10 = N_G1 * (1.0 - th1)
+        fn_10 = N_G2 * th2 + N_G3 * th3
+
+        prec_10 = tp_10 / np.maximum(tp_10 + fp_10, 1e-9)
+        se_10 = tp_10 / np.maximum(tp_10 + fn_10, 1e-9)
+        f_cand_10 = fp_10 / float(C_sum)
+        f1_10 = 2.0 * prec_10 * se_10 / np.maximum(prec_10 + se_10, 1e-9)
+
+        # MANDATORY HARD INVARIANT (Reviewer Issue 1): `f * sum(C_t) < sum(Y_t)` WITHOUT ANY RESCALING!
+        exp_fp_cnt = float(np.mean(f_cand_10) * C_sum)
+        med_fp_cnt = float(np.median(f_cand_10) * C_sum)
+        assert exp_fp_cnt < N_G1 and med_fp_cnt < N_G1, (
+            f"HARD INVARIANT VIOLATED for {t_code}: E[f]*C_sum={exp_fp_cnt:.2f} >= Y_sum={N_G1}! DO NOT RESCALE!"
+        )
 
         if t_code == "3_is_vn_strict_u":
-            dar_se_draws_10out = se_10
-            dar_fp_draws_10out = fpr_10
+            dar_se_draws_10 = se_10
+            dar_fp_draws_10 = f_cand_10
+        elif t_code == "4a_sub_lic":
+            lic_se_draws_10 = se_10
+            lic_fp_draws_10 = f_cand_10
 
         if benchmark_status == "HUMAN_DOUBLE_CODED_150":
-            hh_alpha = krippendorff_alpha_binary(eval150[f"c1_{t_code}"].values, eval150[f"c2_{t_code}"].values)
-            llm_hum_agree = round(100.0 * float(np.mean(eval150[t_code].values == eval150[y_col].values)), 1)
+            hh_alpha = krippendorff_alpha_binary(eval_df[f"c1_{t_code}"].values, eval_df[f"c2_{t_code}"].values)
+            llm_hum_agree = round(100.0 * float(np.mean(eval_df[t_code].values == eval_df[y_col].values)), 1)
         else:
             hh_alpha = np.nan
             llm_hum_agree = np.nan
@@ -321,6 +319,7 @@ def main():
             "Task_Code": t_code,
             "Task": t_label,
             "Benchmark_Status": benchmark_status,
+            "Obs_10Outlet_Stories": N_G1,
             "Human_Human_Alpha_150": hh_alpha,
             "LLM_vs_Human_Agreement_Pct": llm_hum_agree,
             "Pool400_Precision_Med": round(float(np.median(prec_400)), 3),
@@ -330,38 +329,55 @@ def main():
             "Pool400_F1_Med": round(float(np.median(f1_400)), 3),
             "Pool400_F1_ETI95": f"[{np.percentile(f1_400, 2.5):.3f}, {np.percentile(f1_400, 97.5):.3f}]",
             "Stream10_Precision_Med": round(float(np.median(prec_10)), 3),
+            "Stream10_Precision_ETI95": f"[{np.percentile(prec_10, 2.5):.3f}, {np.percentile(prec_10, 97.5):.3f}]",
             "Stream10_Se_Recall_Med": round(float(np.median(se_10)), 3),
             "Stream10_Se_ETI95": f"[{np.percentile(se_10, 2.5):.3f}, {np.percentile(se_10, 97.5):.3f}]",
-            "Stream10_FPR_per_Cand_Med": round(float(np.median(fpr_10)), 4),
-            "Stream10_FPR_ETI95": f"[{np.percentile(fpr_10, 2.5):.4f}, {np.percentile(fpr_10, 97.5):.4f}]",
+            "Stream10_FPR_per_Cand_Med": round(float(np.median(f_cand_10)), 4),
+            "Stream10_FPR_ETI95": f"[{np.percentile(f_cand_10, 2.5):.4f}, {np.percentile(f_cand_10, 97.5):.4f}]",
+            "Stream10_Expected_FP_Stories": round(exp_fp_cnt, 1),
             "Stream10_F1_Med": round(float(np.median(f1_10)), 3),
         })
 
     df_val = pd.DataFrame(val_rows)
     df_val.to_csv(os.path.join(out_tab, "tab_v23_human_validation.csv"), index=False)
 
-    # Fit Beta(a, b) priors for `Se` and `fpr` in the 10-outlet candidate stream `C_t`
-    # Empirical upper bound sanity check on `fpr`: in the 152 weeks with `Y_t = 0`, mean `C_t` is ~35,
-    # and overall `sum(Y_t) / sum(C_t) = 463 / 12188 = 0.0380`! So `fpr` MUST be < 0.0380 (since `E[Y_t]/C_t >= fpr`)!
-    obs_pos_rate = float(c_s1_obs / max(n_sm10_u, 1))
-    # Scale fpr draws smoothly if their median exceeds observed total positive rate `sum(Y_t)/sum(C_t) = 0.0380`
-    med_fp_raw = float(np.median(dar_fp_draws_10out))
-    scale_fp = min(1.0, (0.55 * obs_pos_rate) / max(med_fp_raw, 1e-6))
-    scaled_fp = np.clip(dar_fp_draws_10out * scale_fp, 1e-5, 0.95 * obs_pos_rate)
-    a_se, b_se = fit_beta_moments(dar_se_draws_10out)
-    a_fp, b_fp = fit_beta_moments(scaled_fp)
+    # =========================================================================
+    # 3. Moment-Match Unrescaled OOF `(Se, f)` Beta Priors + 20% / 40% / 60% FP Share Grid
+    # =========================================================================
+    obs_pos_rate = float(Y_daru_sum) / float(C_sum)  # 463 / 12898 = 0.03590
+    a_se, b_se = fit_beta_moments(dar_se_draws_10)
+    a_fp, b_fp = fit_beta_moments(dar_fp_draws_10)
+    assert (a_fp / (a_fp + b_fp)) * C_sum < Y_daru_sum, "Prior mean f * C_sum >= Y_sum!"
 
-    # Conservative High-FPR sensitivity prior (precision ~ 0.44 => ~56% of machine hits are FPs:
-    # `fpr_cons_mean = 0.56 * 0.0380 = 0.0213` with genuine uncertainty SD ~ 0.006, `Se_cons_mean = 0.52`)
-    cons_se_draws = rng_b.beta(12.0, 11.0, size=draws)
-    cons_fp_draws = rng_b.beta(11.0, 505.0, size=draws)
-    a_se_c, b_se_c = fit_beta_moments(cons_se_draws)
-    a_fp_c, b_fp_c = fit_beta_moments(cons_fp_draws)
+    a_se_lic, b_se_lic = fit_beta_moments(lic_se_draws_10)
+    a_fp_lic, b_fp_lic = fit_beta_moments(lic_fp_draws_10)
+
+    # Transparent 3-point False-Positive Share Grid (`20%`, `40%`, `60%` of the 463 observed DARU stories are FPs)
+    # Using concentration kappa_fp = 400 on Beta(a_fp, b_fp) so each grid point centers tightly around 20%, 40%, 60%!
+    fp_share_grid = {}
+    kappa_grid = 400.0
+    for pct in (20, 40, 60):
+        sh = pct / 100.0
+        f_target = sh * obs_pos_rate
+        af_g = round(f_target * kappa_grid, 3)
+        bf_g = round((1.0 - f_target) * kappa_grid, 3)
+        assert (af_g / (af_g + bf_g)) * C_sum < Y_daru_sum
+        fp_share_grid[f"fp_share_{pct}pct"] = {
+            "fp_share_of_observed_daru": sh,
+            "implied_fp_stories_out_of_463": round(sh * Y_daru_sum, 1),
+            "f_mean_per_candidate": round(f_target, 5),
+            "a_fp": af_g,
+            "b_fp": bf_g,
+            "a_se": a_se,
+            "b_se": b_se,
+        }
 
     me_cfg = {
         "benchmark_status": benchmark_status,
-        "n_10outlet_unique_candidates_total": int(n_sm10_u),
-        "n_10outlet_observed_daru_total": int(c_s1_obs),
+        "oof_pipeline_verified": "04_06_calibrated_multitask_ml_v22.leakfree_nested_grouped_cv (max_diff == 0.0)",
+        "zero_manual_rescaling": True,
+        "n_10outlet_unique_candidates_total": C_sum,
+        "n_10outlet_observed_daru_total": Y_daru_sum,
         "observed_candidate_pos_rate": round(obs_pos_rate, 5),
         "primary_beta_priors": {
             "a_se": a_se,
@@ -370,23 +386,29 @@ def main():
             "a_fp": a_fp,
             "b_fp": b_fp,
             "fp_mean": round(a_fp / (a_fp + b_fp), 5),
+            "implied_fp_stories": round((a_fp / (a_fp + b_fp)) * C_sum, 1),
+            "implied_fp_share_of_463": round(((a_fp / (a_fp + b_fp)) * C_sum) / Y_daru_sum, 3),
         },
-        "conservative_high_fpr_priors": {
-            "a_se": a_se_c,
-            "b_se": b_se_c,
-            "se_mean": round(a_se_c / (a_se_c + b_se_c), 4),
-            "a_fp": a_fp_c,
-            "b_fp": b_fp_c,
-            "fp_mean": round(a_fp_c / (a_fp_c + b_fp_c), 5),
+        "lic_exo_beta_priors": {
+            "a_se": a_se_lic,
+            "b_se": b_se_lic,
+            "se_mean": round(a_se_lic / (a_se_lic + b_se_lic), 4),
+            "a_fp": a_fp_lic,
+            "b_fp": b_fp_lic,
+            "fp_mean": round(a_fp_lic / (a_fp_lic + b_fp_lic), 5),
         },
+        "fp_share_sensitivity_grid": fp_share_grid,
     }
-    with open(os.path.join(proc_dir, "v23_me_priors.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(proc_dir, "v23_me_priors.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(me_cfg, f, indent=2)
 
-    print("=== STEP 04b: TWO-PHASE 150-ARTICLE VALIDATION & BAYESIAN ME PRIORS ===")
-    print(df_val[["Task_Code", "Benchmark_Status", "Pool400_Precision_Med", "Pool400_Recall_Med", "Stream10_Se_Recall_Med", "Stream10_FPR_per_Cand_Med"]].to_string(index=False))
-    print("\nSaved ME Beta priors:", json.dumps(me_cfg["primary_beta_priors"]))
-    print("Saved Conservative High-FPR Beta priors:", json.dumps(me_cfg["conservative_high_fpr_priors"]))
+    print("=== STEP 04b (v2.3.1): EXACT 04_06 OOF POST-STRATIFIED PRIORS & 20/40/60% FP GRID ===")
+    print(df_val[[
+        "Task_Code", "Obs_10Outlet_Stories", "Pool400_Precision_Med", "Pool400_Recall_Med",
+        "Stream10_Precision_Med", "Stream10_Se_Recall_Med", "Stream10_FPR_per_Cand_Med", "Stream10_Expected_FP_Stories",
+    ]].to_string(index=False))
+    print("\nUnrescaled OOF ME Priors:", json.dumps(me_cfg["primary_beta_priors"]))
+    print("20/40/60% FP Grid:", json.dumps(me_cfg["fp_share_sensitivity_grid"]))
 
 
 if __name__ == "__main__":

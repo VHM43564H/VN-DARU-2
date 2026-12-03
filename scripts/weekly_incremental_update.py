@@ -328,10 +328,10 @@ def score_and_aggregate_week_v22(
     #    plus operational one-sided pooled rate (`VN_DARU_Realtime_OneSided`)!
     rng = np.random.default_rng(seed)
     B = 4000
-    a_se = float(scaling_cfg.get("me_a_se", 18.661))
-    b_se = float(scaling_cfg.get("me_b_se", 14.219))
-    a_fp = float(scaling_cfg.get("me_a_fp", 11.304))
-    b_fp = float(scaling_cfg.get("me_b_fp", 533.150))
+    a_se = float(scaling_cfg.get("me_a_se", 10.074))
+    b_se = float(scaling_cfg.get("me_b_se", 14.315))
+    a_fp = float(scaling_cfg.get("me_a_fp", 23.068))
+    b_fp = float(scaling_cfg.get("me_b_fp", 1595.914))
     mu_u = max(float(scaling_cfg["mu_rate_daru_per10k"]), 1e-6)
     mu_r = max(float(scaling_cfg["mu_rate_dara_per10k"]), 1e-6)
 
@@ -385,7 +385,7 @@ def score_and_aggregate_week_v22(
     bbd_cap3 = round(100.0 * float(np.mean(cap_norms)) / max(float(scaling_cfg["bbd_cap3_mu"]), 1e-6), 3)
     p10_row["VN_DARA"] = vn_dara
     p10_row["VN_DARU"] = vn_daru
-    p10_row["method_version"] = "v2.3-bayes-me"
+    p10_row["method_version"] = "v2.3.1-bayes-me"
     p10_row["is_provisional"] = 1
 
     wk_row = {
@@ -420,14 +420,14 @@ def score_and_aggregate_week_v22(
         "n_lic_stories": int(round(n_lic)),
         "n_lic_exo_stories": int(round(n_lic_exo)),
         "n_foreign_stories": int(round(n_fgn)),
-        "VN_DARU_boot_median": u_med,
+        "VN_DARU_post_median": u_med,
         "VN_DARU_ci95_lo": u_lo,
         "VN_DARU_ci95_hi": u_hi,
-        "VN_DARA_boot_median": r_med,
+        "VN_DARA_post_median": r_med,
         "VN_DARA_ci95_lo": r_lo,
         "VN_DARA_ci95_hi": r_hi,
         "open_questions_total": int(open_q_val),
-        "method_version": "v2.3-bayes-me",
+        "method_version": "v2.3.1-bayes-me",
         "is_provisional": 1,
     }
     for p in PAPERS_10:
@@ -609,9 +609,9 @@ def main():
     p10_updated = pd.concat([p10, pd.DataFrame(new_p10_rows)], ignore_index=True)
 
     # Recompute `is_provisional = 1` strictly for trailing 4 weeks (F5 iii)
-    wk_updated["method_version"] = "v2.3-bayes-me"
+    wk_updated["method_version"] = "v2.3.1-bayes-me"
     wk_updated["is_provisional"] = (np.arange(len(wk_updated)) >= len(wk_updated) - 4).astype(int)
-    p10_updated["method_version"] = "v2.3-bayes-me"
+    p10_updated["method_version"] = "v2.3.1-bayes-me"
     p10_updated["is_provisional"] = wk_updated["is_provisional"].values
 
     wk_updated.to_csv(wk_path, index=False, lineterminator="\n")
@@ -619,10 +619,10 @@ def main():
 
     with open(os.path.join(repo_root, "CHANGELOG.md"), "a", encoding="utf-8") as f:
         f.write(
-            f"\n## [Automated Weekly Update v2.2] — {now_ict.isoformat()}\n"
+            f"\n## [Automated Weekly Update v2.3.1] — {now_ict.isoformat()}\n"
             f"- Appended `{len(new_wk_rows)}` completed ISO week(s) (`{target_weeks[0]}` to `{target_weeks[-1]}`).\n"
-            f"- Latest `VN_DARU` (v2.2 pooled rate, provisional) = `{new_wk_rows[-1]['VN_DARU']:.2f}` "
-            f"(95% bootstrap CI `[{new_wk_rows[-1]['VN_DARU_ci95_lo']:.2f}, {new_wk_rows[-1]['VN_DARU_ci95_hi']:.2f}]`).\n"
+            f"- Latest `VN_DARU` (v2.3.1 posterior median, provisional) = `{new_wk_rows[-1]['VN_DARU']:.2f}` "
+            f"(95% ETI `[{new_wk_rows[-1]['VN_DARU_ci95_lo']:.2f}, {new_wk_rows[-1]['VN_DARU_ci95_hi']:.2f}]`).\n"
         )
 
     subprocess.check_call([sys.executable, os.path.join(repo_root, "scripts", "build_portal_bundle.py"), "--verify-only-source"])

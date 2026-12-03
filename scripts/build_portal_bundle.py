@@ -35,9 +35,9 @@ def _load_portal_spillovers(up_d2: str, up_b3: str) -> list[dict]:
             nums = [float(x.strip(" []%+p")) for x in str(eti_s).replace("[", "").replace("]", "").split(",")]
             return round((nums[1] - nums[0]) / 3.92, 4)
 
-        r_vni = dh3.iloc[0]
-        r_sp = dh3.iloc[1]
-        r_sp_drop = dh3.iloc[2]
+        r_vni = dh3[dh3["Model_Specification"].str.contains("Observed Firm-Excluded", regex=False)].iloc[0]
+        r_sp = dh3[dh3["Model_Specification"].str.contains("Spread on Observed Firm-Excluded", regex=False)].iloc[0]
+        r_sp_drop = dh3[dh3["Model_Specification"].str.contains("Observed Lic (Excl.", regex=False)].iloc[0]
         r_pa_exp = dpa.iloc[0]
         r_pa_cont = dpa.iloc[1]
         r_pa_pl = dpa.iloc[5]
@@ -166,9 +166,14 @@ def verify_downloads_integrity(dl_dir: str):
             leaked = cols_low & {"title", "lead", "body"}
             if leaked:
                 errors.append(f"F3 Copyright guard triggered on {fn}: forbidden prose columns {leaked}")
-            dep_e2e = cols_orig & {"VN_DARU_e2e_ci95_lo", "VN_DARU_e2e_ci95_hi"}
+            dep_e2e = cols_orig & {"VN_DARU_e2e_ci95_lo", "VN_DARU_e2e_ci95_hi", "VN_DARU_boot_median", "VN_DARA_boot_median"}
             if dep_e2e:
-                errors.append(f"Item 8 guard triggered on {fn}: deprecated bootstrap columns {dep_e2e}")
+                errors.append(f"Item 7/8 guard triggered on {fn}: deprecated bootstrap columns {dep_e2e}")
+            if fn in {"VN_DARU_v23_Weekly_308wks.csv", "VN_DARU_Weekly_Index.csv"}:
+                df_chk = pd.read_csv(fp, nrows=308)
+                m_u = float(df_chk["VN_DARU"].mean())
+                if abs(m_u - 100.0) > 0.05:
+                    errors.append(f"Issue 5 Mean=100 guard triggered on {fn}: mean(VN_DARU)={m_u:.4f} != 100.0")
 
     if errors:
         for e in errors:
@@ -250,6 +255,8 @@ def main():
             (os.path.join(up_d2, "data", "processed", "workbook_400_public_sanitized.csv"), os.path.join(dl_dir, "workbook_400_public_sanitized.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv"), os.path.join(dl_dir, "tab_v23_human_validation.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_two_phase_sampling_weights_150.csv"), os.path.join(dl_dir, "tab_v23_two_phase_sampling_weights_150.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_targeted_econ_law_tech.csv"), os.path.join(dl_dir, "tab_v23_recall_targeted_econ_law_tech.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_gdelt_capture_recapture.csv"), os.path.join(dl_dir, "tab_v23_recall_gdelt_capture_recapture.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_statutory_calendar_official.csv"), os.path.join(dl_dir, "tab_statutory_calendar_official.csv")),
             (os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"), os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")),
@@ -277,8 +284,12 @@ def main():
         "llm_training_pool_n": 400,
         "two_phase_human_validation_n": 150,
         "two_phase_strata": "60/60 LLM DARU=1; 50/109 LLM DARA=1 & DARU=0; 40/231 LLM DARA=0",
+        "deduplicated_10outlet_candidates_C_sum": 12898,
+        "targeted_econ_law_tech_primary_recall_med_pct": 54.9,
+        "gdelt_10outlet_capture_recapture_daru_recall_med_pct": 80.7,
         "domain_matched_gdelt_weekly_r": 0.702,
         "domain_matched_gdelt_monthly_r": 0.885,
+        "statutory_ledger_monthly_r": 0.716,
     }
     hv_p = os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv")
     if os.path.isfile(hv_p):
@@ -301,9 +312,9 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3 Bayesian ME)",
-        "version": "2.3.0",
-        "method_version": "v2.3-bayes-me",
+        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.1 Bayesian Edition)",
+        "version": "2.3.1",
+        "method_version": "v2.3.1-bayes-me",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
@@ -361,7 +372,7 @@ def main():
         "weekly": {
             "week": wk["week"].tolist(),
             "bbd": wk["VN_DARU"].round(2).tolist(),
-            "boot_median": wk["VN_DARU_boot_median"].round(2).tolist(),
+            "post_median": wk["VN_DARU_post_median"].round(2).tolist(),
             "ci_lo": wk["VN_DARU_ci95_lo"].round(2).tolist(),
             "ci_hi": wk["VN_DARU_ci95_hi"].round(2).tolist(),
             "dara": wk["VN_DARA"].round(2).tolist(),
