@@ -11,3 +11,5 @@
 *.cff text eol=lf
 *.pdf binary
 *.png binary
+*.nc binary
+*.pkl binary

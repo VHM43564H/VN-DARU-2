@@ -20,6 +20,7 @@ Addresses Referee Critique F5 (and A2, A4, A7, B2):
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import pickle
 import re
@@ -323,27 +324,45 @@ def score_and_aggregate_week_v22(
     tot_nf7 = sum(stab_denoms[p] for p in PAPERS_10 if p not in FIN_PAPERS_3)
     vn_daru_nf7 = round(100.0 * (10000.0 * n_daru_nf7 / max(tot_nf7, 1.0)) / max(float(scaling_cfg["mu_rate_daru_per10k"]), 1e-6), 3)
 
-    # 3. Genuine 1,000-draw Poisson x Bernoulli bootstrap (F5 — never fixed scalar multipliers!)
+    # 3. Bayesian Measurement-Error Posterior (`E[Y_t] = Se * lambda_t + fpr * C_t`, 4,000 SIR draws)
+    #    plus operational one-sided pooled rate (`VN_DARU_Realtime_OneSided`)!
     rng = np.random.default_rng(seed)
-    B = 1000
+    B = 4000
+    a_se = float(scaling_cfg.get("me_a_se", 18.661))
+    b_se = float(scaling_cfg.get("me_b_se", 14.219))
+    a_fp = float(scaling_cfg.get("me_a_fp", 11.304))
+    b_fp = float(scaling_cfg.get("me_b_fp", 533.150))
+    mu_u = max(float(scaling_cfg["mu_rate_daru_per10k"]), 1e-6)
+    mu_r = max(float(scaling_cfg["mu_rate_dara_per10k"]), 1e-6)
+
+    # Proposal draws for latent weekly rate per 10k `r_lat ~ LogNormal(0.0, 1.15)` -> `lam = r_lat * (tot_stab / 1e4)`
+    se_d = rng.beta(a_se, b_se, size=B)
+    fp_d = rng.beta(a_fp, b_fp, size=B)
+    r10k_prop = np.exp(rng.normal(math.log(mu_u), 1.15, size=B))
+    lam_prop = r10k_prop * (tot_stab / 10000.0)
+    mu_obs_prop = np.maximum(se_d * lam_prop + fp_d * n_daai, 1e-9)
+    y_int = int(round(n_daru))
+    log_w = y_int * np.log(mu_obs_prop) - mu_obs_prop
+    log_w -= np.max(log_w)
+    w_norm = np.exp(log_w)
+    w_norm /= np.sum(w_norm)
+    idx_resamp = rng.choice(B, size=1000, replace=True, p=w_norm)
+    bu_draws = 100.0 * r10k_prop[idx_resamp] / mu_u
+    u_med, u_lo, u_hi = round(float(np.median(bu_draws)), 2), round(float(np.percentile(bu_draws, 2.5)), 2), round(float(np.percentile(bu_draws, 97.5)), 2)
+
     if n_c > 0:
-        pu_vec = probs["3_is_vn_strict_u"] * u_keep
         pr_vec = probs["2_is_vn_reg"] * u_keep
-        bu_draws = np.zeros(B)
-        br_draws = np.zeros(B)
-        mu_u = max(float(scaling_cfg["mu_rate_daru_per10k"]), 1e-6)
-        mu_r = max(float(scaling_cfg["mu_rate_dara_per10k"]), 1e-6)
-        for b in range(B):
+        br_draws = np.zeros(1000)
+        for b in range(1000):
             mult = rng.poisson(1.0, size=n_c)
-            du = float(np.sum((rng.random(n_c) < pu_vec).astype(float) * mult))
             dr = float(np.sum((rng.random(n_c) < pr_vec).astype(float) * mult))
-            bu_draws[b] = 100.0 * (10000.0 * du / tot_stab) / mu_u
             br_draws[b] = 100.0 * (10000.0 * dr / tot_stab) / mu_r
-        u_med, u_lo, u_hi = round(float(np.median(bu_draws)), 2), round(float(np.percentile(bu_draws, 2.5)), 2), round(float(np.percentile(bu_draws, 97.5)), 2)
         r_med, r_lo, r_hi = round(float(np.median(br_draws)), 2), round(float(np.percentile(br_draws, 2.5)), 2), round(float(np.percentile(br_draws, 97.5)), 2)
     else:
-        u_med = u_lo = u_hi = 0.0
         r_med = r_lo = r_hi = 0.0
+
+    vn_daru_onesided = vn_daru
+    vn_daru = round(float(u_med), 3)
 
     # 4. Automated Sanity Gate Assertions (F5 iv)
     assert n_daru <= n_dara, f"Hierarchy violation: n_daru={n_daru} > n_dara={n_dara}"
@@ -366,7 +385,7 @@ def score_and_aggregate_week_v22(
     bbd_cap3 = round(100.0 * float(np.mean(cap_norms)) / max(float(scaling_cfg["bbd_cap3_mu"]), 1e-6), 3)
     p10_row["VN_DARA"] = vn_dara
     p10_row["VN_DARU"] = vn_daru
-    p10_row["method_version"] = "v2.2"
+    p10_row["method_version"] = "v2.3-bayes-me"
     p10_row["is_provisional"] = 1
 
     wk_row = {
@@ -375,8 +394,9 @@ def score_and_aggregate_week_v22(
         "tot_10papers_onesided": round(tot_stab, 1),
         "n_anom_paper_denoms": anom_cnt,
         "VN_DARU": vn_daru,
+        "VN_DARU_raw_pooled": vn_daru_onesided,
         "VN_DARA": vn_dara,
-        "VN_DARU_Realtime_OneSided": vn_daru,
+        "VN_DARU_Realtime_OneSided": vn_daru_onesided,
         "VN_DARU_BBD_Cap3x": bbd_cap3,
         "VN_DARU_Prob": vn_daru_prob,
         "VN_DARU_NonFin7": vn_daru_nf7,
@@ -407,7 +427,7 @@ def score_and_aggregate_week_v22(
         "VN_DARA_ci95_lo": r_lo,
         "VN_DARA_ci95_hi": r_hi,
         "open_questions_total": int(open_q_val),
-        "method_version": "v2.2",
+        "method_version": "v2.3-bayes-me",
         "is_provisional": 1,
     }
     for p in PAPERS_10:
@@ -496,9 +516,9 @@ def main():
             bt_wk, cand_bt, raw_tots, hist_tail, prod_bundle, scaling_cfg, int(wk.loc[idx_i, "open_questions_total"])
         )
         full_val = float(wk.loc[idx_i, "VN_DARU_Realtime_OneSided"])
-        bt_val = float(bt_row["VN_DARU"])
+        bt_val = float(bt_row["VN_DARU_Realtime_OneSided"])
         rel_err_pct = 100.0 * abs(bt_val - full_val) / max(full_val, 1.0)
-        print(f"[F5 BACKTEST] Week={bt_wk} | Full Pipeline One-Sided VN_DARU={full_val:.3f} | Updater VN_DARU={bt_val:.3f} | RelDiff={rel_err_pct:.4f}% | Bootstrap 95% CI=[{bt_row['VN_DARU_ci95_lo']:.2f}, {bt_row['VN_DARU_ci95_hi']:.2f}]")
+        print(f"[F5 BACKTEST] Week={bt_wk} | Full Pipeline One-Sided={full_val:.3f} | Updater One-Sided={bt_val:.3f} | RelDiff={rel_err_pct:.4f}% | Bayesian ME Median={bt_row['VN_DARU']:.2f} 95% ETI=[{bt_row['VN_DARU_ci95_lo']:.2f}, {bt_row['VN_DARU_ci95_hi']:.2f}]")
         assert rel_err_pct < 1.0, f"Backtest failed: relative error {rel_err_pct:.3f}% >= 1.0%"
         print("[F5 BACKTEST PASS] Discrepancy < 1.0% verified!")
         return
@@ -589,9 +609,9 @@ def main():
     p10_updated = pd.concat([p10, pd.DataFrame(new_p10_rows)], ignore_index=True)
 
     # Recompute `is_provisional = 1` strictly for trailing 4 weeks (F5 iii)
-    wk_updated["method_version"] = "v2.2"
+    wk_updated["method_version"] = "v2.3-bayes-me"
     wk_updated["is_provisional"] = (np.arange(len(wk_updated)) >= len(wk_updated) - 4).astype(int)
-    p10_updated["method_version"] = "v2.2"
+    p10_updated["method_version"] = "v2.3-bayes-me"
     p10_updated["is_provisional"] = wk_updated["is_provisional"].values
 
     wk_updated.to_csv(wk_path, index=False, lineterminator="\n")

@@ -4,6 +4,18 @@ All notable data releases, methodological audits, and automated weekly updates t
 
 ---
 
+## [v2.3.0] — 2026-12-03 (Pre-Registered Bayesian Measurement-Error & Hierarchical Partial-Pooling Release)
+- **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
+- **Pre-Registered Bayesian Analysis Plan (`ANALYSIS_PLAN_v23_Bayes.md`):**
+  - Committed all likelihoods, weakly informative priors, ROPE bounds (`±0.10 SD` primary, `±0.05 / ±0.20 SD` sensitivity; `[0.91, 1.10]` rate-ratio ROPE), decision wording rules, and MCMC convergence gates (`R-hat <= 1.01`, `ESS >= 400`, `0` divergences) prior to model estimation, archiving all NetCDF `InferenceData` posteriors in `outputs/posteriors/*.nc`.
+- **Two-Phase `N = 150` Human Validation Protocol & Measurement-Error Count Index (`04b`, `08b`):**
+  - Exported stratified two-phase blind coding workbooks (`60/60` `LLM DARU=1`, `50/109` `LLM DARA=1 & DARU=0`, `40/231` `LLM DARA=0`), removed the deprecated 200-iteration refit bootstrap (`tab_v22_end_to_end_bootstrap_200.csv` & `VN_DARU_e2e_ci95_*`), and propagated Beta posteriors on classifier sensitivity `Se` and false-positive rate `f` directly into weekly latent rates (`E[Y_t] = Se * lambda_t + f * C_t`, `method_version = "v2.3-bayes-me"`).
+- **Beta-Binomial Recall Posteriors, Bayesian Change-Points & PSIS-LOO Diagnostics (`Paper 1A`):**
+  - Unified the four-period recall audit at `600` live HTML pages (`475` out-of-filter + `125` in-filter across `30,550` child-sitemap URLs) with Jeffreys Beta-binomial posteriors (`P(Recall_2025H1 > Recall_2021) = 0.142`).
+  - Estimated 0/1/2-break Negative-Binomial measurement-error change-point models (`BF_10 = 5.1e8`, June–November 2024 break interval explained by the 21 August 2024 Government Portal Tax/Digital-Asset Symposium and November 2024 NA session), simultaneous 16-instrument statutory step models, stacked Student-`t` Bitcoin models, and Student-`t` AR(1) portfolio models with PSIS-LOO Pareto-`k` diagnostics.
+- **Bayesian Mundlak Panels, 2021–2026 Firm-Trend Charter Event Study & Eight-Schools Pooling (`Paper 3`):**
+  - Re-estimated the 85-firm panel via crossed random-effects `(1|ticker) + (1|week)` Student-`t` Mundlak models (`lic_x_exp` and continuous `lic_x_cont_eq`), firm-specific linear-trend `(1 + t | ticker)` charter-capital event studies across all years `2021–2026`, exploratory 27-bank hierarchical models, Eight-Schools partial pooling, a 48-specification Laplace/NUTS curve, and hierarchical daily HAR-RV-X event models.
+
 ## [v2.2.0] — 2026-12-02 (Pooled-Rate Headline, Leak-Free Calibration, 19-Item Legal Ledger & Live Monday Backtest)
 - **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
 - **Exact 308-Week Data Flow & Date-Source Hygiene (`A1, A2, A6`):**

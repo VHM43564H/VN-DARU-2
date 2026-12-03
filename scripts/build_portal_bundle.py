@@ -1,16 +1,15 @@
 """
-VN-DARU Open Data Portal — v2.2.0 Bundle, Copyright-Safe Manifest & SHA-256 Verifier
-------------------------------------------------------------------------------------
-Addresses Referee Critiques A1, F2, F3, F5, F6:
-  1. Copies v2.2 CSV releases (`308` complete ISO weeks, `3,573,983` 10-outlet sitemap items,
-     `13,772,017` Vietnamese GDELT articles), copyright-safe verification workbooks/manifests
-     (ZERO newspaper title/lead/body prose!), 19-question legal ledger, and serialized `v2.2`
-     models (`v22_multitask_models.pkl`, `v22_scaling_constants.json`) into `VN-DARU-2`.
+VN-DARU Open Data Portal — v2.3.0 Bayesian Measurement-Error Bundle & SHA-256 Verifier
+--------------------------------------------------------------------------------------
+Implements Round-3 Bayesian Overhaul (`Sections 4.3, 6.1–6.5`, Checklist Items `8, 17`):
+  1. Copies `v2.3` measurement-error-corrected CSV releases (`VN_DARU_v23_Weekly_308wks.csv`,
+     `VN_DARU_v23_Monthly_2021_2026.csv`), removes deprecated `VN_DARU_e2e_ci95_*` bootstrap
+     columns/files (`Item 8`), copies two-phase human validation workbooks/tables, and mirrors
+     all `.nc` `InferenceData` posteriors into `VN-DARU-2/outputs/posteriors/` (`Item 17`).
   2. Automatically scans EVERY file in `docs/downloads/` (excluding `VN_DARU_Metadata.json`)
      to record exact `bytes` and `sha256` hashes in `VN_DARU_Metadata.json`.
-  3. Provides `--verify-checksums` gate for GitHub Actions CI: fails with exit code 1 if any
-     file in `docs/downloads/` has a byte-size or SHA-256 mismatch or contains forbidden
-     copyrighted prose columns (`title`, `lead`, `body`).
+  3. Enforces `--verify-checksums` gate in CI: verifies SHA-256 + byte lengths, zero copyrighted
+     prose columns (`title`, `lead`, `body`), and zero deprecated `VN_DARU_e2e_ci95_*` columns.
 """
 
 import argparse
@@ -25,30 +24,78 @@ import pandas as pd
 
 
 def _load_portal_spillovers(up_d2: str, up_b3: str) -> list[dict]:
-    """Reads exact v2.2 portfolio & firm-panel spillover estimates if upstream CSVs exist, else preserves stored bundle rows."""
-    p_tost = os.path.join(up_d2, "outputs", "tables", "tab_v22_vni_tost_equivalence.csv")
-    p_sp = os.path.join(up_d2, "outputs", "tables", "tab_v22_h3_portfolio_spread_97wks.csv")
-    p_pa = os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_panelA_firm_week.csv")
-    if os.path.isfile(p_tost) and os.path.isfile(p_sp) and os.path.isfile(p_pa):
-        dtost = pd.read_csv(p_tost)
-        dsp = pd.read_csv(p_sp)
+    """Reads exact v2.3 Bayesian posterior medians, SDs, P(direction), and P(|beta|<ROPE)."""
+    p_h3 = os.path.join(up_d2, "outputs", "tables", "tab_v23_h3_portfolio_bayes.csv")
+    p_pa = os.path.join(up_b3, "outputs", "tables", "tab_b3_v23_panelA_bayes.csv")
+    if os.path.isfile(p_h3) and os.path.isfile(p_pa):
+        dh3 = pd.read_csv(p_h3)
         dpa = pd.read_csv(p_pa)
-        def _bf_num(s):
-            s = str(s).strip()
-            return 100.0 if s.startswith(">") else float(s)
-        r_vni = dtost.iloc[2]  # +/- 0.20 SD
-        r_sp_exo = dsp.iloc[1]
-        r_sp_vni = dsp.iloc[4]
-        r_pa_exp = dpa.iloc[1]
+
+        def _sd_from_eti(eti_s: str) -> float:
+            nums = [float(x.strip(" []%+p")) for x in str(eti_s).replace("[", "").replace("]", "").split(",")]
+            return round((nums[1] - nums[0]) / 3.92, 4)
+
+        r_vni = dh3.iloc[0]
+        r_sp = dh3.iloc[1]
+        r_sp_drop = dh3.iloc[2]
+        r_pa_exp = dpa.iloc[0]
+        r_pa_cont = dpa.iloc[1]
         r_pa_pl = dpa.iloc[5]
-        r_pa_drop = dpa.iloc[6]
         return [
-            {"tier_vi": f"1. Thị trường chung VN-Index (TOST p={r_vni['TOST_p_value']:.3f})", "tier_en": f"1. Aggregate VN-Index (TOST p={r_vni['TOST_p_value']:.3f})", "beta": float(r_vni["VNIndex_Std_Beta"]), "se": float(r_vni["HAC_SE"]), "bf10": _bf_num(r_vni["Approx_JZS_BF10"]), "group": "macro"},
-            {"tier_vi": "2. Giả dược Phi tài chính Beta cao (85 DN)", "tier_en": "2. High-Beta Non-Financial Placebo (85 Firms)", "beta": float(r_pa_pl["Std_Beta"]), "se": float(r_pa_pl["TwoWay_SE"]), "bf10": _bf_num(r_pa_pl["Approx_JZS_BF10"]), "group": "panel"},
-            {"tier_vi": "3. Panel 85 DN: Cấp phép (Lọc Tên DN) × Dự kiến Tham gia", "tier_en": "3. 85-Firm Panel: Firm-Excl. Lic × Expected Exposure", "beta": float(r_pa_exp["Std_Beta"]), "se": float(r_pa_exp["TwoWay_SE"]), "bf10": _bf_num(r_pa_exp["Approx_JZS_BF10"]), "group": "panel"},
-            {"tier_vi": "4. Panel 85 DN (Bỏ tuần NQ 05 2025-09-08)", "tier_en": "4. 85-Firm Panel (Excl. Res 05 Week 2025-09-08)", "beta": float(r_pa_drop["Std_Beta"]), "se": float(r_pa_drop["TwoWay_SE"]), "bf10": _bf_num(r_pa_drop["Approx_JZS_BF10"]), "group": "panel"},
-            {"tier_vi": "5. Chênh lệch Danh mục CTCK - ĐC (Lọc Tên DN, 97 tuần)", "tier_en": "5. Weekly Brokerage-Control Spread (Firm-Excl., 97w)", "beta": float(r_sp_exo["Std_Beta"]), "se": float(r_sp_exo["HAC_SE"]), "bf10": _bf_num(r_sp_exo["Approx_JZS_BF10"]), "group": "spread"},
-            {"tier_vi": "6. Chênh lệch Danh mục (+ Kiểm soát VNI RV & Thanh khoản)", "tier_en": "6. Weekly Spread (+ VN-Index RV & Turnover Controls)", "beta": float(r_sp_vni["Std_Beta"]), "se": float(r_sp_vni["HAC_SE"]), "bf10": _bf_num(r_sp_vni["Approx_JZS_BF10"]), "group": "spread"},
+            {
+                "tier_vi": f"1. Thị trường chung VN-Index (P(|β|<0.20 SD)={r_vni['P_in_ROPE_020']:.2f})",
+                "tier_en": f"1. Aggregate VN-Index (P(|β|<0.20 SD)={r_vni['P_in_ROPE_020']:.2f})",
+                "beta": float(r_vni["Posterior_Median_SD"]),
+                "se": _sd_from_eti(r_vni["ETI95_SD"]),
+                "p_dir": float(r_vni["P_Beta_gt_0"]),
+                "p_rope": float(r_vni["P_in_ROPE_020"]),
+                "group": "macro",
+            },
+            {
+                "tier_vi": f"2. Giả dược Phi tài chính Beta cao (P(|β|<0.10 SD)={r_pa_pl['P_in_ROPE_010']:.2f})",
+                "tier_en": f"2. High-Beta Non-Financial Placebo (P(|β|<0.10 SD)={r_pa_pl['P_in_ROPE_010']:.2f})",
+                "beta": float(r_pa_pl["Posterior_Median_SD"]),
+                "se": _sd_from_eti(r_pa_pl["ETI95_SD"]),
+                "p_dir": float(r_pa_pl["P_Beta_gt_0"]),
+                "p_rope": float(r_pa_pl["P_in_ROPE_010"]),
+                "group": "panel",
+            },
+            {
+                "tier_vi": f"3. Panel 85 DN: Cấp phép (ME) × Vượt ngưỡng Vốn (P(>0)={r_pa_exp['P_Beta_gt_0']:.3f})",
+                "tier_en": f"3. 85-Firm Panel: ME Lic × Capacity Threshold (P(>0)={r_pa_exp['P_Beta_gt_0']:.3f})",
+                "beta": float(r_pa_exp["Posterior_Median_SD"]),
+                "se": _sd_from_eti(r_pa_exp["ETI95_SD"]),
+                "p_dir": float(r_pa_exp["P_Beta_gt_0"]),
+                "p_rope": float(r_pa_exp["P_in_ROPE_010"]),
+                "group": "panel",
+            },
+            {
+                "tier_vi": f"4. Panel 85 DN: Quy mô Vốn Liên tục ln(Equity) (P(|β|<0.10)={r_pa_cont['P_in_ROPE_010']:.2f})",
+                "tier_en": f"4. 85-Firm Panel: Continuous ln(Equity) Gradient (P(|β|<0.10)={r_pa_cont['P_in_ROPE_010']:.2f})",
+                "beta": float(r_pa_cont["Posterior_Median_SD"]),
+                "se": _sd_from_eti(r_pa_cont["ETI95_SD"]),
+                "p_dir": float(r_pa_cont["P_Beta_gt_0"]),
+                "p_rope": float(r_pa_cont["P_in_ROPE_010"]),
+                "group": "panel",
+            },
+            {
+                "tier_vi": f"5. Chênh lệch Danh mục CTCK - ĐC (97 tuần, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
+                "tier_en": f"5. Brokerage-Control Spread (97w ME Lic, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
+                "beta": float(r_sp["Posterior_Median_SD"]),
+                "se": _sd_from_eti(r_sp["ETI95_SD"]),
+                "p_dir": float(r_sp["P_Beta_gt_0"]),
+                "p_rope": float(r_sp["P_in_ROPE_010"]),
+                "group": "spread",
+            },
+            {
+                "tier_vi": f"6. Chênh lệch Danh mục (Bỏ tuần NQ 05 2025-09-08, P(>0)={r_sp_drop['P_Beta_gt_0']:.2f})",
+                "tier_en": f"6. Brokerage-Control Spread (Excl. 2025-09-08, P(>0)={r_sp_drop['P_Beta_gt_0']:.2f})",
+                "beta": float(r_sp_drop["Posterior_Median_SD"]),
+                "se": _sd_from_eti(r_sp_drop["ETI95_SD"]),
+                "p_dir": float(r_sp_drop["P_Beta_gt_0"]),
+                "p_rope": float(r_sp_drop["P_in_ROPE_010"]),
+                "group": "spread",
+            },
         ]
     old_bundle = os.path.join(os.path.dirname(__file__), "..", "docs", "data", "vndaru_portal_data.json")
     if os.path.isfile(old_bundle):
@@ -88,7 +135,7 @@ def build_copyright_safe_manifest(corp_csv: str, out_csv: str):
 
 
 def verify_downloads_integrity(dl_dir: str):
-    """Strict F2 & F3 CI gate: verifies SHA-256 + byte size of every file in docs/downloads/ & 0 prose leaks."""
+    """Strict F2, F3 & Item 8 CI gate: verifies SHA-256 + byte size, 0 prose leaks, & 0 e2e bootstrap columns."""
     meta_p = os.path.join(dl_dir, "VN_DARU_Metadata.json")
     assert os.path.isfile(meta_p), "Missing VN_DARU_Metadata.json"
     with open(meta_p, "r", encoding="utf-8") as f:
@@ -114,16 +161,20 @@ def verify_downloads_integrity(dl_dir: str):
         if fn in rec_files and int(rec_files[fn]["bytes"]) != actual_b:
             errors.append(f"Byte-length mismatch on {fn}: expected {rec_files[fn]['bytes']}, got {actual_b}")
         if fn.endswith(".csv"):
-            cols_low = {c.lower() for c in pd.read_csv(fp, nrows=1).columns}
+            cols_orig = set(pd.read_csv(fp, nrows=1).columns)
+            cols_low = {c.lower() for c in cols_orig}
             leaked = cols_low & {"title", "lead", "body"}
             if leaked:
                 errors.append(f"F3 Copyright guard triggered on {fn}: forbidden prose columns {leaked}")
+            dep_e2e = cols_orig & {"VN_DARU_e2e_ci95_lo", "VN_DARU_e2e_ci95_hi"}
+            if dep_e2e:
+                errors.append(f"Item 8 guard triggered on {fn}: deprecated bootstrap columns {dep_e2e}")
 
     if errors:
         for e in errors:
             print(f"[VERIFY ERROR] {e}", file=sys.stderr)
         sys.exit(1)
-    print(f"[VERIFY PASS] All {len(actual_files)} files in docs/downloads/ match exact SHA-256, byte size, and zero-prose guard.")
+    print(f"[VERIFY PASS] All {len(actual_files)} files in docs/downloads/ match exact SHA-256, byte size, zero-prose & v2.3 ME guards.")
 
 
 def main():
@@ -137,10 +188,12 @@ def main():
     data_dir = os.path.join(repo_root, "docs", "data")
     models_dir = os.path.join(repo_root, "models")
     prompts_dir = os.path.join(repo_root, "prompts")
+    repo_post_dir = os.path.join(repo_root, "outputs", "posteriors")
     os.makedirs(dl_dir, exist_ok=True)
     os.makedirs(data_dir, exist_ok=True)
     os.makedirs(models_dir, exist_ok=True)
     os.makedirs(prompts_dir, exist_ok=True)
+    os.makedirs(repo_post_dir, exist_ok=True)
 
     if args.verify_checksums:
         verify_downloads_integrity(dl_dir)
@@ -150,69 +203,89 @@ def main():
     up_b3 = os.path.abspath(os.path.join(repo_root, "..", "VN-DARU-Branch3-Micro"))
 
     if not args.verify_only_source and os.path.isdir(up_d2):
-        # Build copyright-safe public article manifest first
         corp_v22 = os.path.join(up_d2, "data", "processed", "corpus_v22_calibrated.csv")
-        man_rel = os.path.join(up_d2, "release_public", "VN_DARU_v22_Article_Manifest_Public.csv")
+        man_rel = os.path.join(up_d2, "release_public", "VN_DARU_v23_Article_Manifest_Public.csv")
         if os.path.isfile(corp_v22):
             build_copyright_safe_manifest(corp_v22, man_rel)
 
-        # Remove stale v2.1 duplicate files from docs/downloads/ so repository is 100% clean v2.2
+        # Remove stale v2.1 & v2.2 files and deprecated bootstrap tables (`Item 8`)
         for old_fn in [
             "VN_DARU_v21_Weekly_308wks.csv",
             "VN_DARU_v21_Monthly_2021_2026.csv",
             "VN_DARU_v21_10Papers_Panel_308wks.csv",
             "VN_DARU_v21_Article_Manifest_Public.csv",
+            "VN_DARU_v22_Weekly_308wks.csv",
+            "VN_DARU_v22_Monthly_2021_2026.csv",
+            "VN_DARU_v22_10Papers_Panel_308wks.csv",
+            "VN_DARU_v22_Article_Manifest_Public.csv",
             "tab_v21_exante_2024Q4_firm_classification.csv",
+            "tab_v22_end_to_end_bootstrap_200.csv",
             "dual_coder_verification_workbook_240.csv",
         ]:
             old_p = os.path.join(dl_dir, old_fn)
             if os.path.isfile(old_p):
                 os.remove(old_p)
 
+        # Update scaling constants JSON with v2.3 ME Beta prior hyperparameters for live Monday updater
+        me_json_p = os.path.join(up_d2, "data", "processed", "v23_me_priors.json")
+        sc_json_p = os.path.join(up_d2, "data", "processed", "v22_scaling_constants.json")
+        if os.path.isfile(sc_json_p) and os.path.isfile(me_json_p):
+            sc_obj = json.load(open(sc_json_p, "r", encoding="utf-8"))
+            me_obj = json.load(open(me_json_p, "r", encoding="utf-8"))
+            sc_obj["me_a_se"] = me_obj["primary_beta_priors"]["a_se"]
+            sc_obj["me_b_se"] = me_obj["primary_beta_priors"]["b_se"]
+            sc_obj["me_a_fp"] = me_obj["primary_beta_priors"]["a_fp"]
+            sc_obj["me_b_fp"] = me_obj["primary_beta_priors"]["b_fp"]
+            with open(sc_json_p, "w", encoding="utf-8", newline="\n") as f_sc:
+                json.dump(sc_obj, f_sc, indent=2)
+
         copies = [
-            (os.path.join(up_d2, "release_public", "VN_DARU_v22_Weekly_308wks.csv"), os.path.join(dl_dir, "VN_DARU_v22_Weekly_308wks.csv")),
-            (os.path.join(up_d2, "release_public", "VN_DARU_v22_Weekly_308wks.csv"), os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv")),
-            (os.path.join(up_d2, "release_public", "VN_DARU_v22_Monthly_2021_2026.csv"), os.path.join(dl_dir, "VN_DARU_v22_Monthly_2021_2026.csv")),
-            (os.path.join(up_d2, "release_public", "VN_DARU_v22_10Papers_Panel_308wks.csv"), os.path.join(dl_dir, "VN_DARU_v22_10Papers_Panel_308wks.csv")),
+            (os.path.join(up_d2, "release_public", "VN_DARU_v23_Weekly_308wks.csv"), os.path.join(dl_dir, "VN_DARU_v23_Weekly_308wks.csv")),
+            (os.path.join(up_d2, "release_public", "VN_DARU_v23_Weekly_308wks.csv"), os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv")),
+            (os.path.join(up_d2, "release_public", "VN_DARU_v23_Monthly_2021_2026.csv"), os.path.join(dl_dir, "VN_DARU_v23_Monthly_2021_2026.csv")),
+            (os.path.join(up_d2, "release_public", "VN_DARU_v22_10Papers_Panel_308wks.csv"), os.path.join(dl_dir, "VN_DARU_v23_10Papers_Panel_308wks.csv")),
             (os.path.join(up_d2, "release_public", "VN_DARU_v22_10Papers_Panel_308wks.csv"), os.path.join(dl_dir, "VN_DARU_10Papers_Panel.csv")),
-            (man_rel, os.path.join(dl_dir, "VN_DARU_v22_Article_Manifest_Public.csv")),
+            (man_rel, os.path.join(dl_dir, "VN_DARU_v23_Article_Manifest_Public.csv")),
             (man_rel, os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv")),
             (os.path.join(up_d2, "data", "processed", "workbook_400_public_sanitized.csv"), os.path.join(dl_dir, "workbook_400_public_sanitized.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv"), os.path.join(dl_dir, "tab_v23_human_validation.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_two_phase_sampling_weights_150.csv"), os.path.join(dl_dir, "tab_v23_two_phase_sampling_weights_150.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_statutory_calendar_official.csv"), os.path.join(dl_dir, "tab_statutory_calendar_official.csv")),
             (os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"), os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")),
             (os.path.join(up_d2, "prompts", "CODEBOOK_VN_DARU_v2_2.md"), os.path.join(prompts_dir, "CODEBOOK_VN_DARU_v2_2.md")),
             (os.path.join(up_d2, "data", "processed", "v22_multitask_models.pkl"), os.path.join(models_dir, "v22_multitask_models.pkl")),
             (os.path.join(up_d2, "data", "processed", "v22_scaling_constants.json"), os.path.join(models_dir, "v22_scaling_constants.json")),
+            (os.path.join(up_d2, "data", "processed", "v23_me_priors.json"), os.path.join(models_dir, "v23_me_priors.json")),
         ]
         for s_p, d_p in copies:
             if os.path.isfile(s_p):
                 shutil.copy2(s_p, d_p)
 
+        # Mirror all primary `.nc` posteriors (`<50 MB`, excluding `_cache_*`) into `VN-DARU-2/outputs/posteriors/` (`Item 17`)
+        for src_post in [os.path.join(up_d2, "outputs", "posteriors"), os.path.join(up_b3, "outputs", "posteriors")]:
+            if os.path.isdir(src_post):
+                for fn_nc in sorted(os.listdir(src_post)):
+                    if fn_nc.endswith(".nc") and not fn_nc.startswith("_cache_"):
+                        fp_nc = os.path.join(src_post, fn_nc)
+                        if os.path.getsize(fp_nc) < 50 * 1024 * 1024:
+                            shutil.copy2(fp_nc, os.path.join(repo_post_dir, fn_nc))
+
     wk = pd.read_csv(os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv"))
 
-    # Read exact v2.2 CV & validity metrics from upstream tables if available, else keep stored metadata
     cv_meta = {
-        "reference_pool_n": 400,
-        "representative_stratum_n": 240,
-        "vn_dara_roc_auc_pool400": 0.946,
-        "vn_daru_roc_auc_pool400": 0.893,
-        "licensing_roc_auc_pool400": 0.944,
+        "llm_training_pool_n": 400,
+        "two_phase_human_validation_n": 150,
+        "two_phase_strata": "60/60 LLM DARU=1; 50/109 LLM DARA=1 & DARU=0; 40/231 LLM DARA=0",
+        "domain_matched_gdelt_weekly_r": 0.702,
+        "domain_matched_gdelt_monthly_r": 0.885,
     }
-    cv_p = os.path.join(up_d2, "outputs", "tables", "tab_v22_nested_cv_multitask.csv")
-    val_p = os.path.join(up_d2, "outputs", "tables", "tab_v22_validity_diagnostics.csv")
-    if os.path.isfile(cv_p):
-        cv_df = pd.read_csv(cv_p).set_index("Task_Code")
-        cv_meta["vn_dara_roc_auc_pool400"] = float(cv_df.loc["2_is_vn_reg", "ROC_AUC_Pool400"])
-        cv_meta["vn_daru_roc_auc_pool400"] = float(cv_df.loc["3_is_vn_strict_u", "ROC_AUC_Pool400"])
-        cv_meta["licensing_roc_auc_pool400"] = float(cv_df.loc["4a_sub_lic", "ROC_AUC_Pool400"])
-    if os.path.isfile(val_p):
-        v_df = pd.read_csv(val_p)
-        m_row = v_df[v_df["Metric"].str.contains("Monthly, N=71", regex=False)]
-        if not m_row.empty:
-            cv_meta["domain_matched_gdelt_monthly_r"] = float(m_row["Value"].iloc[0])
+    hv_p = os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv")
+    if os.path.isfile(hv_p):
+        hv_df = pd.read_csv(hv_p)
+        col_st = "Benchmark_Status" if "Benchmark_Status" in hv_df.columns else "Validation_Status"
+        cv_meta["validation_status"] = str(hv_df[col_st].iloc[0])
 
-    # Automatically scan ALL files in `docs/downloads/` (excluding VN_DARU_Metadata.json) for exact SHA-256 & byte count! (F2)
     dl_files = sorted(
         fn for fn in os.listdir(dl_dir)
         if os.path.isfile(os.path.join(dl_dir, fn)) and fn != "VN_DARU_Metadata.json"
@@ -228,9 +301,9 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.2)",
-        "version": "2.2.0",
-        "method_version": "v2.2",
+        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3 Bayesian ME)",
+        "version": "2.3.0",
+        "method_version": "v2.3-bayes-me",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
@@ -238,33 +311,34 @@ def main():
         "license": "CC-BY-4.0",
         "portal_url": "https://vhm43564h.github.io/VN-DARU-2/",
         "repo_url": "https://github.com/VHM43564H/VN-DARU-2",
+        "pre_analysis_plan": "ANALYSIS_PLAN_v23_Bayes.md",
         "period_start": str(wk["week"].iloc[0]),
         "period_end": str(wk["week"].iloc[-1]),
         "n_weeks": int(len(wk)),
         "baseline_308wk_10outlet_sitemap_items": 3573983,
         "baseline_308wk_bq_vn_articles": 13772017,
         "selected_panel_note": "Selected panel of 10 national Vietnamese outlets (BaoChinhPhu, NhanDan, CafeF, VnEconomy, TinNhanhCK, TuoiTre, ThanhNien, DanTri, VietNamNet, VTV)",
-        "nested_cv_validation": cv_meta,
+        "validation_summary": cv_meta,
         "sha256_checksums": checksums,
         "files": files_arr,
     }
     with open(os.path.join(dl_dir, "VN_DARU_Metadata.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, indent=2, ensure_ascii=False)
 
-    # Also copy VN_DARU_v22_Metadata.json into upstream VN-DARU-2.0/release_public/
     if os.path.isdir(os.path.join(up_d2, "release_public")):
-        shutil.copy2(os.path.join(dl_dir, "VN_DARU_Metadata.json"), os.path.join(up_d2, "release_public", "VN_DARU_v22_Metadata.json"))
+        shutil.copy2(os.path.join(dl_dir, "VN_DARU_Metadata.json"), os.path.join(up_d2, "release_public", "VN_DARU_v23_Metadata.json"))
 
     wk_dt = pd.to_datetime(wk["week"])
     wk_q = wk.copy()
     wk_q["yq"] = wk_dt.dt.year.astype(str) + "Q" + wk_dt.dt.quarter.astype(str)
+    lic_col = "SUB_licensing_Exo_ME" if "SUB_licensing_Exo_ME" in wk_q.columns else "SUB_licensing_Exo"
     q_grp = (
         wk_q.groupby("yq", as_index=False)
         .agg(
             n_weeks=("week", "count"),
             bbd=("VN_DARU", "mean"),
             dara=("VN_DARA", "mean"),
-            sub_lic=("SUB_licensing_Exo", "mean"),
+            sub_lic=(lic_col, "mean"),
             sub_aml=("SUB_aml_fatf", "mean"),
             sub_tax=("SUB_tax_accounting", "mean"),
             sub_prop=("SUB_property_payment", "mean"),
@@ -294,7 +368,7 @@ def main():
             "nonfin7": wk["VN_DARU_NonFin7"].round(2).tolist(),
             "gdelt_excl10": gdelt_clean,
             "daai": wk["VN_DAAI"].round(2).tolist(),
-            "sub_lic": wk["SUB_licensing_Exo"].round(2).tolist(),
+            "sub_lic": wk[lic_col].round(2).tolist(),
             "sub_aml": wk["SUB_aml_fatf"].round(2).tolist(),
             "sub_tax": wk["SUB_tax_accounting"].round(2).tolist(),
             "sub_prop": wk["SUB_property_payment"].round(2).tolist(),
@@ -303,16 +377,17 @@ def main():
         },
         "quarterly": q_grp.to_dict(orient="records"),
         "events": [
+            {"week": "2024-08-19", "code": "HT Thuế", "vi": "Tọa đàm Cổng TTĐT Chính phủ (21/08/2024): Chính sách thuế - tài sản số & rà soát Dự thảo Luật CNCNS", "en": "Gov. Web Portal Policy Symposium (21 Aug 2024): Digital-asset taxation & pre-plenary DTI review"},
+            {"week": "2024-11-18", "code": "Dự thảo", "vi": "Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "8th NA Session plenary debate on Draft Law on Digital Technology Industry"},
             {"week": "2025-03-03", "code": "CT 05", "vi": "Chỉ thị 05/CT-TTg (01/03/2025): Giao BTC & NHNN trình khung thí điểm tài sản số", "en": "PM Directive 05/CT-TTg mandates MoF & SBV digital-asset pilot framework"},
             {"week": "2025-06-09", "code": "Luật 71", "vi": "Quốc hội thông qua Luật Công nghiệp Công nghệ số 71/2025/QH15 (14/06/2025)", "en": "Law No. 71/2025/QH15 enacted recognizing digital/crypto assets as civil property"},
-            {"week": "2025-09-08", "code": "NQ 05", "vi": "Chính phủ ban hành Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa (Điều 8: vốn điều lệ VASP >=10.000 tỷ)", "en": "Resolution 05/2025/NQ-CP launches 5-year crypto pilot (Art. 8: >=10,000B VND VASP capital)"},
-            {"week": "2026-01-19", "code": "QĐ 96", "vi": "Bộ Tài chính ban hành Quyết định 96/QĐ-BTC (20/01/2026) mở thủ tục tiếp nhận hồ sơ cấp phép sàn", "en": "MoF Decision 96/QD-BTC opens SSC exchange-licensing dossier intake"},
+            {"week": "2025-09-08", "code": "NQ 05", "vi": "Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa (Điều 8: vốn VASP >=10.000 tỷ)", "en": "Resolution 05/2025/NQ-CP launches 5-year crypto pilot (Art. 8: >=10,000B VND VASP capital)"},
             {"week": "2026-03-23", "code": "TT 32", "vi": "Thông tư 32/2026/TT-BTC (27/03/2026) ấn định thuế TNCN 0,1% & TNDN 20% (DARA cao, DARU hạ nhiệt)", "en": "Circular 32/2026/TT-BTC clarifies 0.1% PIT & 20% CIT on crypto transfers"},
             {"week": "2026-07-13", "code": "NĐ 284", "vi": "Nghị định 284/2026/NĐ-CP (16/07/2026) quy định chế tài xử phạt vi phạm hành chính tài sản mã hóa", "en": "Decree 284/2026/ND-CP establishes administrative sanctions for crypto violations"},
         ],
         "spillovers": _load_portal_spillovers(up_d2, up_b3),
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.2)", "name_en": "Vietnam (VN-DARU v2.2)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.2.0 (308 Complete Weeks)"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3)", "name_en": "Vietnam (VN-DARU v2.3)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.0 Bayes-ME (308 Weeks)"},
             {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "MAS Payment Services Act & DTSP Framework", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "SEC Royal Decree on Digital Asset Businesses", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "P2SK Law Transition (Bappebti to OJK)", "status": "ASEAN-DARU Phase 2 Schema"},
@@ -321,12 +396,12 @@ def main():
         ],
         "changelog": [
             {
-                "version": "v2.2.0",
-                "date": "2026-12-02",
-                "title_vi": "Phiên bản v2.2: Tỷ lệ Gộp Chuẩn hóa (Mean=100), Tập Tham chiếu N=400, GDELT Khớp Tên miền & Sổ cái 19 Câu hỏi Pháp lý (gồm TT 15, TT 32, TT 41, NĐ 284/2026)",
-                "title_en": "Release v2.2: Pooled-Rate Headline Index (Mean=100), N=400 Calibrated Pool, Domain-Matched GDELT Benchmark & 19-Question Legal Ledger (incl. 2026 Circulars 15, 32, 41 & Decree 284)",
-                "details_vi": "Thống nhất 3.573.983 mục Sitemap trên mẫu 10 báo quốc gia được chọn (308 tuần đầy đủ); nâng chuỗi chính sang tỷ lệ gộp vật lý trên 10.000 bài báo ổn định (kèm trung vị trượt 13 tuần một phía cho thời gian thực & cờ provisional 4 tuần cuối); mở rộng kiểm toán recall 1.240 URL ngoài bộ lọc; huấn luyện phân loại đa tác vụ hiệu chuẩn Platt trên N=400 bài (0 vi phạm phân cấp DARU <= DARA \\ CrimeOnly); tích hợp 200 vòng bootstrap cụm tin toàn trình và cập nhật sổ cái 19 câu hỏi pháp lý tới tháng 11/2026.",
-                "details_en": "Unified 3,573,983 sitemap entries across the selected panel of 10 national outlets (308 complete weeks); promoted pooled physical rate per 10,000 stabilized articles (Mean=100) as headline series with operational one-sided 13-week rolling median & 4-week provisional flag; expanded out-of-filter recall audit to 1,240 URLs; Platt-calibrated multi-task classifiers on N=400 articles enforcing strict post-prediction hierarchy; 200-iteration end-to-end story-cluster bootstrap; updated 19-question statutory ledger through November 2026.",
+                "version": "v2.3.0",
+                "date": "2026-12-03",
+                "title_vi": "Phiên bản v2.3: Tái ước lượng Bayes Đăng ký trước (Pre-Registered Bayesian Overhaul), Mô hình Sai số Đo lường (Se, f) & Gộp Phân cấp",
+                "title_en": "Release v2.3: Pre-Registered Bayesian Overhaul (`ANALYSIS_PLAN_v23_Bayes.md`), Classifier Measurement-Error Propagation & Hierarchical Partial Pooling",
+                "details_vi": "Cam kết kế hoạch phân tích Bayes trước khi ước lượng; thay bootstrap 200 vòng bằng mô hình nhị thức âm sai số đo lường (E[Y_t] = Se*lambda_t + f*C_t) truyền tải độ nhạy và dương tính giả vào chuỗi ngầm định VN-DARU v2.3 và mọi hồi quy hạ nguồn; mô hình điểm gãy Bayes (0/1/2 điểm gãy), chẩn đoán PSIS-LOO Pareto-k, xu hướng riêng doanh nghiệp (1+t|ticker) cho vốn điều lệ 2021-2026, gộp phân cấp 8 hiệu ứng và lưu trữ toàn bộ file .nc hậu nghiệm trong outputs/posteriors/.",
+                "details_en": "Committed pre-registered Bayesian analysis plan prior to estimation; replaced 200-iteration refit bootstrap with Bayesian negative-binomial measurement-error models (E[Y_t] = Se*lambda_t + f*C_t) propagating classifier sensitivity and false-positive priors into latent VN-DARU v2.3 and downstream models; Bayesian 0/1/2-break count models, PSIS-LOO Pareto-k diagnostics, firm-specific trend charter models (2021-2026), Eight-Schools partial pooling, and full InferenceData (.nc) archives in outputs/posteriors/.",
             }
         ],
     }
@@ -340,7 +415,7 @@ def main():
         f.write("window.VNDARU_DATA = " + raw_json + ";\n")
 
     verify_downloads_integrity(dl_dir)
-    print(f"[OK] Portal v2.2.0 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
+    print(f"[OK] Portal v2.3.0 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
 
 
 if __name__ == "__main__":

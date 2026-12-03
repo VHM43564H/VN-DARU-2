@@ -42,10 +42,10 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow" data-i18n="hero_eyebrow">Hạ tầng Dữ liệu Mở Học thuật &amp; Chính sách Tài chính (CC-BY 4.0 • Release v2.2.0)</span>
-        <h1 data-i18n="hero_h1">VN-DARU (v2.2): Bất định Chính sách Tài sản số (D×R×U), Chú ý Pháp lý (VN-DARA) &amp; Chỉ số Cấp phép Đã Lọc Tên Doanh Nghiệp</h1>
+        <span class="eyebrow" data-i18n="hero_eyebrow">Hạ tầng Dữ liệu Mở Học thuật &amp; Chính sách Tài chính (CC-BY 4.0 • Release v2.3.0 Bayes-ME)</span>
+        <h1 data-i18n="hero_h1">VN-DARU (v2.3): Bất định Chính sách Tài sản số (Bayes Sai số Đo lường), Chú ý Pháp lý (VN-DARA) &amp; Chỉ số Cấp phép</h1>
         <p data-i18n="hero_desc">
-          Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026): tỷ lệ gộp vật lý (<code>Mean = 100</code>) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn, kiểm toán recall 1.240 URL ngoài bộ lọc, phân loại đa tác vụ hiệu chuẩn Platt (<code>N = 400</code>, <code>0</code> vi phạm phân cấp), 200 vòng bootstrap cụm tin toàn trình, đối chiếu GDELT khớp tên miền và sổ cái 19 câu hỏi pháp lý (tới tháng 11/2026).
+          Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: kiểm toán recall 600 trang HTML ngoài/trong bộ lọc, mô hình nhị thức âm Bayes truyền tải sai số bộ phân loại (<code>Se, f</code>) vào chuỗi ngầm định <code>VN-DARU v2.3</code> (<code>Mean = 100</code>, 95% ETI), đối chiếu GDELT khớp tên miền (<code>r = 0,89</code> tháng) và sổ cái 19 câu hỏi pháp lý.
         </p>
         <div class="hero-btns">
           <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-primary" data-i18n="btn_dl_csv">⬇ Tải Chuỗi Tuần CSV (2021–2026+)</a>
@@ -84,14 +84,14 @@
         <div class="kpi-sub" id="kpiPeakSub">--</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi3_lbl">Điểm Gãy Cấu Trúc (Block-Bootstrap)</div>
-        <div class="kpi-val">F = 32.98</div>
-        <div class="kpi-sub" id="kpiShiftSub">--</div>
+        <div class="kpi-label" data-i18n="kpi3_lbl">Điểm Gãy Bayes (Nhị thức Âm + ME)</div>
+        <div class="kpi-val" id="kpiBreakRatio">3.6x</div>
+        <div class="kpi-sub" id="kpiShiftSub">95% ETI: 2024-07 đến 2024-11</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi4_lbl">Panel 85 DN (Cụm 2 Chiều, Đã Lọc Tên DN)</div>
-        <div class="kpi-val">t = +2.87</div>
-        <div class="kpi-sub" data-i18n="kpi4_sub">Hoán vị p = 0,001 • Romano–Wolf p = 0,012 (25.479 tuần-DN)</div>
+        <div class="kpi-label" data-i18n="kpi4_lbl">Panel 85 DN (Mundlak Bayes, 25.479 obs)</div>
+        <div class="kpi-val" id="kpiFirmEff">+0.047 pp</div>
+        <div class="kpi-sub" data-i18n="kpi4_sub">P(β &gt; 0) &ge; 0,99 • Hiệu ứng nhỏ trong ROPE ±0,10 SD</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label" data-i18n="kpi5_lbl">Đối Chiếu GDELT Khớp Tên Miền &amp; Sổ Cái</div>
@@ -146,15 +146,15 @@
         <div class="dl-grid">
           <div class="dl-card">
             <div>
-              <h4>1. VN_DARU_Weekly_Index.csv (v2.2)</h4>
-              <p data-i18n="dl1_desc">308 tuần ISO đầy đủ: VN-DARU (tỷ lệ gộp chuẩn 100), trung vị một phía thời gian thực, dải Bootstrap 95%, VN-DARA, GDELT khớp tên miền &amp; sổ cái 19 câu hỏi pháp lý.</p>
+              <h4>1. VN_DARU_Weekly_Index.csv (v2.3)</h4>
+              <p data-i18n="dl1_desc">308 tuần ISO đầy đủ: VN-DARU v2.3 (trung vị hậu nghiệm ME chuẩn 100 &amp; 95% ETI), trung vị một phía thời gian thực, VN-DARA, GDELT khớp tên miền &amp; sổ cái 19 câu hỏi pháp lý.</p>
               <div class="hash-tag" id="hashWeekly">SHA-256: verifying...</div>
             </div>
             <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-primary" data-i18n="dl_btn_csv">⬇ Tải CSV Chuỗi Tuần</a>
           </div>
           <div class="dl-card">
             <div>
-              <h4>2. VN_DARU_10Papers_Panel.csv (v2.2)</h4>
+              <h4>2. VN_DARU_10Papers_Panel.csv (v2.3)</h4>
               <p data-i18n="dl2_desc">Bảng cấp đầu báo (mẫu 10 báo quốc gia được chọn × 308 tuần): tổng bài thô, mẫu số trung vị 13 tuần (hai phía &amp; một phía), số tin VN-DARA &amp; VN-DARU.</p>
               <div class="hash-tag" id="hashPanel">SHA-256: verifying...</div>
             </div>
@@ -162,7 +162,7 @@
           </div>
           <div class="dl-card">
             <div>
-              <h4>3. VN_DARU_Article_Manifest_Public.csv (v2.2)</h4>
+              <h4>3. VN_DARU_Article_Manifest_Public.csv (v2.3)</h4>
               <p data-i18n="dl3_desc">38.089 URL ứng viên (308 tuần đầy đủ) kèm phân tầng nội dung, xác suất hiệu chuẩn Platt &amp; 0 cột văn bản báo chí bản quyền.</p>
               <div class="hash-tag" id="hashManifest">SHA-256: verifying...</div>
             </div>
@@ -170,8 +170,8 @@
           </div>
           <div class="dl-card" id="briefs">
             <div>
-              <h4 data-i18n="dl4_title">4. Bản Tin VN-DARU Policy Brief (Số 01 — Phiên bản v2.2)</h4>
-              <p data-i18n="dl4_desc">Báo cáo 2 trang PDF song ngữ (v2.2): Điểm gãy cấu trúc Block-Bootstrap, Sổ cái 19 câu hỏi pháp lý (gồm TT 15, TT 32, TT 41, NĐ 284/2026) &amp; kết quả 85 doanh nghiệp.</p>
+              <h4 data-i18n="dl4_title">4. Bản Tin VN-DARU Policy Brief (Số 01 — Phiên bản v2.3)</h4>
+              <p data-i18n="dl4_desc">Báo cáo 2 trang PDF song ngữ (v2.3): Điểm gãy Bayes nhị thức âm sai số đo lường, sổ cái 19 câu hỏi pháp lý &amp; gộp phân cấp 85 doanh nghiệp.</p>
               <div class="hash-tag">PDF • 2 Pages • Bilingual VI–EN • 300 DPI</div>
             </div>
             <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" target="_blank" class="btn btn-teal" data-i18n="dl_btn_brief">📄 Tải Policy Brief PDF</a>

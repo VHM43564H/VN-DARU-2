@@ -30,7 +30,7 @@
   colorlinks=true,
   urlcolor=primary,
   linkcolor=navy,
-  pdftitle={VN-DARU Policy Brief - Issue No. 01 (v2.2 Calibrated Edition) - Bilingual VI-EN},
+  pdftitle={VN-DARU Policy Brief - Issue No. 01 (v2.3 Bayesian Edition) - Bilingual VI-EN},
   pdfauthor={Huynh Tan Toi; Tran Thi My Huong}
 }
 
@@ -51,10 +51,10 @@
 % ==================== PAGE 1 ====================
 \noindent\colorbox{navy}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
   \vspace{3pt}
-  {\color{softblue}\fontsize{7.8pt}{9.6pt}\selectfont\textbf{VN-DARU / ASEAN-DARU OPEN DATA OBSERVATORY \hfill ISSUE NO.\ 01 (v2.2) $\bullet$ H2 2026 $\bullet$ BILINGUAL BRIEF}}\\
+  {\color{softblue}\fontsize{7.8pt}{9.6pt}\selectfont\textbf{VN-DARU / ASEAN-DARU OPEN DATA OBSERVATORY \hfill ISSUE NO.\ 01 (v2.3 BAYESIAN EDITION) $\bullet$ H2 2026 $\bullet$ BILINGUAL BRIEF}}\\
   \vspace{2pt}
-  {\color{white}\fontsize{11.6pt}{14.0pt}\selectfont\textbf{Từ Khởi Phát Dự Thảo Đến Thí Điểm Vận Hành: Đo Lường Bất Định Pháp Lý Tài Sản Số (VN-DARU v2.2)}}\\
-  {\color{softblue}\fontsize{9.8pt}{12.2pt}\selectfont\textbf{From Drafting Onset to Pilot Execution: Calibrated Digital-Asset Regulatory Uncertainty in Vietnam}}\\
+  {\color{white}\fontsize{11.6pt}{14.0pt}\selectfont\textbf{Từ Tham Vấn Tiền Lập Pháp Đến Thí Điểm Vận Hành: Bất Định Pháp Lý Tài Sản Số Theo Mô Hình Bayes (VN-DARU v2.3)}}\\
+  {\color{softblue}\fontsize{9.8pt}{12.2pt}\selectfont\textbf{From Pre-Legislative Consultation to Pilot Execution: Bayesian Digital-Asset Regulatory Uncertainty in Vietnam}}\\
   \vspace{2pt}
   {\color{white}\fontsize{7.7pt}{9.6pt}\selectfont \textbf{Authors / Nhóm tác giả:} \textbf{Huynh Tan Toi} (\emph{Agribank, Ho Chi Minh City}) \& \textbf{Tran Thi My Huong} (\emph{Faculty of Economic Law, Banking University of Ho Chi Minh City} -- \texttt{Huongttm@hub.edu.vn}) \hfill \textbf{Open Portal:} \texttt{vhm43564h.github.io/VN-DARU-2}}
   \vspace{2.5pt}
@@ -68,15 +68,15 @@
 {\fontsize{7.1pt}{8.6pt}\selectfont\color{muted}\textbf{H2/2026 VN-DARU MEAN}} &
 {\fontsize{7.1pt}{8.6pt}\selectfont\color{muted}\textbf{PEAK WEEK (DIR.\ 05/CT-TTg)}} &
 {\fontsize{7.1pt}{8.6pt}\selectfont\color{muted}\textbf{MATCHED GDELT \& LEDGER}} &
-{\fontsize{7.1pt}{8.6pt}\selectfont\color{muted}\textbf{EXPOSED BROKER CHARTER}} \\
-{\fontsize{12.8pt}{14.8pt}\selectfont\color{navy}\textbf{106.68}} &
-{\fontsize{12.8pt}{14.8pt}\selectfont\color{crimson}\textbf{950.48}} &
+{\fontsize{7.1pt}{8.6pt}\selectfont\color{muted}\textbf{BAYESIAN BREAK WINDOW}} \\
+{\fontsize{12.8pt}{14.8pt}\selectfont\color{navy}\textbf{105.06}} &
+{\fontsize{12.8pt}{14.8pt}\selectfont\color{crimson}\textbf{982.30}} &
 {\fontsize{12.8pt}{14.8pt}\selectfont\color{primary}\textbf{r = 0.885 / 0.716}} &
-{\fontsize{12.8pt}{14.8pt}\selectfont\color{teal}\textbf{+65.7\%}} \\
-{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}$-31.1\%$ vs.\ H1/2026 (154.75)} &
-{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}Tuần 03/03/2025 (Đỉnh DARA: 724.15)} &
+{\fontsize{12.8pt}{14.8pt}\selectfont\color{teal}\textbf{Jun--Nov 2024}} \\
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}$-30.0\%$ vs.\ H1/2026 (150.16)} &
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}Tuần 03/03/2025 (Gộp thô: 950.48)} &
 {\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}GDELT khớp miền / Sổ cái 19 câu hỏi} &
-{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}2024Q3--2026Q3 ($t=+2.61$, RW $p=0.024$)} \\
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}$\text{RR}=11.01\times$ ME ($3.61\times$ thô, $\text{BF}_{10}=5.1\cdot 10^8$)} \\
 \hline
 \end{tabularx}
 
@@ -86,65 +86,63 @@
   \includegraphics[width=\textwidth]{fig_brief01_exec.png}
 \end{center}
 \vspace{-6pt}
-{\fontsize{7.0pt}{8.5pt}\selectfont\color{muted}\textit{Nguồn / Source:} Bộ dữ liệu \textbf{VN-DARU v2.2} ($N=308$ tuần ISO đầy đủ từ \texttt{2021-01-04} đến \texttt{2026-11-23}; tỷ lệ gộp chuẩn hóa $\text{Mean}=100$ trên $3{,}573{,}983$ mục XML Sitemap từ mẫu 10 đầu báo quốc gia được chọn + $13{,}772{,}017$ bài báo tiếng Việt GDELT; phân loại đa tác vụ hiệu chuẩn Platt trên $N=400$ bài [$\text{AUC}=0.946/0.893$], $0$ vi phạm phân cấp, và 200 vòng bootstrap cụm tin toàn trình).}
+{\fontsize{7.0pt}{8.5pt}\selectfont\color{muted}\textit{Nguồn / Source:} Bộ dữ liệu \textbf{VN-DARU v2.3} ($N=308$ tuần ISO đầy đủ từ \texttt{2021-01-04} đến \texttt{2026-11-23}; trung vị hậu nghiệm $\lambda_t$ chuẩn hóa $\text{Mean}=100$ từ mô hình đếm nhị thức âm sai số đo lường Bayes tiền đăng ký trên $3{,}573{,}983$ mục XML Sitemap từ mẫu 10 đầu báo quốc gia được chọn + $13{,}772{,}017$ bài báo tiếng Việt GDELT; $0$ vi phạm phân cấp; lưu trữ đầy đủ hậu nghiệm \texttt{.nc}).}
 
-\secbar{1. DIỄN BIẾN CHẾ ĐỘ PHÁP LÝ \& NỬA CUỐI NĂM 2026 (VI)}{1. REGIME TIMING \& H2 2026 READOUT (EN)}
+\secbar{1. DIỄN BIẾN CHẾ ĐỘ PHÁP LÝ \& NỬA CUỐI NĂM 2026 (VI)}{1. BAYESIAN REGIME TIMING \& H2 2026 READOUT (EN)}
 
 \noindent\begin{tabularx}{\textwidth}{@{}p{0.486\textwidth} !{\color{bordergray}\vrule width 0.6pt} p{0.486\textwidth}@{}}
-{\fontsize{8.15pt}{10.2pt}\selectfont
-\textbf{Điểm gãy cấu trúc khởi phát từ giai đoạn dự thảo (Block-Bootstrap):} Quét điểm gãy ẩn Andrews $\sup\text{-Wald}$ ($\max F = 32.98$, Circular Block-Bootstrap $p = 0.016\text{--}0.022$) và quy hoạch động Bai--Perron ($m^*=2$ điểm gãy tối ưu BIC tại \texttt{2024-11-18} $[\texttt{2024-10-14}, \texttt{2024-12-23}]$ và \texttt{2025-10-06}) xác nhận bất định tăng vọt ngay từ kỳ họp Quốc hội đầu tiên về Dự thảo Luật Công nghiệp Công nghệ số và Chỉ thị 05/CT-TTg (\texttt{2025-03-03}, đạt đỉnh lịch sử $950.48$; kiểm định tiền định kiểm soát xu thế + $\text{AR}(1)$ đạt $\Delta = +0.689\text{ SD}, p = 0.002$), thay vì đợi đến sau khi thông qua Luật 71/2025/QH15 ($p = 0.865$).\par\vspace{2pt}
-\textbf{Tách biệt thực chứng giữa Bất định (\texttt{VN-DARU}) và Chú ý (\texttt{VN-DARA}) trong năm 2026:} Khi Bộ Tài chính ban hành Thông tư 15/2026/TT-BTC (kế toán), Thông tư 32/2026/TT-BTC (thuế TNCN $0,1\%$ \& TNDN $20\%$) và Thông tư 41/2026/TT-BTC, chú ý báo chí tăng mạnh (tuần \texttt{2026-03-30}: $\text{VN-DARA} = 390.08$, hạng $9/308$) nhưng bất định nghiêm ngặt hạ về $0.00$ do quy tắc thuế đã rõ ràng. Nửa cuối năm 2026 giảm $31.1\%$ về trung bình $106.68$ (Quý 3 đạt $159.02$ quanh Nghị định 284/2026/NĐ-CP về xử phạt hành chính; 8 tuần đầu Quý 4 hạ về $21.63$).\par\vspace{2pt}
-\textbf{Khớp Sổ cái Pháp luật 19 câu hỏi nguyên tử:} Tương quan tháng đạt $r = 0.716$; các tuần văn bản làm rõ quy định làm giảm có ý nghĩa tỷ trọng \texttt{VN-DARU} ở độ trễ 1--2 tuần ($p \le 0.003$).
+{\fontsize{8.1pt}{10.1pt}\selectfont
+\textbf{Điểm gãy cấu trúc Bayes khởi phát từ nửa cuối năm 2024:} Mô hình điểm gãy nhị thức âm có sai số đo lường đặt trước (\path{ANALYSIS_PLAN_v23_Bayes.md}) xác định bước nhảy chính trong khoảng \texttt{06/2024--10/2024} (tỷ số tần suất tiềm ẩn $11.01\times$, ETI 95\% $[5.50, 29.72]$, $\text{BF}_{10}=5.1\times 10^8$; trên số đếm quan sát là \texttt{07/2024--11/2024}, $3.61\times$ $[2.68, 4.89]$), gắn với Hội thảo Chính sách Thuế -- Tài sản số ngày 21/08/2024 trên Cổng TTĐT Chính phủ và kỳ họp Quốc hội tháng 11/2024 thảo luận Dự thảo Luật Công nghiệp Công nghệ số ($P(\tau < \text{Chỉ thị 05}) \approx 1.00$). Mô hình 16 mốc pháp lý đồng thời ghi nhận bước tăng mạnh tại QĐ 194/QĐ-TTg ($\text{RR}=2.33$), Dự thảo Luật CNCNS ($2.18$) và Chỉ thị 05 ($1.83$), nhưng không tăng thêm khi thông qua Luật 71 ($\text{RR}=0.80, P(>0)=0.222$).\par\vspace{2pt}
+\textbf{Tách biệt giữa Bất định (\texttt{VN-DARU}) và Chú ý (\texttt{VN-DARA}) năm 2026:} Khi Bộ Tài chính ban hành Thông tư 15, 32 (thuế $0,1\%$ \& $20\%$) và 41/2026/TT-BTC, chú ý báo chí tăng cao (tuần \texttt{2026-03-30}: $\text{VN-DARA}=390.08$) trong khi số bài bất định thô hạ về $0.00$. Nửa cuối năm 2026 giảm $30.0\%$ về trung bình $105.06$ (Quý 3 đạt $150.94$ quanh Nghị định 284/2026/NĐ-CP; 8 tuần đầu Quý 4 hạ về $30.52$). Phân tích thăm dò sổ cái 19 câu hỏi pháp lý cho $P_{\text{kết hợp}}=0.770$.
 }
 &
-{\fontsize{8.15pt}{10.2pt}\selectfont
-\textbf{Drafting-Onset Structural Shift (Block-Bootstrap Inference):} Unknown-break Andrews $\sup\text{-Wald}$ tests ($\max F = 32.98$, Circular Block-Bootstrap $p = 0.016\text{--}0.022$) and Bai--Perron BIC selection ($m^*=2$ breaks at \texttt{2024-11-18} $[\texttt{2024-10-14}, \texttt{2024-12-23}]$ and \texttt{2025-10-06}) establish that policy uncertainty surged at initial parliamentary drafting and PM Directive No.~05/CT-TTg (\texttt{2025-03-03} all-time peak $= 950.48$; pre-specified trend $+$ $\text{AR}(1)$ shift $\Delta = +0.689\text{ SD}, p = 0.002$) rather than uniquely after Law No.~71/2025/QH15 ($p = 0.865$).\par\vspace{2pt}
-\textbf{Empirical Divergence of \texttt{VN-DARU} and \texttt{VN-DARA} Across 2026 Clarifications:} When MoF promulgated Circulars~15/2026/TT-BTC (pilot accounting), 32/2026/TT-BTC ($0.1\%$ PIT \& $20\%$ CIT), and 41/2026/TT-BTC (tax filing), regulatory attention spiked (week \texttt{2026-03-30}: $\text{VN-DARA} = 390.08$, Rank $9/308$) while strict uncertainty dropped to $0.00$ because statutory obligations were clarified. H2 2026 moderated by $31.1\%$ to $106.68$ ($159.02$ in 2026Q3 around Decree~284/2026/ND-CP sanctions; $21.63$ across complete weeks of 2026Q4).\par\vspace{2pt}
-\textbf{19-Question Statutory Ledger Alignment:} Monthly correlation reaches $r = 0.716$; statutory clarifications significantly reduce \texttt{VN-DARU} at 1--2 week lags ($p \le 0.003$).
+{\fontsize{8.1pt}{10.1pt}\selectfont
+\textbf{Late-2024 Bayesian Change-Point Onset:} Pre-registered Negative-Binomial measurement-error change-point models (\path{ANALYSIS_PLAN_v23_Bayes.md}) locate the primary upward shift in \texttt{June--October 2024} (latent rate ratio $11.01\times$, 95\% ETI $[5.50, 29.72]$, $\text{BF}_{10}=5.1\times 10^8$; \texttt{July--November 2024} and $3.61\times$ $[2.68, 4.89]$ on observed counts), coinciding with the 21 August 2024 Government Portal symposium on digital-asset taxation and November 2024 National Assembly debate on the Draft DTI Law ($P(\tau < \text{Directive 05}) \approx 1.00$). Simultaneous statutory step estimation confirms strong upward steps at Decision~194 ($\text{RR}=2.33$), Draft DTI reading ($2.18$), and Directive~05 ($1.83$), with no upward step at Law~71 enactment ($\text{RR}=0.80, P(>0)=0.222$).\par\vspace{2pt}
+\textbf{2026 Divergence of \texttt{VN-DARU} and \texttt{VN-DARA}:} Following MoF Circulars~15, 32 ($0.1\%$ PIT \& $20\%$ CIT), and~41/2026/TT-BTC, regulatory attention spiked (week \texttt{2026-03-30}: $\text{VN-DARA}=390.08$) whereas observed strict uncertainty fell to $0.00$. H2 2026 moderated by $30.0\%$ to $105.06$ ($150.94$ in 2026Q3 around Decree~284 sanctions; $30.52$ in 2026Q4). Exploratory NB distributed-lag ledger tests yield $P_{\text{joint}}=0.770$.
 }
 \end{tabularx}
 
 \newpage
 % ==================== PAGE 2 ====================
 
-\secbar{2. BẢNG CHỈ SỐ THEO QUÝ (TỶ LỆ GỘP CHUẨN HÓA MEAN = 100)}{2. QUARTERLY SUB-INDEX MATRIX (POOLED RATE MEAN = 100)}
+\secbar{2. BẢNG CHỈ SỐ THEO QUÝ (TRUNG VỊ HẬU NGHIỆM MEAN = 100)}{2. QUARTERLY SUB-INDEX MATRIX (POSTERIOR MEDIAN MEAN = 100)}
 
 {\fontsize{7.6pt}{9.4pt}\selectfont
 \setlength{\tabcolsep}{3.6pt}
 \noindent\begin{tabularx}{\textwidth}{lrrrrrrX}
 \toprule
-\textbf{Quý / Qtr} & \textbf{VN-DARU} & \textbf{VN-DARA} & \textbf{Lic-Excl} & \textbf{AML/FATF} & \textbf{Tax*} & \textbf{Prop.*} & \textbf{Mốc Pháp lý \& Động lực Chính / Primary Institutional Driver} \\
+\textbf{Quý / Qtr} & \textbf{VN-DARU} & \textbf{VN-DARA} & \textbf{Lic-ME} & \textbf{AML/FATF} & \textbf{Tax*} & \textbf{Prop.*} & \textbf{Mốc Pháp lý \& Động lực Chính / Primary Institutional Driver} \\
 \midrule
-\texttt{2025Q1} & 302.01 & 157.24 & 282.56 & 84.28 & 203.95 & 187.91 & Chỉ thị 05/CT-TTg (01/03/2025) mở dự thảo thí điểm / PM Directive 05 \\
-\texttt{2025Q2} & 195.36 & 125.14 & 150.15 & 103.65 & 128.34 & 177.59 & Luật 71/2025/QH15 (Điều 105 BLDS) \& NQ 222 / Law 71 \& IFC Sandboxes \\
-\rowcolor{softblue}\textbf{\texttt{2025Q3}} & \textbf{310.56} & \textbf{302.80} & \textbf{506.88} & 278.38 & 435.38 & \textbf{509.84} & \textbf{NQ 05/2025/NQ-CP (Điều 8: vốn VASP $\ge$10.000 tỷ, $\ge$65\% tổ chức) / Res.\ 05} \\
-\texttt{2025Q4} & 175.36 & 232.82 & 348.01 & 275.91 & 150.40 & 189.71 & Chuẩn bị liên danh cổ đông \& rà soát FATF / Consortium \& AML Prep \\
-\rowcolor{softbg}\textbf{\texttt{2026Q1}} & \textbf{224.91} & \textbf{245.94} & \textbf{407.14} & 176.17 & \textbf{659.41} & 128.55 & \textbf{QĐ 96/QĐ-BTC nhận hồ sơ; TT 15 (kế toán) \& TT 32 (thuế 0,1\%) / Dec.\ 96, Circ.\ 15 \& 32} \\
-\texttt{2026Q2} & 84.60 & 110.24 & 123.42 & 112.76 & 227.16 & 99.69 & Thông tư 41/2026/TT-BTC hoàn tất kê khai thuế; hạ nhiệt / Circ.\ 41 Tax Admin \\
-\texttt{2026Q3} & 159.02 & 148.85 & 101.44 & \textbf{331.34} & 76.08 & 91.66 & Nghị định 284/2026/NĐ-CP xử phạt hành chính \& giám sát AML / Decree 284 \\
-\texttt{2026Q4**} & 21.63 & 93.77 & 113.32 & 82.21 & 57.28 & 33.58 & Ổn định quy tắc; chờ xét chọn giấy phép VASP đầu tiên / License Vetting \\
+\texttt{2025Q1} & 324.46 & 157.24 & 279.82 & 84.28 & 203.95 & 187.91 & Chỉ thị 05/CT-TTg (01/03/2025) mở dự thảo thí điểm / PM Directive 05 \\
+\texttt{2025Q2} & 214.35 & 125.14 & 144.37 & 103.65 & 128.34 & 177.59 & Luật 71/2025/QH15 (Điều 105 BLDS) \& NQ 222 / Law 71 \& IFC Sandboxes \\
+\rowcolor{softblue}\textbf{\texttt{2025Q3}} & \textbf{301.23} & \textbf{302.80} & \textbf{502.07} & 278.38 & 435.38 & \textbf{509.84} & \textbf{NQ 05/2025/NQ-CP (Điều 8: vốn VASP $\ge$10.000 tỷ, $\ge$65\% tổ chức) / Res.\ 05} \\
+\texttt{2025Q4} & 164.84 & 232.82 & 323.08 & 275.91 & 150.40 & 189.71 & Chuẩn bị liên danh cổ đông \& rà soát FATF / Consortium \& AML Prep \\
+\rowcolor{softbg}\textbf{\texttt{2026Q1}} & \textbf{219.25} & \textbf{245.94} & \textbf{375.06} & 176.17 & \textbf{659.41} & 128.55 & \textbf{QĐ 96/QĐ-BTC nhận hồ sơ; TT 15 (kế toán) \& TT 32 (thuế 0,1\%) / Dec.\ 96, Circ.\ 15 \& 32} \\
+\texttt{2026Q2} & 81.07 & 110.24 & 125.39 & 112.76 & 227.16 & 99.69 & Thông tư 41/2026/TT-BTC hoàn tất kê khai thuế; hạ nhiệt / Circ.\ 41 Tax Admin \\
+\texttt{2026Q3} & 150.94 & 148.85 & 100.23 & \textbf{331.34} & 76.08 & 91.66 & Nghị định 284/2026/NĐ-CP xử phạt hành chính \& giám sát AML / Decree 284 \\
+\texttt{2026Q4**} & 30.52 & 93.77 & 113.03 & 82.21 & 57.28 & 33.58 & Ổn định quy tắc; chờ xét chọn giấy phép VASP đầu tiên / License Vetting \\
 \bottomrule
 \end{tabularx}
-{\fontsize{6.9pt}{8.4pt}\selectfont\color{muted}\textit{Ghi chú / Notes:} Tỷ lệ bài duy nhất trên $10{,}000$ bài báo đã ổn định mẫu số của mẫu 10 đầu báo quốc gia được chọn, chuẩn hóa trung bình 2021--2026 $= 100$ (v2.2). \texttt{Lic-Excl} = \texttt{SUB\_licensing\_Exo} (loại trừ bài nhắc tên 85 doanh nghiệp mẫu). *\texttt{Tax} và \texttt{Prop.} có tần suất bài tuần thưa, khuyến nghị dùng theo tháng/quý. **\texttt{2026Q4} gồm 8 tuần đầy đủ đến \texttt{2026-11-23} (\texttt{is\_provisional}=1 cho 4 tuần cuối).}}
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{muted}\textit{Ghi chú / Notes:} Trung bình quý của chuỗi chuẩn hóa 2021--2026 $= 100$ (v2.3). \texttt{VN-DARU} và \texttt{Lic-ME} (\texttt{SUB\_licensing\_Exo\_ME}, loại trừ bài nhắc tên 85 DN mẫu) là trung vị hậu nghiệm $\lambda_t$ có hiệu chỉnh sai số đo lường $(Se, f)$. *\texttt{Tax} và \texttt{Prop.} có tần suất tuần thưa, khuyến nghị dùng theo tháng/quý. **\texttt{2026Q4} gồm 8 tuần đầy đủ đến \texttt{2026-11-23} (\texttt{is\_provisional}=1 cho 4 tuần cuối).}}
 
-\secbar{3. TỔNG HỢP BẰNG CHỨNG DANH MỤC \& PANEL 85 DOANH NGHIỆP}{3. PORTFOLIO \& 85-FIRM PANEL EVIDENCE (WITH CAVEATS)}
+\secbar{3. TỔNG HỢP BẰNG CHỨNG BAYES TRÊN DANH MỤC \& PANEL 85 DOANH NGHIỆP}{3. BAYESIAN PORTFOLIO \& 85-FIRM PANEL EVIDENCE}
 
 \noindent\begin{tabularx}{\textwidth}{@{}p{0.486\textwidth} !{\color{bordergray}\vrule width 0.6pt} p{0.486\textwidth}@{}}
-{\fontsize{8.05pt}{10.1pt}\selectfont
-Kết hợp chuỗi cấp phép đã lọc tên doanh nghiệp (\texttt{SUB\_licensing\_Exo}) với báo cáo tài chính VAS ghép đúng ngày công bố (\texttt{merge\_asof(public\_date)}) của \textbf{85 doanh nghiệp niêm yết} ($25{,}479$ tuần-DN; $1{,}949$ quý-DN; sai số chuẩn cụm hai chiều \texttt{Firm $\times$ Time} và hiệu chỉnh đa kiểm định Romano--Wolf):\par
+{\fontsize{8.0pt}{10.0pt}\selectfont
+Kết hợp chuỗi cấp phép hiệu chỉnh sai số đo lường (\texttt{SUB\_licensing\_Exo\_ME}) với BCTC VAS ghép đúng ngày công bố (\texttt{merge\_asof(public\_date)}) của \textbf{85 doanh nghiệp niêm yết} ($25{,}479$ tuần-DN; $1{,}949$ quý-DN; hiệu ứng ngẫu nhiên chéo Mundlak Student-$t$ và gộp phân cấp 8 hiệu ứng):\par
 \begin{itemize}[leftmargin=11pt, itemsep=1.8pt, topsep=2pt]
-  \item \textbf{VN-Index tương đương không đổi, định chế đủ năng lực phản ứng theo tuần:} Biến động \texttt{VN-Index} nằm trong biên tương đương TOST $\pm 0.20\text{ SD}$ ($\pm 0.079\text{ pp}$, $p_{\text{TOST}}=0.015$). Trong khi chuỗi chênh lệch danh mục 97 tuần phụ thuộc vào tuần ban hành NQ 05, mô hình panel 85 DN với năng lực vốn tiền định \texttt{2024Q3} ghi nhận độ lệch biến động dương vừa phải ($\hat{\beta}=+0.0387\text{ SD}$ hay $+0.047\text{ pp}$, $t=2.87, p=0.005$, hoán vị phân tầng ngành $p=0.001$, Romano--Wolf $p=0.012$; bỏ tuần \texttt{2025-09-08} đạt $+0.0555, p=0.0002$) và tăng thanh khoản giao dịch ($+2.24\%, p=0.020$), còn nhóm giả dược phi tài chính bằng $0$ ($p=0.704$). Biến động tức thời 5 ngày quanh ngày ký văn bản bằng $0$ ($p=0.520$), cho thấy thị trường định giá liên tục qua thảo luận chính sách.
-  \item \textbf{Tăng vốn điều lệ và giữ đệm tiền mặt trước -- Hoãn dòng vốn TSCĐ vô hình:} Các CTCK đủ năng lực mở rộng vốn điều lệ sau 2025 cả khi kiểm soát đầy đủ tỷ lệ vốn và chu kỳ margin/thanh khoản nội ngành ($\hat{\beta}=+0.0836, t=2.61$, RW $p=0.024$; nội ngành 28 CTCK: $\hat{\beta}=+0.1856$, Wild Bootstrap $p=0.009$; tăng trưởng trung vị \textbf{+65,7\%} so với $+5,0\%$ nhóm đối chứng), tăng đệm tiền mặt ($+0.90\text{ pp}, p=0.043$), trong khi dòng đầu tư ròng TSCĐ vô hình/phần mềm và CapEx đi ngang ($p=0.531\text{--}0.610$).
-  \item \textbf{Lưu ý thận trọng ở mẫu 27 ngân hàng:} Hệ số đệm số hóa e-KYC trước cú sốc AML mang dấu âm ($\hat{\beta}=-0.1362, p=0.017$) nhưng suy giảm ý nghĩa khi kiểm soát tăng trưởng tín dụng và chạy Wild Cluster Bootstrap ($p=0.122\text{--}0.166$), nên chỉ xem là bằng chứng gợi mở.
+  \item \textbf{VN-Index không đổi về kinh tế, phản ứng ở nhóm vượt ngưỡng vốn nhưng quy mô nhỏ:} Xác suất hậu nghiệm tác động lên biến động \texttt{VN-Index} nhỏ hơn $0.20\text{ SD}$ ($0.079\text{ pp}$) đạt $0.9648$ (chỉ $3.5\%$ vượt $0.079\text{ pp}$). Chênh lệch danh mục CTCK--đối chứng tăng $+0.225\text{ SD}$ ($P(\beta>0)=0.9915$) nhưng nhạy cảm với tuần ban hành NQ 05 (\texttt{2025-09-08}, Pareto $k=0.636$). Trên panel 85 DN, nhóm vượt ngưỡng năng lực vốn có biến động tuần cao hơn ($+0.0242\text{ SD}$ hay $+0.030\text{ pp/tuần}$, ETI 95\% $[+0.012, +0.048]\text{ pp}$, $P(\beta>0)=0.9992$; gộp phân cấp $+0.0212\text{ SD}$) nhưng độ lớn kinh tế nhỏ ($P(|\beta|<0.10\text{ SD})=1.000$), còn biến quy mô vốn liên tục không tạo độ dốc rõ ($+0.0064\text{ SD}$, ETI $[-0.0014, +0.0139]$).
+  \item \textbf{Vốn điều lệ (2021--2026) \& Dòng vốn công nghệ:} Mô hình sự kiện có xu hướng riêng từng doanh nghiệp $(1+t\mid\text{ticker})$ cho thấy các CTCK ứng viên liên danh đã tăng vốn điều lệ chủ yếu trong giai đoạn \texttt{2021--2023}; sau năm 2025 không có bằng chứng tăng thêm rõ rệt ($\Delta = +3.59\%$, ETI 95\% $[-6.49\%, +14.76\%]$, $P(\Delta>0)=0.7608$). Đệm tiền mặt tăng $+0.72\text{ pp}$ ($P(>0)=1.000$), còn dòng đầu tư TSCĐ vô hình/phần mềm và CapEx nằm trọn trong ROPE ($P(|\beta|<0.10\text{ SD})=1.000$).
+  \item \textbf{Phân tích thăm dò 27 ngân hàng:} Dự phòng rủi ro tín dụng có độ lớn hậu nghiệm rất nhỏ nằm trọn trong vùng tương đương ($-0.0129\text{ SD}$ hay $-0.006\text{ pp}$, $P(|\beta|<0.10\text{ SD})=1.000$).
 \end{itemize}
 }
 &
-{\fontsize{8.05pt}{10.1pt}\selectfont
-Pairing firm-excluded licensing news (\texttt{SUB\_licensing\_Exo}) with point-in-time VAS filings (\texttt{merge\_asof(public\_date)}) across \textbf{85 listed corporations} ($25{,}479$ firm-weeks; $1{,}949$ firm-quarters; exact CGM two-way clustered SEs and Romano--Wolf stepdown FWER $p$-values):\par
+{\fontsize{8.0pt}{10.0pt}\selectfont
+Pairing measurement-error-adjusted firm-excluded licensing coverage (\texttt{SUB\_licensing\_Exo\_ME}) with point-in-time VAS statements (\texttt{merge\_asof(public\_date)}) across \textbf{85 listed corporations} ($25{,}479$ firm-weeks; $1{,}949$ firm-quarters; Student-$t$ Mundlak crossed random effects and Eight-Schools partial pooling):\par
 \begin{itemize}[leftmargin=11pt, itemsep=1.8pt, topsep=2pt]
-  \item \textbf{Aggregate Market Equivalence vs.\ Weekly Intermediary Repricing:} Broad \texttt{VN-Index} volatility satisfies TOST equivalence within $\pm 0.20\text{ SD}$ ($\pm 0.079\text{ pp}$, $p_{\text{TOST}}=0.015$). Whereas 97-week portfolio spreads depend on Resolution~05 week, the 85-firm panel using pre-event \texttt{2024Q3} capacity isolates a moderate volatility differential ($\hat{\beta}=+0.0387\text{ SD}$ or $+0.047\text{ pp}$, $t=2.87, p=0.005$, sector-stratified permutation $p=0.001$, Romano--Wolf $p=0.012$; excluding \texttt{2025-09-08}: $+0.0555, p=0.0002$) and $+2.24\%$ higher trading volume ($p=0.020$), while high-beta non-financial placebos show a null ($p=0.704$). Five-day daily HAR-RV-X announcement windows are null ($p=0.520$), indicating gradual multi-week repricing rather than single-day jumps.
-  \item \textbf{Charter-Capital \& Cash Pre-Positioning vs.\ Muted Intangible Flows:} High-capacity brokerages expanded charter capital post-2025 with full equity-ratio Controls ($\hat{\beta}=+0.0836, t=2.61$, RW $p=0.024$) and within the 28-brokerage subsample controlling for margin lending and equity turnover ($\hat{\beta}=+0.1856$, Wild Bootstrap $p=0.009$; median growth \textbf{+65.7\%} vs.\ $+5.0\%$ controls), raised liquid cash ($+0.90\text{ pp}, p=0.043$), and held QoQ intangible/software and CapEx flows flat ($p=0.531\text{--}0.610$).
-  \item \textbf{Exploratory Banking Evidence ($G=27$):} Strict pre-2025 bank digital/e-KYC readiness enters negatively on loan-loss reserves ($\hat{\beta}=-0.1362, p=0.017$) but attenuates under loan-growth controls and Wild Cluster Bootstrap ($p=0.122\text{--}0.166$), warranting cautious interpretation.
+  \item \textbf{Aggregate Market Equivalence vs.\ Small-Magnitude Capacity Repricing:} The posterior probability that aggregate \texttt{VN-Index} volatility shifts by less than $0.20\text{ SD}$ ($0.079\text{ pp}$) is $0.9648$ ($3.5\%$ above $0.20\text{ SD}$). The brokerage--control spread responds positively ($+0.225\text{ SD}$, $P(\beta>0)=0.9915$) but depends on Resolution~05 week (\texttt{2025-09-08}, Pareto $k=0.636$). In the 85-firm panel, binary capacity exposure raises weekly volatility ($+0.0242\text{ SD}$ or $+0.030\text{ pp/wk}$, 95\% ETI $[+0.012, +0.048]\text{ pp}$, $P(\beta>0)=0.9992$; partially pooled $+0.0212\text{ SD}$), yet the magnitude lies inside the $\pm 0.10\text{ SD}$ ROPE ($P=1.000$), while continuous $\ln(\text{Equity})$ shows no clear gradient ($+0.0064\text{ SD}$, $[-0.0014, +0.0139]$).
+  \item \textbf{Charter Capital (2021--2026) \& Investment Flows:} Accounting for firm-specific linear trends $(1+t\mid\text{ticker})$ across 2021--2026 shows that consortium-candidate brokerages expanded charter capital mainly in \texttt{2021--2023}; after 2025 we find no clear additional expansion ($\Delta = +3.59\%$, 95\% ETI $[-6.49\%, +14.76\%]$, $P(\Delta>0)=0.7608$). Liquid cash rises ($+0.72\text{ pp}$, $P(>0)=1.000$), whereas QoQ intangible/software and CapEx flows lie strictly inside ROPE ($P(|\beta|<0.10\text{ SD})=1.000$).
+  \item \textbf{Exploratory 27-Bank Analysis:} Hierarchical bank loan-loss reserve estimates with loan-growth controls are practically negligible in magnitude ($-0.0129\text{ SD}$ or $-0.006\text{ pp}$, $P(|\beta|<0.10\text{ SD})=1.000$).
 \end{itemize}
 }
 \end{tabularx}
@@ -153,13 +151,13 @@ Pairing firm-excluded licensing news (\texttt{SUB\_licensing\_Exo}) with point-i
 
 \noindent\begin{tabularx}{\textwidth}{@{}p{0.486\textwidth} !{\color{bordergray}\vrule width 0.6pt} p{0.486\textwidth}@{}}
 {\fontsize{8.0pt}{10.0pt}\selectfont
-\textbf{1. Bảy câu hỏi pháp lý còn mở sau đợt ban hành Thông tư năm 2026:} Tính đến tháng 11/2026, sau khi Thông tư 15, 32, 41/2026/TT-BTC và Nghị định 284/2026/NĐ-CP giải quyết chế độ kế toán, thuế và xử phạt hành chính ($12/19$ câu hỏi đã đóng), 7 vấn đề thực thi vẫn đang mở: quyết định cấp phép VASP đầu tiên (kích hoạt thời hạn chuyển tiếp 6 tháng), nghị định chi tiết trung tâm tài chính quốc tế (NQ 222), tiêu chuẩn kiểm toán phát hành sơ cấp, kết nối kỹ thuật Travel Rule và sửa đổi Bộ luật Hình sự.\par\vspace{1.5pt}
-\textbf{2. Minh bạch dữ liệu \& giới hạn suy diễn:} Tập tham chiếu $N=400$ sử dụng hai lượt gán nhãn ngữ nghĩa độc lập ($\alpha = 0.848\text{--}1.000$) và truyền tải sai số qua 200 vòng bootstrap huấn luyện lại toàn trình; các kết quả doanh nghiệp phản ánh mối liên hệ thực nghiệm có kiểm soát chứ không đồng nhất với hiệu ứng nhân quả thực nghiệm ngẫu nhiên.
+\textbf{1. Bảy câu hỏi pháp lý còn mở bước sang năm 2027:} Sau khi Thông tư 15, 32, 41/2026/TT-BTC và Nghị định 284/2026/NĐ-CP giải quyết chế độ kế toán, thuế và xử phạt hành chính ($12/19$ câu hỏi đã đóng), 7 vấn đề thực thi vẫn đang mở: cấp phép VASP đầu tiên (kích hoạt thời hạn chuyển tiếp 6 tháng), nghị định chi tiết trung tâm tài chính quốc tế (NQ 222), kiểm toán phát hành sơ cấp, kết nối Travel Rule và sửa đổi Bộ luật Hình sự.\par\vspace{1.5pt}
+\textbf{2. Minh bạch nhãn huấn luyện \& sai số đo lường:} Nhãn huấn luyện trên $N=400$ bài được sinh bằng LLM dưới sổ mã hóa (\path{CODEBOOK_VN_DARU_v2_2.md}); độ giá trị bên ngoài được thiết kế kiểm định trên mẫu phân tầng hai pha $N=150$ bài chấm mù đôi bởi người (\path{data/human_audit_v23/}), và độ bất định $(Se, f)$ được truyền thẳng vào mọi ước lượng hậu nghiệm.
 }
 &
 {\fontsize{8.0pt}{10.0pt}\selectfont
-\textbf{1. Seven Open Regulatory Questions Entering 2027:} Following the 2026 promulgation of MoF Circulars~15, 32, and~41/2026/TT-BTC and Decree~284/2026/ND-CP ($12/19$ ledger items resolved), seven operational questions remain open as of November 2026: first VASP operating license grants (which trigger the 6-month offshore retail transition clock), IFC sandbox decrees under Resolution~222, primary issuance audit standards, Travel Rule messaging interoperability, and Penal Code amendments.\par\vspace{1.5pt}
-\textbf{2. Methodological Scope:} Calibration on $N=400$ articles uses dual independent codebook-guided semantic passes ($\alpha = 0.848\text{--}1.000$) propagated via a 200-iteration end-to-end classifier-refit bootstrap; firm-panel estimates document controlled observational associations rather than randomized causal treatments.
+\textbf{1. Seven Open Regulatory Questions Entering 2027:} Following the 2026 promulgation of MoF Circulars~15, 32, and~41/2026/TT-BTC and Decree~284/2026/ND-CP ($12/19$ ledger items resolved), seven operational questions remain open as of November 2026: first VASP operating license grants (triggering the 6-month offshore retail transition clock), IFC sandbox decrees under Resolution~222, primary issuance audit standards, Travel Rule interoperability, and Penal Code amendments.\par\vspace{1.5pt}
+\textbf{2. Label Scope \& Measurement-Error Transparency:} Training labels ($N=400$) were LLM-generated under our written codebook; external validity is governed by a two-phase stratified $N=150$ human double-coding protocol (\path{data/human_audit_v23/}), with $(Se, f)$ priors propagated into all posteriors; corporate results reflect observational associations rather than randomized treatments.
 }
 \end{tabularx}
 

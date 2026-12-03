@@ -1,0 +1,4 @@
+Stratum,N_in_Pool400,n_Sampled_150,Inclusion_Prob,Inverse_Weight_to_400
+S1: LLM DARU = 1,60,60,1.0,1.0
+"S2: LLM DARA = 1, DARU = 0",109,50,0.4587,2.18
+S3: LLM DARA = 0,231,40,0.1732,5.775

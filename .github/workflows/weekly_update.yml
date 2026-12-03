@@ -46,7 +46,7 @@ jobs:
       - name: Install pinned dependencies
         run: pip install -r requirements.txt
 
-      - name: Run incremental Monday XML sitemap crawler & v2.2 index updater
+      - name: Run incremental Monday XML sitemap crawler & v2.3 Bayesian ME updater
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python -u scripts/weekly_incremental_update.py
@@ -68,7 +68,7 @@ jobs:
           git add docs/downloads/*.csv docs/downloads/*.json docs/data/vndaru_portal_data.json docs/data/vndaru_portal_data.js CHANGELOG.md
           if ! git diff --cached --quiet; then
             LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
-            git commit -m "chore(data): automated Monday VN-DARU v2.2 update through ISO week ${LAST_WEEK}"
+            git commit -m "chore(data): automated Monday VN-DARU v2.3 update through ISO week ${LAST_WEEK}"
             git push origin HEAD:main
           else
             echo "No new complete ISO week beyond latest published row; skipping data commit."

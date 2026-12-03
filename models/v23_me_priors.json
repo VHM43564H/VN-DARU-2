@@ -1,0 +1,22 @@
+{
+  "benchmark_status": "PROVISIONAL_DUAL_PROMPT_AWAITING_HUMAN_150",
+  "n_10outlet_unique_candidates_total": 12898,
+  "n_10outlet_observed_daru_total": 463,
+  "observed_candidate_pos_rate": 0.0359,
+  "primary_beta_priors": {
+    "a_se": 18.661,
+    "b_se": 14.219,
+    "se_mean": 0.5675,
+    "a_fp": 11.304,
+    "b_fp": 533.15,
+    "fp_mean": 0.02076
+  },
+  "conservative_high_fpr_priors": {
+    "a_se": 11.819,
+    "b_se": 10.725,
+    "se_mean": 0.5243,
+    "a_fp": 11.094,
+    "b_fp": 510.684,
+    "fp_mean": 0.02126
+  }
+}
