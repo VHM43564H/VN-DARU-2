@@ -1,0 +1,5 @@
+GDELT_Flagged_List_on_10_Domains,N_GDELT_Flagged,Matched_in_10Outlet_Sitemap_Slug_Stream,Overlap_Rate_Med_Pct,Overlap_Rate_ETI95_Pct,Independence_Caveat
+"GDELT-Flagged Domestic Reg Attention (VN-DARA=1), All Years",466,375,80.4,"[76.6%, 83.9%]",Upper-leaning overlap benchmark (non-independent keyword/slug salience; misses combine sitemap & slug gaps)
+"GDELT-Flagged Domestic Reg Attention (VN-DARA=1), 2021-2024",262,191,72.9,"[67.2%, 77.9%]",Upper-leaning overlap benchmark (non-independent keyword/slug salience; misses combine sitemap & slug gaps)
+"GDELT-Flagged Domestic Reg Attention (VN-DARA=1), 2025-2026",204,184,90.1,"[85.5%, 93.7%]",Upper-leaning overlap benchmark (non-independent keyword/slug salience; misses combine sitemap & slug gaps)
+"GDELT-Flagged Strict Policy Uncertainty (VN-DARU=1), All Years",73,59,80.7,"[70.8%, 88.6%]",Upper-leaning overlap benchmark (non-independent keyword/slug salience; misses combine sitemap & slug gaps)

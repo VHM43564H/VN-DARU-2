@@ -26,9 +26,9 @@
         <a href="#briefs" class="nav-link" data-i18n="nav_brief">Policy Brief</a>
         <a href="#cite" class="nav-link" data-i18n="nav_cite">Trích dẫn</a>
         <a href="#changelog" class="nav-link">Changelog</a>
-        <span class="cron-pill" title="GitHub Actions cron: '0 1 * * 1' (Every Monday 08:00 ICT)">
+        <span class="cron-pill" title="GitHub Actions workflow_dispatch (Observed-Only Append + Periodic Full-Sample MCMC)">
           <span class="cron-dot"></span>
-          <span data-i18n="cron_badge">Tự động cập nhật: Thứ Hai 08:00 ICT</span>
+          <span data-i18n="cron_badge">Cập nhật kiểm định MCMC (v2.3.2)</span>
         </span>
         <div class="lang-toggle" role="group" aria-label="Language switcher">
           <button class="lang-btn active" id="btnVi" onclick="setLang('vi')">VI</button>
@@ -42,10 +42,10 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow" data-i18n="hero_eyebrow">Hạ tầng Dữ liệu Mở Học thuật &amp; Chính sách Tài chính (CC-BY 4.0 • Release v2.3.0 Bayes-ME)</span>
-        <h1 data-i18n="hero_h1">VN-DARU (v2.3): Bất định Chính sách Tài sản số (Bayes Sai số Đo lường), Chú ý Pháp lý (VN-DARA) &amp; Chỉ số Cấp phép</h1>
+        <span class="eyebrow" data-i18n="hero_eyebrow">Hạ tầng Dữ liệu Mở Học thuật &amp; Chính sách Tài chính (CC-BY 4.0 • Release v2.3.2 Bayes-ME)</span>
+        <h1 data-i18n="hero_h1">VN-DARU (v2.3.2): Bất định Chính sách Tài sản số (Bayes Sai số Đo lường), Chú ý Pháp lý (VN-DARA) &amp; Chỉ số Cấp phép</h1>
         <p data-i18n="hero_desc">
-          Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: kiểm toán recall 600 trang HTML ngoài/trong bộ lọc, mô hình nhị thức âm Bayes truyền tải sai số bộ phân loại (<code>Se, f</code>) vào chuỗi ngầm định <code>VN-DARU v2.3</code> (<code>Mean = 100</code>, 95% ETI), đối chiếu GDELT khớp tên miền (<code>r = 0,89</code> tháng) và sổ cái 19 câu hỏi pháp lý.
+          Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: kiểm toán độ phủ HTML trực tiếp &amp; giao thoa GDELT, mô hình Bayes truyền tải sai số bộ phân loại (<code>Se, g</code> trên <code>D_t</code>) vào chuỗi tiềm ẩn <code>VN-DARU v2.3.2</code> (<code>Mean = 100.00</code>, 95% ETI), đối chiếu GDELT khớp tên miền (<code>r = 0,702</code> tuần; <code>r = 0,885</code> tháng) và sổ cái 19 câu hỏi pháp lý (<code>r = 0,716</code> tháng).
         </p>
         <div class="hero-btns">
           <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-primary" data-i18n="btn_dl_csv">⬇ Tải Chuỗi Tuần CSV (2021–2026+)</a>
@@ -116,7 +116,7 @@
 
       <div class="controls-row">
         <div class="tab-group" role="tablist">
-          <button class="tab-btn active" onclick="setChartMode('headline', this)" data-i18n="tab_head">1. VN-DARU (D×R×U) &amp; Dải Bootstrap 95%</button>
+          <button class="tab-btn active" onclick="setChartMode('headline', this)" data-i18n="tab_head">1. VN-DARU (Bayes ME) &amp; Dải 95% ETI</button>
           <button class="tab-btn" onclick="setChartMode('compare', this)" data-i18n="tab_cmp">2. VN-DARU vs. VN-DARA vs. GDELT Độc lập</button>
           <button class="tab-btn" onclick="setChartMode('subindices', this)" data-i18n="tab_sub">3. Cấp phép Ngoại sinh &amp; Chỉ số Con</button>
           <button class="tab-btn" onclick="setChartMode('spillover', this)" data-i18n="tab_spill">4. Kiểm định Panel 85 DN &amp; Giả dược</button>

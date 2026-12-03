@@ -215,20 +215,21 @@ def main():
 
     a_se = float(me_cfg["primary_beta_priors"]["a_se"])
     b_se = float(me_cfg["primary_beta_priors"]["b_se"])
-    a_fp = float(me_cfg["primary_beta_priors"]["a_fp"])
-    b_fp = float(me_cfg["primary_beta_priors"]["b_fp"])
+    a_g = float(me_cfg["primary_beta_priors"]["a_g"])
+    b_g = float(me_cfg["primary_beta_priors"]["b_g"])
 
     a_se_lic = float(me_cfg["lic_exo_beta_priors"]["a_se"])
     b_se_lic = float(me_cfg["lic_exo_beta_priors"]["b_se"])
-    a_fp_lic = float(me_cfg["lic_exo_beta_priors"]["a_fp"])
-    b_fp_lic = float(me_cfg["lic_exo_beta_priors"]["b_fp"])
+    a_g_lic = float(me_cfg["lic_exo_beta_priors"]["a_g"])
+    b_g_lic = float(me_cfg["lic_exo_beta_priors"]["b_g"])
 
     df = wk22.merge(mkt, on="week", how="left")
     weeks_arr = df["week"].to_numpy()
     T = len(df)
     assert T == 308
 
-    # Exact `C_t`: 12,898 deduplicated 10-outlet candidate stories across 308 complete weeks (`Issue 8`)
+    # Exact `C_t` (12,898 deduplicated candidate stories) & `D_t` (2,943 predicted DARA stories — Round-5 Fix 2:
+    # hierarchy `DARU <= DARA` means ALL false positives of `DARU` arise inside `D_t`, NEVER in non-DARA price chatter!)
     sm10_all = corp[(corp["in_sitemap_10"] == True) & (corp["week"].isin(set(weeks_arr)))].copy()
     sm10_u = sm10_all[sm10_all["is_unique_paper_story_week"] == 1].copy()
     C_map = sm10_u.groupby("week").size()
@@ -237,8 +238,10 @@ def main():
     tot_stab = df["tot_10papers_stab"].to_numpy(dtype=float)
     y_daru = df["n_daru_stories"].to_numpy(dtype=int)
     y_dara = df["n_dara_stories"].to_numpy(dtype=int)
-    assert C_sum == 12898 and int(y_daru.sum()) == 463 and int(y_dara.sum()) == 2943
-    assert (a_fp / (a_fp + b_fp)) * C_sum < float(y_daru.sum()), "HARD INVARIANT VIOLATED: E[f]*C_sum >= Y_sum!"
+    D_vec = y_dara.astype(float)
+    D_sum = int(y_dara.sum())
+    assert C_sum == 12898 and D_sum == 2943 and int(y_daru.sum()) == 463
+    assert (a_g / (a_g + b_g)) * D_sum < float(y_daru.sum()), "HARD INVARIANT VIOLATED: E[g]*D_sum >= Y_sum!"
 
     # Export exact Data Flow Table (`Issue 8`: explicitly documents `12,898` deduplicated candidate stories `C_t`!)
     df_flow = pd.DataFrame([
@@ -247,10 +250,10 @@ def main():
         {"Stage_ID": "2_sitemap_total", "Pipeline_Stage": "Total XML Sitemap Entries Across 10 Selected National Outlets (308 Weeks)", "Value": 3573983},
         {"Stage_ID": "3_gdelt_total", "Pipeline_Stage": "Total Vietnamese-Language Records in GDELT v2 GKG Across 1,589 Domains", "Value": 13772017},
         {"Stage_ID": "4a_cand_urls_10", "Pipeline_Stage": "Candidate Digital-Asset URLs Passing 26-Slug Filter (10 National Outlets)", "Value": 13324},
-        {"Stage_ID": "4b_cand_dedup_10", "Pipeline_Stage": "Deduplicated Outlet-Week Candidate Stories Across 10 National Outlets (C_t in ME Model)", "Value": 12898},
+        {"Stage_ID": "4b_cand_dedup_10", "Pipeline_Stage": "Deduplicated Outlet-Week Candidate Stories Across 10 National Outlets", "Value": 12898},
         {"Stage_ID": "5_cand_urls_gdelt", "Pipeline_Stage": "Supplemental Non-10-Outlet Candidate URLs from GDELT v2 GKG", "Value": 24765},
         {"Stage_ID": "6_cand_corpus_all", "Pipeline_Stage": "Total Candidate URLs Scored by Calibrated Multi-Task Classifiers (0 Hierarchy Violations)", "Value": 38089},
-        {"Stage_ID": "7_dara_stories", "Pipeline_Stage": "Deduplicated Outlet-Week Domestic Regulatory Attention Stories (VN-DARA, 10 Outlets)", "Value": 2943},
+        {"Stage_ID": "7_dara_stories", "Pipeline_Stage": "Deduplicated Outlet-Week Domestic Regulatory Attention Stories (VN-DARA, D_t Exposure in DARU ME Model)", "Value": 2943},
         {"Stage_ID": "8_daru_stories", "Pipeline_Stage": "Deduplicated Outlet-Week Strict Domestic Policy Uncertainty Stories (VN-DARU, 10 Outlets)", "Value": 463},
         {"Stage_ID": "9_human_val_n", "Pipeline_Stage": "Two-Phase Stratified Blind Human Validation Sample Size", "Value": 150},
         {"Stage_ID": "10_ledger_q", "Pipeline_Stage": "Atomic Statutory Questions in Official Legal Ledger (16 Instruments)", "Value": 19},
@@ -273,7 +276,9 @@ def main():
     y_titleslug = df["week"].map(sm10_u.groupby("week")["pred_vn_u_titleslug"].sum()).fillna(0).to_numpy(dtype=int)
 
     y_lic_exo = df["n_lic_exo_stories"].to_numpy(dtype=int)
-    C_lic_exo = df["week"].map(sm10_u[sm10_u["mentions_sample_firm"] == 0].groupby("week").size()).fillna(0).to_numpy(dtype=float)
+    D_lic_exo = df["week"].map(
+        sm10_u[(sm10_u["pred_2_is_vn_reg"] == 1) & (sm10_u["mentions_sample_firm"] == 0)].groupby("week").size()
+    ).fillna(0).to_numpy(dtype=float)
     off_10k = np.log(tot_stab / 1e4)
     off_nf7 = np.log(denom_nonfin7 / 1e4)
     off_no_bcp = np.log(denom_excl_bcp / 1e4)
@@ -282,7 +287,7 @@ def main():
     prior_sens_rows = []
 
     # =========================================================================
-    # 1. PRIOR PREDICTIVE CHECK (Section 2.5)
+    # 1. PRIOR PREDICTIVE CHECK (Section 2.5 — DARA-Conditioned `g * D_t`)
     # =========================================================================
     rng_pp = np.random.default_rng(SEED)
     n_pp = 4000
@@ -290,17 +295,17 @@ def main():
     d_pp = rng_pp.normal(0.0, 1.0, size=(n_pp, 1))
     inv_d_pp = np.abs(rng_pp.normal(0.0, 1.0, size=(n_pp, 1))) + 1e-3
     se_pp = rng_pp.beta(a_se, b_se, size=(n_pp, 1))
-    fp_pp = rng_pp.beta(a_fp, b_fp, size=(n_pp, 1))
+    g_pp = rng_pp.beta(a_g, b_g, size=(n_pp, 1))
     tau_pp = rng_pp.integers(int(0.15 * T), int(0.85 * T) + 1, size=(n_pp, 1))
     step_pp = (np.arange(T)[None, :] >= tau_pp).astype(float)
     lam_pp = np.exp(np.clip(a_pp + d_pp * step_pp + off_10k[None, :], -15.0, 9.0))
-    mu_pp = se_pp * lam_pp + fp_pp * C_vec[None, :]
+    mu_pp = se_pp * lam_pp + g_pp * D_vec[None, :]
     alpha_pp = 1.0 / inv_d_pp
     g_rate = rng_pp.gamma(shape=alpha_pp, scale=mu_pp / alpha_pp)
     y_sim_pp = rng_pp.poisson(np.minimum(g_rate, 1e6))
 
     df_pp = pd.DataFrame([{
-        "Prior_Specification": "Count & Unrescaled OOF ME Priors: a~N(0,2), d~N(0,1), inv_disp~HN(1), Se~Beta(10.1,14.3), f~Beta(23.1,1595.9)",
+        "Prior_Specification": "Count & DARA-Conditioned OOF ME Priors: a~N(0,2), d~N(0,1), inv_disp~HN(1), Se~Beta(10.1,14.3), g~Beta(21.9,328.7)",
         "Sim_Weekly_Median": round(float(np.median(y_sim_pp)), 2),
         "Sim_Weekly_IQR": f"[{np.percentile(y_sim_pp, 25):.1f}, {np.percentile(y_sim_pp, 75):.1f}]",
         "Sim_Weekly_95pct": round(float(np.percentile(y_sim_pp, 95)), 1),
@@ -450,41 +455,54 @@ def main():
     step2_a = (np.arange(T)[None, :] >= t1_arr[:, None]).astype(float)
     step2_b = (np.arange(T)[None, :] >= t2_arr[:, None]).astype(float)
 
-    # 3b. Measurement-Error 0/1/2-Break Models + 20% / 40% / 60% False-Positive Share Grid (`Issue 1`)
+    # 3b. Measurement-Error 0/1/2-Break Models + Fixed 20% / 40% / 60% False-Positive Share Grid (`Round-5 Fix 2`: `g * D_t`)
     idata_cp0 = load_cached_nc("p1a_h1_cp0_me", post_dir)
     if idata_cp0 is None:
         with pm.Model() as m_cp0:
             se_0 = pm.Beta("se", alpha=a_se, beta=b_se)
-            fpr_0 = pm.Beta("fpr", alpha=a_fp, beta=b_fp)
+            g_0 = pm.Beta("g_dara", alpha=a_g, beta=b_g)
             a_0 = pm.Normal("a", 0.0, 2.0)
             inv_disp_0 = pm.HalfNormal("inv_disp", 1.0)
-            mu_0 = se_0 * pt.exp(a_0 + off_10k) + fpr_0 * C_vec
+            mu_0 = se_0 * pt.exp(a_0 + off_10k) + g_0 * D_vec
             pm.NegativeBinomial("y", mu=mu_0, alpha=1.0 / inv_disp_0, observed=y_daru)
             idata_cp0 = sample_pymc_fast(m_cp0, seed=SEED)
-    check_and_save_nc("p1a_h1_cp0_me", idata_cp0, ["se", "fpr", "a", "inv_disp"], post_dir, diag_rows)
+    check_and_save_nc("p1a_h1_cp0_me", idata_cp0, ["se", "g_dara", "a", "inv_disp"], post_dir, diag_rows)
 
     logz_0, _ = compute_exact_is_log_marginal_likelihood(
         idata_cp0,
-        [("se", "unit_beta", (a_se, b_se)), ("fpr", "unit_beta", (a_fp, b_fp)), ("a", "real", (0.0, 2.0)), ("inv_disp", "pos_halfnorm", (1.0,))],
+        [("se", "unit_beta", (a_se, b_se)), ("g_dara", "unit_beta", (a_g, b_g)), ("a", "real", (0.0, 2.0)), ("inv_disp", "pos_halfnorm", (1.0,))],
         lambda th: nb_loglik_matrix(
             y_daru,
-            th["se"][:, None] * np.exp(th["a"][:, None] + off_10k[None, :]) + th["fpr"][:, None] * C_vec[None, :],
+            th["se"][:, None] * np.exp(th["a"][:, None] + off_10k[None, :]) + th["g_dara"][:, None] * D_vec[None, :],
             1.0 / th["inv_disp"][:, None],
         ),
     )
 
-    def fit_cp1_me(sd_d: float, ase_i: float, bse_i: float, afp_i: float, bfp_i: float, save_id: str | None = None, cache_id: str | None = None):
+    def fit_cp1_me(
+        sd_d: float,
+        ase_i: float,
+        bse_i: float,
+        ag_i: float | None = None,
+        bg_i: float | None = None,
+        g_fixed: float | None = None,
+        save_id: str | None = None,
+        cache_id: str | None = None,
+    ):
         cid = save_id or cache_id
         id1 = load_cached_nc(cid, post_dir)
         if id1 is None:
             with pm.Model() as m1:
                 se_v = pm.Beta("se", alpha=ase_i, beta=bse_i)
-                fpr_v = pm.Beta("fpr", alpha=afp_i, beta=bfp_i)
+                if g_fixed is not None:
+                    g_v = float(g_fixed)
+                else:
+                    assert ag_i is not None and bg_i is not None
+                    g_v = pm.Beta("g_dara", alpha=ag_i, beta=bg_i)
                 a_v = pm.Normal("a", 0.0, 2.0)
                 d_v = pm.Normal("d", 0.0, sd_d)
                 inv_d_v = pm.HalfNormal("inv_disp", 1.0)
-                mu_r0 = se_v * pt.exp(a_v + off_10k) + fpr_v * C_vec
-                mu_r1 = se_v * pt.exp(a_v + d_v + off_10k) + fpr_v * C_vec
+                mu_r0 = se_v * pt.exp(a_v + off_10k) + g_v * D_vec
+                mu_r1 = se_v * pt.exp(a_v + d_v + off_10k) + g_v * D_vec
                 ll_r0 = pm.logp(pm.NegativeBinomial.dist(mu=mu_r0, alpha=1.0 / inv_d_v), y_daru)
                 ll_r1 = pm.logp(pm.NegativeBinomial.dist(mu=mu_r1, alpha=1.0 / inv_d_v), y_daru)
                 lp_vec = pt.sum(ll_r0) + pm.math.dot(step_1, ll_r1 - ll_r0)
@@ -493,45 +511,61 @@ def main():
             if cache_id and not save_id:
                 id1.to_netcdf(os.path.join(post_dir, f"{cache_id}.nc"))
         if save_id:
-            check_and_save_nc(save_id, id1, ["se", "fpr", "a", "d", "inv_disp"], post_dir, diag_rows)
+            v_chk = ["se", "a", "d", "inv_disp"] if g_fixed is not None else ["se", "g_dara", "a", "d", "inv_disp"]
+            check_and_save_nc(save_id, id1, v_chk, post_dir, diag_rows)
 
         yv = y_daru.astype(float)[None, :]
         def _eval_lp_grid(th):
             a_nb = (1.0 / th["inv_disp"])[:, None]
+            g_col = np.full((len(th["a"]), 1), float(g_fixed)) if g_fixed is not None else th["g_dara"][:, None]
             def _el(mm):
                 return (
                     special.gammaln(yv + a_nb) - special.gammaln(a_nb) - special.gammaln(yv + 1.0)
                     + a_nb * np.log(a_nb / (a_nb + mm))
                     + yv * np.log(np.maximum(mm, 1e-15) / (a_nb + mm))
                 )
-            l0 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + off_10k[None, :]) + th["fpr"][:, None] * C_vec[None, :])
-            l1 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + th["d"][:, None] + off_10k[None, :]) + th["fpr"][:, None] * C_vec[None, :])
+            l0 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + off_10k[None, :]) + g_col * D_vec[None, :])
+            l1 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + th["d"][:, None] + off_10k[None, :]) + g_col * D_vec[None, :])
             return np.sum(l0, axis=1, keepdims=True) + (l1 - l0) @ step_1.T
 
-        lz1, mc1 = compute_exact_is_log_marginal_likelihood(
-            id1,
-            [("se", "unit_beta", (ase_i, bse_i)), ("fpr", "unit_beta", (afp_i, bfp_i)), ("a", "real", (0.0, 2.0)), ("d", "real", (0.0, sd_d)), ("inv_disp", "pos_halfnorm", (1.0,))],
-            lambda th: special.logsumexp(_eval_lp_grid(th), axis=1) - math.log(K1),
-        )
-        lp_post = _eval_lp_grid({k: id1.posterior[k].values.ravel() for k in ["se", "fpr", "a", "d", "inv_disp"]})
+        if g_fixed is None:
+            assert ag_i is not None and bg_i is not None
+            lz1, mc1 = compute_exact_is_log_marginal_likelihood(
+                id1,
+                [("se", "unit_beta", (ase_i, bse_i)), ("g_dara", "unit_beta", (ag_i, bg_i)), ("a", "real", (0.0, 2.0)), ("d", "real", (0.0, sd_d)), ("inv_disp", "pos_halfnorm", (1.0,))],
+                lambda th: special.logsumexp(_eval_lp_grid(th), axis=1) - math.log(K1),
+            )
+            post_th = {k: id1.posterior[k].values.ravel() for k in ["se", "g_dara", "a", "d", "inv_disp"]}
+        else:
+            lz1, mc1 = np.nan, np.nan
+            post_th = {k: id1.posterior[k].values.ravel() for k in ["se", "a", "d", "inv_disp"]}
+        lp_post = _eval_lp_grid(post_th)
         pw_post = np.exp(lp_post - lp_post.max(axis=1, keepdims=True))
         pw_post /= pw_post.sum(axis=1, keepdims=True)
         return id1, lz1, mc1, pw_post.mean(axis=0)
 
-    idata_cp1, logz_1, _, p_tau_main = fit_cp1_me(1.0, a_se, b_se, a_fp, b_fp, save_id="p1a_h1_cp1_me")
+    idata_cp1, logz_1, _, p_tau_main = fit_cp1_me(1.0, a_se, b_se, ag_i=a_g, bg_i=b_g, save_id="p1a_h1_cp1_me")
     d_draws_1 = idata_cp1.posterior["d"].values.reshape(-1)
+    g_post_cp1 = idata_cp1.posterior["g_dara"].values.reshape(-1)
+    print(
+        f"  [PRIOR vs POSTERIOR g_dara (cp1_me)] Prior mean={a_g/(a_g+b_g):.4f} (FP={D_sum*a_g/(a_g+b_g):.1f}) -> "
+        f"Posterior median={np.median(g_post_cp1):.4f} {eti95_str(g_post_cp1, '.4f')} "
+        f"(FP={D_sum*np.median(g_post_cp1):.1f} {eti95_str(D_sum*g_post_cp1, '.1f')})"
+    )
 
-    # 3-Point False-Positive Share Grid (`20%`, `40%`, `60%` of observed `DARU` = FPs; Reviewer Issue 1)
+    # Fixed 3-Point False-Positive Share Grid (`20%`, `40%`, `60%` of observed `DARU` = FPs inside `D_t`; `g_fixed` held exact!)
     fp_grid_cfg = me_cfg["fp_share_sensitivity_grid"]
     fp_grid_results = {}
     for g_key, g_lbl in [
-        ("fp_share_20pct", "ME Sensitivity: 20% False-Positive Share (f = 0.0072)"),
-        ("fp_share_40pct", "ME Sensitivity: 40% False-Positive Share (f = 0.0144)"),
-        ("fp_share_60pct", "ME Sensitivity: 60% False-Positive Share (f = 0.0215)"),
+        ("fp_share_20pct", "ME Sensitivity: Fixed 20% False-Positive Share (g = 0.0315 per DARA, 92.6 FPs)"),
+        ("fp_share_40pct", "ME Sensitivity: Fixed 40% False-Positive Share (g = 0.0629 per DARA, 185.2 FPs)"),
+        ("fp_share_60pct", "ME Sensitivity: Fixed 60% False-Positive Share (g = 0.0944 per DARA, 277.8 FPs)"),
     ]:
         gc = fp_grid_cfg[g_key]
-        id_g, lz_g, _, pt_g = fit_cp1_me(1.0, gc["a_se"], gc["b_se"], gc["a_fp"], gc["b_fp"], cache_id=f"_cache_v231_{g_key}")
-        fp_grid_results[g_key] = (g_lbl, id_g, lz_g, pt_g)
+        id_g, lz_g, _, pt_g = fit_cp1_me(
+            1.0, gc["a_se"], gc["b_se"], g_fixed=float(gc["g_fixed_per_dara"]), cache_id=f"_cache_v232_{g_key}"
+        )
+        fp_grid_results[g_key] = (g_lbl, id_g, lz_g, pt_g, float(gc["g_fixed_per_dara"]))
 
     # Pearson residual lag-1 ACF check on Observed 1-Break Model (`p1a_h1_cp1_obs`)
     med_ao = float(np.median(id_daru_nome.posterior["a"].values))
@@ -548,21 +582,21 @@ def main():
     if idata_cp2 is None:
         with pm.Model() as m_cp2:
             se_2 = pm.Beta("se", alpha=a_se, beta=b_se)
-            fpr_2 = pm.Beta("fpr", alpha=a_fp, beta=b_fp)
+            g_2 = pm.Beta("g_dara", alpha=a_g, beta=b_g)
             a_2 = pm.Normal("a", 0.0, 2.0)
             d1_2 = pm.Normal("d1", 0.0, 1.0)
             d2_2 = pm.Normal("d2", 0.0, 1.0)
             inv_d_2 = pm.HalfNormal("inv_disp", 1.0)
-            mu2_r0 = se_2 * pt.exp(a_2 + off_10k) + fpr_2 * C_vec
-            mu2_r1 = se_2 * pt.exp(a_2 + d1_2 + off_10k) + fpr_2 * C_vec
-            mu2_r2 = se_2 * pt.exp(a_2 + d1_2 + d2_2 + off_10k) + fpr_2 * C_vec
+            mu2_r0 = se_2 * pt.exp(a_2 + off_10k) + g_2 * D_vec
+            mu2_r1 = se_2 * pt.exp(a_2 + d1_2 + off_10k) + g_2 * D_vec
+            mu2_r2 = se_2 * pt.exp(a_2 + d1_2 + d2_2 + off_10k) + g_2 * D_vec
             ll2_0 = pm.logp(pm.NegativeBinomial.dist(mu=mu2_r0, alpha=1.0 / inv_d_2), y_daru)
             ll2_1 = pm.logp(pm.NegativeBinomial.dist(mu=mu2_r1, alpha=1.0 / inv_d_2), y_daru)
             ll2_2 = pm.logp(pm.NegativeBinomial.dist(mu=mu2_r2, alpha=1.0 / inv_d_2), y_daru)
             lp_2 = pt.sum(ll2_0) + pm.math.dot(step2_a, ll2_1 - ll2_0) + pm.math.dot(step2_b, ll2_2 - ll2_1)
             pm.Potential("marg_pair", pm.math.logsumexp(lp_2) - math.log(K2))
             idata_cp2 = sample_pymc_fast(m_cp2, target_accept=0.96, seed=SEED)
-    check_and_save_nc("p1a_h1_cp2_me", idata_cp2, ["se", "fpr", "a", "d1", "d2", "inv_disp"], post_dir, diag_rows)
+    check_and_save_nc("p1a_h1_cp2_me", idata_cp2, ["se", "g_dara", "a", "d1", "d2", "inv_disp"], post_dir, diag_rows)
 
     def _eval_lp2_grid(th):
         yv = y_daru.astype(float)[None, :]
@@ -573,22 +607,22 @@ def main():
                 + a_nb * np.log(a_nb / (a_nb + m_mat))
                 + yv * np.log(np.maximum(m_mat, 1e-15) / (a_nb + m_mat))
             )
-        l0 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + off_10k[None, :]) + th["fpr"][:, None] * C_vec[None, :])
-        l1 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + th["d1"][:, None] + off_10k[None, :]) + th["fpr"][:, None] * C_vec[None, :])
-        l2 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + th["d1"][:, None] + th["d2"][:, None] + off_10k[None, :]) + th["fpr"][:, None] * C_vec[None, :])
+        l0 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + off_10k[None, :]) + th["g_dara"][:, None] * D_vec[None, :])
+        l1 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + th["d1"][:, None] + off_10k[None, :]) + th["g_dara"][:, None] * D_vec[None, :])
+        l2 = _el(th["se"][:, None] * np.exp(th["a"][:, None] + th["d1"][:, None] + th["d2"][:, None] + off_10k[None, :]) + th["g_dara"][:, None] * D_vec[None, :])
         return np.sum(l0, axis=1, keepdims=True) + (l1 - l0) @ step2_a.T + (l2 - l1) @ step2_b.T
 
     logz_2, _ = compute_exact_is_log_marginal_likelihood(
         idata_cp2,
         [
-            ("se", "unit_beta", (a_se, b_se)), ("fpr", "unit_beta", (a_fp, b_fp)),
+            ("se", "unit_beta", (a_se, b_se)), ("g_dara", "unit_beta", (a_g, b_g)),
             ("a", "real", (0.0, 2.0)), ("d1", "real", (0.0, 1.0)), ("d2", "real", (0.0, 1.0)),
             ("inv_disp", "pos_halfnorm", (1.0,)),
         ],
         lambda th: special.logsumexp(_eval_lp2_grid(th), axis=1) - math.log(K2),
         n_is_draws=12000,
     )
-    lp_p2 = _eval_lp2_grid({k: idata_cp2.posterior[k].values.ravel() for k in ["se", "fpr", "a", "d1", "d2", "inv_disp"]})
+    lp_p2 = _eval_lp2_grid({k: idata_cp2.posterior[k].values.ravel() for k in ["se", "g_dara", "a", "d1", "d2", "inv_disp"]})
     pw_2 = np.exp(lp_p2 - lp_p2.max(axis=1, keepdims=True))
     pw_2 /= pw_2.sum(axis=1, keepdims=True)
     p_pair_mean = pw_2.mean(axis=0)
@@ -601,7 +635,7 @@ def main():
     bf_10 = math.exp(min(logz_1 - logz_0, 50.0))
     bf_21 = math.exp(min(logz_2 - logz_1, 50.0))
 
-    # Prior sensitivity table (`tab_v23_prior_sensitivity_p1a.csv`) for Primary Observed Counts + ME FP Grid
+    # Prior sensitivity table (`tab_v23_prior_sensitivity_p1a.csv`) for Primary Observed Counts + Fixed/OOF ME Grid
     for p_lbl, sd_test in [("Skeptical d ~ Normal(0, 0.5)", 0.5), ("Baseline d ~ Normal(0, 1.0)", 1.0), ("Diffuse d ~ Normal(0, 1.5)", 1.5)]:
         if sd_test == 1.0:
             id_so, lz_so = id_daru_nome, logz_obs1
@@ -616,32 +650,36 @@ def main():
             "P_Direction": round(float(np.mean(rro > 1.0)), 4),
             "P_in_ROPE": round(float(np.mean((rro >= 0.91) & (rro <= 1.10))), 4),
             "Log_BF_vs_Null": round(lz_so - logz_obs0, 2),
+            "g_Prior_vs_Posterior": "N/A (Observed Counts)",
         })
 
     for g_key in ("fp_share_20pct", "fp_share_40pct", "fp_share_60pct"):
-        g_lbl, id_g, lz_g, _ = fp_grid_results[g_key]
+        g_lbl, id_g, lz_g, _, g_fix_val = fp_grid_results[g_key]
         rrg = np.exp(id_g.posterior["d"].values.ravel())
         prior_sens_rows.append({
-            "Model_Family": "H1 Sensitivity: 1-Break NB + Measurement Error Rate Ratio exp(d)",
+            "Model_Family": "H1 Sensitivity: 1-Break NB + DARA-Conditioned ME Rate Ratio exp(d)",
             "Prior_Variant": g_lbl,
             "Posterior_Median": round(float(np.median(rrg)), 3),
             "ETI95": eti95_str(rrg, ".2f"),
             "P_Direction": round(float(np.mean(rrg > 1.0)), 4),
             "P_in_ROPE": round(float(np.mean((rrg >= 0.91) & (rrg <= 1.10))), 4),
             "Log_BF_vs_Null": np.nan,
+            "g_Prior_vs_Posterior": f"Fixed g = {g_fix_val:.4f} ({D_sum*g_fix_val:.1f} FPs)",
         })
     rr_oof_me = np.exp(d_draws_1)
+    g_post_str = f"Prior {a_g/(a_g+b_g):.4f} -> Post {float(np.median(g_post_cp1)):.4f} {eti95_str(g_post_cp1, '.4f')}"
     prior_sens_rows.append({
-        "Model_Family": "H1 Sensitivity: 1-Break NB + Measurement Error Rate Ratio exp(d)",
-        "Prior_Variant": "Unrescaled OOF LLM-Ref Prior (39.7% FP Share, f = 0.01425, Se = 0.413)",
+        "Model_Family": "H1 Sensitivity: 1-Break NB + DARA-Conditioned ME Rate Ratio exp(d)",
+        "Prior_Variant": "OOF LLM-Ref Beta Prior (g ~ Beta(21.9, 328.7), Se ~ Beta(10.1, 14.3))",
         "Posterior_Median": round(float(np.median(rr_oof_me)), 3),
         "ETI95": eti95_str(rr_oof_me, ".2f"),
         "P_Direction": round(float(np.mean(rr_oof_me > 1.0)), 4),
         "P_in_ROPE": round(float(np.mean((rr_oof_me >= 0.91) & (rr_oof_me <= 1.10))), 4),
         "Log_BF_vs_Null": round(logz_1 - logz_0, 2),
+        "g_Prior_vs_Posterior": g_post_str,
     })
 
-    # 3c. Weekly Latent `lambda_t` Posterior with AR(1) Innovations (`p1a_me_weekly_latent_ar1`)
+    # 3c. Weekly Latent `lambda_t` Posterior with AR(1) Innovations (`p1a_me_weekly_latent_ar1` — DARA-conditioned `g * D_t`)
     t1_map_idx = taus_1[int(np.argmax(p_tau_nome))]
     s1_vec = (np.arange(T) >= t1_map_idx).astype(float)
     idx_t = np.arange(T)
@@ -657,7 +695,7 @@ def main():
         Q_reg, _ = np.linalg.qr(np.column_stack([np.ones(T), s1_vec]))
         with pm.Model() as m_lat:
             se_l = pm.Beta("se", alpha=a_se, beta=b_se)
-            fpr_l = pm.Beta("fpr", alpha=a_fp, beta=b_fp)
+            g_l = pm.Beta("g_dara", alpha=a_g, beta=b_g)
             a_obs_l = pm.Normal("a_obs", 0.0, 2.0)
             a_l = pm.Deterministic("a", a_obs_l - pt.log(se_l))
             d1_l = pm.Normal("d1", 0.0, 1.0)
@@ -671,33 +709,39 @@ def main():
             eps_raw = sig_l * pm.math.dot(L_ar, z_eps)
             eps_vec = eps_raw - pm.math.dot(Q_reg, pm.math.dot(Q_reg.T, eps_raw))
             lam_wk = pm.Deterministic("lam_wk", pt.exp(a_l + d1_l * s1_vec + eps_vec + off_10k))
-            mu_wk = pt.exp(a_obs_l + d1_l * s1_vec + eps_vec + off_10k) + fpr_l * C_vec
+            mu_wk = pt.exp(a_obs_l + d1_l * s1_vec + eps_vec + off_10k) + g_l * D_vec
             pm.Poisson("y", mu=mu_wk, observed=y_daru)
             idata_lat = sample_pymc_fast(m_lat, draws=1250, tune=1250, target_accept=0.95, seed=SEED)
     if "posterior_predictive" not in idata_lat.groups():
         rng_ppc = np.random.default_rng(SEED)
         se_lat_v = idata_lat.posterior["se"].values[:, :, None]
-        fp_lat_v = idata_lat.posterior["fpr"].values[:, :, None]
+        g_lat_v = idata_lat.posterior["g_dara"].values[:, :, None]
         lam_lat_v = idata_lat.posterior["lam_wk"].values
-        mu_lat_v = se_lat_v * lam_lat_v + fp_lat_v * C_vec[None, None, :]
+        mu_lat_v = se_lat_v * lam_lat_v + g_lat_v * D_vec[None, None, :]
         y_ppc_arr = rng_ppc.poisson(np.maximum(mu_lat_v, 1e-12))
         idata_lat.add_groups({"posterior_predictive": xr.Dataset({"y": (("chain", "draw", "y_dim_0"), y_ppc_arr)})})
-    check_and_save_nc("p1a_me_weekly_latent_ar1", idata_lat, ["se", "fpr", "a", "d1", "rho", "sig_eps"], post_dir, diag_rows)
+    check_and_save_nc("p1a_me_weekly_latent_ar1", idata_lat, ["se", "g_dara", "a", "d1", "rho", "sig_eps"], post_dir, diag_rows)
+    g_post_lat = idata_lat.posterior["g_dara"].values.reshape(-1)
+    print(
+        f"  [PRIOR vs POSTERIOR g_dara (weekly_latent_ar1)] Prior mean={a_g/(a_g+b_g):.4f} -> "
+        f"Posterior median={np.median(g_post_lat):.4f} {eti95_str(g_post_lat, '.4f')} "
+        f"(FP={D_sum*np.median(g_post_lat):.1f} {eti95_str(D_sum*g_post_lat, '.1f')})"
+    )
 
     idata_lat_lic = load_cached_nc("p1a_me_weekly_lic_exo", post_dir)
     if idata_lat_lic is None:
         with pm.Model() as m_lat_lic:
             se_ll = pm.Beta("se_lic", alpha=a_se_lic, beta=b_se_lic)
-            fpr_ll = pm.Beta("fpr_lic", alpha=a_fp_lic, beta=b_fp_lic)
+            g_ll = pm.Beta("g_lic", alpha=a_g_lic, beta=b_g_lic)
             a_obs_ll = pm.Normal("a_obs", 0.0, 2.0)
             a_ll = pm.Deterministic("a", a_obs_ll - pt.log(se_ll))
             d1_ll = pm.Normal("d1", 0.0, 1.0)
             sig_ll = pm.HalfNormal("sig_eps", 0.9)
             z_ll = pm.ZeroSumNormal("z_eps", sigma=1.0, shape=T)
             lam_lic = pm.Deterministic("lam_lic", pt.exp(a_ll + d1_ll * s1_vec + sig_ll * z_ll + off_10k))
-            pm.Poisson("y_lic", mu=pt.exp(a_obs_ll + d1_ll * s1_vec + sig_ll * z_ll + off_10k) + fpr_ll * C_lic_exo, observed=y_lic_exo)
+            pm.Poisson("y_lic", mu=pt.exp(a_obs_ll + d1_ll * s1_vec + sig_ll * z_ll + off_10k) + g_ll * D_lic_exo, observed=y_lic_exo)
             idata_lat_lic = sample_pymc_fast(m_lat_lic, draws=1600, tune=1500, target_accept=0.95, seed=SEED + 1)
-    check_and_save_nc("p1a_me_weekly_lic_exo", idata_lat_lic, ["se_lic", "fpr_lic", "a", "d1", "sig_eps"], post_dir, diag_rows)
+    check_and_save_nc("p1a_me_weekly_lic_exo", idata_lat_lic, ["se_lic", "g_lic", "a", "d1", "sig_eps"], post_dir, diag_rows)
 
     # Exact `Mean = 100.000` normalization on posterior median series (`Issue 5`) & `post_median` naming (`Issue 7`)!
     lam_draws = idata_lat.posterior["lam_wk"].values.reshape(-1, T)
@@ -730,7 +774,7 @@ def main():
     else:
         wk23["VN_DARA_post_median"] = np.round(wk22["VN_DARA"], 2)
     wk23["SUB_licensing_Exo_ME"] = np.round(lic_v23_med, 3)
-    wk23["method_version"] = "v2.3.1-bayes-me"
+    wk23["method_version"] = "v2.3.2-bayes-me"
     assert abs(float(wk23["VN_DARU"].mean()) - 100.0) < 0.01
     assert all("boot_median" not in c for c in wk23.columns)
     wk23.to_csv(os.path.join(rel_dir, "VN_DARU_v23_Weekly_308wks.csv"), index=False, lineterminator="\n")
@@ -741,7 +785,7 @@ def main():
     id_nf7, _, p_tau_nf7 = fit_nb_cp1_counts(y_nonfin7, off_nf7, cache_nm="_cache_cp1_nf7")
     id_dara, _, p_tau_dara = fit_nb_cp1_counts(y_dara, off_10k, cache_nm="_cache_cp1_dara")
 
-    def summarize_cp_row(lbl: str, p_t: np.ndarray, d_samps: np.ndarray, bf_str: str = "---"):
+    def summarize_cp_row(lbl: str, p_t: np.ndarray, d_samps: np.ndarray, bf_str: str = "---", g_info: str = "---"):
         cdf = np.cumsum(p_t)
         lo_w = weeks_taus1[int(np.searchsorted(cdf, 0.025))]
         hi_w = weeks_taus1[min(K1 - 1, int(np.searchsorted(cdf, 0.975)))]
@@ -764,32 +808,39 @@ def main():
             "P_Break_Before_Law71": round(p_pre_law71, 4),
             "P_Break_Before_Res05": round(p_pre_res05, 4),
             "Bayes_Factor": bf_str,
+            "g_Prior_vs_Posterior": g_info,
         }
 
+    g_cp2_post = idata_cp2.posterior["g_dara"].values.reshape(-1)
     h1_rows = [
         summarize_cp_row(
             "1. Primary VN-DARU (1-Break NB on Observed Counts)",
             p_tau_nome, id_daru_nome.posterior["d"].values.ravel(),
             f"BF_10 = {bf_obs_10:.1e} (logBF={logz_obs1-logz_obs0:.1f})",
+            "N/A (Observed Counts)",
         ),
         summarize_cp_row(
-            "2a. ME Sensitivity: 20% False-Positive Share (f = 0.0072)",
+            "2a. ME Sensitivity: Fixed 20% False-Positive Share (g = 0.0315 per DARA)",
             fp_grid_results["fp_share_20pct"][3], fp_grid_results["fp_share_20pct"][1].posterior["d"].values.ravel(),
+            "---", "Fixed g = 0.0315 (92.6 FPs)",
         ),
         summarize_cp_row(
-            "2b. ME Sensitivity: 40% False-Positive Share (f = 0.0144)",
+            "2b. ME Sensitivity: Fixed 40% False-Positive Share (g = 0.0629 per DARA)",
             fp_grid_results["fp_share_40pct"][3], fp_grid_results["fp_share_40pct"][1].posterior["d"].values.ravel(),
+            "---", "Fixed g = 0.0629 (185.2 FPs)",
         ),
         summarize_cp_row(
-            "2c. ME Sensitivity: 60% False-Positive Share (f = 0.0215)",
+            "2c. ME Sensitivity: Fixed 60% False-Positive Share (g = 0.0944 per DARA)",
             fp_grid_results["fp_share_60pct"][3], fp_grid_results["fp_share_60pct"][1].posterior["d"].values.ravel(),
+            "---", "Fixed g = 0.0944 (277.8 FPs)",
         ),
         summarize_cp_row(
-            "2d. ME Sensitivity: OOF LLM-Ref Prior (f = 0.01425, Se = 0.413)",
+            "2d. ME Sensitivity: OOF LLM-Ref Beta Prior (g ~ Beta(21.9, 328.7), Se = 0.413)",
             p_tau_main, d_draws_1, f"BF_10 = {bf_10:.1e} (logBF={logz_1-logz_0:.1f})",
+            g_post_str,
         ),
         {
-            "Model_Series": "3. VN-DARU 2-Break NB + ME (Upward d1 / Moderation d2)",
+            "Model_Series": "3. VN-DARU 2-Break NB + DARA-ME (Upward d1 / Moderation d2)",
             "Rate_Ratio_Median": round(float(np.median(np.exp(idata_cp2.posterior["d1"].values))), 2),
             "Rate_Ratio_95_ETI": f"Up {eti95_str(np.exp(idata_cp2.posterior['d1'].values.ravel()), '.2f')}; Down {eti95_str(np.exp(idata_cp2.posterior['d2'].values.ravel()), '.2f')}",
             "P_RR_gt_1": round(float(np.mean(idata_cp2.posterior["d1"].values > 0)), 4),
@@ -801,6 +852,7 @@ def main():
             "P_Break_Before_Law71": round(float(p_tau1_2[weeks_arr[grid2] < "2025-06-09"].sum()), 4),
             "P_Break_Before_Res05": round(float(p_tau1_2[weeks_arr[grid2] < "2025-09-08"].sum()), 4),
             "Bayes_Factor": f"BF_21 = {bf_21:.2f} (logBF={logz_2-logz_1:.2f})",
+            "g_Prior_vs_Posterior": f"Prior {a_g/(a_g+b_g):.4f} -> Post {float(np.median(g_cp2_post)):.4f} {eti95_str(g_cp2_post, '.4f')}",
         },
         summarize_cp_row("4. Leave-Out Sensitivity: 9 Outlets Excl. Bao Chinh phu", p_tau_no_bcp, id_no_bcp.posterior["d"].values.ravel()),
         summarize_cp_row("5. Uniform Title + Slug Series (Text-Tier Check)", p_tau_ts, id_ts.posterior["d"].values.ravel()),
@@ -809,7 +861,7 @@ def main():
     ]
     df_h1 = pd.DataFrame(h1_rows)
     df_h1.to_csv(os.path.join(out_tab, "tab_v23_h1_changepoint_summary.csv"), index=False)
-    print("\n=== H1 BAYESIAN CHANGE-POINT SUMMARY (v2.3.1) ===")
+    print("\n=== H1 BAYESIAN CHANGE-POINT SUMMARY (v2.3.2 DARA-ME) ===")
     print(df_h1.to_string(index=False))
 
     # =========================================================================
@@ -1157,7 +1209,7 @@ def main():
     r_wk_raw = float(stats.pearsonr(u_vg_raw, g_vg)[0])
 
     m23 = m22.copy()
-    m23["method_version"] = "v2.3.1-bayes-me"
+    m23["method_version"] = "v2.3.2-bayes-me"
     m23.to_csv(os.path.join(rel_dir, "VN_DARU_v23_Monthly_2021_2026.csv"), index=False, lineterminator="\n")
 
     m_v = m23.dropna(subset=["GDELT_Excl10_DARU"]).copy()
@@ -1211,7 +1263,7 @@ def main():
         ax1.axvline(de, color="#1e293b", ls="--", lw=0.75, alpha=0.7)
         ax1.text(de, np.max(vndaru_v23_hi) * 0.92, f" {lbl_e}", fontsize=7.0, rotation=90, va="top")
     ax1.set_ylabel("Index (2021–2026 Mean = 100)")
-    ax1.set_title("Panel A: Weekly Policy Uncertainty (VN-DARU v2.3.1, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
+    ax1.set_title("Panel A: Weekly Policy Uncertainty (VN-DARU v2.3.2 DARA-ME, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
     ax1.legend(loc="upper left", frameon=False, fontsize=7.6)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
@@ -1232,8 +1284,8 @@ def main():
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9.4, 5.5), sharex=True)
     dt_taus = pd.to_datetime(weeks_taus1)
     ax1.bar(dt_taus, p_tau_nome, width=5.5, color="#b91c1c", alpha=0.78, label="Primary Observed Counts (1-Break NB)")
-    ax1.plot(dt_taus, p_tau_no_bcp, color="#0f766e", lw=1.45, label="9 Outlets Excl. Bao Chinh phu (Issue 4 Check)")
-    ax1.plot(dt_taus, p_tau_main, color="#d97706", lw=1.25, ls="--", label="ME Sensitivity (OOF Prior, f=0.0143)")
+    ax1.plot(dt_taus, p_tau_no_bcp, color="#0f766e", lw=1.45, label="9 Outlets Excl. Bao Chinh phu")
+    ax1.plot(dt_taus, p_tau_main, color="#d97706", lw=1.25, ls="--", label="DARA-Conditioned ME Sensitivity (OOF Prior, g=0.0621)")
     for d_s, lbl_e in [
         ("2024-08-19", "Aug 2024\nSymposium"),
         ("2024-11-18", "Nov 2024 NA\nDraft DTI"),

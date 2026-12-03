@@ -78,42 +78,42 @@ def main():
     ok1 = os.path.isfile(os.path.join(pub_dir, "ANALYSIS_PLAN_v23_Bayes.md")) and os.path.isfile(os.path.join(d2_dir, "ANALYSIS_PLAN_v23_Bayes.md"))
     record("C01 (Sec 2.1)", "Pre-registered ANALYSIS_PLAN_v23_Bayes.md present", ok1)
 
-    # C02 & C03 (Issue 1a & 1b): Exact OOF parity, zero `scale_fp`, `f * 12898 < 463`, and validation-vs-prior consistency!
+    # C02 & C03 (Round-4/5 Issue 1 & Point 2): Exact OOF parity, zero `scale_fp`, DARA-conditioned `g * 2943 < 463`, & fixed grid!
     src_04b = open(os.path.join(d2_dir, "src", "04b_human_validation_and_me_priors_v23.py"), "r", encoding="utf-8").read()
     hv_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_human_validation.csv"))
     me_cfg = json.load(open(os.path.join(d2_dir, "data", "processed", "v23_me_priors.json"), "r", encoding="utf-8"))
     daru_hv = hv_df[hv_df["Task_Code"] == "3_is_vn_strict_u"].iloc[0]
-    f_tab = float(daru_hv["Stream10_FPR_per_Cand_Med"])
+    g_tab = float(daru_hv["Stream10_g_per_DARA_Med"])
     se_tab = float(daru_hv["Stream10_Se_Recall_Med"])
-    f_prior = float(me_cfg["primary_beta_priors"]["fp_mean"])
+    g_prior = float(me_cfg["primary_beta_priors"]["g_per_dara_mean"])
     se_prior = float(me_cfg["primary_beta_priors"]["se_mean"])
     no_scale_fp = ("scale_fp =" not in src_04b) and bool(me_cfg.get("zero_manual_rescaling"))
-    ok2 = no_scale_fp and abs(f_tab - f_prior) < 0.002 and abs(se_tab - se_prior) < 0.02
-    record("C02 (Issue 1a)", "Exact 04_06 OOF pipeline in 04b, zero scale_fp, & table-vs-prior (Se, f) match", ok2,
-           f"f_tab={f_tab:.4f} vs f_prior={f_prior:.4f}; Se_tab={se_tab:.3f} vs Se_prior={se_prior:.3f}")
+    ok2 = no_scale_fp and ("D_t" in str(me_cfg.get("false_positive_exposure_source"))) and abs(g_tab - g_prior) < 0.003 and abs(se_tab - se_prior) < 0.02
+    record("C02 (Point 2a)", "Exact 04_06 OOF pipeline in 04b, zero scale_fp, & DARA-conditioned (Se, g) match", ok2,
+           f"g_tab={g_tab:.4f} vs g_prior={g_prior:.4f}; Se_tab={se_tab:.3f} vs Se_prior={se_prior:.3f}")
 
     grid = me_cfg.get("fp_share_sensitivity_grid", {})
     ok3 = (
-        (f_tab * 12898 < 463)
-        and (f_prior * 12898 < 463)
+        (g_tab * 2943 < 463)
+        and (g_prior * 2943 < 463)
         and set(grid.keys()) == {"fp_share_20pct", "fp_share_40pct", "fp_share_60pct"}
-        and all(float(grid[k]["f_mean_per_candidate"]) * 12898 < 463 for k in grid)
+        and all(float(grid[k]["g_fixed_per_dara"]) * 2943 < 463 for k in grid)
     )
-    record("C03 (Issue 1b)", "Hard invariant f * 12,898 < 463 holds & 20%/40%/60% FP share grid present", ok3,
-           f"E[FP]={f_prior*12898:.1f} < 463")
+    record("C03 (Point 2b)", "Hard invariant g * 2,943 < 463 holds & fixed 20%/40%/60% g_fixed_per_dara grid present", ok3,
+           f"E[FP]={g_prior*2943:.1f} < 463")
 
-    # C04 (Issue 1c): Observed-Count 1-Break NB (`3.61`) is Row 1 & headline in Paper 1A Abstract; `11.01` removed!
+    # C04 (Point 2c): Observed-Count 1-Break NB (`3.61`) is Row 1 & headline in Paper 1A Abstract; latent jump omitted from Abstract!
     h1_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_h1_changepoint_summary.csv"))
     ok4 = (
         "Observed Counts" in str(h1_df.iloc[0]["Model_Series"])
         and abs(float(h1_df.iloc[0]["Rate_Ratio_Median"]) - 3.61) < 0.05
         and ("3.61" in abs_1a)
-        and ("11.01" not in tex_texts["Paper1A"])
-        and ("11.01" not in brief_txt)
-        and any("20%" in str(s) for s in h1_df["Model_Series"])
-        and any("60%" in str(s) for s in h1_df["Model_Series"])
+        and ("8.93" not in abs_1a and "11.02" not in abs_1a and "11.01" not in tex_texts["Paper1A"] and "11.01" not in brief_txt)
+        and ("g_Prior_vs_Posterior" in h1_df.columns)
+        and any("Fixed g = 0.0315" in str(s) for s in h1_df["g_Prior_vs_Posterior"])
+        and any("Post 0.13" in str(s) for s in h1_df["g_Prior_vs_Posterior"])
     )
-    record("C04 (Issue 1c)", "Observed-count 1-break NB (3.61x) is headline H1 & 20%/40%/60% ME grid in H1 table (zero 11.01x)", ok4)
+    record("C04 (Point 2c)", "Observed-count 3.61x headline in 1A Abstract (latent jump omitted) & Prior-vs-Post g printed", ok4)
 
     # C05 (Issue 2): Both Paper 1A and Paper 1B Abstracts state LLM reference labels & pending human coding!
     ok5 = (
@@ -124,20 +124,29 @@ def main():
     )
     record("C05 (Issue 2)", "Both Paper 1A & Paper 1B Abstracts state metrics are vs. LLM labels with human 150 pending", ok5)
 
-    # C06 (Issue 3): Primary-topic vs broad recall + Targeted Econ/Law/Tech + GDELT capture-recapture + recall in 1A & 1B Abstracts!
+    # C06 (Round-5 Point 3): Uncapped 23,351 targeted recall (62.1% [12.7%, 99.3%]), general [2.0%, 39.5%], GDELT overlap, ZERO capture-recapture / 96.6%!
     samp_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_slug_recall_audit_samples.csv"))
     targ_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_recall_targeted_econ_law_tech.csv")
-    cr_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_recall_gdelt_capture_recapture.csv")
+    ov_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_gdelt_overlap_benchmark.csv")
+    targ_df = pd.read_csv(targ_p)
+    no_cap_recap = (
+        not bool(re.search(r"capture[-–—]+recapture", tex_texts["Paper1A"], re.I))
+        and not bool(re.search(r"capture[-–—]+recapture", tex_texts["Paper1B"], re.I))
+        and not bool(re.search(r"capture[-–—]+recapture", brief_txt, re.I))
+        and ("96.6" not in tex_texts["Paper1A"])
+        and ("96.6" not in tex_texts["Paper1B"])
+        and ("Recall_Weak01_Med_Pct" not in targ_df.columns)
+    )
     ok6 = (
         ("verified_primary_da_reg" in samp_df.columns)
         and os.path.isfile(targ_p)
-        and os.path.isfile(cr_p)
-        and ("recall" in abs_1a.lower())
-        and ("recall" in abs_1b.lower())
-        and ("54.9" in tex_texts["Paper1A"] and "80." in tex_texts["Paper1A"])
-        and ("54.9" in tex_texts["Paper1B"] and "80." in tex_texts["Paper1B"])
+        and os.path.isfile(ov_p)
+        and (int(targ_df.iloc[4]["Econ_Law_Tech_URLs"]) == 23351)
+        and ("[2.0\\%, 39.5\\%]" in abs_1a and "[12.7\\%, 99.3\\%]" in abs_1a)
+        and ("[2.0\\%, 39.5\\%]" in abs_1b and "[12.7\\%, 99.3\\%]" in abs_1b)
+        and no_cap_recap
     )
-    record("C06 (Issue 3)", "Primary-topic recall re-scored, targeted + capture-recapture audits run, & recall in 1A/1B Abstracts", ok6)
+    record("C06 (Point 3)", "Uncapped 23,351 targeted recall [12.7%, 99.3%] + general [2.0%, 39.5%] in 1A/1B Abstracts; zero 96.6% or capture-recapture claim", ok6)
 
     # C07 (Issue 4): 9-Outlet Excluding BaoChinhPhu sensitivity & multi-step 2024 narrative
     ok7 = (
@@ -275,12 +284,15 @@ def main():
     )
     record("C18 (SHA-256 & F3)", "VN-DARU-2 docs/downloads/ SHA-256, byte-size, zero-prose & Mean=100 check", cp_res.returncode == 0, cp_res.stdout.strip() or cp_res.stderr.strip())
 
-    # C19: F5 Monday Updater Historical Backtest (<1% error)
+    # C19: Round-5 Point 1 — Cron disabled in workflow & Monday Updater Backtest (<1% error + NaN MCMC separation)
+    wf_txt = open(os.path.join(pub_dir, ".github", "workflows", "weekly_update.yml"), "r", encoding="utf-8").read()
+    no_cron = not bool(re.search(r"^\s*schedule\s*:|^\s*-\s*cron\s*:", wf_txt, re.M))
     bt_res = subprocess.run(
         [sys.executable, os.path.join(pub_dir, "scripts", "weekly_incremental_update.py"), "--backtest-week", "2025-09-08"],
         capture_output=True, text=True,
     )
-    record("C19 (F5 Backtest)", "Monday weekly_incremental_update.py --backtest-week 2025-09-08 < 1% error", bt_res.returncode == 0, bt_res.stdout.strip().splitlines()[-1] if bt_res.stdout.strip() else bt_res.stderr.strip())
+    record("C19 (Point 1 Updater)", "Cron disabled in weekly_update.yml & --backtest-week 2025-09-08 <1% error + NaN separation",
+           no_cron and (bt_res.returncode == 0), bt_res.stdout.strip().splitlines()[-1] if bt_res.stdout.strip() else bt_res.stderr.strip())
 
     # C20: Compiled PDFs exist & non-empty
     pdfs = [

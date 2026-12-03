@@ -171,7 +171,7 @@ def verify_downloads_integrity(dl_dir: str):
                 errors.append(f"Item 7/8 guard triggered on {fn}: deprecated bootstrap columns {dep_e2e}")
             if fn in {"VN_DARU_v23_Weekly_308wks.csv", "VN_DARU_Weekly_Index.csv"}:
                 df_chk = pd.read_csv(fp, nrows=308)
-                m_u = float(df_chk["VN_DARU"].mean())
+                m_u = float(df_chk["VN_DARU"].dropna().mean())
                 if abs(m_u - 100.0) > 0.05:
                     errors.append(f"Issue 5 Mean=100 guard triggered on {fn}: mean(VN_DARU)={m_u:.4f} != 100.0")
 
@@ -226,12 +226,13 @@ def main():
             "tab_v21_exante_2024Q4_firm_classification.csv",
             "tab_v22_end_to_end_bootstrap_200.csv",
             "dual_coder_verification_workbook_240.csv",
+            "tab_v23_recall_gdelt_capture_recapture.csv",
         ]:
             old_p = os.path.join(dl_dir, old_fn)
             if os.path.isfile(old_p):
                 os.remove(old_p)
 
-        # Update scaling constants JSON with v2.3 ME Beta prior hyperparameters for live Monday updater
+        # Update scaling constants JSON with v2.3.2 DARA-conditioned ME Beta prior hyperparameters
         me_json_p = os.path.join(up_d2, "data", "processed", "v23_me_priors.json")
         sc_json_p = os.path.join(up_d2, "data", "processed", "v22_scaling_constants.json")
         if os.path.isfile(sc_json_p) and os.path.isfile(me_json_p):
@@ -239,8 +240,8 @@ def main():
             me_obj = json.load(open(me_json_p, "r", encoding="utf-8"))
             sc_obj["me_a_se"] = me_obj["primary_beta_priors"]["a_se"]
             sc_obj["me_b_se"] = me_obj["primary_beta_priors"]["b_se"]
-            sc_obj["me_a_fp"] = me_obj["primary_beta_priors"]["a_fp"]
-            sc_obj["me_b_fp"] = me_obj["primary_beta_priors"]["b_fp"]
+            sc_obj["me_a_g"] = me_obj["primary_beta_priors"]["a_g"]
+            sc_obj["me_b_g"] = me_obj["primary_beta_priors"]["b_g"]
             with open(sc_json_p, "w", encoding="utf-8", newline="\n") as f_sc:
                 json.dump(sc_obj, f_sc, indent=2)
 
@@ -256,7 +257,7 @@ def main():
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv"), os.path.join(dl_dir, "tab_v23_human_validation.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_two_phase_sampling_weights_150.csv"), os.path.join(dl_dir, "tab_v23_two_phase_sampling_weights_150.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_targeted_econ_law_tech.csv"), os.path.join(dl_dir, "tab_v23_recall_targeted_econ_law_tech.csv")),
-            (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_gdelt_capture_recapture.csv"), os.path.join(dl_dir, "tab_v23_recall_gdelt_capture_recapture.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_gdelt_overlap_benchmark.csv"), os.path.join(dl_dir, "tab_v23_gdelt_overlap_benchmark.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_statutory_calendar_official.csv"), os.path.join(dl_dir, "tab_statutory_calendar_official.csv")),
             (os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"), os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")),
@@ -285,8 +286,8 @@ def main():
         "two_phase_human_validation_n": 150,
         "two_phase_strata": "60/60 LLM DARU=1; 50/109 LLM DARA=1 & DARU=0; 40/231 LLM DARA=0",
         "deduplicated_10outlet_candidates_C_sum": 12898,
-        "targeted_econ_law_tech_primary_recall_med_pct": 54.9,
-        "gdelt_10outlet_capture_recapture_daru_recall_med_pct": 80.7,
+        "predicted_10outlet_dara_D_sum": 2943,
+        "gdelt_10domain_daru_overlap_med_pct": 80.7,
         "domain_matched_gdelt_weekly_r": 0.702,
         "domain_matched_gdelt_monthly_r": 0.885,
         "statutory_ledger_monthly_r": 0.716,
@@ -312,9 +313,9 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.1 Bayesian Edition)",
-        "version": "2.3.1",
-        "method_version": "v2.3.1-bayes-me",
+        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.2 Bayesian Edition)",
+        "version": "2.3.2",
+        "method_version": "v2.3.2-bayes-me",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
@@ -358,28 +359,33 @@ def main():
     )
     gdelt_clean = [None if pd.isna(x) else round(float(x), 2) for x in wk["GDELT_Excl10_DARU"]]
 
+    def _clean_num_list(s: pd.Series, ndig: int = 2) -> list:
+        return [None if pd.isna(v) else round(float(v), ndig) for v in s]
+
+    valid_bbd = wk["VN_DARU"].dropna()
     portal_bundle = {
         "meta": {
             **meta_out,
             "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "latest_bbd": round(float(wk["VN_DARU"].iloc[-1]), 2),
-            "latest_bbd_4w_ma": round(float(wk["VN_DARU"].tail(4).mean()), 2),
+            "latest_bbd": round(float(valid_bbd.iloc[-1]), 2),
+            "latest_bbd_4w_ma": round(float(valid_bbd.tail(4).mean()), 2),
             "peak_week": str(wk.loc[wk["VN_DARU"].idxmax(), "week"]),
-            "peak_bbd": round(float(wk["VN_DARU"].max()), 2),
-            "post_law71_mean": round(float(wk[wk["week"] >= "2025-06-09"]["VN_DARU"].mean()), 2),
-            "pre_law71_mean": round(float(wk[wk["week"] < "2025-06-09"]["VN_DARU"].mean()), 2),
+            "peak_bbd": round(float(valid_bbd.max()), 2),
+            "post_law71_mean": round(float(wk[wk["week"] >= "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
+            "pre_law71_mean": round(float(wk[wk["week"] < "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
         },
         "weekly": {
             "week": wk["week"].tolist(),
-            "bbd": wk["VN_DARU"].round(2).tolist(),
-            "post_median": wk["VN_DARU_post_median"].round(2).tolist(),
-            "ci_lo": wk["VN_DARU_ci95_lo"].round(2).tolist(),
-            "ci_hi": wk["VN_DARU_ci95_hi"].round(2).tolist(),
-            "dara": wk["VN_DARA"].round(2).tolist(),
-            "nonfin7": wk["VN_DARU_NonFin7"].round(2).tolist(),
+            "bbd": _clean_num_list(wk["VN_DARU"], 2),
+            "post_median": _clean_num_list(wk["VN_DARU_post_median"], 2),
+            "ci_lo": _clean_num_list(wk["VN_DARU_ci95_lo"], 2),
+            "ci_hi": _clean_num_list(wk["VN_DARU_ci95_hi"], 2),
+            "realtime_onesided": _clean_num_list(wk["VN_DARU_Realtime_OneSided"], 2),
+            "dara": _clean_num_list(wk["VN_DARA"], 2),
+            "nonfin7": _clean_num_list(wk["VN_DARU_NonFin7"], 2),
             "gdelt_excl10": gdelt_clean,
-            "daai": wk["VN_DAAI"].round(2).tolist(),
-            "sub_lic": wk[lic_col].round(2).tolist(),
+            "daai": _clean_num_list(wk["VN_DAAI"], 2),
+            "sub_lic": _clean_num_list(wk[lic_col], 2),
             "sub_aml": wk["SUB_aml_fatf"].round(2).tolist(),
             "sub_tax": wk["SUB_tax_accounting"].round(2).tolist(),
             "sub_prop": wk["SUB_property_payment"].round(2).tolist(),

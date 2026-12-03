@@ -1,15 +1,14 @@
-name: VN-DARU Weekly Auto-Update & GitHub Pages Deploy
+name: VN-DARU Manual Incremental Update & GitHub Pages Deploy
 
 on:
-  schedule:
-    # Every Monday at 08:00 ICT (01:00 UTC)
-    - cron: '0 1 * * 1'
+  # Scheduled Monday cron intentionally disabled so real-time one-sided observations
+  # are never auto-spliced into full-sample AR(1) MCMC posterior columns without review.
   workflow_dispatch:
     inputs:
-      force_rebuild:
-        description: 'Force rebuild portal JSON bundle even if no new complete ISO week exists'
+      run_incremental_crawl:
+        description: 'Crawl completed ISO weeks into real-time observed columns (leaving latent MCMC VN_DARU as NaN until full-sample re-estimation)'
         required: false
-        default: 'true'
+        default: 'false'
   push:
     branches:
       - main
@@ -25,7 +24,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "vndaru-weekly-pages"
+  group: "vndaru-pages-deploy"
   cancel-in-progress: false
 
 jobs:
@@ -46,29 +45,25 @@ jobs:
       - name: Install pinned dependencies
         run: pip install -r requirements.txt
 
-      - name: Run incremental Monday XML sitemap crawler & v2.3 Bayesian ME updater
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - name: Optional manual incremental XML sitemap crawl (real-time observed columns only)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl == 'true'
         run: |
           python -u scripts/weekly_incremental_update.py
-
-      - name: Rebuild interactive web portal JSON bundle & update SHA-256 checksums
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
           python -u scripts/build_portal_bundle.py --verify-only-source
 
-      - name: Strict CI Gate — Verify SHA-256 Checksums, Byte Sizes & Zero Copyrighted Prose
+      - name: Strict CI Gate — Verify SHA-256 Checksums, Byte Sizes, Zero Prose & Mean=100
         run: |
           python -u scripts/build_portal_bundle.py --verify-checksums
 
-      - name: Commit & push newly completed weekly observations (if updated)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - name: Commit & push manual incremental observations (if requested)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl == 'true'
         run: |
           git config user.name "vn-daru-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/downloads/*.csv docs/downloads/*.json docs/data/vndaru_portal_data.json docs/data/vndaru_portal_data.js CHANGELOG.md
           if ! git diff --cached --quiet; then
             LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
-            git commit -m "chore(data): automated Monday VN-DARU v2.3 update through ISO week ${LAST_WEEK}"
+            git commit -m "chore(data): manual real-time observed VN-DARU append through ISO week ${LAST_WEEK}"
             git push origin HEAD:main
           else
             echo "No new complete ISO week beyond latest published row; skipping data commit."

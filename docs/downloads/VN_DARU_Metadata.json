@@ -1,8 +1,8 @@
 {
   "index_family": "VN-DARU / ASEAN-DARU",
-  "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.1 Bayesian Edition)",
-  "version": "2.3.1",
-  "method_version": "v2.3.1-bayes-me",
+  "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.2 Bayesian Edition)",
+  "version": "2.3.2",
+  "method_version": "v2.3.2-bayes-me",
   "authors": [
     {
       "name": "Huynh Tan Toi",
@@ -31,8 +31,8 @@
     "two_phase_human_validation_n": 150,
     "two_phase_strata": "60/60 LLM DARU=1; 50/109 LLM DARA=1 & DARU=0; 40/231 LLM DARA=0",
     "deduplicated_10outlet_candidates_C_sum": 12898,
-    "targeted_econ_law_tech_primary_recall_med_pct": 54.9,
-    "gdelt_10outlet_capture_recapture_daru_recall_med_pct": 80.7,
+    "predicted_10outlet_dara_D_sum": 2943,
+    "gdelt_10domain_daru_overlap_med_pct": 80.7,
     "domain_matched_gdelt_weekly_r": 0.702,
     "domain_matched_gdelt_monthly_r": 0.885,
     "statutory_ledger_monthly_r": 0.716,
@@ -42,18 +42,18 @@
     "VN_DARU_10Papers_Panel.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "137b6c9f0c1c2052bb7e75bf622672833f68fc2936675c6b8308b6a615a2ba41",
     "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
-    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "82a2db8ac4b61f733a3e1d3fa46f6491dd5923b0649045143d15c6ea126651aa",
-    "VN_DARU_Weekly_Index.csv": "af44c3236351661305344739b369b634e2d33569fa1c60a0b4dd9a08b5bc3ee5",
+    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "2be7feefb99e59e3ec3b3a42c935d51488a91ec31b94d98bc051eeeb8ad6b787",
+    "VN_DARU_Weekly_Index.csv": "82a119a5e04cb3de6a8d664d6e0b751f00f8fe825ea9c8dcdf962fedc5d94c95",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
-    "VN_DARU_v23_Monthly_2021_2026.csv": "02e222cd7241d8da94a6245ae069bdb3d1215282d9b44efcb37d7f007fbd7986",
-    "VN_DARU_v23_Weekly_308wks.csv": "af44c3236351661305344739b369b634e2d33569fa1c60a0b4dd9a08b5bc3ee5",
+    "VN_DARU_v23_Monthly_2021_2026.csv": "2650e4e3812370711ddb761abc18450cfeb9945522c2e32e759e33d937475a69",
+    "VN_DARU_v23_Weekly_308wks.csv": "82a119a5e04cb3de6a8d664d6e0b751f00f8fe825ea9c8dcdf962fedc5d94c95",
     "tab_b3_v22_firm_consortium_dossiers_85.csv": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1",
     "tab_licensing_open_questions_ledger.csv": "2606f74205654e5d5afb61365682afb80ba9dd15b7583dc33b65bc36e191ef88",
     "tab_statutory_calendar_official.csv": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5",
-    "tab_v23_human_validation.csv": "cc2774710a73c8b24e1a602926f0d228092f49578f871ffa0e55fb137ab0e726",
-    "tab_v23_recall_gdelt_capture_recapture.csv": "aee009df78ea5128ec9aba1fd1ccfc28cb77946b0cb85e4a64060683351b3db8",
-    "tab_v23_recall_targeted_econ_law_tech.csv": "1004058760306830fc22dc3bf6f73b493b7efa27f9522afc9a939a98893c7fd0",
+    "tab_v23_gdelt_overlap_benchmark.csv": "be5b83bb836356ac3389c87645eb863f5192e42d19b3778104cd9f996ab0695d",
+    "tab_v23_human_validation.csv": "4131b0cc34e17a06d02990427e981316511571c419b4c2bd58d1f803f4db98bf",
+    "tab_v23_recall_targeted_econ_law_tech.csv": "80d837f0d7f40a6eb006476b5d6526ab92e8b90000e0009fc4c93383484667bc",
     "tab_v23_two_phase_sampling_weights_150.csv": "1c99e200f3bc6368ad9010b14c035ac3343c5e9b3451d6b92fdbc4d7d9aaff68",
     "workbook_400_public_sanitized.csv": "1f8deeb6af0ffe12582a927530240393e21f97743d66960bbd1e68a5a648fbb8"
   },
@@ -75,13 +75,13 @@
     },
     {
       "file": "VN_DARU_Policy_Brief_Issue01_2026H2.pdf",
-      "bytes": 422029,
-      "sha256": "82a2db8ac4b61f733a3e1d3fa46f6491dd5923b0649045143d15c6ea126651aa"
+      "bytes": 445229,
+      "sha256": "2be7feefb99e59e3ec3b3a42c935d51488a91ec31b94d98bc051eeeb8ad6b787"
     },
     {
       "file": "VN_DARU_Weekly_Index.csv",
-      "bytes": 154629,
-      "sha256": "af44c3236351661305344739b369b634e2d33569fa1c60a0b4dd9a08b5bc3ee5"
+      "bytes": 154676,
+      "sha256": "82a119a5e04cb3de6a8d664d6e0b751f00f8fe825ea9c8dcdf962fedc5d94c95"
     },
     {
       "file": "VN_DARU_v23_10Papers_Panel_308wks.csv",
@@ -96,12 +96,12 @@
     {
       "file": "VN_DARU_v23_Monthly_2021_2026.csv",
       "bytes": 6010,
-      "sha256": "02e222cd7241d8da94a6245ae069bdb3d1215282d9b44efcb37d7f007fbd7986"
+      "sha256": "2650e4e3812370711ddb761abc18450cfeb9945522c2e32e759e33d937475a69"
     },
     {
       "file": "VN_DARU_v23_Weekly_308wks.csv",
-      "bytes": 154629,
-      "sha256": "af44c3236351661305344739b369b634e2d33569fa1c60a0b4dd9a08b5bc3ee5"
+      "bytes": 154676,
+      "sha256": "82a119a5e04cb3de6a8d664d6e0b751f00f8fe825ea9c8dcdf962fedc5d94c95"
     },
     {
       "file": "tab_b3_v22_firm_consortium_dossiers_85.csv",
@@ -119,19 +119,19 @@
       "sha256": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5"
     },
     {
-      "file": "tab_v23_human_validation.csv",
-      "bytes": 1905,
-      "sha256": "cc2774710a73c8b24e1a602926f0d228092f49578f871ffa0e55fb137ab0e726"
+      "file": "tab_v23_gdelt_overlap_benchmark.csv",
+      "bytes": 959,
+      "sha256": "be5b83bb836356ac3389c87645eb863f5192e42d19b3778104cd9f996ab0695d"
     },
     {
-      "file": "tab_v23_recall_gdelt_capture_recapture.csv",
-      "bytes": 575,
-      "sha256": "aee009df78ea5128ec9aba1fd1ccfc28cb77946b0cb85e4a64060683351b3db8"
+      "file": "tab_v23_human_validation.csv",
+      "bytes": 2047,
+      "sha256": "4131b0cc34e17a06d02990427e981316511571c419b4c2bd58d1f803f4db98bf"
     },
     {
       "file": "tab_v23_recall_targeted_econ_law_tech.csv",
-      "bytes": 2106,
-      "sha256": "1004058760306830fc22dc3bf6f73b493b7efa27f9522afc9a939a98893c7fd0"
+      "bytes": 1839,
+      "sha256": "80d837f0d7f40a6eb006476b5d6526ab92e8b90000e0009fc4c93383484667bc"
     },
     {
       "file": "tab_v23_two_phase_sampling_weights_150.csv",

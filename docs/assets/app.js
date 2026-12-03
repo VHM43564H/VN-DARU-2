@@ -16,10 +16,10 @@
       nav_data: "Tải CSV",
       nav_brief: "Policy Brief",
       nav_cite: "Trích dẫn",
-      cron_badge: "Tự động cập nhật: Thứ Hai 08:00 ICT",
-      hero_eyebrow: "Hạ tầng Dữ liệu Mở Học thuật & Chính sách Tài chính (CC-BY 4.0 • Release v2.3.0 Bayes-ME)",
-      hero_h1: "VN-DARU (v2.3): Bất định Chính sách Tài sản số (Bayes Sai số Đo lường), Chú ý Pháp lý (VN-DARA) & Chỉ số Cấp phép",
-      hero_desc: "Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: kiểm toán recall 600 trang HTML ngoài/trong bộ lọc, mô hình nhị thức âm Bayes truyền tải sai số bộ phân loại (<code>Se, f</code>) vào chuỗi ngầm định <code>VN-DARU v2.3</code> (<code>Mean = 100</code>, 95% ETI), đối chiếu GDELT khớp tên miền (<code>r = 0,89</code> tháng) và sổ cái 19 câu hỏi pháp lý.",
+      cron_badge: "Cập nhật kiểm định MCMC (v2.3.2)",
+      hero_eyebrow: "Hạ tầng Dữ liệu Mở Học thuật & Chính sách Tài chính (CC-BY 4.0 • Release v2.3.2 Bayes-ME)",
+      hero_h1: "VN-DARU (v2.3.2): Bất định Chính sách Tài sản số (Bayes Sai số Đo lường), Chú ý Pháp lý (VN-DARA) & Chỉ số Cấp phép",
+      hero_desc: "Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: kiểm toán độ phủ HTML trực tiếp & giao thoa GDELT, mô hình Bayes truyền tải sai số bộ phân loại (<code>Se, g</code> trên <code>D_t</code>) vào chuỗi tiềm ẩn <code>VN-DARU v2.3.2</code> (<code>Mean = 100.00</code>, 95% ETI), đối chiếu GDELT khớp tên miền (<code>r = 0,702</code> tuần; <code>r = 0,885</code> tháng) và sổ cái 19 câu hỏi pháp lý.",
       btn_dl_csv: "⬇ Tải Chuỗi Tuần CSV v2.3 (308 Tuần)",
       btn_dl_brief: "📄 Đọc Policy Brief Số 01 (PDF v2.3)",
       btn_how_cite: "❝ How to Cite (BibTeX / APA)",
@@ -76,10 +76,10 @@
       nav_data: "Download CSV",
       nav_brief: "Policy Brief",
       nav_cite: "How to Cite",
-      cron_badge: "Auto-Updated: Mondays 08:00 ICT",
-      hero_eyebrow: "Open Academic & Macroprudential Data Infrastructure (CC-BY 4.0 • Release v2.3.0 Bayes-ME)",
-      hero_h1: "VN-DARU (v2.3): Bayesian Measurement-Error Policy Uncertainty, Regulatory Attention (VN-DARA) & Firm-Excluded Sub-Indices",
-      hero_desc: "Validated across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from a selected panel of 10 national outlets: 600-HTML recall audit, Negative-Binomial Bayesian measurement-error propagation (<code>Se, f</code>) into latent <code>VN-DARU v2.3</code> (<code>Mean = 100</code>, 95% ETI), domain-matched GDELT benchmarking (<code>r = 0.89</code> monthly), and a 19-question statutory ledger.",
+      cron_badge: "Periodic MCMC Release (v2.3.2)",
+      hero_eyebrow: "Open Academic & Macroprudential Data Infrastructure (CC-BY 4.0 • Release v2.3.2 Bayes-ME)",
+      hero_h1: "VN-DARU (v2.3.2): Bayesian Measurement-Error Policy Uncertainty, Regulatory Attention (VN-DARA) & Firm-Excluded Sub-Indices",
+      hero_desc: "Validated across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from a selected panel of 10 national outlets: HTML & GDELT-overlap recall audits, DARA-conditioned Bayesian measurement-error propagation (<code>Se, g</code> on <code>D_t</code>) into latent <code>VN-DARU v2.3.2</code> (<code>Mean = 100.00</code>, 95% ETI), domain-matched GDELT benchmarking (<code>r = 0.702</code> weekly; <code>r = 0.885</code> monthly), and a 19-question statutory ledger.",
       btn_dl_csv: "⬇ Download Weekly CSV v2.3 (308 Wks)",
       btn_dl_brief: "📄 Read Policy Brief No. 01 (v2.3 PDF)",
       btn_how_cite: "❝ How to Cite (BibTeX / APA)",
@@ -466,7 +466,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). From drafting onset to pilot execution: D
 
     let legHtml = "";
     if (bandLo) {
-      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#93c5fd"></span>${STATE.lang === "vi" ? "Dải tin cậy Bootstrap 95%" : "95% Bootstrap CI"}</span>`;
+      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#93c5fd"></span>${STATE.lang === "vi" ? "Dải hậu nghiệm 95% ETI" : "95% Posterior ETI"}</span>`;
     }
     legHtml += series
       .map((s) => `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}</span>`)

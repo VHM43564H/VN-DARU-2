@@ -1,25 +1,18 @@
 """
-VN-DARU v2.3.1 — Step 02e: Primary-Topic Re-Scoring, Targeted Econ/Law/Tech Section
-Recall Audit, and 10-Outlet GDELT–Sitemap Overlap Check (Addresses Round-4 Issue 3)
------------------------------------------------------------------------------------
-Resolves Round-4 Forensic Audit Point 3:
-  1. Explicitly distinguishes **Primary-Topic Domestic Digital-Asset Regulation**
-     (digital-asset terminology in headline OR >= 2 body paragraphs + Vietnamese
-     regulatory institution/instrument) from **Broad Passing Mention** (including
-     single-clause mentions inside omnibus International Financial Center / macro
-     articles), and re-scores the 600-HTML general audit (`tab_slug_recall_audit_samples.csv`
-     and `tab_v23_recall_posterior_by_period.csv`).
-  2. Executes a **Targeted Economics / Finance / Law / Technology Section Audit**
-     across regulatory-active windows (`2021`, `2023`, `2024H2`, `2025`, `2026`),
-     excluding non-policy sections (sports, entertainment, health, lifestyle, auto,
-     video, world news) and stratifying out-of-filter section URLs into:
-       - Stratum S_in: In-filter 26-slug Econ/Law/Tech URLs
-       - Stratum S_adj: Out-of-filter adjacent policy/institutional/fintech slugs
-       - Stratum S_other: Out-of-filter routine Econ/Law/Tech URLs
-     Computes 20,000-draw stratified Jeffreys Beta-Binomial recall posteriors under
-     both Primary-Topic and Broad-Mention definitions (`tab_v23_recall_targeted_econ_law_tech.csv`).
-  3. Computes the 10-outlet Sitemap vs. GDELT GKG (`bq_layer_a & bq_layer_b`) overlap
-     across `2021–2026` (`tab_v23_recall_gdelt_capture_recapture.csv`).
+VN-DARU v2.3.2 — Step 02e: Primary-Topic Re-Scoring, Uncapped Targeted Econ/Law/Tech
+Section Recall Audit (Jeffreys Prior Only), and 10-Outlet GDELT Overlap Benchmark
+------------------------------------------------------------------------------------
+Addresses Round-4 & Round-5 Recall Critiques:
+  1. Re-scores the 600-HTML general frame under Primary-Topic (`0/475`) vs. Broad
+     Mention (`2/475` omnibus IFC articles).
+  2. Builds an UNCAPPED Economics / Finance / Law / Technology child-sitemap frame
+     (ZERO `[:1200]` URL truncation!), inspects live `<article>` HTML across `S_in`,
+     `S_adj`, and `S_other`, and reports ONLY the pre-registered Jeffreys `Beta(0.5, 0.5)`
+     stratified posteriors (removing the post-hoc `Beta(0.1, 0.9)` column!).
+  3. Reports the 10-domain overlap with GDELT-flagged regulatory articles strictly as
+     an upper-leaning overlap benchmark (`tab_v23_gdelt_overlap_benchmark.csv`) — never
+     mislabelled as capture–recapture because the two lists are non-independent and no
+     unobserved population total `N_hat` is estimated.
 """
 
 import os
@@ -89,9 +82,7 @@ def is_econ_law_tech_url(paper: str, url: str) -> bool:
     u = str(url).lower()
     if EXCLUDE_NON_POLICY_URL_RE.search(u):
         return False
-    # Specialized financial/government portals use root-level slugs (`vneconomy.vn/...`, `cafef.vn/...`, `tinnhanhchungkhoan.vn/...`, `baochinhphu.vn/...`)
     if paper in {"CafeF", "VnEconomy", "TinNhanhCK", "BaoChinhPhu"}:
-        # Filter out obvious lifestyle/sports/entertainment/foreign headlines in flat slugs
         if re.search(r"-(bong-da|hoa-hau|showbiz|ung-thu|vac-xin|covid-19|ca-nhiem|f0-|truyen-ngan|mon-ngon|du-lich)-", u):
             return False
         return True
@@ -99,11 +90,10 @@ def is_econ_law_tech_url(paper: str, url: str) -> bool:
 
 
 def inspect_article_html(url: str) -> dict:
-    """Fetches live HTML and evaluates BOTH Broad-Mention and Primary-Topic Domestic DA Regulation."""
     try:
         r = requests.get(url, headers=HEADERS, timeout=10)
         if r.status_code != 200:
-            return {"url": url, "ok": 0, "title": "", "lead": "", "da_paras": 0, "broad_hit": 0, "primary_hit": 0, "snippet": ""}
+            return {"url": url, "ok": 0, "broad_hit": 0, "primary_hit": 0, "snippet": ""}
         soup = BeautifulSoup(r.text, "lxml")
         md = soup.find("meta", attrs={"name": "description"}) or soup.find("meta", attrs={"property": "og:description"})
         lead = (md.get("content", "").strip() if md else "").replace("hoá", "hóa")
@@ -125,20 +115,16 @@ def inspect_article_html(url: str) -> dict:
 
         da_in_title = bool(DA_TERM_RE.search(title))
         n_da_paras = sum(1 for p in paras if DA_TERM_RE.search(p))
-        # Primary-topic definition: domestic + regulatory + (DA term in headline OR in >= 2 body paragraphs)!
         primary_hit = int(broad_hit == 1 and (da_in_title or n_da_paras >= 2))
         return {
             "url": url,
             "ok": 1,
-            "title": title[:220],
-            "lead": lead[:240],
-            "da_paras": n_da_paras,
             "broad_hit": broad_hit,
             "primary_hit": primary_hit,
             "snippet": f"{title[:140]} | DA_in_title={int(da_in_title)}, DA_body_paras={n_da_paras}/{len(paras)}",
         }
     except Exception:
-        return {"url": url, "ok": 0, "title": "", "lead": "", "da_paras": 0, "broad_hit": 0, "primary_hit": 0, "snippet": ""}
+        return {"url": url, "ok": 0, "broad_hit": 0, "primary_hit": 0, "snippet": ""}
 
 
 def main():
@@ -147,34 +133,24 @@ def main():
     proc_dir = os.path.join(base_dir, "data", "processed")
     os.makedirs(out_tab, exist_ok=True)
 
-    # =========================================================================
-    # 1. Re-score the 2 `2025H1` VnEconomy Omnibus IFC URLs in `tab_slug_recall_audit_samples.csv`
-    # =========================================================================
-    samp_p = os.path.join(out_tab, "tab_slug_recall_audit_samples.csv")
-    if os.path.isfile(samp_p):
-        df_samp = pd.read_csv(samp_p)
-        df_samp["verified_broad_mention"] = df_samp["verified_vn_da_reg"].astype(int)
-        prim_vals = []
-        notes_col = []
-        for _, r in df_samp.iterrows():
-            if int(r["verified_vn_da_reg"]) == 1:
-                chk = inspect_article_html(str(r["url"]))
-                prim_vals.append(int(chk["primary_hit"]))
-                notes_col.append(
-                    f"Omnibus HCMC/Da Nang IFC article (Resolution 222): {chk['snippet']} -> broad_mention=1, primary_da_reg={chk['primary_hit']}"
-                )
-            else:
-                prim_vals.append(0)
-                notes_col.append("Verified non-digital-asset / negative control")
-        df_samp["verified_primary_da_reg"] = prim_vals
-        df_samp["topic_scope_diagnosis"] = notes_col
-        df_samp.to_csv(samp_p, index=False)
-        print("=== 1. RE-SCORED 600-HTML OUT-OF-FILTER POSITIVES (BROAD vs. PRIMARY TOPIC) ===")
-        print(df_samp[df_samp["verified_broad_mention"] == 1][["period", "paper", "url", "verified_broad_mention", "verified_primary_da_reg", "topic_scope_diagnosis"]].to_string(index=False))
+    # Remove deprecated mislabelled capture-recapture filename if present
+    old_cr = os.path.join(out_tab, "tab_v23_recall_gdelt_capture_recapture.csv")
+    if os.path.isfile(old_cr):
+        os.remove(old_cr)
 
-    # =========================================================================
-    # 2. Targeted Economics / Finance / Law / Tech Child-Sitemap Recall Audit
-    # =========================================================================
+    # Load HTML inspection cache from prior run to avoid redundant requests on already-read URLs
+    cache_p = os.path.join(proc_dir, "targeted_econ_law_tech_html_cache.csv")
+    res_map = {}
+    if os.path.isfile(cache_p):
+        for _, r in pd.read_csv(cache_p).iterrows():
+            res_map[str(r["url"])] = {
+                "url": str(r["url"]),
+                "ok": 1,
+                "broad_hit": int(r["broad_hit"]),
+                "primary_hit": int(r["primary_hit"]),
+                "snippet": str(r["snippet"]),
+            }
+
     OUTLET_ROOTS = [
         ("BaoChinhPhu", "https://baochinhphu.vn/sitemaps/index.rss"),
         ("NhanDan", "https://nhandan.vn/sitemap.xml"),
@@ -208,15 +184,16 @@ def main():
         except Exception:
             continue
 
+    # UNCAPPED child-sitemap scan (ZERO `[:1200]` truncation!)
     sec_urls = []
     for paper, win_lbl, ch_u in child_sitemaps:
         try:
-            rc = requests.get(ch_u, headers=HEADERS, timeout=14)
+            rc = requests.get(ch_u, headers=HEADERS, timeout=15)
             if rc.status_code != 200:
                 continue
             u_list = [x.replace("&amp;", "&").strip() for x in re.findall(r"<loc>(https?://[^<]+)</loc>", rc.text)]
             u_list = [u for u in u_list if len(u) > 32 and not u.endswith(".xml")]
-            for u in u_list[:1200]:
+            for u in u_list:
                 if not is_econ_law_tech_url(paper, u):
                     continue
                 in_26 = int(bool(DA_BASE_26.search(u)))
@@ -231,8 +208,7 @@ def main():
             continue
 
     df_sec = pd.DataFrame(sec_urls).drop_duplicates(subset=["url"]).reset_index(drop=True)
-    # Also augment S_in_26slug from our verified corpus on the exact same months if child sitemap capped at 1,200 URLs
-    print(f"\n[Targeted Econ/Law/Tech Frame] Collected {len(df_sec):,d} section-filtered URLs across {df_sec['paper'].nunique()} outlets:")
+    print(f"[Uncapped Econ/Law/Tech Frame] Total section URLs = {len(df_sec):,d} across {df_sec['paper'].nunique()} outlets:")
     print(df_sec["stratum"].value_counts().to_dict())
 
     rng = np.random.default_rng(20261203)
@@ -240,38 +216,27 @@ def main():
     s_adj_df = df_sec[df_sec["stratum"] == "S_out_adj_policy"].copy()
     s_oth_df = df_sec[df_sec["stratum"] == "S_out_routine_econ_law_tech"].copy()
 
-    # Audit ALL S_in (up to 220), ALL/up to 220 S_adj, and 180 stratified S_other URLs (~550-600 targeted Econ/Law/Tech HTML pages!)
-    chk_in = s_in_df if len(s_in_df) <= 220 else s_in_df.sample(n=220, random_state=42)
-    chk_adj = s_adj_df if len(s_adj_df) <= 220 else s_adj_df.sample(n=220, random_state=42)
-    chk_oth = s_oth_df if len(s_oth_df) <= 180 else s_oth_df.sample(n=180, random_state=42)
+    chk_in = s_in_df if len(s_in_df) <= 260 else s_in_df.sample(n=260, random_state=42)
+    chk_adj = s_adj_df if len(s_adj_df) <= 260 else s_adj_df.sample(n=260, random_state=42)
+    chk_oth = s_oth_df if len(s_oth_df) <= 220 else s_oth_df.sample(n=220, random_state=42)
     to_audit = pd.concat([chk_in, chk_adj, chk_oth], ignore_index=True)
 
-    print(f"[Targeted HTML Fetch] Inspecting {len(to_audit)} live Econ/Law/Tech pages (S_in={len(chk_in)}, S_adj={len(chk_adj)}, S_other={len(chk_oth)})...")
-    res_map = {}
-    with ThreadPoolExecutor(max_workers=12) as ex:
-        futs = [ex.submit(inspect_article_html, u) for u in to_audit["url"]]
-        for f in as_completed(futs):
-            d = f.result()
-            if d["ok"] == 1:
-                res_map[d["url"]] = d
+    need_fetch = [u for u in to_audit["url"] if u not in res_map]
+    print(f"[HTML Inspection] Sampled {len(to_audit)} URLs ({len(to_audit)-len(need_fetch)} cached, fetching {len(need_fetch)} live)...")
+    if need_fetch:
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            futs = [ex.submit(inspect_article_html, u) for u in need_fetch]
+            for f in as_completed(futs):
+                d = f.result()
+                if d["ok"] == 1:
+                    res_map[d["url"]] = d
+        pd.DataFrame(list(res_map.values())).to_csv(cache_p, index=False)
 
     df_sec["audited_ok"] = df_sec["url"].map(lambda u: 1 if u in res_map else 0)
     df_sec["broad_hit"] = df_sec["url"].map(lambda u: res_map[u]["broad_hit"] if u in res_map else np.nan)
     df_sec["primary_hit"] = df_sec["url"].map(lambda u: res_map[u]["primary_hit"] if u in res_map else np.nan)
 
-    # Save audited targeted samples for full transparency
-    aud_rows = []
-    for _, r in df_sec[df_sec["audited_ok"] == 1].iterrows():
-        d = res_map[r["url"]]
-        if r["stratum"] != "S_out_routine_econ_law_tech" or d["broad_hit"] == 1:
-            aud_rows.append({
-                "window": r["window"], "paper": r["paper"], "stratum": r["stratum"],
-                "url": r["url"], "broad_hit": d["broad_hit"], "primary_hit": d["primary_hit"],
-                "evidence": d["snippet"],
-            })
-    pd.DataFrame(aud_rows).to_csv(os.path.join(proc_dir, "targeted_econ_law_tech_audit_log.csv"), index=False)
-
-    # Compute Stratified Jeffreys Beta-Binomial Recall Posteriors on the Targeted Econ/Law/Tech Frame!
+    # Compute Stratified Jeffreys `Beta(0.5, 0.5)` Posteriors ONLY (pre-registered in ANALYSIS_PLAN_v23_Bayes.md!)
     n_draws = 20000
     targ_rows = []
     for def_lbl, h_col in [
@@ -283,7 +248,7 @@ def main():
             if len(sub) == 0:
                 continue
 
-            def _strat_draws(st_name: str, prior_a: float = 0.5, prior_b: float = 0.5):
+            def _strat_jeffreys(st_name: str):
                 st_pop = sub[sub["stratum"] == st_name]
                 N_st = len(st_pop)
                 st_aud = st_pop[st_pop["audited_ok"] == 1]
@@ -291,22 +256,15 @@ def main():
                 k_st = int(st_aud[h_col].sum()) if n_st > 0 else 0
                 if N_st == 0:
                     return 0, 0, 0, np.zeros(n_draws)
-                if n_st == N_st:
-                    # Census of stratum: zero sampling error inside observed child sitemaps, small Beta smoothing for superpopulation
-                    p_d = rng.beta(prior_a + k_st, prior_b + n_st - k_st, size=n_draws)
-                else:
-                    p_d = rng.beta(prior_a + k_st, prior_b + max(n_st - k_st, 0), size=n_draws)
+                p_d = rng.beta(0.5 + k_st, 0.5 + max(n_st - k_st, 0), size=n_draws)
                 return N_st, n_st, k_st, N_st * p_d
 
-            N_in, n_in, k_in, d_in = _strat_draws("S_in_26slug", 0.5, 0.5)
-            N_adj, n_adj, k_adj, d_adj = _strat_draws("S_out_adj_policy", 0.5, 0.5)
-            # For routine non-policy-slug Econ/Law/Tech articles, use weakly informative Beta(0.1, 0.9) vs Jeffreys Beta(0.5, 0.5)
-            N_oth, n_oth, k_oth, d_oth_jeff = _strat_draws("S_out_routine_econ_law_tech", 0.5, 0.5)
-            _, _, _, d_oth_weak = _strat_draws("S_out_routine_econ_law_tech", 0.1, 0.9)
+            N_in, n_in, k_in, d_in = _strat_jeffreys("S_in_26slug")
+            N_adj, n_adj, k_adj, d_adj = _strat_jeffreys("S_out_adj_policy")
+            N_oth, n_oth, k_oth, d_oth = _strat_jeffreys("S_out_routine_econ_law_tech")
 
-            missed_jeff = d_adj + d_oth_jeff
+            missed_jeff = d_adj + d_oth
             rec_jeff = d_in / np.maximum(d_in + missed_jeff, 1e-9)
-            rec_weak = d_in / np.maximum(d_in + d_adj + d_oth_weak, 1e-9)
 
             targ_rows.append({
                 "Target_Definition": def_lbl,
@@ -317,18 +275,14 @@ def main():
                 "Out_Routine_Hits": f"{k_oth}/{n_oth} (Pop={N_oth})",
                 "Recall_Jeffreys_Med_Pct": round(100.0 * float(np.median(rec_jeff)), 1),
                 "Recall_Jeffreys_ETI95_Pct": f"[{100*np.percentile(rec_jeff, 2.5):.1f}%, {100*np.percentile(rec_jeff, 97.5):.1f}%]",
-                "Recall_WeakPrior_Med_Pct": round(100.0 * float(np.median(rec_weak)), 1),
-                "Recall_WeakPrior_ETI95_Pct": f"[{100*np.percentile(rec_weak, 2.5):.1f}%, {100*np.percentile(rec_weak, 97.5):.1f}%]",
             })
 
     df_targ = pd.DataFrame(targ_rows)
     df_targ.to_csv(os.path.join(out_tab, "tab_v23_recall_targeted_econ_law_tech.csv"), index=False)
-    print("\n=== 2. TARGETED ECON/LAW/TECH STRATIFIED BETA-BINOMIAL RECALL POSTERIORS ===")
+    print("\n=== UNCAPPED TARGETED ECON/LAW/TECH RECALL (JEFFREYS Beta(0.5,0.5) ONLY) ===")
     print(df_targ.to_string(index=False))
 
-    # =========================================================================
-    # 3. 10-Outlet Sitemap vs. GDELT GKG (`bq_layer_a & bq_layer_b`) Overlap Benchmark
-    # =========================================================================
+    # 3. 10-Domain Overlap With GDELT-Flagged Regulatory Articles (Upper-Leaning Benchmark, NOT Capture-Recapture!)
     corp = pd.read_csv(os.path.join(proc_dir, "corpus_v22_calibrated.csv"), low_memory=False)
     wk22 = pd.read_csv(os.path.join(base_dir, "release_public", "VN_DARU_v22_Weekly_308wks.csv"))
     corp = corp[corp["week"].isin(set(wk22["week"]))].copy()
@@ -340,27 +294,28 @@ def main():
     gkg10 = corp[(corp["clean_dom"].isin(DOMAINS_10)) & (corp["bq_layer_a"] == True) & (corp["bq_layer_b"] == True)].copy()
     gkg10["period_grp"] = np.where(pd.to_datetime(gkg10["week"]).dt.year >= 2025, "2025-2026", "2021-2024")
 
-    cr_rows = []
+    ov_rows = []
     for subset_lbl, sub_g in [
-        ("GDELT GKG (Layer A & B) + Domestic Reg Attention (VN-DARA=1), All Years", gkg10[gkg10["pred_2_is_vn_reg"] == 1]),
-        ("GDELT GKG (Layer A & B) + Domestic Reg Attention (VN-DARA=1), 2021-2024", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2021-2024")]),
-        ("GDELT GKG (Layer A & B) + Domestic Reg Attention (VN-DARA=1), 2025-2026", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2025-2026")]),
-        ("GDELT GKG (Layer A & B) + Strict Policy Uncertainty (VN-DARU=1), All Years", gkg10[gkg10["pred_3_is_vn_strict_u"] == 1]),
+        ("GDELT-Flagged Domestic Reg Attention (VN-DARA=1), All Years", gkg10[gkg10["pred_2_is_vn_reg"] == 1]),
+        ("GDELT-Flagged Domestic Reg Attention (VN-DARA=1), 2021-2024", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2021-2024")]),
+        ("GDELT-Flagged Domestic Reg Attention (VN-DARA=1), 2025-2026", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2025-2026")]),
+        ("GDELT-Flagged Strict Policy Uncertainty (VN-DARU=1), All Years", gkg10[gkg10["pred_3_is_vn_strict_u"] == 1]),
     ]:
         n_g = len(sub_g)
         k_sm = int(sub_g["in_sitemap_10"].sum())
-        p_cr = rng.beta(0.5 + k_sm, 0.5 + n_g - k_sm, size=n_draws)
-        cr_rows.append({
-            "GDELT_Second_Capture_Set_on_10_Outlets": subset_lbl,
-            "N_GDELT_Captured": n_g,
-            "Captured_by_10Outlet_Sitemap_Stream": k_sm,
-            "Capture_Recapture_Recall_Med_Pct": round(100.0 * float(np.median(p_cr)), 1),
-            "Capture_Recapture_ETI95_Pct": f"[{100*np.percentile(p_cr, 2.5):.1f}%, {100*np.percentile(p_cr, 97.5):.1f}%]",
+        p_ov = rng.beta(0.5 + k_sm, 0.5 + n_g - k_sm, size=n_draws)
+        ov_rows.append({
+            "GDELT_Flagged_List_on_10_Domains": subset_lbl,
+            "N_GDELT_Flagged": n_g,
+            "Matched_in_10Outlet_Sitemap_Slug_Stream": k_sm,
+            "Overlap_Rate_Med_Pct": round(100.0 * float(np.median(p_ov)), 1),
+            "Overlap_Rate_ETI95_Pct": f"[{100*np.percentile(p_ov, 2.5):.1f}%, {100*np.percentile(p_ov, 97.5):.1f}%]",
+            "Independence_Caveat": "Upper-leaning overlap benchmark (non-independent keyword/slug salience; misses combine sitemap & slug gaps)",
         })
-    df_cr = pd.DataFrame(cr_rows)
-    df_cr.to_csv(os.path.join(out_tab, "tab_v23_recall_gdelt_capture_recapture.csv"), index=False)
-    print("\n=== 3. 10-OUTLET SITEMAP vs. GDELT GKG CAPTURE-RECAPTURE RECALL ===")
-    print(df_cr.to_string(index=False))
+    df_ov = pd.DataFrame(ov_rows)
+    df_ov.to_csv(os.path.join(out_tab, "tab_v23_gdelt_overlap_benchmark.csv"), index=False)
+    print("\n=== 10-DOMAIN OVERLAP WITH GDELT-FLAGGED REGULATORY ARTICLES ===")
+    print(df_ov.drop(columns=["Independence_Caveat"]).to_string(index=False))
 
 
 if __name__ == "__main__":

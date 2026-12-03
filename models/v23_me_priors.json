@@ -1,17 +1,21 @@
 {
   "benchmark_status": "OOF_VS_LLM_CODEBOOK_LABELS_AWAITING_HUMAN_150",
   "oof_pipeline_verified": "04_06_calibrated_multitask_ml_v22.leakfree_nested_grouped_cv (max_diff == 0.0)",
+  "false_positive_exposure_source": "D_t (predicted VN-DARA stories, sum=2943; enforced by hierarchy DARU <= DARA)",
   "zero_manual_rescaling": true,
   "n_10outlet_unique_candidates_total": 12898,
+  "n_10outlet_predicted_dara_total": 2943,
+  "n_10outlet_predicted_dara_firm_excl_total": 2534,
   "n_10outlet_observed_daru_total": 463,
-  "observed_candidate_pos_rate": 0.0359,
+  "observed_daru_share_of_dara": 0.15732,
   "primary_beta_priors": {
     "a_se": 10.074,
     "b_se": 14.315,
     "se_mean": 0.4131,
-    "a_fp": 23.068,
-    "b_fp": 1595.914,
-    "fp_mean": 0.01425,
+    "a_g": 21.891,
+    "b_g": 328.675,
+    "g_per_dara_mean": 0.06244,
+    "g_nonu_in_dara_med": 0.0744,
     "implied_fp_stories": 183.8,
     "implied_fp_share_of_463": 0.397
   },
@@ -19,35 +23,29 @@
     "a_se": 16.612,
     "b_se": 15.771,
     "se_mean": 0.513,
-    "a_fp": 11.088,
-    "b_fp": 837.026,
-    "fp_mean": 0.01307
+    "a_g": 10.547,
+    "b_g": 173.518,
+    "g_per_dara_mean": 0.0573
   },
   "fp_share_sensitivity_grid": {
     "fp_share_20pct": {
       "fp_share_of_observed_daru": 0.2,
       "implied_fp_stories_out_of_463": 92.6,
-      "f_mean_per_candidate": 0.00718,
-      "a_fp": 2.872,
-      "b_fp": 397.128,
+      "g_fixed_per_dara": 0.03146,
       "a_se": 10.074,
       "b_se": 14.315
     },
     "fp_share_40pct": {
       "fp_share_of_observed_daru": 0.4,
       "implied_fp_stories_out_of_463": 185.2,
-      "f_mean_per_candidate": 0.01436,
-      "a_fp": 5.744,
-      "b_fp": 394.256,
+      "g_fixed_per_dara": 0.06293,
       "a_se": 10.074,
       "b_se": 14.315
     },
     "fp_share_60pct": {
       "fp_share_of_observed_daru": 0.6,
       "implied_fp_stories_out_of_463": 277.8,
-      "f_mean_per_candidate": 0.02154,
-      "a_fp": 8.615,
-      "b_fp": 391.385,
+      "g_fixed_per_dara": 0.09439,
       "a_se": 10.074,
       "b_se": 14.315
     }

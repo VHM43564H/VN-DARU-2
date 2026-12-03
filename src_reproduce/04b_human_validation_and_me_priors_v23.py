@@ -209,8 +209,10 @@ def main():
         & (corp["week"].isin(weeks_308))
     ].copy()
     C_sum = int(len(sm10_u))
+    D_dara_sum = int((sm10_u["pred_2_is_vn_reg"] == 1).sum())
+    D_lic_exo_sum = int(((sm10_u["pred_2_is_vn_reg"] == 1) & (sm10_u["mentions_sample_firm"] == 0)).sum())
     Y_daru_sum = int((sm10_u["pred_3_is_vn_strict_u"] == 1).sum())
-    assert C_sum == 12898 and Y_daru_sum == 463, f"Expected (12898, 463), got ({C_sum}, {Y_daru_sum})"
+    assert C_sum == 12898 and D_dara_sum == 2943 and Y_daru_sum == 463
 
     hum_done_p = os.path.join(hum_dir, "completed_human_150_adjudicated.csv")
     if os.path.isfile(hum_done_p):
@@ -230,9 +232,10 @@ def main():
     rng_b = np.random.default_rng(20261203)
     val_rows = []
     dar_se_draws_10 = None
-    dar_fp_draws_10 = None
+    dar_g_dara_draws_10 = None
+    dar_g_nonu_draws_10 = None
     lic_se_draws_10 = None
-    lic_fp_draws_10 = None
+    lic_g_dara_draws_10 = None
 
     for t_code, t_label in [
         ("2_is_vn_reg", "VN-DARA (Domestic Regulatory Attention)"),
@@ -292,21 +295,27 @@ def main():
         prec_10 = tp_10 / np.maximum(tp_10 + fp_10, 1e-9)
         se_10 = tp_10 / np.maximum(tp_10 + fn_10, 1e-9)
         f_cand_10 = fp_10 / float(C_sum)
+        # Round-5 Fix 2: Because hierarchy enforces `pred_k <= pred_DARA`, ALL false positives of sub-tasks
+        # arise strictly inside `pred_DARA == 1` (`D_dara_sum = 2,943`), NEVER from non-DARA price chatter!
+        tn_in_dara_10 = N_G2 * (1.0 - th2)
+        g_per_dara_10 = (fp_10 / float(D_dara_sum)) if t_code != "2_is_vn_reg" else f_cand_10
+        g_nonu_in_dara_10 = (fp_10 / np.maximum(fp_10 + tn_in_dara_10, 1e-9)) if t_code != "2_is_vn_reg" else f_cand_10
         f1_10 = 2.0 * prec_10 * se_10 / np.maximum(prec_10 + se_10, 1e-9)
 
-        # MANDATORY HARD INVARIANT (Reviewer Issue 1): `f * sum(C_t) < sum(Y_t)` WITHOUT ANY RESCALING!
-        exp_fp_cnt = float(np.mean(f_cand_10) * C_sum)
-        med_fp_cnt = float(np.median(f_cand_10) * C_sum)
+        # MANDATORY HARD INVARIANT: `E[FP] < Obs_10Outlet_Stories` WITHOUT ANY RESCALING!
+        exp_fp_cnt = float(np.mean(fp_10))
+        med_fp_cnt = float(np.median(fp_10))
         assert exp_fp_cnt < N_G1 and med_fp_cnt < N_G1, (
-            f"HARD INVARIANT VIOLATED for {t_code}: E[f]*C_sum={exp_fp_cnt:.2f} >= Y_sum={N_G1}! DO NOT RESCALE!"
+            f"HARD INVARIANT VIOLATED for {t_code}: E[FP]={exp_fp_cnt:.2f} >= Y_sum={N_G1}! DO NOT RESCALE!"
         )
 
         if t_code == "3_is_vn_strict_u":
             dar_se_draws_10 = se_10
-            dar_fp_draws_10 = f_cand_10
+            dar_g_dara_draws_10 = g_per_dara_10
+            dar_g_nonu_draws_10 = g_nonu_in_dara_10
         elif t_code == "4a_sub_lic":
             lic_se_draws_10 = se_10
-            lic_fp_draws_10 = f_cand_10
+            lic_g_dara_draws_10 = g_per_dara_10
 
         if benchmark_status == "HUMAN_DOUBLE_CODED_150":
             hh_alpha = krippendorff_alpha_binary(eval_df[f"c1_{t_code}"].values, eval_df[f"c2_{t_code}"].values)
@@ -333,7 +342,9 @@ def main():
             "Stream10_Se_Recall_Med": round(float(np.median(se_10)), 3),
             "Stream10_Se_ETI95": f"[{np.percentile(se_10, 2.5):.3f}, {np.percentile(se_10, 97.5):.3f}]",
             "Stream10_FPR_per_Cand_Med": round(float(np.median(f_cand_10)), 4),
-            "Stream10_FPR_ETI95": f"[{np.percentile(f_cand_10, 2.5):.4f}, {np.percentile(f_cand_10, 97.5):.4f}]",
+            "Stream10_g_per_DARA_Med": round(float(np.median(g_per_dara_10)), 4),
+            "Stream10_g_per_DARA_ETI95": f"[{np.percentile(g_per_dara_10, 2.5):.4f}, {np.percentile(g_per_dara_10, 97.5):.4f}]",
+            "Stream10_g_NonU_in_DARA_Med": round(float(np.median(g_nonu_in_dara_10)), 4),
             "Stream10_Expected_FP_Stories": round(exp_fp_cnt, 1),
             "Stream10_F1_Med": round(float(np.median(f1_10)), 3),
         })
@@ -342,32 +353,28 @@ def main():
     df_val.to_csv(os.path.join(out_tab, "tab_v23_human_validation.csv"), index=False)
 
     # =========================================================================
-    # 3. Moment-Match Unrescaled OOF `(Se, f)` Beta Priors + 20% / 40% / 60% FP Share Grid
+    # 3. Moment-Match Unrescaled OOF `(Se, g_dara)` Beta Priors + Exact Fixed 20%/40%/60% FP Grid
     # =========================================================================
-    obs_pos_rate = float(Y_daru_sum) / float(C_sum)  # 463 / 12898 = 0.03590
+    obs_daru_in_dara_rate = float(Y_daru_sum) / float(D_dara_sum)  # 463 / 2943 = 0.15732
     a_se, b_se = fit_beta_moments(dar_se_draws_10)
-    a_fp, b_fp = fit_beta_moments(dar_fp_draws_10)
-    assert (a_fp / (a_fp + b_fp)) * C_sum < Y_daru_sum, "Prior mean f * C_sum >= Y_sum!"
+    a_g, b_g = fit_beta_moments(dar_g_dara_draws_10)
+    assert (a_g / (a_g + b_g)) * D_dara_sum < Y_daru_sum, "Prior mean g * D_sum >= Y_sum!"
 
     a_se_lic, b_se_lic = fit_beta_moments(lic_se_draws_10)
-    a_fp_lic, b_fp_lic = fit_beta_moments(lic_fp_draws_10)
+    a_g_lic, b_g_lic = fit_beta_moments(lic_g_dara_draws_10)
 
-    # Transparent 3-point False-Positive Share Grid (`20%`, `40%`, `60%` of the 463 observed DARU stories are FPs)
-    # Using concentration kappa_fp = 400 on Beta(a_fp, b_fp) so each grid point centers tightly around 20%, 40%, 60%!
+    # Exact Fixed 3-Point False-Positive Share Grid (`20%`, `40%`, `60%` of the 463 observed DARU stories are FPs
+    # arising inside the 2,943 predicted DARA stories: `g_fixed = sh * 463 / 2943 = {0.03146, 0.06293, 0.09439}`)
+    # Fixing `g_fixed` on the grid prevents the likelihood from overriding the grid assumption!
     fp_share_grid = {}
-    kappa_grid = 400.0
     for pct in (20, 40, 60):
         sh = pct / 100.0
-        f_target = sh * obs_pos_rate
-        af_g = round(f_target * kappa_grid, 3)
-        bf_g = round((1.0 - f_target) * kappa_grid, 3)
-        assert (af_g / (af_g + bf_g)) * C_sum < Y_daru_sum
+        g_target = sh * obs_daru_in_dara_rate
+        assert g_target * D_dara_sum < Y_daru_sum
         fp_share_grid[f"fp_share_{pct}pct"] = {
             "fp_share_of_observed_daru": sh,
             "implied_fp_stories_out_of_463": round(sh * Y_daru_sum, 1),
-            "f_mean_per_candidate": round(f_target, 5),
-            "a_fp": af_g,
-            "b_fp": bf_g,
+            "g_fixed_per_dara": round(g_target, 5),
             "a_se": a_se,
             "b_se": b_se,
         }
@@ -375,40 +382,44 @@ def main():
     me_cfg = {
         "benchmark_status": benchmark_status,
         "oof_pipeline_verified": "04_06_calibrated_multitask_ml_v22.leakfree_nested_grouped_cv (max_diff == 0.0)",
+        "false_positive_exposure_source": "D_t (predicted VN-DARA stories, sum=2943; enforced by hierarchy DARU <= DARA)",
         "zero_manual_rescaling": True,
         "n_10outlet_unique_candidates_total": C_sum,
+        "n_10outlet_predicted_dara_total": D_dara_sum,
+        "n_10outlet_predicted_dara_firm_excl_total": D_lic_exo_sum,
         "n_10outlet_observed_daru_total": Y_daru_sum,
-        "observed_candidate_pos_rate": round(obs_pos_rate, 5),
+        "observed_daru_share_of_dara": round(obs_daru_in_dara_rate, 5),
         "primary_beta_priors": {
             "a_se": a_se,
             "b_se": b_se,
             "se_mean": round(a_se / (a_se + b_se), 4),
-            "a_fp": a_fp,
-            "b_fp": b_fp,
-            "fp_mean": round(a_fp / (a_fp + b_fp), 5),
-            "implied_fp_stories": round((a_fp / (a_fp + b_fp)) * C_sum, 1),
-            "implied_fp_share_of_463": round(((a_fp / (a_fp + b_fp)) * C_sum) / Y_daru_sum, 3),
+            "a_g": a_g,
+            "b_g": b_g,
+            "g_per_dara_mean": round(a_g / (a_g + b_g), 5),
+            "g_nonu_in_dara_med": round(float(np.median(dar_g_nonu_draws_10)), 4),
+            "implied_fp_stories": round((a_g / (a_g + b_g)) * D_dara_sum, 1),
+            "implied_fp_share_of_463": round(((a_g / (a_g + b_g)) * D_dara_sum) / Y_daru_sum, 3),
         },
         "lic_exo_beta_priors": {
             "a_se": a_se_lic,
             "b_se": b_se_lic,
             "se_mean": round(a_se_lic / (a_se_lic + b_se_lic), 4),
-            "a_fp": a_fp_lic,
-            "b_fp": b_fp_lic,
-            "fp_mean": round(a_fp_lic / (a_fp_lic + b_fp_lic), 5),
+            "a_g": a_g_lic,
+            "b_g": b_g_lic,
+            "g_per_dara_mean": round(a_g_lic / (a_g_lic + b_g_lic), 5),
         },
         "fp_share_sensitivity_grid": fp_share_grid,
     }
     with open(os.path.join(proc_dir, "v23_me_priors.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(me_cfg, f, indent=2)
 
-    print("=== STEP 04b (v2.3.1): EXACT 04_06 OOF POST-STRATIFIED PRIORS & 20/40/60% FP GRID ===")
+    print("=== STEP 04b (v2.3.2): EXACT 04_06 OOF DARA-CONDITIONED PRIORS (g * D_t) & FIXED 20/40/60% GRID ===")
     print(df_val[[
-        "Task_Code", "Obs_10Outlet_Stories", "Pool400_Precision_Med", "Pool400_Recall_Med",
-        "Stream10_Precision_Med", "Stream10_Se_Recall_Med", "Stream10_FPR_per_Cand_Med", "Stream10_Expected_FP_Stories",
+        "Task_Code", "Obs_10Outlet_Stories", "Stream10_Precision_Med", "Stream10_Se_Recall_Med",
+        "Stream10_g_per_DARA_Med", "Stream10_g_NonU_in_DARA_Med", "Stream10_Expected_FP_Stories",
     ]].to_string(index=False))
-    print("\nUnrescaled OOF ME Priors:", json.dumps(me_cfg["primary_beta_priors"]))
-    print("20/40/60% FP Grid:", json.dumps(me_cfg["fp_share_sensitivity_grid"]))
+    print("\nUnrescaled OOF DARA-Conditioned ME Priors:", json.dumps(me_cfg["primary_beta_priors"]))
+    print("Exact Fixed 20/40/60% FP Grid:", json.dumps(me_cfg["fp_share_sensitivity_grid"]))
 
 
 if __name__ == "__main__":

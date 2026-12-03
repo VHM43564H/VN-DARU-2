@@ -324,50 +324,17 @@ def score_and_aggregate_week_v22(
     tot_nf7 = sum(stab_denoms[p] for p in PAPERS_10 if p not in FIN_PAPERS_3)
     vn_daru_nf7 = round(100.0 * (10000.0 * n_daru_nf7 / max(tot_nf7, 1.0)) / max(float(scaling_cfg["mu_rate_daru_per10k"]), 1e-6), 3)
 
-    # 3. Bayesian Measurement-Error Posterior (`E[Y_t] = Se * lambda_t + fpr * C_t`, 4,000 SIR draws)
-    #    plus operational one-sided pooled rate (`VN_DARU_Realtime_OneSided`)!
-    rng = np.random.default_rng(seed)
-    B = 4000
-    a_se = float(scaling_cfg.get("me_a_se", 10.074))
-    b_se = float(scaling_cfg.get("me_b_se", 14.315))
-    a_fp = float(scaling_cfg.get("me_a_fp", 23.068))
-    b_fp = float(scaling_cfg.get("me_b_fp", 1595.914))
-    mu_u = max(float(scaling_cfg["mu_rate_daru_per10k"]), 1e-6)
-    mu_r = max(float(scaling_cfg["mu_rate_dara_per10k"]), 1e-6)
-
-    # Proposal draws for latent weekly rate per 10k `r_lat ~ LogNormal(0.0, 1.15)` -> `lam = r_lat * (tot_stab / 1e4)`
-    se_d = rng.beta(a_se, b_se, size=B)
-    fp_d = rng.beta(a_fp, b_fp, size=B)
-    r10k_prop = np.exp(rng.normal(math.log(mu_u), 1.15, size=B))
-    lam_prop = r10k_prop * (tot_stab / 10000.0)
-    mu_obs_prop = np.maximum(se_d * lam_prop + fp_d * n_daai, 1e-9)
-    y_int = int(round(n_daru))
-    log_w = y_int * np.log(mu_obs_prop) - mu_obs_prop
-    log_w -= np.max(log_w)
-    w_norm = np.exp(log_w)
-    w_norm /= np.sum(w_norm)
-    idx_resamp = rng.choice(B, size=1000, replace=True, p=w_norm)
-    bu_draws = 100.0 * r10k_prop[idx_resamp] / mu_u
-    u_med, u_lo, u_hi = round(float(np.median(bu_draws)), 2), round(float(np.percentile(bu_draws, 2.5)), 2), round(float(np.percentile(bu_draws, 97.5)), 2)
-
-    if n_c > 0:
-        pr_vec = probs["2_is_vn_reg"] * u_keep
-        br_draws = np.zeros(1000)
-        for b in range(1000):
-            mult = rng.poisson(1.0, size=n_c)
-            dr = float(np.sum((rng.random(n_c) < pr_vec).astype(float) * mult))
-            br_draws[b] = 100.0 * (10000.0 * dr / tot_stab) / mu_r
-        r_med, r_lo, r_hi = round(float(np.median(br_draws)), 2), round(float(np.percentile(br_draws, 2.5)), 2), round(float(np.percentile(br_draws, 97.5)), 2)
-    else:
-        r_med = r_lo = r_hi = 0.0
-
+    # 3. Strict Definition Separation (Round-5 Fix 1):
+    #    Live/incremental updates populate ONLY backward-looking one-sided observed columns
+    #    (`VN_DARU_Realtime_OneSided`, `VN_DARA`, sub-indices, raw story counts, `tot_10papers_onesided`),
+    #    leaving full-sample AR(1) MCMC columns (`VN_DARU`, `VN_DARU_post_median`, `VN_DARU_ci95_lo`,
+    #    `VN_DARU_ci95_hi`, `SUB_licensing_Exo_ME`) and centered-denominator `VN_DARU_raw_pooled`
+    #    as `np.nan` until periodic full-sample re-estimation (`08b_paper1a_bayes_v23.py`)!
     vn_daru_onesided = vn_daru
-    vn_daru = round(float(u_med), 3)
 
     # 4. Automated Sanity Gate Assertions (F5 iv)
     assert n_daru <= n_dara, f"Hierarchy violation: n_daru={n_daru} > n_dara={n_dara}"
-    assert vn_daru >= 0.0 and vn_dara >= 0.0, "Negative index value"
-    assert u_lo <= u_med <= u_hi, f"Bootstrap CI order violation: {u_lo}, {u_med}, {u_hi}"
+    assert vn_daru_onesided >= 0.0 and vn_dara >= 0.0, "Negative index value"
 
     p10_row = {"week": week_str}
     cap_norms = []
@@ -376,7 +343,7 @@ def score_and_aggregate_week_v22(
         c_r = int(round(float(np.sum(preds["2_is_vn_reg"] * u_keep * p_m)))) if n_c > 0 else 0
         c_u = int(round(float(np.sum(preds["3_is_vn_strict_u"] * u_keep * p_m)))) if n_c > 0 else 0
         p10_row[f"tot_raw_{p}"] = int(raw_tot_by_paper.get(p, 0))
-        p10_row[f"denom_stab_{p}"] = round(stab_denoms[p], 1)
+        p10_row[f"denom_stab_{p}"] = np.nan
         p10_row[f"denom_onesided_{p}"] = round(stab_denoms[p], 1)
         p10_row[f"dara_{p}"] = c_r
         p10_row[f"daru_{p}"] = c_u
@@ -384,33 +351,34 @@ def score_and_aggregate_week_v22(
         cap_norms.append((10000.0 * c_u / max(stab_denoms[p], 1.0)) / max(sd_cap, 1e-6))
     bbd_cap3 = round(100.0 * float(np.mean(cap_norms)) / max(float(scaling_cfg["bbd_cap3_mu"]), 1e-6), 3)
     p10_row["VN_DARA"] = vn_dara
-    p10_row["VN_DARU"] = vn_daru
-    p10_row["method_version"] = "v2.3.1-bayes-me"
+    p10_row["VN_DARU"] = np.nan
+    p10_row["method_version"] = "v2.3.2-realtime-obs-only"
     p10_row["is_provisional"] = 1
 
     wk_row = {
         "week": week_str,
-        "tot_10papers_stab": round(tot_stab, 1),
-        "tot_10papers_onesided": round(tot_stab, 1),
+        "tot_10papers_stab": np.nan,
+        "tot_10papers_onesided": round(stab_denoms_sum := tot_stab, 1),
         "n_anom_paper_denoms": anom_cnt,
-        "VN_DARU": vn_daru,
-        "VN_DARU_raw_pooled": vn_daru_onesided,
+        "VN_DARU": np.nan,
+        "VN_DARU_raw_pooled": np.nan,
         "VN_DARA": vn_dara,
         "VN_DARU_Realtime_OneSided": vn_daru_onesided,
         "VN_DARU_BBD_Cap3x": bbd_cap3,
         "VN_DARU_Prob": vn_daru_prob,
         "VN_DARU_NonFin7": vn_daru_nf7,
         "VN_DAAI": vn_daai,
-        "RATE_dara_per10k": round(10000.0 * n_dara / tot_stab, 4),
-        "RATE_daru_per10k": round(10000.0 * n_daru / tot_stab, 4),
-        "RATE_lic_per10k": round(10000.0 * n_lic / tot_stab, 4),
-        "RATE_lic_exo_per10k": round(10000.0 * n_lic_exo / tot_stab, 4),
-        "RATE_lic_u_exo_per10k": round(10000.0 * n_lic_u_exo / tot_stab, 4),
-        "RATE_creating_exo_per10k": round(10000.0 * n_cr_exo / tot_stab, 4),
-        "RATE_resolving_exo_per10k": round(10000.0 * n_re_exo / tot_stab, 4),
-        "RATE_foreign_reg_per10k": round(10000.0 * n_fgn / tot_stab, 4),
+        "RATE_dara_per10k": round(10000.0 * n_dara / stab_denoms_sum, 4),
+        "RATE_daru_per10k": round(10000.0 * n_daru / stab_denoms_sum, 4),
+        "RATE_lic_per10k": round(10000.0 * n_lic / stab_denoms_sum, 4),
+        "RATE_lic_exo_per10k": round(10000.0 * n_lic_exo / stab_denoms_sum, 4),
+        "RATE_lic_u_exo_per10k": round(10000.0 * n_lic_u_exo / stab_denoms_sum, 4),
+        "RATE_creating_exo_per10k": round(10000.0 * n_cr_exo / stab_denoms_sum, 4),
+        "RATE_resolving_exo_per10k": round(10000.0 * n_re_exo / stab_denoms_sum, 4),
+        "RATE_foreign_reg_per10k": round(10000.0 * n_fgn / stab_denoms_sum, 4),
         "SUB_licensing": sub_lic,
         "SUB_licensing_Exo": sub_lic_exo,
+        "SUB_licensing_Exo_ME": np.nan,
         "SUB_licensing_U_Exo": sub_lic_u_exo,
         "SUB_aml_fatf": sub_aml,
         "SUB_tax_accounting": sub_tax,
@@ -420,19 +388,19 @@ def score_and_aggregate_week_v22(
         "n_lic_stories": int(round(n_lic)),
         "n_lic_exo_stories": int(round(n_lic_exo)),
         "n_foreign_stories": int(round(n_fgn)),
-        "VN_DARU_post_median": u_med,
-        "VN_DARU_ci95_lo": u_lo,
-        "VN_DARU_ci95_hi": u_hi,
-        "VN_DARA_post_median": r_med,
-        "VN_DARA_ci95_lo": r_lo,
-        "VN_DARA_ci95_hi": r_hi,
+        "VN_DARU_post_median": np.nan,
+        "VN_DARU_ci95_lo": np.nan,
+        "VN_DARU_ci95_hi": np.nan,
+        "VN_DARA_post_median": np.nan,
+        "VN_DARA_ci95_lo": np.nan,
+        "VN_DARA_ci95_hi": np.nan,
         "open_questions_total": int(open_q_val),
-        "method_version": "v2.3.1-bayes-me",
+        "method_version": "v2.3.2-realtime-obs-only",
         "is_provisional": 1,
     }
     for p in PAPERS_10:
         wk_row[f"tot_{p}"] = int(raw_tot_by_paper.get(p, 0))
-        wk_row[f"denom_stab_{p}"] = round(stab_denoms[p], 1)
+        wk_row[f"denom_stab_{p}"] = np.nan
         wk_row[f"denom_onesided_{p}"] = round(stab_denoms[p], 1)
     return wk_row, p10_row
 
@@ -517,10 +485,13 @@ def main():
         )
         full_val = float(wk.loc[idx_i, "VN_DARU_Realtime_OneSided"])
         bt_val = float(bt_row["VN_DARU_Realtime_OneSided"])
+        assert pd.isna(bt_row["VN_DARU"]) and pd.isna(bt_row["VN_DARU_raw_pooled"]) and pd.isna(bt_row["VN_DARU_post_median"]), (
+            "Column separation guard failed: incremental updater must leave full-sample MCMC & centered-denom columns as NaN!"
+        )
         rel_err_pct = 100.0 * abs(bt_val - full_val) / max(full_val, 1.0)
-        print(f"[F5 BACKTEST] Week={bt_wk} | Full Pipeline One-Sided={full_val:.3f} | Updater One-Sided={bt_val:.3f} | RelDiff={rel_err_pct:.4f}% | Bayesian ME Median={bt_row['VN_DARU']:.2f} 95% ETI=[{bt_row['VN_DARU_ci95_lo']:.2f}, {bt_row['VN_DARU_ci95_hi']:.2f}]")
+        print(f"[F5 BACKTEST] Week={bt_wk} | Full Pipeline One-Sided={full_val:.3f} | Updater One-Sided={bt_val:.3f} | RelDiff={rel_err_pct:.4f}% | Latent/Centered=NaN (Strict Separation)")
         assert rel_err_pct < 1.0, f"Backtest failed: relative error {rel_err_pct:.3f}% >= 1.0%"
-        print("[F5 BACKTEST PASS] Discrepancy < 1.0% verified!")
+        print("[F5 BACKTEST PASS] Discrepancy < 1.0% & strict column separation verified!")
         return
 
     if args.dry_run:
@@ -608,10 +579,8 @@ def main():
     wk_updated = pd.concat([wk, pd.DataFrame(new_wk_rows)], ignore_index=True)
     p10_updated = pd.concat([p10, pd.DataFrame(new_p10_rows)], ignore_index=True)
 
-    # Recompute `is_provisional = 1` strictly for trailing 4 weeks (F5 iii)
-    wk_updated["method_version"] = "v2.3.1-bayes-me"
+    # Preserve `method_version` on historical MCMC rows; flag trailing 4 weeks with `is_provisional = 1`
     wk_updated["is_provisional"] = (np.arange(len(wk_updated)) >= len(wk_updated) - 4).astype(int)
-    p10_updated["method_version"] = "v2.3.1-bayes-me"
     p10_updated["is_provisional"] = wk_updated["is_provisional"].values
 
     wk_updated.to_csv(wk_path, index=False, lineterminator="\n")
@@ -619,10 +588,9 @@ def main():
 
     with open(os.path.join(repo_root, "CHANGELOG.md"), "a", encoding="utf-8") as f:
         f.write(
-            f"\n## [Automated Weekly Update v2.3.1] — {now_ict.isoformat()}\n"
-            f"- Appended `{len(new_wk_rows)}` completed ISO week(s) (`{target_weeks[0]}` to `{target_weeks[-1]}`).\n"
-            f"- Latest `VN_DARU` (v2.3.1 posterior median, provisional) = `{new_wk_rows[-1]['VN_DARU']:.2f}` "
-            f"(95% ETI `[{new_wk_rows[-1]['VN_DARU_ci95_lo']:.2f}, {new_wk_rows[-1]['VN_DARU_ci95_hi']:.2f}]`).\n"
+            f"\n## [Incremental Real-Time Observed Append v2.3.2] — {now_ict.isoformat()}\n"
+            f"- Appended `{len(new_wk_rows)}` completed ISO week(s) (`{target_weeks[0]}` to `{target_weeks[-1]}`) into one-sided observed columns only (`VN_DARU` latent MCMC left `NaN` pending full-sample re-estimation).\n"
+            f"- Latest `VN_DARU_Realtime_OneSided` = `{new_wk_rows[-1]['VN_DARU_Realtime_OneSided']:.2f}`.\n"
         )
 
     subprocess.check_call([sys.executable, os.path.join(repo_root, "scripts", "build_portal_bundle.py"), "--verify-only-source"])
