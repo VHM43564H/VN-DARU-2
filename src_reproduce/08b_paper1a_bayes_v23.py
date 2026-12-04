@@ -553,13 +553,13 @@ def main():
         f"(FP={D_sum*np.median(g_post_cp1):.1f} {eti95_str(D_sum*g_post_cp1, '.1f')})"
     )
 
-    # Fixed 3-Point False-Positive Share Grid (`20%`, `40%`, `60%` of observed `DARU` = FPs inside `D_t`; `g_fixed` held exact!)
+    # Illustrative Plug-In Scenarios (`20%`, `40%`, `60%` Assumed FP Share inside `D_t`; `g_fixed` held exact — Round-6 Item B!)
     fp_grid_cfg = me_cfg["fp_share_sensitivity_grid"]
     fp_grid_results = {}
     for g_key, g_lbl in [
-        ("fp_share_20pct", "ME Sensitivity: Fixed 20% False-Positive Share (g = 0.0315 per DARA, 92.6 FPs)"),
-        ("fp_share_40pct", "ME Sensitivity: Fixed 40% False-Positive Share (g = 0.0629 per DARA, 185.2 FPs)"),
-        ("fp_share_60pct", "ME Sensitivity: Fixed 60% False-Positive Share (g = 0.0944 per DARA, 277.8 FPs)"),
+        ("fp_share_20pct", "Illustrative Plug-In Scenario: Assumed 20% FP Share (Fixed g = 0.0315, 92.6 FPs)"),
+        ("fp_share_40pct", "Illustrative Plug-In Scenario: Assumed 40% FP Share (Fixed g = 0.0629, 185.2 FPs)"),
+        ("fp_share_60pct", "Illustrative Plug-In Scenario: Assumed 60% FP Share (Fixed g = 0.0944, 277.8 FPs)"),
     ]:
         gc = fp_grid_cfg[g_key]
         id_g, lz_g, _, pt_g = fit_cp1_me(
@@ -657,20 +657,20 @@ def main():
         g_lbl, id_g, lz_g, _, g_fix_val = fp_grid_results[g_key]
         rrg = np.exp(id_g.posterior["d"].values.ravel())
         prior_sens_rows.append({
-            "Model_Family": "H1 Sensitivity: 1-Break NB + DARA-Conditioned ME Rate Ratio exp(d)",
+            "Model_Family": "H1 Illustrative Plug-In vs. Free-g ME Rate Ratio exp(d)",
             "Prior_Variant": g_lbl,
             "Posterior_Median": round(float(np.median(rrg)), 3),
             "ETI95": eti95_str(rrg, ".2f"),
             "P_Direction": round(float(np.mean(rrg > 1.0)), 4),
             "P_in_ROPE": round(float(np.mean((rrg >= 0.91) & (rrg <= 1.10))), 4),
             "Log_BF_vs_Null": np.nan,
-            "g_Prior_vs_Posterior": f"Fixed g = {g_fix_val:.4f} ({D_sum*g_fix_val:.1f} FPs)",
+            "g_Prior_vs_Posterior": f"Assumed fixed g = {g_fix_val:.4f} ({D_sum*g_fix_val:.1f} FPs)",
         })
     rr_oof_me = np.exp(d_draws_1)
     g_post_str = f"Prior {a_g/(a_g+b_g):.4f} -> Post {float(np.median(g_post_cp1)):.4f} {eti95_str(g_post_cp1, '.4f')}"
     prior_sens_rows.append({
-        "Model_Family": "H1 Sensitivity: 1-Break NB + DARA-Conditioned ME Rate Ratio exp(d)",
-        "Prior_Variant": "OOF LLM-Ref Beta Prior (g ~ Beta(21.9, 328.7), Se ~ Beta(10.1, 14.3))",
+        "Model_Family": "H1 Illustrative Plug-In vs. Free-g ME Rate Ratio exp(d)",
+        "Prior_Variant": "Unidentified Free-g Beta Prior (g ~ Beta(21.9, 328.7), Se ~ Beta(10.1, 14.3))",
         "Posterior_Median": round(float(np.median(rr_oof_me)), 3),
         "ETI95": eti95_str(rr_oof_me, ".2f"),
         "P_Direction": round(float(np.mean(rr_oof_me > 1.0)), 4),
@@ -761,21 +761,37 @@ def main():
     lic_v23_med = raw_med_lic * (100.0 / float(np.mean(raw_med_lic)))
     assert abs(float(np.mean(lic_v23_med)) - 100.0) < 1e-5
 
-    # Export `VN_DARU_v23_Weekly_308wks.csv` (`Issues 5 & 7`: exact `Mean = 100.00`, zero `*_boot_median` columns!)
-    drop_cols = [c for c in ["VN_DARU_e2e_ci95_lo", "VN_DARU_e2e_ci95_hi", "VN_DARU_boot_median", "VN_DARA_boot_median"] if c in wk22.columns]
+    # Export `VN_DARU_v23_Weekly_308wks.csv` (Round-6 Item A: `VN_DARU` = Primary Observed Pooled Rate `Mean = 100.00`;
+    # unidentified free-g latent series segregated strictly into `*_ME_experimental` columns!)
+    obs_daru_vec = wk22["VN_DARU"].to_numpy(dtype=float)
+    assert abs(float(np.mean(obs_daru_vec)) - 100.0) < 1e-3
+    mu_rate_obs10k = float(np.mean(10000.0 * y_daru / tot_stab))
+    obs_cnt_lo = np.where(y_daru > 0, stats.gamma.ppf(0.025, y_daru.astype(float)), 0.0)
+    obs_cnt_hi = stats.gamma.ppf(0.975, y_daru.astype(float) + 0.5)
+    obs_ci_lo = 100.0 * (10000.0 * obs_cnt_lo / tot_stab) / mu_rate_obs10k
+    obs_ci_hi = 100.0 * (10000.0 * obs_cnt_hi / tot_stab) / mu_rate_obs10k
+    assert np.all((obs_ci_lo <= obs_daru_vec + 1e-6) & (obs_daru_vec <= obs_ci_hi + 1e-6))
+
+    drop_cols = [
+        c for c in [
+            "VN_DARU_e2e_ci95_lo", "VN_DARU_e2e_ci95_hi",
+            "VN_DARU_boot_median", "VN_DARA_boot_median",
+            "VN_DARU_post_median", "VN_DARA_post_median",
+            "SUB_licensing_Exo_ME",
+        ] if c in wk22.columns
+    ]
     wk23 = wk22.drop(columns=drop_cols).copy()
-    wk23["VN_DARU_raw_pooled"] = wk22["VN_DARU"]
-    wk23["VN_DARU"] = np.round(vndaru_v23_med, 3)
-    wk23["VN_DARU_post_median"] = np.round(vndaru_v23_med, 2)
-    wk23["VN_DARU_ci95_lo"] = np.round(vndaru_v23_lo, 2)
-    wk23["VN_DARU_ci95_hi"] = np.round(vndaru_v23_hi, 2)
-    if "VN_DARA_boot_median" in wk22.columns:
-        wk23["VN_DARA_post_median"] = wk22["VN_DARA_boot_median"]
-    else:
-        wk23["VN_DARA_post_median"] = np.round(wk22["VN_DARA"], 2)
-    wk23["SUB_licensing_Exo_ME"] = np.round(lic_v23_med, 3)
-    wk23["method_version"] = "v2.3.2-bayes-me"
+    wk23["VN_DARU"] = np.round(obs_daru_vec, 3)
+    wk23["VN_DARU_raw_pooled"] = np.round(obs_daru_vec, 3)
+    wk23["VN_DARU_ci95_lo"] = np.round(obs_ci_lo, 2)
+    wk23["VN_DARU_ci95_hi"] = np.round(obs_ci_hi, 2)
+    wk23["VN_DARU_ME_experimental"] = np.round(vndaru_v23_med, 3)
+    wk23["VN_DARU_ME_exp_ci95_lo"] = np.round(vndaru_v23_lo, 2)
+    wk23["VN_DARU_ME_exp_ci95_hi"] = np.round(vndaru_v23_hi, 2)
+    wk23["SUB_licensing_Exo_ME_experimental"] = np.round(lic_v23_med, 3)
+    wk23["method_version"] = "v2.3.3-obs-primary"
     assert abs(float(wk23["VN_DARU"].mean()) - 100.0) < 0.01
+    assert abs(float(wk23["VN_DARU_ME_experimental"].mean()) - 100.0) < 0.01
     assert all("boot_median" not in c for c in wk23.columns)
     wk23.to_csv(os.path.join(rel_dir, "VN_DARU_v23_Weekly_308wks.csv"), index=False, lineterminator="\n")
 
@@ -820,27 +836,27 @@ def main():
             "N/A (Observed Counts)",
         ),
         summarize_cp_row(
-            "2a. ME Sensitivity: Fixed 20% False-Positive Share (g = 0.0315 per DARA)",
+            "2a. Illustrative Plug-In Scenario: Assumed 20% FP Share (Fixed g = 0.0315)",
             fp_grid_results["fp_share_20pct"][3], fp_grid_results["fp_share_20pct"][1].posterior["d"].values.ravel(),
-            "---", "Fixed g = 0.0315 (92.6 FPs)",
+            "---", "Assumed fixed g = 0.0315 (92.6 FPs)",
         ),
         summarize_cp_row(
-            "2b. ME Sensitivity: Fixed 40% False-Positive Share (g = 0.0629 per DARA)",
+            "2b. Illustrative Plug-In Scenario: Assumed 40% FP Share (Fixed g = 0.0629)",
             fp_grid_results["fp_share_40pct"][3], fp_grid_results["fp_share_40pct"][1].posterior["d"].values.ravel(),
-            "---", "Fixed g = 0.0629 (185.2 FPs)",
+            "---", "Assumed fixed g = 0.0629 (185.2 FPs)",
         ),
         summarize_cp_row(
-            "2c. ME Sensitivity: Fixed 60% False-Positive Share (g = 0.0944 per DARA)",
+            "2c. Illustrative Plug-In Scenario: Assumed 60% FP Share (Fixed g = 0.0944)",
             fp_grid_results["fp_share_60pct"][3], fp_grid_results["fp_share_60pct"][1].posterior["d"].values.ravel(),
-            "---", "Fixed g = 0.0944 (277.8 FPs)",
+            "---", "Assumed fixed g = 0.0944 (277.8 FPs)",
         ),
         summarize_cp_row(
-            "2d. ME Sensitivity: OOF LLM-Ref Beta Prior (g ~ Beta(21.9, 328.7), Se = 0.413)",
+            "2d. Unidentified Free-g ME Model (g ~ Beta(21.9, 328.7), Se = 0.413)",
             p_tau_main, d_draws_1, f"BF_10 = {bf_10:.1e} (logBF={logz_1-logz_0:.1f})",
             g_post_str,
         ),
         {
-            "Model_Series": "3. VN-DARU 2-Break NB + DARA-ME (Upward d1 / Moderation d2)",
+            "Model_Series": "3. Unidentified 2-Break NB + Free-g ME (Upward d1 / Moderation d2)",
             "Rate_Ratio_Median": round(float(np.median(np.exp(idata_cp2.posterior["d1"].values))), 2),
             "Rate_Ratio_95_ETI": f"Up {eti95_str(np.exp(idata_cp2.posterior['d1'].values.ravel()), '.2f')}; Down {eti95_str(np.exp(idata_cp2.posterior['d2'].values.ravel()), '.2f')}",
             "P_RR_gt_1": round(float(np.mean(idata_cp2.posterior["d1"].values > 0)), 4),
@@ -861,7 +877,7 @@ def main():
     ]
     df_h1 = pd.DataFrame(h1_rows)
     df_h1.to_csv(os.path.join(out_tab, "tab_v23_h1_changepoint_summary.csv"), index=False)
-    print("\n=== H1 BAYESIAN CHANGE-POINT SUMMARY (v2.3.2 DARA-ME) ===")
+    print("\n=== H1 BAYESIAN CHANGE-POINT SUMMARY (v2.3.3) ===")
     print(df_h1.to_string(index=False))
 
     # =========================================================================
@@ -908,10 +924,105 @@ def main():
     pd.DataFrame(step_rows).to_csv(os.path.join(out_tab, "tab_v23_statutory_steps_16.csv"), index=False)
 
     # =========================================================================
-    # 5. H2 STACKED STUDENT-t BITCOIN MODEL (Sec. 3.3)
+    # 4b. BAYESIAN BETA-BINOMIAL MODEL FOR CONDITIONAL UNCERTAINTY SHARE `pi_t` IN `DARA` (Round-6 Item A3!)
+    #     Tests `DARU != fixed fraction of DARA` WITHOUT needing `g` (`pi_t = g_0 + (Se_c - g_0)*p_t`)!
+    # =========================================================================
+    mask_dpos = y_dara >= 1
+    w_dpos = weeks_arr[mask_dpos]
+    y_bb = y_daru[mask_dpos].astype(int)
+    d_bb = y_dara[mask_dpos].astype(int)
+    ph1_bb = ((w_dpos >= "2024-02-19") & (w_dpos < "2025-09-08")).astype(float)
+    ph2_bb = ((w_dpos >= "2025-09-08") & (w_dpos < "2026-03-30")).astype(float)
+    ph3_bb = (w_dpos >= "2026-03-30").astype(float)
+    X_bb = np.column_stack([ph1_bb, ph2_bb, ph3_bb])
+
+    pi_rows = []
+    pi_phase_series = np.full(T, np.nan)
+    for g_sd, g_tag, save_bb_nc in [(1.0, "Baseline", "p1a_cond_share_betabinom"), (0.5, "Skeptical", None), (1.5, "Diffuse", None)]:
+        id_bb = load_cached_nc(save_bb_nc, post_dir) if save_bb_nc else None
+        if id_bb is None:
+            with pm.Model() as m_bb:
+                a_pi = pm.Normal("a_pi", -1.8, 1.5)
+                gam_pi = pm.Normal("gamma_pi", 0.0, g_sd, shape=3)
+                inv_kap = pm.HalfNormal("inv_kappa", 1.0)
+                kap = 1.0 / inv_kap
+                pi_wk = pm.math.sigmoid(a_pi + pm.math.dot(X_bb, gam_pi))
+                pm.BetaBinomial("y_bb", alpha=kap * pi_wk, beta=kap * (1.0 - pi_wk), n=d_bb, observed=y_bb)
+                id_bb = sample_pymc_fast(m_bb, target_accept=0.95, seed=SEED + 7)
+        if save_bb_nc:
+            check_and_save_nc(save_bb_nc, id_bb, ["a_pi", "gamma_pi", "inv_kappa"], post_dir, diag_rows)
+
+        ap_s = id_bb.posterior["a_pi"].values.ravel()
+        gp_s = id_bb.posterior["gamma_pi"].values.reshape(-1, 3)
+        pi0_s = special.expit(ap_s)
+        pi1_s = special.expit(ap_s + gp_s[:, 0])
+        pi2_s = special.expit(ap_s + gp_s[:, 1])
+        pi3_s = special.expit(ap_s + gp_s[:, 2])
+        diff_surge = 100.0 * (pi1_s - pi0_s)
+        diff_clar = 100.0 * (pi3_s - pi1_s)
+
+        if g_tag == "Baseline":
+            m0_f = weeks_arr < "2024-02-19"
+            m1_f = (weeks_arr >= "2024-02-19") & (weeks_arr < "2025-09-08")
+            m2_f = (weeks_arr >= "2025-09-08") & (weeks_arr < "2026-03-30")
+            m3_f = weeks_arr >= "2026-03-30"
+            pi_phase_series[m0_f] = 100.0 * float(np.median(pi0_s))
+            pi_phase_series[m1_f] = 100.0 * float(np.median(pi1_s))
+            pi_phase_series[m2_f] = 100.0 * float(np.median(pi2_s))
+            pi_phase_series[m3_f] = 100.0 * float(np.median(pi3_s))
+
+            for ph_lbl, raw_m, arr_pct, p_dir, dir_lbl, p_rope in [
+                ("Phase 0: Pre-Drafting Baseline (2021-01 to 2024-02)", m0_f, 100.0 * pi0_s, np.nan, "---", np.nan),
+                ("Phase 1: Drafting & Uncodified Mandate (2024-02 to 2025-08)", m1_f, 100.0 * pi1_s, np.nan, "---", np.nan),
+                ("Phase 2: Pilot Resolution 05 & Intake (2025-09 to 2026-03)", m2_f, 100.0 * pi2_s, np.nan, "---", np.nan),
+                ("Phase 3: Post-Circular Clarification (2026-04 to 2026-11)", m3_f, 100.0 * pi3_s, np.nan, "---", np.nan),
+                ("Contrast A (Drafting Surge): pi_1 - pi_0 (pp)", None, diff_surge, float(np.mean(diff_surge > 0)), "P(>0)", float(np.mean(np.abs(diff_surge) < 2.5))),
+                ("Contrast B (2026 Clarification Drop): pi_3 - pi_1 (pp)", None, diff_clar, float(np.mean(diff_clar < 0)), "P(<0)", float(np.mean(np.abs(diff_clar) < 2.5))),
+            ]:
+                y_sub_cnt = int(y_daru[raw_m].sum()) if raw_m is not None else np.nan
+                d_sub_cnt = int(y_dara[raw_m].sum()) if raw_m is not None else np.nan
+                pi_rows.append({
+                    "Quantity": ph_lbl,
+                    "Obs_Y_over_D": f"{y_sub_cnt}/{d_sub_cnt} ({100*y_sub_cnt/max(d_sub_cnt,1):.1f}%)" if raw_m is not None else "---",
+                    "Posterior_Median_Pct_or_pp": round(float(np.median(arr_pct)), 2),
+                    "ETI95": eti95_str(arr_pct, "+.2f" if raw_m is None else ".2f"),
+                    "P_Direction": round(p_dir, 4) if not np.isnan(p_dir) else np.nan,
+                    "Direction_Tested": dir_lbl,
+                    "P_in_ROPE_25pp": round(p_rope, 4) if not np.isnan(p_rope) else np.nan,
+                })
+
+        prior_sens_rows.append({
+            "Model_Family": "Construct Separation (Beta-Binomial): Drafting Share Surge (pi_1 - pi_0, pp)",
+            "Prior_Variant": f"{g_tag}: gamma ~ Normal(0, {g_sd})",
+            "Posterior_Median": round(float(np.median(diff_surge)), 2),
+            "ETI95": eti95_str(diff_surge, "+.2f"),
+            "P_Direction": round(float(np.mean(diff_surge > 0)), 4),
+            "P_in_ROPE": round(float(np.mean(np.abs(diff_surge) < 2.5)), 4),
+            "Log_BF_vs_Null": np.nan,
+            "g_Prior_vs_Posterior": "Invariant to constant (Se_c, g_0)",
+        })
+        prior_sens_rows.append({
+            "Model_Family": "Construct Separation (Beta-Binomial): 2026 Clarification Drop (pi_3 - pi_1, pp)",
+            "Prior_Variant": f"{g_tag}: gamma ~ Normal(0, {g_sd})",
+            "Posterior_Median": round(float(np.median(diff_clar)), 2),
+            "ETI95": eti95_str(diff_clar, "+.2f"),
+            "P_Direction": round(float(np.mean(diff_clar < 0)), 4),
+            "P_in_ROPE": round(float(np.mean(np.abs(diff_clar) < 2.5)), 4),
+            "Log_BF_vs_Null": np.nan,
+            "g_Prior_vs_Posterior": "Invariant to constant (Se_c, g_0)",
+        })
+
+    df_pi = pd.DataFrame(pi_rows)
+    df_pi.to_csv(os.path.join(out_tab, "tab_v23_conditional_share_pi_bayes.csv"), index=False)
+    print("\n=== CONDITIONAL UNCERTAINTY SHARE IN DARA: Y_t ~ BetaBinomial(D_t, pi_t) ===")
+    print(df_pi.to_string(index=False))
+
+    # =========================================================================
+    # 5. H2 STACKED STUDENT-t BITCOIN MODEL ON OBSERVED `VN_DARU` (Round-6 Item A2!)
     # =========================================================================
     df_b = df.dropna(subset=["btc_rv_cc"]).copy().reset_index(drop=True)
     valid_w_idx = df.index[df["btc_rv_cc"].notna()].to_numpy()
+    y_dom_obs_z = zstd(df_b["VN_DARU"].to_numpy())
     dom_draws_b = idx_v23_draws[:, valid_w_idx]
     dom_z_draws = (dom_draws_b - dom_draws_b.mean(axis=1, keepdims=True)) / np.maximum(dom_draws_b.std(axis=1, ddof=1, keepdims=True), 1e-6)
     y_dom_me_z = np.mean(dom_z_draws, axis=0)
@@ -921,13 +1032,14 @@ def main():
     Tb = len(df_b)
 
     h2_rows = []
-    for split_nm, cut_w, save_nc in [
-        ("March 2025 Split (>=2025-03-03)", "2025-03-03", "p1a_h2_btc_stacked"),
-        ("June 2025 Split (>=2025-06-09)", "2025-06-09", None),
+    for split_nm, cut_w, use_me, save_nc in [
+        ("Primary Observed VN-DARU: March 2025 Split (>=2025-03-03)", "2025-03-03", False, "p1a_h2_btc_stacked"),
+        ("Primary Observed VN-DARU: June 2025 Split (>=2025-06-09)", "2025-06-09", False, None),
+        ("Experimental ME VN-DARU: March 2025 Split (>=2025-03-03)", "2025-03-03", True, None),
     ]:
         post_b = (df_b["week"].to_numpy() >= cut_w).astype(float)
-        y_st = np.concatenate([y_dom_me_z, y_fgn_z])
-        sd_me_st = np.concatenate([sd_dom_me_z, np.zeros(Tb)])
+        y_st = np.concatenate([y_dom_me_z if use_me else y_dom_obs_z, y_fgn_z])
+        sd_me_st = np.concatenate([sd_dom_me_z if use_me else np.zeros(Tb), np.zeros(Tb)])
         btc_st = np.concatenate([btc_z, btc_z])
         post_st = np.concatenate([post_b, post_b])
         fgn_st = np.concatenate([np.zeros(Tb), np.ones(Tb)])
@@ -952,7 +1064,7 @@ def main():
                     nu_e = pm.Gamma("nu", alpha=2.0, beta=0.1)
                     mu_h2 = a_h2 + pm.math.dot(X_h2, b_h2) + sig_w * z_w[wk_idx_st]
                     pm.StudentT("y", nu=nu_e + 2.0, mu=mu_h2, sigma=pt.sqrt(sig_e ** 2 + sd_me_st ** 2), observed=y_st)
-                    id_h2 = sample_pymc_fast(m_h2, target_accept=0.95, seed=SEED)
+                    id_h2 = sample_pymc_fast(m_h2, draws=3200 if save_nc else 1000, tune=2200 if save_nc else 1000, target_accept=0.98, seed=SEED)
             if p_tag == "Baseline" and save_nc:
                 check_and_save_nc(save_nc, id_h2, ["alpha", "beta", "sig_week", "sigma", "nu"], post_dir, diag_rows)
 
@@ -962,13 +1074,18 @@ def main():
             fgn_pre, diff_3way = bs[:, 0] + bs[:, 4], bs[:, 6]
 
             if p_tag == "Baseline":
-                for q_lbl, arr, dir_gt0 in [
-                    ("Domestic Pre-2025 BTC Slope", dom_pre, True),
-                    ("Domestic Post-2025 BTC Slope", dom_post, True),
-                    ("Domestic Slope Change (btc_rv:post)", dom_delta, True),
-                    ("Excluded Foreign Pre-2025 BTC Slope", fgn_pre, True),
-                    ("3-Way Contrast (btc_rv:post:foreign)", diff_3way, False),
-                ]:
+                q_list = (
+                    [("3-Way Contrast on Experimental ME Series (btc_rv:post:foreign)", diff_3way, False)]
+                    if use_me
+                    else [
+                        ("Domestic Pre-2025 BTC Slope", dom_pre, True),
+                        ("Domestic Post-2025 BTC Slope", dom_post, True),
+                        ("Domestic Slope Change (btc_rv:post)", dom_delta, True),
+                        ("Excluded Foreign Pre-2025 BTC Slope", fgn_pre, True),
+                        ("3-Way Contrast (btc_rv:post:foreign)", diff_3way, False),
+                    ]
+                )
+                for q_lbl, arr, dir_gt0 in q_list:
                     h2_rows.append({
                         "Split": split_nm,
                         "Quantity": q_lbl,
@@ -980,17 +1097,18 @@ def main():
                     })
             if save_nc:
                 prior_sens_rows.append({
-                    "Model_Family": "H2: 3-Way Stacked Contrast (btc_rv:post:foreign)",
+                    "Model_Family": "H2 Primary (Observed VN-DARU): 3-Way Stacked Contrast (btc_rv:post:foreign)",
                     "Prior_Variant": f"{p_tag}: beta ~ Normal(0, {p_sd})",
                     "Posterior_Median": round(float(np.median(diff_3way)), 3),
                     "ETI95": eti95_str(diff_3way, "+.3f"),
                     "P_Direction": round(float(np.mean(diff_3way < 0)), 4),
                     "P_in_ROPE": round(float(np.mean(np.abs(diff_3way) < 0.10)), 4),
                     "Log_BF_vs_Null": np.nan,
+                    "g_Prior_vs_Posterior": "N/A (Observed Series)",
                 })
     df_h2 = pd.DataFrame(h2_rows)
     df_h2.to_csv(os.path.join(out_tab, "tab_v23_h2_bitcoin_bayes.csv"), index=False)
-    print("\n=== H2 STACKED STUDENT-t BITCOIN MODEL (v2.3.1) ===")
+    print("\n=== H2 STACKED STUDENT-t BITCOIN MODEL ON OBSERVED VN-DARU (v2.3.3) ===")
     print(df_h2.to_string(index=False))
 
     # =========================================================================
@@ -1061,7 +1179,7 @@ def main():
     b_vni = id_vni.posterior["beta"].values.reshape(-1, 3)[:, 0]
 
     Xv_obs_mat = np.column_stack([x_lic_obs_z, zstd(s25["vni_lag1"].to_numpy()), zstd(s25["btc_rv_cc"].to_numpy())])
-    id_vni_obs = fit_student_ar1_ts(yv_z, Xv_obs_mat, prior_sd=0.5)
+    id_vni_obs = fit_student_ar1_ts(yv_z, Xv_obs_mat, prior_sd=0.5, save_nc="p1a_h3_vni_obs_ar1")
     b_vni_obs = id_vni_obs.posterior["beta"].values.reshape(-1, 3)[:, 0]
 
     ysp_z = (s25["spread_pct"].to_numpy() - s25["spread_pct"].mean()) / sd_sp_pp
@@ -1111,30 +1229,31 @@ def main():
         }
 
     h3_rows = [
-        summarize_h3_row("1a. Aggregate VN-Index Volatility on Observed Firm-Excluded Licensing", b_vni_obs, sd_vni_pp, N97),
-        summarize_h3_row("1b. Aggregate VN-Index Volatility on ME Licensing (lambda_t)", b_vni, sd_vni_pp, N97),
-        summarize_h3_row("2. Brokerage-Control Spread on Observed Firm-Excluded Licensing", id_sp_obs.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, N97),
-        summarize_h3_row("3. Brokerage-Control Spread on Observed Lic (Excl. 2025-09-08)", id_sp_drop_obs.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, int(m_no_r05.sum())),
-        summarize_h3_row("4. Brokerage-Control Spread on ME Licensing (+ VNI RV & Vol)", id_sp_me.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, N97),
-        summarize_h3_row("5. Brokerage-Control Spread on ME Licensing (Excl. 2025-09-08)", id_sp_drop_me.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, int(m_no_r05.sum())),
+        summarize_h3_row("1a. Primary: Aggregate VN-Index Volatility on Observed Firm-Excluded Licensing", b_vni_obs, sd_vni_pp, N97),
+        summarize_h3_row("1b. Experimental: Aggregate VN-Index Volatility on ME Licensing (lambda_t)", b_vni, sd_vni_pp, N97),
+        summarize_h3_row("2. Primary: Brokerage-Control Spread on Observed Firm-Excluded Licensing", id_sp_obs.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, N97),
+        summarize_h3_row("3. Sensitivity: Brokerage-Control Spread on Observed Lic (Excl. 2025-09-08)", id_sp_drop_obs.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, int(m_no_r05.sum())),
+        summarize_h3_row("4. Experimental: Brokerage-Control Spread on ME Licensing (+ VNI RV & Vol)", id_sp_me.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, N97),
+        summarize_h3_row("5. Experimental: Brokerage-Control Spread on ME Licensing (Excl. 2025-09-08)", id_sp_drop_me.posterior["beta"].values.reshape(-1, 5)[:, 0], sd_sp_pp, int(m_no_r05.sum())),
     ]
     df_h3 = pd.DataFrame(h3_rows)
     df_h3.to_csv(os.path.join(out_tab, "tab_v23_h3_portfolio_bayes.csv"), index=False)
-    print("\n=== H3 PORTFOLIO BAYES (v2.3.1) ===")
+    print("\n=== H3 PORTFOLIO BAYES ON OBSERVED LICENSING (v2.3.3) ===")
     print(df_h3.to_string(index=False))
     print("Top 4 Pareto-k weeks:\n", pk_df.head(4).to_string(index=False))
 
     for p_sd, p_tag in [(0.25, "Skeptical"), (0.50, "Baseline"), (1.00, "Diffuse")]:
-        id_v_s = id_vni if p_sd == 0.50 else fit_student_ar1_ts(yv_z, Xv_mat, prior_sd=p_sd, x0_me_sd=sd_lic_me_z)
+        id_v_s = id_vni_obs if p_sd == 0.50 else fit_student_ar1_ts(yv_z, Xv_obs_mat, prior_sd=p_sd)
         bv_s = id_v_s.posterior["beta"].values.reshape(-1, 3)[:, 0]
         prior_sens_rows.append({
-            "Model_Family": "H3a: VN-Index Volatility on ME Licensing",
+            "Model_Family": "H3a Primary: VN-Index Volatility on Observed Firm-Excluded Licensing",
             "Prior_Variant": f"{p_tag}: beta ~ Normal(0, {p_sd})",
             "Posterior_Median": round(float(np.median(bv_s)), 3),
             "ETI95": eti95_str(bv_s, "+.3f"),
             "P_Direction": round(float(np.mean(bv_s > 0)), 4),
             "P_in_ROPE": round(float(np.mean(np.abs(bv_s) < 0.20)), 4),
             "Log_BF_vs_Null": np.nan,
+            "g_Prior_vs_Posterior": "N/A (Observed Series)",
         })
 
     # =========================================================================
@@ -1209,7 +1328,7 @@ def main():
     r_wk_raw = float(stats.pearsonr(u_vg_raw, g_vg)[0])
 
     m23 = m22.copy()
-    m23["method_version"] = "v2.3.2-bayes-me"
+    m23["method_version"] = "v2.3.3-obs-primary"
     m23.to_csv(os.path.join(rel_dir, "VN_DARU_v23_Monthly_2021_2026.csv"), index=False, lineterminator="\n")
 
     m_v = m23.dropna(subset=["GDELT_Excl10_DARU"]).copy()
@@ -1249,11 +1368,14 @@ def main():
     plt.rcParams.update({"font.size": 8.6, "axes.titlesize": 9.5, "axes.labelsize": 8.6})
     dt_vec = pd.to_datetime(weeks_arr)
 
-    # Figure 1: Normalized Latent ME `VN-DARU` (`Mean = 100.00`) + Observed Pooled vs `VN-DARA` & Ledger
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9.4, 5.8), sharex=True, gridspec_kw={"height_ratios": [2.2, 1.05]})
-    ax1.fill_between(dt_vec, vndaru_v23_lo, vndaru_v23_hi, color="#fca5a5", alpha=0.40, label="VN-DARU 95% Posterior ETI (Classifier ME)")
-    ax1.plot(dt_vec, wk23["VN_DARA"], color="#94a3b8", lw=1.0, alpha=0.85, label="VN-DARA Regulatory Attention (Mean = 100)")
-    ax1.plot(dt_vec, wk23["VN_DARU"], color="#991b1b", lw=1.5, label="VN-DARU Posterior Median (Latent lambda_t, Mean = 100.00)")
+    # Figure 1: Primary Observed `VN-DARU` (`Mean = 100.00`) vs `VN-DARA` (Panel A) & Ledger + Conditional Share `pi_t` (Panel B)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9.4, 5.9), sharex=True, gridspec_kw={"height_ratios": [2.15, 1.15]})
+    ma4_obs_u = pd.Series(wk23["VN_DARU"]).rolling(4, min_periods=1).mean()
+    ma4_obs_a = pd.Series(wk23["VN_DARA"]).rolling(4, min_periods=1).mean()
+    ax1.bar(dt_vec, wk23["VN_DARU"], width=5.0, color="#fca5a5", alpha=0.55, label="VN-DARU Weekly Observed Rate (Mean = 100.00)")
+    ax1.plot(dt_vec, ma4_obs_a, color="#64748b", lw=1.15, ls="--", label="VN-DARA Regulatory Attention (4W-MA, Mean = 100)")
+    ax1.plot(dt_vec, ma4_obs_u, color="#991b1b", lw=1.75, label="VN-DARU Primary Observed Series (4W-MA)")
+    ymax_f1 = float(np.max(wk23["VN_DARU"])) * 1.07
     for d_s, lbl_e in [
         ("2024-02-19", "Dec. 194"), ("2024-08-19", "Aug 24 Symp."), ("2024-11-18", "Draft DTI"),
         ("2025-02-24", "Dir. 05"), ("2025-06-09", "Law 71"), ("2025-09-08", "Res. 05"),
@@ -1261,21 +1383,28 @@ def main():
     ]:
         de = pd.Timestamp(d_s)
         ax1.axvline(de, color="#1e293b", ls="--", lw=0.75, alpha=0.7)
-        ax1.text(de, np.max(vndaru_v23_hi) * 0.92, f" {lbl_e}", fontsize=7.0, rotation=90, va="top")
+        ax1.text(de, ymax_f1 * 0.94, f" {lbl_e}", fontsize=7.0, rotation=90, va="top")
+    ax1.set_ylim(0, ymax_f1)
     ax1.set_ylabel("Index (2021–2026 Mean = 100)")
-    ax1.set_title("Panel A: Weekly Policy Uncertainty (VN-DARU v2.3.2 DARA-ME, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
+    ax1.set_title("Panel A: Primary Observed Policy Uncertainty (VN-DARU v2.3.3, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
     ax1.legend(loc="upper left", frameon=False, fontsize=7.6)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
-    ax2.step(dt_vec, wk23["open_questions_total"], where="post", color="#0f766e", lw=1.6, label="Open Statutory Questions (19-Item Official Ledger)")
-    ax2.fill_between(dt_vec, 0, wk23["open_questions_total"], step="post", color="#99f6e4", alpha=0.35)
-    ax2.set_ylabel("Open Questions")
+    ax2.step(dt_vec, wk23["open_questions_total"], where="post", color="#0f766e", lw=1.6, label="Open Statutory Questions (Left Axis, 19-Item Ledger)")
+    ax2.fill_between(dt_vec, 0, wk23["open_questions_total"], step="post", color="#99f6e4", alpha=0.32)
+    ax2.set_ylabel("Open Questions", color="#0f766e")
     ax2.set_xlabel("ISO Week (Monday, 2021-01-04 to 2026-11-23, N = 308 Weeks)")
-    ax2.set_title("Panel B: Atomic 19-Question Statutory Ledger Across 16 Official Legal Instruments", fontweight="bold")
-    ax2.legend(loc="upper left", frameon=False, fontsize=7.6)
+    ax2.set_title("Panel B: Atomic 19-Question Statutory Ledger & Beta-Binomial Conditional Uncertainty Share pi_t (%)", fontweight="bold")
     ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
+    ax2_r = ax2.twinx()
+    ax2_r.step(dt_vec, pi_phase_series, where="post", color="#b91c1c", lw=1.55, ls="-.", label="Beta-Binomial Share pi_t = P(DARU=1 | DARA=1) (%)")
+    ax2_r.set_ylabel("pi_t Share in DARA (%)", color="#b91c1c")
+    ax2_r.set_ylim(0, 32)
+    ax2_r.spines["top"].set_visible(False)
+    h_l, l_l = ax2.get_legend_handles_labels()
+    h_r, l_r = ax2_r.get_legend_handles_labels()
+    ax2.legend(h_l + h_r, l_l + l_r, loc="upper left", frameon=False, fontsize=7.3)
     fig.tight_layout()
     fig.savefig(os.path.join(out_fig, "fig1_v23_me_daru_vs_dara.png"), dpi=300)
     plt.close(fig)
@@ -1285,7 +1414,7 @@ def main():
     dt_taus = pd.to_datetime(weeks_taus1)
     ax1.bar(dt_taus, p_tau_nome, width=5.5, color="#b91c1c", alpha=0.78, label="Primary Observed Counts (1-Break NB)")
     ax1.plot(dt_taus, p_tau_no_bcp, color="#0f766e", lw=1.45, label="9 Outlets Excl. Bao Chinh phu")
-    ax1.plot(dt_taus, p_tau_main, color="#d97706", lw=1.25, ls="--", label="DARA-Conditioned ME Sensitivity (OOF Prior, g=0.0621)")
+    ax1.plot(dt_taus, fp_grid_results["fp_share_40pct"][3], color="#d97706", lw=1.25, ls="--", label="Assumed 40% FP Plug-In Scenario (Fixed g=0.0629)")
     for d_s, lbl_e in [
         ("2024-08-19", "Aug 2024\nSymposium"),
         ("2024-11-18", "Nov 2024 NA\nDraft DTI"),

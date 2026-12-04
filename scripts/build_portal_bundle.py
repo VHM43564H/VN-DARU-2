@@ -79,8 +79,8 @@ def _load_portal_spillovers(up_d2: str, up_b3: str) -> list[dict]:
                 "group": "panel",
             },
             {
-                "tier_vi": f"5. Chênh lệch Danh mục CTCK - ĐC (97 tuần, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
-                "tier_en": f"5. Brokerage-Control Spread (97w ME Lic, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
+                "tier_vi": f"5. Chênh lệch Danh mục CTCK - ĐC (95 tuần Obs Lic, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
+                "tier_en": f"5. Brokerage-Control Spread (95w Obs Lic, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
                 "beta": float(r_sp["Posterior_Median_SD"]),
                 "se": _sd_from_eti(r_sp["ETI95_SD"]),
                 "p_dir": float(r_sp["P_Beta_gt_0"]),
@@ -166,14 +166,18 @@ def verify_downloads_integrity(dl_dir: str):
             leaked = cols_low & {"title", "lead", "body"}
             if leaked:
                 errors.append(f"F3 Copyright guard triggered on {fn}: forbidden prose columns {leaked}")
-            dep_e2e = cols_orig & {"VN_DARU_e2e_ci95_lo", "VN_DARU_e2e_ci95_hi", "VN_DARU_boot_median", "VN_DARA_boot_median"}
+            dep_e2e = cols_orig & {"VN_DARU_e2e_ci95_lo", "VN_DARU_e2e_ci95_hi", "VN_DARU_boot_median", "VN_DARA_boot_median", "VN_DARU_post_median"}
             if dep_e2e:
-                errors.append(f"Item 7/8 guard triggered on {fn}: deprecated bootstrap columns {dep_e2e}")
+                errors.append(f"Item 7/8/A1 guard triggered on {fn}: deprecated columns {dep_e2e}")
             if fn in {"VN_DARU_v23_Weekly_308wks.csv", "VN_DARU_Weekly_Index.csv"}:
                 df_chk = pd.read_csv(fp, nrows=308)
                 m_u = float(df_chk["VN_DARU"].dropna().mean())
                 if abs(m_u - 100.0) > 0.05:
                     errors.append(f"Issue 5 Mean=100 guard triggered on {fn}: mean(VN_DARU)={m_u:.4f} != 100.0")
+                if "VN_DARU_raw_pooled" in df_chk.columns:
+                    max_d = float((df_chk["VN_DARU"] - df_chk["VN_DARU_raw_pooled"]).abs().max())
+                    if max_d > 0.01:
+                        errors.append(f"Item A1 Observed-Primary guard triggered on {fn}: max|VN_DARU - VN_DARU_raw_pooled|={max_d:.4f}")
 
     if errors:
         for e in errors:
@@ -225,8 +229,10 @@ def main():
             "VN_DARU_v22_Article_Manifest_Public.csv",
             "tab_v21_exante_2024Q4_firm_classification.csv",
             "tab_v22_end_to_end_bootstrap_200.csv",
+            "tab_v23_end_to_end_bootstrap_200.csv",
             "dual_coder_verification_workbook_240.csv",
             "tab_v23_recall_gdelt_capture_recapture.csv",
+            "tab_v23_gdelt_overlap_benchmark.csv",
         ]:
             old_p = os.path.join(dl_dir, old_fn)
             if os.path.isfile(old_p):
@@ -257,7 +263,8 @@ def main():
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv"), os.path.join(dl_dir, "tab_v23_human_validation.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_two_phase_sampling_weights_150.csv"), os.path.join(dl_dir, "tab_v23_two_phase_sampling_weights_150.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_targeted_econ_law_tech.csv"), os.path.join(dl_dir, "tab_v23_recall_targeted_econ_law_tech.csv")),
-            (os.path.join(up_d2, "outputs", "tables", "tab_v23_gdelt_overlap_benchmark.csv"), os.path.join(dl_dir, "tab_v23_gdelt_overlap_benchmark.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_sitemap_coverage_vs_gdelt.csv"), os.path.join(dl_dir, "tab_v23_sitemap_coverage_vs_gdelt.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_conditional_share_pi_bayes.csv"), os.path.join(dl_dir, "tab_v23_conditional_share_pi_bayes.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_statutory_calendar_official.csv"), os.path.join(dl_dir, "tab_statutory_calendar_official.csv")),
             (os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"), os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")),
@@ -287,7 +294,7 @@ def main():
         "two_phase_strata": "60/60 LLM DARU=1; 50/109 LLM DARA=1 & DARU=0; 40/231 LLM DARA=0",
         "deduplicated_10outlet_candidates_C_sum": 12898,
         "predicted_10outlet_dara_D_sum": 2943,
-        "gdelt_10domain_daru_overlap_med_pct": 80.7,
+        "sitemap_10domain_coverage_on_slug_gdelt_daru_pct": 80.7,
         "domain_matched_gdelt_weekly_r": 0.702,
         "domain_matched_gdelt_monthly_r": 0.885,
         "statutory_ledger_monthly_r": 0.716,
@@ -313,9 +320,9 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.2 Bayesian Edition)",
-        "version": "2.3.2",
-        "method_version": "v2.3.2-bayes-me",
+        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.3 Observed-Primary Bayesian Edition)",
+        "version": "2.3.3",
+        "method_version": "v2.3.3-obs-primary",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
@@ -343,7 +350,7 @@ def main():
     wk_dt = pd.to_datetime(wk["week"])
     wk_q = wk.copy()
     wk_q["yq"] = wk_dt.dt.year.astype(str) + "Q" + wk_dt.dt.quarter.astype(str)
-    lic_col = "SUB_licensing_Exo_ME" if "SUB_licensing_Exo_ME" in wk_q.columns else "SUB_licensing_Exo"
+    lic_col = "SUB_licensing_Exo"
     q_grp = (
         wk_q.groupby("yq", as_index=False)
         .agg(
@@ -377,7 +384,7 @@ def main():
         "weekly": {
             "week": wk["week"].tolist(),
             "bbd": _clean_num_list(wk["VN_DARU"], 2),
-            "post_median": _clean_num_list(wk["VN_DARU_post_median"], 2),
+            "me_experimental": _clean_num_list(wk["VN_DARU_ME_experimental"], 2) if "VN_DARU_ME_experimental" in wk.columns else [],
             "ci_lo": _clean_num_list(wk["VN_DARU_ci95_lo"], 2),
             "ci_hi": _clean_num_list(wk["VN_DARU_ci95_hi"], 2),
             "realtime_onesided": _clean_num_list(wk["VN_DARU_Realtime_OneSided"], 2),
@@ -404,7 +411,7 @@ def main():
         ],
         "spillovers": _load_portal_spillovers(up_d2, up_b3),
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3)", "name_en": "Vietnam (VN-DARU v2.3)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.0 Bayes-ME (308 Weeks)"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.3)", "name_en": "Vietnam (VN-DARU v2.3.3)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.3 Observed-Primary (308 Weeks)"},
             {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "MAS Payment Services Act & DTSP Framework", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "SEC Royal Decree on Digital Asset Businesses", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "P2SK Law Transition (Bappebti to OJK)", "status": "ASEAN-DARU Phase 2 Schema"},
@@ -413,12 +420,12 @@ def main():
         ],
         "changelog": [
             {
-                "version": "v2.3.0",
-                "date": "2026-12-03",
-                "title_vi": "Phiên bản v2.3: Tái ước lượng Bayes Đăng ký trước (Pre-Registered Bayesian Overhaul), Mô hình Sai số Đo lường (Se, f) & Gộp Phân cấp",
-                "title_en": "Release v2.3: Pre-Registered Bayesian Overhaul (`ANALYSIS_PLAN_v23_Bayes.md`), Classifier Measurement-Error Propagation & Hierarchical Partial Pooling",
-                "details_vi": "Cam kết kế hoạch phân tích Bayes trước khi ước lượng; thay bootstrap 200 vòng bằng mô hình nhị thức âm sai số đo lường (E[Y_t] = Se*lambda_t + f*C_t) truyền tải độ nhạy và dương tính giả vào chuỗi ngầm định VN-DARU v2.3 và mọi hồi quy hạ nguồn; mô hình điểm gãy Bayes (0/1/2 điểm gãy), chẩn đoán PSIS-LOO Pareto-k, xu hướng riêng doanh nghiệp (1+t|ticker) cho vốn điều lệ 2021-2026, gộp phân cấp 8 hiệu ứng và lưu trữ toàn bộ file .nc hậu nghiệm trong outputs/posteriors/.",
-                "details_en": "Committed pre-registered Bayesian analysis plan prior to estimation; replaced 200-iteration refit bootstrap with Bayesian negative-binomial measurement-error models (E[Y_t] = Se*lambda_t + f*C_t) propagating classifier sensitivity and false-positive priors into latent VN-DARU v2.3 and downstream models; Bayesian 0/1/2-break count models, PSIS-LOO Pareto-k diagnostics, firm-specific trend charter models (2021-2026), Eight-Schools partial pooling, and full InferenceData (.nc) archives in outputs/posteriors/.",
+                "version": "v2.3.3",
+                "date": "2026-12-04",
+                "title_vi": "Phiên bản v2.3.3: Chuẩn hóa Chuỗi Quan sát Chính (Mean = 100), Mô hình Tỷ trọng Beta-Binomial trong DARA & Tách Độ phủ Sitemap",
+                "title_en": "Release v2.3.3: Observed-Primary Standardization (`Mean = 100.00`), Beta-Binomial Conditional Share in `DARA` & XML Sitemap Completeness Audit",
+                "details_vi": "Đặt cột chính VN_DARU là tỷ lệ vật lý gộp 10 báo quan sát (Mean = 100,00; 0,00 ở tuần 0 bài; dải Poisson Garwood 95%) và tách chuỗi tiềm ẩn g tự do sang VN_DARU_ME_experimental do tính bất khả định danh của g từ số đếm gộp khi chưa có nhãn người; bổ sung mô hình Beta-Binomial Y_t ~ BetaBinomial(D_t, pi_t) chứng minh tỷ trọng bất định trong DARA tăng +9,12 điểm % giai đoạn soạn thảo và giảm -9,85 điểm % sau các Thông tư 2026; tách bạch độ phủ XML sitemap (80,4%-80,7% trên URL khớp 26-slug) khỏi recall HTML trực tiếp (62,5% [12,9%; 99,3%]).",
+                "details_en": "Sets primary VN_DARU strictly to the observed 10-outlet pooled physical rate (Mean = 100.00; 0.00 on zero-story weeks; exact Garwood/Jeffreys Poisson 95% bounds) and segregates free-g AR(1) estimates in VN_DARU_ME_experimental due to structural non-identification of g without external human labels; adds Bayesian Beta-Binomial conditional share estimation (Y_t ~ BetaBinomial(D_t, pi_t), +9.12 pp drafting surge and -9.85 pp 2026 drop); separates XML sitemap completeness (80.4%-80.7% on 26-slug GDELT URLs) from live HTML slug recall (62.5% [12.9%, 99.3%]).",
             }
         ],
     }
@@ -432,7 +439,7 @@ def main():
         f.write("window.VNDARU_DATA = " + raw_json + ";\n")
 
     verify_downloads_integrity(dl_dir)
-    print(f"[OK] Portal v2.3.0 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
+    print(f"[OK] Portal v2.3.3 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
 
 
 if __name__ == "__main__":

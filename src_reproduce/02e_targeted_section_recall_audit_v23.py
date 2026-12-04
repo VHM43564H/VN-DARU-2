@@ -133,10 +133,11 @@ def main():
     proc_dir = os.path.join(base_dir, "data", "processed")
     os.makedirs(out_tab, exist_ok=True)
 
-    # Remove deprecated mislabelled capture-recapture filename if present
-    old_cr = os.path.join(out_tab, "tab_v23_recall_gdelt_capture_recapture.csv")
-    if os.path.isfile(old_cr):
-        os.remove(old_cr)
+    # Remove deprecated mislabelled filenames if present
+    for old_fn in ("tab_v23_recall_gdelt_capture_recapture.csv", "tab_v23_gdelt_overlap_benchmark.csv"):
+        old_p = os.path.join(out_tab, old_fn)
+        if os.path.isfile(old_p):
+            os.remove(old_p)
 
     # Load HTML inspection cache from prior run to avoid redundant requests on already-read URLs
     cache_p = os.path.join(proc_dir, "targeted_econ_law_tech_html_cache.csv")
@@ -282,7 +283,7 @@ def main():
     print("\n=== UNCAPPED TARGETED ECON/LAW/TECH RECALL (JEFFREYS Beta(0.5,0.5) ONLY) ===")
     print(df_targ.to_string(index=False))
 
-    # 3. 10-Domain Overlap With GDELT-Flagged Regulatory Articles (Upper-Leaning Benchmark, NOT Capture-Recapture!)
+    # 3. 10-Domain XML Sitemap Coverage on Slug-Matched GDELT Articles + Raw GDELT Sidebar-Noise Diagnostic (Round-6 Item C)
     corp = pd.read_csv(os.path.join(proc_dir, "corpus_v22_calibrated.csv"), low_memory=False)
     wk22 = pd.read_csv(os.path.join(base_dir, "release_public", "VN_DARU_v22_Weekly_308wks.csv"))
     corp = corp[corp["week"].isin(set(wk22["week"]))].copy()
@@ -296,26 +297,50 @@ def main():
 
     ov_rows = []
     for subset_lbl, sub_g in [
-        ("GDELT-Flagged Domestic Reg Attention (VN-DARA=1), All Years", gkg10[gkg10["pred_2_is_vn_reg"] == 1]),
-        ("GDELT-Flagged Domestic Reg Attention (VN-DARA=1), 2021-2024", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2021-2024")]),
-        ("GDELT-Flagged Domestic Reg Attention (VN-DARA=1), 2025-2026", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2025-2026")]),
-        ("GDELT-Flagged Strict Policy Uncertainty (VN-DARU=1), All Years", gkg10[gkg10["pred_3_is_vn_strict_u"] == 1]),
+        ("Slug-Matched GDELT Domestic Reg (VN-DARA=1), All Years", gkg10[gkg10["pred_2_is_vn_reg"] == 1]),
+        ("Slug-Matched GDELT Domestic Reg (VN-DARA=1), 2021-2024", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2021-2024")]),
+        ("Slug-Matched GDELT Domestic Reg (VN-DARA=1), 2025-2026", gkg10[(gkg10["pred_2_is_vn_reg"] == 1) & (gkg10["period_grp"] == "2025-2026")]),
+        ("Slug-Matched GDELT Strict Uncertainty (VN-DARU=1), All Years", gkg10[gkg10["pred_3_is_vn_strict_u"] == 1]),
     ]:
         n_g = len(sub_g)
         k_sm = int(sub_g["in_sitemap_10"].sum())
+        miss_df = sub_g[sub_g["in_sitemap_10"] != True]
+        n_miss = len(miss_df)
+        n_miss_pass_slug = sum(bool(DA_BASE_26.search(str(u).lower())) for u in miss_df["url"])
+        n_miss_en_or_sub = sum(bool(re.search(r"/(en|techconnect)/", str(u).lower())) for u in miss_df["url"])
         p_ov = rng.beta(0.5 + k_sm, 0.5 + n_g - k_sm, size=n_draws)
         ov_rows.append({
-            "GDELT_Flagged_List_on_10_Domains": subset_lbl,
-            "N_GDELT_Flagged": n_g,
-            "Matched_in_10Outlet_Sitemap_Slug_Stream": k_sm,
-            "Overlap_Rate_Med_Pct": round(100.0 * float(np.median(p_ov)), 1),
-            "Overlap_Rate_ETI95_Pct": f"[{100*np.percentile(p_ov, 2.5):.1f}%, {100*np.percentile(p_ov, 97.5):.1f}%]",
-            "Independence_Caveat": "Upper-leaning overlap benchmark (non-independent keyword/slug salience; misses combine sitemap & slug gaps)",
+            "Ten_Domain_Subset": subset_lbl,
+            "N_SlugMatched_GDELT": n_g,
+            "Matched_in_10Outlet_Sitemaps": k_sm,
+            "Unmatched_Total": n_miss,
+            "Unmatched_Pass26Slug_SitemapGap": n_miss_pass_slug,
+            "Unmatched_Fail26Slug": n_miss - n_miss_pass_slug,
+            "Unmatched_English_or_Subportal": n_miss_en_or_sub,
+            "Sitemap_Coverage_Med_Pct": round(100.0 * float(np.median(p_ov)), 1),
+            "Sitemap_Coverage_ETI95_Pct": f"[{100*np.percentile(p_ov, 2.5):.1f}%, {100*np.percentile(p_ov, 97.5):.1f}%]",
+            "Audit_Interpretation": "Measures XML sitemap archive completeness on 26-slug articles (100% of unmatched URLs already pass 26-slug filter; NOT slug-filter recall)",
         })
+
+    # Also log raw unfiltered `bq_vn_candidates.csv` sidebar-widget diagnostic on the 10 domains
+    raw_bq_p = os.path.join(base_dir, "data", "raw", "bq_vn_candidates.csv")
+    if os.path.isfile(raw_bq_p):
+        bqc = pd.read_csv(raw_bq_p, low_memory=False)
+        bqc = bqc[bqc["week"].isin(set(wk22["week"]))].copy()
+        bqc["clean_dom"] = bqc["domain"].fillna("").astype(str).str.lower().str.replace(r"^www\.", "", regex=True)
+        g10_raw = bqc[
+            (bqc["clean_dom"].isin(DOMAINS_10))
+            & (bqc["bq_layer_a"].astype(str).str.lower() == "true")
+            & (bqc["bq_layer_b"].astype(str).str.lower() == "true")
+        ]
+        raw_pass = sum(bool(DA_BASE_26.search(str(u).lower())) for u in g10_raw["url"])
+        raw_fail = len(g10_raw) - raw_pass
+        print(f"\n[RAW GDELT SIDEBAR DIAGNOSTIC] 10-domain raw bq_layer_a & bq_layer_b = {len(g10_raw)}: pass_26slug={raw_pass}, no_26slug={raw_fail} (dominated by HTML sidebar ticker noise)")
+
     df_ov = pd.DataFrame(ov_rows)
-    df_ov.to_csv(os.path.join(out_tab, "tab_v23_gdelt_overlap_benchmark.csv"), index=False)
-    print("\n=== 10-DOMAIN OVERLAP WITH GDELT-FLAGGED REGULATORY ARTICLES ===")
-    print(df_ov.drop(columns=["Independence_Caveat"]).to_string(index=False))
+    df_ov.to_csv(os.path.join(out_tab, "tab_v23_sitemap_coverage_vs_gdelt.csv"), index=False)
+    print("\n=== 10-DOMAIN XML SITEMAP COVERAGE ON SLUG-MATCHED GDELT ARTICLES ===")
+    print(df_ov.drop(columns=["Audit_Interpretation"]).to_string(index=False))
 
 
 if __name__ == "__main__":

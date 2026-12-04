@@ -378,7 +378,7 @@ def score_and_aggregate_week_v22(
         "RATE_foreign_reg_per10k": round(10000.0 * n_fgn / stab_denoms_sum, 4),
         "SUB_licensing": sub_lic,
         "SUB_licensing_Exo": sub_lic_exo,
-        "SUB_licensing_Exo_ME": np.nan,
+        "SUB_licensing_Exo_ME_experimental": np.nan,
         "SUB_licensing_U_Exo": sub_lic_u_exo,
         "SUB_aml_fatf": sub_aml,
         "SUB_tax_accounting": sub_tax,
@@ -388,14 +388,13 @@ def score_and_aggregate_week_v22(
         "n_lic_stories": int(round(n_lic)),
         "n_lic_exo_stories": int(round(n_lic_exo)),
         "n_foreign_stories": int(round(n_fgn)),
-        "VN_DARU_post_median": np.nan,
         "VN_DARU_ci95_lo": np.nan,
         "VN_DARU_ci95_hi": np.nan,
-        "VN_DARA_post_median": np.nan,
-        "VN_DARA_ci95_lo": np.nan,
-        "VN_DARA_ci95_hi": np.nan,
+        "VN_DARU_ME_experimental": np.nan,
+        "VN_DARU_ME_exp_ci95_lo": np.nan,
+        "VN_DARU_ME_exp_ci95_hi": np.nan,
         "open_questions_total": int(open_q_val),
-        "method_version": "v2.3.2-realtime-obs-only",
+        "method_version": "v2.3.3-realtime-obs-only",
         "is_provisional": 1,
     }
     for p in PAPERS_10:
@@ -485,8 +484,8 @@ def main():
         )
         full_val = float(wk.loc[idx_i, "VN_DARU_Realtime_OneSided"])
         bt_val = float(bt_row["VN_DARU_Realtime_OneSided"])
-        assert pd.isna(bt_row["VN_DARU"]) and pd.isna(bt_row["VN_DARU_raw_pooled"]) and pd.isna(bt_row["VN_DARU_post_median"]), (
-            "Column separation guard failed: incremental updater must leave full-sample MCMC & centered-denom columns as NaN!"
+        assert pd.isna(bt_row["VN_DARU"]) and pd.isna(bt_row["VN_DARU_raw_pooled"]) and pd.isna(bt_row["VN_DARU_ME_experimental"]), (
+            "Column separation guard failed: incremental updater must leave centered-denom & experimental MCMC columns as NaN!"
         )
         rel_err_pct = 100.0 * abs(bt_val - full_val) / max(full_val, 1.0)
         print(f"[F5 BACKTEST] Week={bt_wk} | Full Pipeline One-Sided={full_val:.3f} | Updater One-Sided={bt_val:.3f} | RelDiff={rel_err_pct:.4f}% | Latent/Centered=NaN (Strict Separation)")
