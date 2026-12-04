@@ -1,7 +1,7 @@
 """
-VN-DARU v2.3.4 — Step 11: Automated 21-Point Mathematical, Statistical & Reproducibility Gate
+VN-DARU v2.3.5 — Step 11: Automated 25-Point Mathematical, Statistical & Reproducibility Gate
 ---------------------------------------------------------------------------------------------
-Hard mathematical invariant assertions covering Round-3 through Round-7 (`v2.3.4`):
+Hard mathematical invariant assertions covering Round-3 through Round-8 (`v2.3.5`):
   - C01: Pre-registered `ANALYSIS_PLAN_v23_Bayes.md` present in `VN-DARU-2` and `VN-DARU-2.0`.
   - C02: Exact `04_06` OOF parity in `04b`, zero manual `scale_fp`, & DARA-conditioned `(Se, g)` match.
   - C03: Hard physical upper bound `g * 2,943 < 463` (`E[FP] < Y_sum`) & fixed 20%/40%/60% plug-in grid.
@@ -348,8 +348,76 @@ def main():
     record("C21 (Data in Brief Rules)", "Paper 1B standalone ('Related research article: None'), <=500w Abstract, zero 'study', zero pi_t results", ok21,
            f"abs_words={abs_1b_words}, no_study={no_study_1b}, standalone={standalone_1b}, no_pi_res={no_pi_results_1b}")
 
+    # C22 (Round-8 Point 1): Sequential Registration Disclosure & Pre-Analysis Deviations Table (D1-D6)
+    dev_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_pre_analysis_deviations.csv")
+    dev_pub_p = os.path.join(pub_dir, "docs", "downloads", "tab_v23_pre_analysis_deviations.csv")
+    dev_df = pd.read_csv(dev_p) if os.path.isfile(dev_p) else pd.DataFrame()
+    readme_pub = open(os.path.join(pub_dir, "README.md"), "r", encoding="utf-8").read()
+    p1a_norm = tex_texts["Paper1A"].replace("\\_", "_")
+    ok22 = (
+        os.path.isfile(dev_p)
+        and os.path.isfile(dev_pub_p)
+        and (len(dev_df) == 6)
+        and (list(dev_df["Deviation_ID"]) == ["D1", "D2", "D3", "D4", "D5", "D6"])
+        and ("\\subsection{Deviations from the Pre-Analysis Plan}" in tex_texts["Paper1A"])
+        and ("tab_v23_pre_analysis_deviations.csv" in p1a_norm)
+        and ("after earlier frequentist" in abs_1a.lower())
+        and ("pre-registered uncapped" not in p1a_norm.lower())
+        and ("pre-registered bayesian" not in readme_pub.lower())
+    )
+    record("C22 (Sequential Plan & Deviations)", "Sequential pre-MCMC plan disclosure, 6-row deviations table D1-D6, & zero 'Pre-Registered' on post-plan 23,351 audit", ok22)
+
+    # C23 (Round-8 Point 2): Exact '13-step-window model covering all 16 statutory instruments' (zero '16-instrument step')
+    st13_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_statutory_steps_16.csv"))
+    no_16step = not any(
+        re.search(r"16-instrument\s+(?:step|statutory)|\(16-Step\)", s, re.I)
+        for s in [tex_texts["Paper1A"], tex_texts["Paper1B"], brief_txt, readme_pub]
+    )
+    ok23 = (
+        (len(st13_df) == 13)
+        and ("13-step-window" in abs_1a)
+        and ("13-step-window" in brief_txt)
+        and ("13-step-window" in readme_pub)
+        and no_16step
+    )
+    record("C23 (13-Step-Window Terminology)", "Exact 13 step windows covering 16 instruments in CSV, 1A, Brief & README; zero '16-instrument step'", ok23)
+
+    # C24 (Round-8 Point 3): Exact [+0.055, +1.015] 95% ETI for newly opened statutory questions sum
+    led_nc = az.from_netcdf(os.path.join(d2_dir, "outputs", "posteriors", "p1a_ledger_dl_nb.nc"))
+    b_op = led_nc.posterior["b_open_daru"].values.reshape(-1, led_nc.posterior["b_open_daru"].shape[-1])
+    s_op = b_op[:, 0] + b_op[:, 1]
+    q025, q975 = np.quantile(s_op, [0.025, 0.975])
+    led_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_ledger_dynamic_bayes.csv"))
+    ps1a_df = pd.read_csv(ps_1a)
+    ok24 = (
+        abs(q025 - 0.0554) < 0.002
+        and abs(q975 - 1.0153) < 0.002
+        and (str(led_df.iloc[0]["Open_Lags0_1_DARU_ETI95"]) == "[+0.055, +1.015]")
+        and any("[+0.055, +1.015]" in str(v) for v in ps1a_df["ETI95"])
+        and ("[+0.055, +1.015]" in tex_texts["Paper1A"])
+        and ("[+0.072" not in tex_texts["Paper1A"])
+        and ("0.941" not in tex_texts["Paper1A"])
+    )
+    record("C24 (Exact Ledger Open ETI)", "Newly opened statutory sum 95% ETI == [+0.055, +1.015] in .nc, CSVs & Paper 1A (zero 0.072/0.941)", ok24,
+           f"nc_eti=[+{q025:.3f}, +{q975:.3f}]")
+
+    # C25 (Round-8 Point 4): Post-April 2026 Cross-Archive Divergence Decomposition
+    div_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_post_apr2026_divergence.csv")
+    div_pub_p = os.path.join(pub_dir, "docs", "downloads", "tab_v23_post_apr2026_divergence.csv")
+    div_df = pd.read_csv(div_p) if os.path.isfile(div_p) else pd.DataFrame()
+    ok25 = (
+        os.path.isfile(div_p)
+        and os.path.isfile(div_pub_p)
+        and (len(div_df) == 7)
+        and abs(float(div_df.iloc[0]["Ratio_vs_Pre2024"]) - 1.95) < 0.02
+        and abs(float(div_df.iloc[4]["Ratio_vs_Pre2024"]) - 0.94) < 0.02
+        and ("tab_v23_post_apr2026_divergence.csv" in p1a_norm)
+        and ("1.95 times" in tex_texts["Paper1A"] and "0.94 times" in tex_texts["Paper1A"] and "2.99\\times" in tex_texts["Paper1A"])
+    )
+    record("C25 (Post-Apr 2026 Divergence)", "Post-April 2026 10-outlet (1.95x) vs. disjoint GDELT (0.94x) divergence CSV & dual-mechanism prose in 1A", ok25)
+
     n_pass = sum(1 for c in checks if c[2])
-    print(f"\n=== SUMMARY: {n_pass}/{len(checks)} v2.3.4 MATHEMATICAL & REPRODUCIBILITY CHECKS PASSED ===")
+    print(f"\n=== SUMMARY: {n_pass}/{len(checks)} v2.3.5 MATHEMATICAL & REPRODUCIBILITY CHECKS PASSED ===")
     if n_pass < len(checks):
         sys.exit(1)
 

@@ -1,0 +1,4 @@
+Prior_Specification,Clarify_Lags1_2_DARU_Med,Clarify_Lags1_2_DARU_ETI95,Clarify_Lags1_2_DARA_Med,Clarify_Lags1_2_DARA_ETI95,P_Joint_Clarify_Hypothesis,Open_Lags0_1_DARU_Med,Open_Lags0_1_DARU_ETI95,P_Open_DARU_gt_0
+"Baseline Normal(0, 0.5)",-0.28,"[-0.787, +0.263]",-0.019,"[-0.294, +0.264]",0.77,0.497,"[+0.055, +1.015]",0.9882
+"Skeptical Normal(0, 0.25)",-0.141,"[-0.548, +0.273]",0.008,"[-0.251, +0.292]",0.67,0.363,"[-0.009, +0.754]",0.9712
+"Diffuse Normal(0, 1.0)",-0.359,"[-0.918, +0.232]",-0.031,"[-0.323, +0.286]",0.8157,0.581,"[+0.077, +1.223]",0.9895

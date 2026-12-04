@@ -789,7 +789,7 @@ def main():
     wk23["VN_DARU_ME_exp_ci95_lo"] = np.round(vndaru_v23_lo, 2)
     wk23["VN_DARU_ME_exp_ci95_hi"] = np.round(vndaru_v23_hi, 2)
     wk23["SUB_licensing_Exo_ME_experimental"] = np.round(lic_v23_med, 3)
-    wk23["method_version"] = "v2.3.4-obs-primary"
+    wk23["method_version"] = "v2.3.5-obs-primary"
     assert abs(float(wk23["VN_DARU"].mean()) - 100.0) < 0.01
     assert abs(float(wk23["VN_DARU_ME_experimental"].mean()) - 100.0) < 0.01
     assert all("boot_median" not in c for c in wk23.columns)
@@ -1367,6 +1367,7 @@ def main():
             "Clarify_Lags1_2_DARA_ETI95": eti95_str(cr, "+.3f"),
             "P_Joint_Clarify_Hypothesis": round(joint_p, 4),
             "Open_Lags0_1_DARU_Med": round(float(np.median(ou)), 3),
+            "Open_Lags0_1_DARU_ETI95": eti95_str(ou, "+.3f"),
             "P_Open_DARU_gt_0": round(float(np.mean(ou > 0.0)), 4),
         })
         prior_sens_rows.append({
@@ -1376,6 +1377,15 @@ def main():
             "ETI95": eti95_str(cu, "+.3f"),
             "P_Direction": round(joint_p, 4),
             "P_in_ROPE": round(float(np.mean(np.abs(cu) < math.log(1.10))), 4),
+            "Log_BF_vs_Null": np.nan,
+        })
+        prior_sens_rows.append({
+            "Model_Family": "Exploratory Ledger: Newly Opened Sum Lags 0-1 on DARU",
+            "Prior_Variant": p_tag,
+            "Posterior_Median": round(float(np.median(ou)), 3),
+            "ETI95": eti95_str(ou, "+.3f"),
+            "P_Direction": round(float(np.mean(ou > 0.0)), 4),
+            "P_in_ROPE": round(float(np.mean(np.abs(ou) < math.log(1.10))), 4),
             "Log_BF_vs_Null": np.nan,
         })
     pd.DataFrame(led_rows).to_csv(os.path.join(out_tab, "tab_v23_ledger_dynamic_bayes.csv"), index=False)
@@ -1388,7 +1398,7 @@ def main():
     r_wk_raw = float(stats.pearsonr(u_vg_raw, g_vg)[0])
 
     m23 = m22.copy()
-    m23["method_version"] = "v2.3.3-obs-primary"
+    m23["method_version"] = "v2.3.5-obs-primary"
     m23.to_csv(os.path.join(rel_dir, "VN_DARU_v23_Monthly_2021_2026.csv"), index=False, lineterminator="\n")
 
     m_v = m23.dropna(subset=["GDELT_Excl10_DARU"]).copy()
@@ -1419,13 +1429,94 @@ def main():
     print("\n=== UNIFIED DESCRIPTIVE CORRELATIONS (Issue 6) ===")
     print(df_corr.to_string(index=False))
 
+    # Round-8 (v2.3.5): Post-April 2026 Divergence Diagnostics (10-Outlet vs. 47-Domain Non-10-Outlet GDELT)
+    pre24_msk = wk23["week"] < "2024-01-01"
+    prebrk_msk = wk23["week"] < "2024-02-19"
+    apr26_msk = wk23["week"] >= "2026-04-01"
+    div_rows = []
+    for s_col, s_lbl in [
+        ("VN_DARU", "1. Primary VN-DARU (10-Outlet Pooled Observed)"),
+        ("VN_DARU_FullBodyOnly", "2. 10-Outlet Uniform Full-Body Only (Body >= 200c)"),
+        ("VN_DARU_NonFin7", "3. 10-Outlet Non-Financial 7 Outlets Only"),
+        ("VN_DARU_TitleSlug", "4. 10-Outlet Uniform Title + Slug Only"),
+        ("GDELT_Excl10_DARU", "5. Disjoint GDELT_Excl10_DARU (47 Balanced Domains)"),
+        ("VN_DARA", "6. Companion VN-DARA (10-Outlet Regulatory Attention)"),
+        ("GDELT_Excl10_DARA", "7. Disjoint GDELT_Excl10_DARA (47 Balanced Domains)"),
+    ]:
+        m_pre24 = float(wk23.loc[pre24_msk, s_col].dropna().mean())
+        m_prebrk = float(wk23.loc[prebrk_msk, s_col].dropna().mean())
+        m_apr26 = float(wk23.loc[apr26_msk, s_col].dropna().mean())
+        div_rows.append({
+            "Series": s_lbl,
+            "Pre2024_Mean_156w": round(m_pre24, 2),
+            "PreDec194_Mean_163w": round(m_prebrk, 2),
+            "PostApr2026_Mean_34w": round(m_apr26, 2),
+            "Ratio_vs_Pre2024": round(m_apr26 / m_pre24, 2),
+            "Ratio_vs_PreDec194": round(m_apr26 / m_prebrk, 2),
+        })
+    df_div26 = pd.DataFrame(div_rows)
+    df_div26.to_csv(os.path.join(out_tab, "tab_v23_post_apr2026_divergence.csv"), index=False)
+
+    # Round-8 (v2.3.5): Explicit Pre-Analysis Plan Deviations Log (`ANALYSIS_PLAN_v23_Bayes.md`, commit c37f078)
+    df_dev = pd.DataFrame([
+        {
+            "Deviation_ID": "D1",
+            "Plan_Section": "Sec. 4.3 & 5 (ME Exposure)",
+            "Registered_Specification": "False-positive exposure scaled with total 10-outlet candidates f * C_t (sum = 12,898)",
+            "Implemented_Specification": "False-positive exposure scales with predicted VN-DARA stories g * D_t (sum = 2,943)",
+            "Methodological_Rationale": "Post-prediction hierarchy enforces pred_DARU <= pred_DARA on all 38,089 URLs; non-DARA candidates (e.g., 3,098/3,470 pure 2021 price articles) cannot generate DARU false positives, so f * C_t violated E[FP_t] < Y_t in 2021",
+            "Registered_Counterpart_Result": "Free-g under g * D_t: RR = 1.44 [0.15, 12.86], BF_10 = 1.30 (Table 5 Row 2d; Appendix Table A.2)",
+        },
+        {
+            "Deviation_ID": "D2",
+            "Plan_Section": "Sec. 5 (M1A_H1 & Primary Index)",
+            "Registered_Specification": "NB Measurement-Error (ME) model as primary H1 headline and latent AR(1) lambda_t as primary VN_DARU",
+            "Implemented_Specification": "Observed 10-outlet pooled rate (Mean = 100.00) as primary VN_DARU and 1-break NB on observed counts as primary H1; free-g AR(1) quarantined in VN_DARU_ME_experimental alongside fixed-g (20/40/60%) plug-in scenarios",
+            "Methodological_Rationale": "In E[Y_t | D_t] = (Se * theta_t + g) * D_t, constant g and DARA-proportional uncertainty theta_t are structurally non-identified without external human labels, pulling free posterior g from 0.0624 to 0.1305 (384/463 FPs)",
+            "Registered_Counterpart_Result": "1-Break Free-g NB+ME: RR = 1.44 [0.15, 12.86], P(RR>1) = 0.6122, BF_10 = 1.30; 2-Break Free-g: RR = 1.20 [0.15, 15.94], BF_21 = 1.29 (Table 5 Rows 2d-3)",
+        },
+        {
+            "Deviation_ID": "D3",
+            "Plan_Section": "Sec. 5 (M1A_H2 & M1A_H3)",
+            "Registered_Specification": "Stacked Bitcoin Student-t (H2) and equity volatility Student-t AR(1) regressions (H3) on latent ME series lambda_t",
+            "Implemented_Specification": "Primary H2 and H3 estimated on observed VN_DARU and observed SUB_licensing_Exo for consistency with primary index, reporting latent ME series alongside",
+            "Methodological_Rationale": "Avoids mixing observed index definitions in H1 with unidentified free-g AR(1) smoothed series in H2-H3 before human coding anchors g",
+            "Registered_Counterpart_Result": "Substantively unchanged: H2 ME 3-way = -0.354 [-0.651, -0.061], P(<0) = 0.9900 (Table 5C Row 7); H3a VNI ME = +0.054 SD, P(ROPE 0.20) = 0.9505; H3b Spread ME = +0.220 SD [0.041, 0.403], P(>0) = 0.9925 (Table 6 Rows 1b, 4-5)",
+        },
+        {
+            "Deviation_ID": "D4",
+            "Plan_Section": "Sec. 3.6 & 5 (M1A_Recall)",
+            "Registered_Specification": "4-period Jeffreys Beta(0.5, 0.5) recall posterior on 600 general sitemap HTML pages (30,550 URLs)",
+            "Implemented_Specification": "Added post-plan uncapped 640-page targeted Econ/Law/Tech HTML audit (23,351 URLs), 8-row Prior x Pooling sensitivity grid, and separated 10-domain XML sitemap completeness vs. slug-matched GDELT (80.4%/80.7%)",
+            "Methodological_Rationale": "Zero out-of-filter primary-topic misses (0/475, 0/411) make recall medians sensitive to prior pseudo-counts and pooling; raw GDELT URLs contain 38,549/42,463 HTML sidebar ticker false triggers",
+            "Registered_Counterpart_Result": "Registered 4-period Beta(0.5, 0.5) on 600 general pages: primary median 7.8% [2.0%, 39.5%], broad 4.4% [1.4%, 14.9%] (Table 2 Row 3; Appendix Table A.4 Row 1)",
+        },
+        {
+            "Deviation_ID": "D5",
+            "Plan_Section": "Sec. 5 (M1A_H1 Leave-Out)",
+            "Registered_Specification": "H1 robustness checks on Title+Slug, NonFin7, and VN-DARA",
+            "Implemented_Specification": "Added 9-outlet leave-out break model excluding Bao Chinh phu (p1a_h1_cp1_excl_bcp.nc)",
+            "Methodological_Rationale": "Tests whether the August 2024 break-date mode reflects self-coverage by the Government Web Portal hosting the 21 August 2024 tax symposium",
+            "Registered_Counterpart_Result": "9-outlet excl. Bao Chinh phu RR = 3.53 [2.60, 4.82] vs. 10-outlet observed 3.61 [2.68, 4.89], Title+Slug 3.86x, NonFin7 3.12x (Table 5 Rows 1, 4-6)",
+        },
+        {
+            "Deviation_ID": "D6",
+            "Plan_Section": "Post-Hoc Exploratory Check",
+            "Registered_Specification": "Not pre-specified in ANALYSIS_PLAN_v23_Bayes.md",
+            "Implemented_Specification": "Added post-hoc exploratory Beta-Binomial conditional uncertainty share Y_t ~ BetaBinomial(D_t, pi_t) across 4 statutory phases (ROPE +/-2.5 pp) and text-tier disaggregation",
+            "Methodological_Rationale": "Evaluates construct separation between VN-DARU and VN-DARA directly on observed (Y_t, D_t) counts conditional on time-constant within-tier classifier error rates",
+            "Registered_Counterpart_Result": "Labelled post-hoc exploratory throughout (12.56% -> 21.69% -> 15.43% -> 11.86%; full_body: 18.0% -> 30.4% -> 18.0% -> 15.9%; Table 4 Panels B-C)",
+        },
+    ])
+    df_dev.to_csv(os.path.join(out_tab, "tab_v23_pre_analysis_deviations.csv"), index=False)
+
     df_diag = pd.DataFrame(diag_rows)
     df_diag.to_csv(os.path.join(out_tab, "tab_v23_mcmc_diagnostics_p1a.csv"), index=False)
     pd.DataFrame(prior_sens_rows).to_csv(os.path.join(out_tab, "tab_v23_prior_sensitivity_p1a.csv"), index=False)
     assert df_diag["Passes_Gate"].all(), f"MCMC gate failed:\n{df_diag}"
 
     # =========================================================================
-    # 8. PAPER 1A v2.3.1 FIGURES (300 DPI)
+    # 8. PAPER 1A v2.3.5 FIGURES (300 DPI)
     # =========================================================================
     plt.rcParams.update({"font.size": 8.6, "axes.titlesize": 9.5, "axes.labelsize": 8.6})
     dt_vec = pd.to_datetime(weeks_arr)
@@ -1448,7 +1539,7 @@ def main():
         ax1.text(de, ymax_f1 * 0.94, f" {lbl_e}", fontsize=7.0, rotation=90, va="top")
     ax1.set_ylim(0, ymax_f1)
     ax1.set_ylabel("Index (2021–2026 Mean = 100)")
-    ax1.set_title("Panel A: Primary Observed Policy Uncertainty (VN-DARU v2.3.4, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
+    ax1.set_title("Panel A: Primary Observed Policy Uncertainty (VN-DARU v2.3.5, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
     ax1.legend(loc="upper left", frameon=False, fontsize=7.6)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)

@@ -267,6 +267,9 @@ def main():
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_sitemap_coverage_vs_gdelt.csv"), os.path.join(dl_dir, "tab_v23_sitemap_coverage_vs_gdelt.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_conditional_share_pi_bayes.csv"), os.path.join(dl_dir, "tab_v23_conditional_share_pi_bayes.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_conditional_share_by_tier.csv"), os.path.join(dl_dir, "tab_v23_conditional_share_by_tier.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_ledger_dynamic_bayes.csv"), os.path.join(dl_dir, "tab_v23_ledger_dynamic_bayes.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_post_apr2026_divergence.csv"), os.path.join(dl_dir, "tab_v23_post_apr2026_divergence.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_pre_analysis_deviations.csv"), os.path.join(dl_dir, "tab_v23_pre_analysis_deviations.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_statutory_calendar_official.csv"), os.path.join(dl_dir, "tab_statutory_calendar_official.csv")),
             (os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"), os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")),
@@ -324,9 +327,9 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.4 Observed-Primary Bayesian Edition)",
-        "version": "2.3.4",
-        "method_version": "v2.3.4-obs-primary",
+        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.5 Observed-Primary Bayesian Edition)",
+        "version": "2.3.5",
+        "method_version": "v2.3.5-obs-primary",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
@@ -415,7 +418,7 @@ def main():
         ],
         "spillovers": _load_portal_spillovers(up_d2, up_b3),
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.4)", "name_en": "Vietnam (VN-DARU v2.3.4)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.4 Observed-Primary (308 Weeks)"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.5 Observed-Primary (308 Weeks)"},
             {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "MAS Payment Services Act & DTSP Framework", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "SEC Royal Decree on Digital Asset Businesses", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "P2SK Law Transition (Bappebti to OJK)", "status": "ASEAN-DARU Phase 2 Schema"},
@@ -424,13 +427,21 @@ def main():
         ],
         "changelog": [
             {
+                "version": "v2.3.5",
+                "date": "2026-12-04",
+                "title_vi": "Phiên bản v2.3.5: Khai báo Kế hoạch Phân tích Tuần tự & Bảng Sai lệch (D1–D6), Mô hình 13 Cửa sổ Bước nhảy Pháp lý, ETI Chuẩn Sổ cái & Phân rã Hậu 04/2026",
+                "title_en": "Release v2.3.5: Sequential Bayesian Plan & Deviations Log (`D1–D6`), 13-Step-Window Statutory Model (16 Instruments), Exact Ledger 95% ETI & Post-April 2026 Cross-Archive Decomposition",
+                "details_vi": "Công bố đầy đủ nhật ký sai lệch so với kế hoạch phân tích Bayes khóa trước MCMC (tab_v23_pre_analysis_deviations.csv); chuẩn hóa thuật ngữ mô hình 13 cửa sổ bước nhảy bao phủ 16 văn bản pháp lý; xuất đúng 95% ETI [+0,055; +1,015] của tổng câu hỏi mở mới (tab_v23_ledger_dynamic_bayes.csv); và phân rã chênh lệch hậu 04/2026 giữa 10 báo (1,95x) và GDELT ngoài 10 báo (0,94x) trong tab_v23_post_apr2026_divergence.csv.",
+                "details_en": "Publishes the complete 6-item deviations log relative to the sequential pre-MCMC Bayesian analysis plan (tab_v23_pre_analysis_deviations.csv); standardizes terminology to the 13-step-window model covering all 16 statutory instruments; exports the exact [+0.055, +1.015] 95% ETI for newly opened statutory questions (tab_v23_ledger_dynamic_bayes.csv); and decomposes post-April 2026 divergence between 10-outlet VN-DARU (1.95x) and disjoint GDELT_Excl10_DARU (0.94x) in tab_v23_post_apr2026_divergence.csv.",
+            },
+            {
                 "version": "v2.3.4",
                 "date": "2026-12-04",
                 "title_vi": "Phiên bản v2.3.4: Chuẩn Quan sát Chính (Mean = 100), Phân rã Tỷ trọng theo Tầng Văn bản, Bảng Độ nhạy Recall & Đủ 7 Tuần GDELT NaN (N = 301)",
                 "title_en": "Release v2.3.4: Observed-Primary Series (`Mean = 100.00`), Tier-Stratified Exploratory Conditional Shares, Recall Sensitivity Matrix & Exact 7-Week GDELT NaN Accounting (`N = 301`)",
                 "details_vi": "Ghi nhận đủ 7 tuần GDELT NaN (N = 301 tuần hợp lệ, r = 0,702); xuất ma trận độ nhạy recall theo cách chia giai đoạn và prior (tab_v23_recall_prior_pooling_sensitivity.csv) và bỏ median recall khỏi tóm tắt; gắn nhãn mô hình Beta-Binomial tỷ trọng pi_t là phân tích khám phá hậu kiểm dưới giả định sai số bất biến trong từng tầng văn bản kèm bảng phân rã theo tầng (tab_v23_conditional_share_by_tier.csv).",
                 "details_en": "Documents all 7 GDELT missing weeks (N = 301 valid weeks, r = 0.702); exports the Prior x Pooling recall sensitivity matrix (tab_v23_recall_prior_pooling_sensitivity.csv) and drops prior-driven recall medians from abstracts; labels the Beta-Binomial conditional share pi_t check as post-hoc exploratory under time-constant within-tier error rates paired with content-tier disaggregation (tab_v23_conditional_share_by_tier.csv).",
-            }
+            },
         ],
     }
 
@@ -443,7 +454,7 @@ def main():
         f.write("window.VNDARU_DATA = " + raw_json + ";\n")
 
     verify_downloads_integrity(dl_dir)
-    print(f"[OK] Portal v2.3.4 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
+    print(f"[OK] Portal v2.3.5 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
 
 
 if __name__ == "__main__":

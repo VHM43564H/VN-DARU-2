@@ -352,7 +352,7 @@ def score_and_aggregate_week_v22(
     bbd_cap3 = round(100.0 * float(np.mean(cap_norms)) / max(float(scaling_cfg["bbd_cap3_mu"]), 1e-6), 3)
     p10_row["VN_DARA"] = vn_dara
     p10_row["VN_DARU"] = np.nan
-    p10_row["method_version"] = "v2.3.4-realtime-obs-only"
+    p10_row["method_version"] = "v2.3.5-realtime-obs-only"
     p10_row["is_provisional"] = 1
 
     wk_row = {
@@ -394,7 +394,7 @@ def score_and_aggregate_week_v22(
         "VN_DARU_ME_exp_ci95_lo": np.nan,
         "VN_DARU_ME_exp_ci95_hi": np.nan,
         "open_questions_total": int(open_q_val),
-        "method_version": "v2.3.4-realtime-obs-only",
+        "method_version": "v2.3.5-realtime-obs-only",
         "is_provisional": 1,
     }
     for p in PAPERS_10:
@@ -587,7 +587,7 @@ def main():
 
     with open(os.path.join(repo_root, "CHANGELOG.md"), "a", encoding="utf-8") as f:
         f.write(
-            f"\n## [Incremental Real-Time Observed Append v2.3.2] — {now_ict.isoformat()}\n"
+            f"\n## [Incremental Real-Time Observed Append v2.3.5] — {now_ict.isoformat()}\n"
             f"- Appended `{len(new_wk_rows)}` completed ISO week(s) (`{target_weeks[0]}` to `{target_weeks[-1]}`) into one-sided observed columns only (`VN_DARU` latent MCMC left `NaN` pending full-sample re-estimation).\n"
             f"- Latest `VN_DARU_Realtime_OneSided` = `{new_wk_rows[-1]['VN_DARU_Realtime_OneSided']:.2f}`.\n"
         )

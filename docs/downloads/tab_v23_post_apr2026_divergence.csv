@@ -1,0 +1,8 @@
+Series,Pre2024_Mean_156w,PreDec194_Mean_163w,PostApr2026_Mean_34w,Ratio_vs_Pre2024,Ratio_vs_PreDec194
+1. Primary VN-DARU (10-Outlet Pooled Observed),50.5,48.34,98.24,1.95,2.03
+2. 10-Outlet Uniform Full-Body Only (Body >= 200c),52.5,50.25,87.97,1.68,1.75
+3. 10-Outlet Non-Financial 7 Outlets Only,59.65,57.09,102.18,1.71,1.79
+4. 10-Outlet Uniform Title + Slug Only,96.21,93.27,90.13,0.94,0.97
+5. Disjoint GDELT_Excl10_DARU (47 Balanced Domains),57.59,55.04,53.98,0.94,0.98
+6. Companion VN-DARA (10-Outlet Regulatory Attention),62.06,59.63,121.13,1.95,2.03
+7. Disjoint GDELT_Excl10_DARA (47 Balanced Domains),68.48,65.89,78.65,1.15,1.19
