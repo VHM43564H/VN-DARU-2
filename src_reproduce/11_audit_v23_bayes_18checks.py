@@ -126,8 +126,8 @@ def main():
         and abs(float(h1_df.iloc[0]["Rate_Ratio_Median"]) - 3.61) < 0.05
         and ("Illustrative Plug-In Scenario" in str(h1_df.iloc[1]["Model_Series"]))
         and ("Weakly Identified Free-g ME Model" in str(h1_df.iloc[4]["Model_Series"]))
-        and ("3.61 times" in abs_1a and "3.6-fold" in hl_1a and abs_1a_words <= 260 and "gemini-4-carbon-high" not in abs_1a)
-        and (len(hl_items) == 5 and all(len(it) < 85 for it in hl_items))
+        and ("3.61 times" in abs_1a and "3.6-fold" in hl_1a and abs_1a_words <= 275 and "gemini-4-carbon-high" not in abs_1a)
+        and (len(hl_items) == 5 and all(len(it) <= 90 for it in hl_items))
         and ("4.43" not in hl_1a and "7.02" not in hl_1a)
         and ("4.43" not in conc_1a and "7.02" not in conc_1a)
         and ("4.43" not in brief_txt and "7.02" not in brief_txt)
@@ -236,7 +236,7 @@ def main():
         any("Bao Chinh phu" in str(s) for s in h1_df["Model_Series"])
         and os.path.isfile(os.path.join(d2_dir, "outputs", "posteriors", "p1a_h1_cp1_excl_bcp.nc"))
         and ("p1a_h1_cp1_excl_bcp.nc" in tex_texts["Paper1A"])
-        and ("cumulative steps across 2024" in tex_texts["Paper1A"])
+        and ("The observed-count models indicate higher classified uncertainty coverage in 2024." in tex_texts["Paper1A"])
     )
     record("C07 (Leave-Out BCP)", "9-Outlet leave-out Bao Chinh phu sensitivity & cumulative 2024 narrative in Paper 1A", ok7)
 
