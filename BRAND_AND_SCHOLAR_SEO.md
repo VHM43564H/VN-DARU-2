@@ -8,23 +8,21 @@
 
 ## 1. Persistent Identifier & Naming Convention
 
-To maintain consistent bibliographic indexing across Zenodo, SSRN, OpenAlex, and journal publications, all dataset releases (`v2.2+`), replication scripts, and companion manuscripts adhere to a uniform identifier convention:
+To maintain consistent bibliographic indexing across Zenodo, OpenAlex, and public repositories, all dataset releases (`v2.3.5+`) and replication scripts adhere to a uniform identifier convention:
 
 | Resource | Canonical Title / Identifier |
 |---|---|
+| **Fixed Dataset Release Tag** | `https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5` |
+| **Source & Replication Repository** | `https://github.com/VHM43564H/VN-DARU-2` |
 | **Public Data Observatory** | `https://vhm43564h.github.io/VN-DARU-2/` |
-| **Source & Replication Repository** | `https://github.com/VHM43564H/VN-DARU-2` (Release Tag: `v2.2`) |
-| **Dataset Archive Title (Zenodo)** | `VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (v2.2, 2021–2026)` |
-| **Paper 1A (Methodology & Macro/Portfolio Study)** | `VN-DARU: Measuring Domestic Digital-Asset Regulatory Uncertainty via Multi-Archive News Data in Vietnam` |
-| **Paper 1B (Dataset Descriptor — *Data in Brief*)** | `VN-DARU: A Weekly Multi-Archive Dataset of Digital-Asset Regulatory Uncertainty and Statutory Sub-Indices in Vietnam (2021–2026)` |
-| **Paper 3 (Corporate Finance & Financial Intermediaries)** | `VN-DARU and Financial-Intermediary Adaptation: Regulatory Uncertainty, Pilot Entry Capacity, and Firm-Level Evidence from Vietnam` |
-| **Technical Policy Brief Series** | `VN-DARU Policy Brief — Issue No. 01 (2026 H2, v2.2): Vietnam Digital-Asset Regulatory Uncertainty Monitor` |
+| **Dataset Archive Title** | `VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5)` |
+| **Technical Policy Brief Series** | `VN-DARU Policy Brief — Issue No. 01 (2026 H2, v2.3.5): Vietnam Digital-Asset Regulatory Uncertainty Monitor` |
 
 ---
 
-## 2. Standard Bibliographic Metadata (`v2.2`)
+## 2. Standard Bibliographic Metadata (`v2.3.5`)
 
-- **Temporal Coverage:** `2021-01-04` through `2026-11-23` (`308` complete ISO Monday–Sunday weeks; `71` calendar months).
+- **Temporal Coverage:** `2021-01-04` through `2026-11-29` (`308` complete ISO Monday–Sunday weeks, week-start dates `2021-01-04` to `2026-11-23`; `71` calendar months).
 - **Archive Scope:** `3,573,983` XML sitemap entries across a selected panel of `10` Vietnamese national outlets, supplemented by `13,772,017` Vietnamese-language GDELT v2 Global Knowledge Graph records (`24,765` non-flagship candidate URLs).
 - **License:** Creative Commons Attribution 4.0 International (`CC-BY-4.0`). Copyrighted full-text newspaper prose is excluded from all public files; public verification files distribute URLs, timestamps, outlet identifiers, SHA-256 text hashes, and classification probabilities.
 - **JEL Classifications:** `G14, G18, G21, G24, G28, K22, C55`.

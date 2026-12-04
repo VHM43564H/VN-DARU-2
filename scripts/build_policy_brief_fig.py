@@ -36,7 +36,7 @@ def main():
 
     ymax = max(float(sub["VN_DARU"].max()), float(sub["ma4_u"].max())) * 1.08
     ax1.bar(sub["dt"], sub["VN_DARU"], width=5.0, color="#fca5a5", alpha=0.55, label="Weekly Observed VN-DARU (Mean=100)")
-    ax1.plot(sub["dt"], sub["ma4_u"], color="#991b1b", lw=1.85, label="VN-DARU v2.3.3 Observed (4W-MA)")
+    ax1.plot(sub["dt"], sub["ma4_u"], color="#991b1b", lw=1.85, label="VN-DARU v2.3.5 Observed (4W-MA)")
     ax1.plot(sub["dt"], sub["ma4_a"], color="#1d4ed8", lw=1.3, ls="--", label="VN-DARA Attention (4W-MA)")
     ax1.axhline(100.0, color="#475569", ls=":", lw=0.9)
 
@@ -57,7 +57,7 @@ def main():
     ax1.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
     ax1.set_ylabel("Index (2021–2026 Mean = 100)")
-    ax1.set_title("A. Primary Observed VN-DARU v2.3.3 vs. VN-DARA (2024–2026, Mean=100.00)", fontweight="bold", loc="left", fontsize=8.5)
+    ax1.set_title("A. Primary Observed VN-DARU v2.3.5 vs. VN-DARA (2024–2026, Mean=100.00)", fontweight="bold", loc="left", fontsize=8.5)
     ax1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="none", fontsize=6.9)
 
     df["yq"] = df["dt"].dt.year.astype(str) + "Q" + df["dt"].dt.quarter.astype(str)

@@ -4,6 +4,15 @@ All notable data releases, methodological audits, and automated weekly updates t
 
 ---
 
+## [v2.3.5] — 2026-12-04 (Observed-Primary Series, Uniform Jeffreys 95% Bounds, AI-Assisted Review Provenance & Deviations Log)
+- **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
+- **Observed-Primary `VN_DARU` (`Mean = 100.00`) & Uniform Jeffreys `Gamma(Y + 0.5)` 95% Credible Bounds:**
+  - Sets primary `VN_DARU` strictly to the observed 10-outlet classified article rate (`Mean = 100.00`, `0.00` on zero-story weeks) with uniform Jeffreys `Gamma(Y + 0.5)` 95% credible bounds (`VN_DARU_ci95_lo`, `VN_DARU_ci95_hi`), while quarantining weakly identified free-`g` latent estimates in `VN_DARU_ME_experimental`.
+- **Full Provenance of `N = 150` AI-Assisted Co-Author Review (`data/human_audit_v23/`, `docs/downloads/`):**
+  - Archives `prefilled_150_ai_suggestions.csv`, `completed_human_150_adjudicated.csv`, itemized 19-row adjudication log `tab_v23_coauthor_19_adjudications.csv`, and 150-iteration leave-one-article-out `Se` table `tab_v23_loao_sensitivity_150.csv` (`Se = 0.213 [0.093, 0.427]`, `LOAO Se: 0.204–0.258`, `Precision = 0.555`, `g = 0.0700`; `N = 400` training-label reference in `tab_v23_oof_vs_llm_reference_400.csv`).
+- **Sequential Pre-MCMC Deviations Log, Recall Sensitivity Matrix, Sitemap Completeness & Post-April 2026 Decomposition:**
+  - Publishes `tab_v23_pre_analysis_deviations.csv` (`D1–D6`), `tab_v23_recall_prior_pooling_sensitivity.csv` (`[1.5%, 99.6%]` general; `[4.2%, 99.3%]` Econ/Law/Tech), `tab_v23_sitemap_coverage_vs_gdelt.csv` (`80.4%` `DARA`, `80.7%` `DARU`), `tab_v23_conditional_share_by_tier.csv`, and `tab_v23_post_apr2026_divergence.csv` (`1.95x` 10-outlet vs. `0.94x` disjoint GDELT across `N = 301` valid weeks).
+
 ## [v2.3.0] — 2026-12-03 (Pre-Registered Bayesian Measurement-Error & Hierarchical Partial-Pooling Release)
 - **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
 - **Pre-Registered Bayesian Analysis Plan (`ANALYSIS_PLAN_v23_Bayes.md`):**

@@ -7,3 +7,12 @@ __pycache__/
 *.synctex.gz
 .DS_Store
 Thumbs.db
+
+# Never commit or push academic paper manuscripts to the public data repository
+manuscripts/
+*Manuscript*
+*Data_in_Brief*
+*CorporateFinance*
+RESPONSE_TO_REFEREES*
+COVER_LETTERS*
+

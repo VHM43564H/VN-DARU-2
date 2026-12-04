@@ -10,8 +10,8 @@
 
   const I18N = {
     vi: {
-      site_title: "Cổng Dữ Liệu Mở Bất Định Pháp Lý Tài Sản Số Việt Nam (v2.3)",
-      site_sub: "Chu kỳ Thí điểm 2025–2030 • Mô hình Bayes Sai số Đo lường (Mean=100) • Tách VN-DARU (D×R×U) & VN-DARA • 95% ETI",
+      site_title: "Cổng Dữ Liệu Mở Bất Định Chính Sách Tài Sản Số Việt Nam (v2.3.5)",
+      site_sub: "Chu kỳ Thí điểm 2025–2030 • Chuỗi Quan sát Chính (Mean=100) • Tách VN-DARU & VN-DARA • Dải Jeffreys 95%",
       nav_chart: "Biểu đồ",
       nav_data: "Tải CSV",
       nav_brief: "Policy Brief",
@@ -34,17 +34,17 @@
       kpi5_lbl: "Đối Chiếu GDELT Khớp Tên Miền & Sổ Cái",
       kpi5_sub: "GDELT khớp miền (N=301 tuần, 71 tháng) • Sổ cái 19 Q",
       chart_title: "Biểu Đồ Tương Tác Chuỗi Thời Gian VN-DARU v2.3.5 & Đối Chiếu Độc Lập (2021–2026)",
-      chart_sub: "Di chuột lên biểu đồ để xem chỉ số quan sát chính từng tuần ISO, dải tin cậy Poisson 95% và sổ cái 19 câu hỏi pháp lý mở.",
+      chart_sub: "Di chuột lên biểu đồ để xem tỷ lệ bài phân loại quan sát từng tuần ISO, dải tin cậy Jeffreys 95% và sổ cái 19 câu hỏi pháp lý mở.",
       rng_pilot: "Giai đoạn Chuyển đổi (2025–2026)",
       rng_all: "Toàn bộ 308 Tuần (2021–2026)",
-      tab_head: "1. VN-DARU (Chuỗi Quan sát) & Dải 95%",
+      tab_head: "1. VN-DARU (Chuỗi Quan sát) & Dải Jeffreys 95%",
       tab_cmp: "2. VN-DARU vs. VN-DARA vs. GDELT Khớp Miền",
       tab_sub: "3. Cấp phép (Loại trừ DN) & Chỉ số Con",
       tab_spill: "4. Hậu nghiệm Danh mục & Panel 85 DN",
       lbl_ma4: "Làm mượt Trung bình trượt 4 tuần (4W-MA)",
       dl_title: "Trung Tâm Tải Dữ Liệu Mở v2.3.5 (Open Data & SHA-256)",
       dl_sub: "Định dạng CSV chuẩn UTF-8 (.gitattributes khóa byte), kèm Kế hoạch Phân tích Bayes tuần tự & Bảng sai lệch, Sổ cái 19 câu hỏi và mã băm SHA-256.",
-      dl1_desc: "308 tuần ISO đầy đủ: VN-DARU v2.3.5 (chuỗi gộp quan sát chuẩn 100 & dải Poisson 95%), chuỗi một phía thời gian thực, VN-DARA, GDELT khớp miền (N=301) & sổ cái 19 câu hỏi.",
+      dl1_desc: "308 tuần ISO đầy đủ: VN-DARU v2.3.5 (tỷ lệ bài phân loại quan sát chuẩn 100 & dải Jeffreys 95%), chuỗi một phía thời gian thực, VN-DARA, GDELT khớp miền (N=301) & sổ cái 19 câu hỏi.",
       dl2_desc: "Bảng cấp đầu báo (mẫu 10 báo được chọn × 308 tuần): tổng bài thô, mẫu số trung vị 13 tuần (hai phía & một phía), số tin VN-DARA & VN-DARU.",
       dl3_desc: "38.089 URL ứng viên kèm phân tầng nội dung, xác suất hiệu chuẩn Platt & 0 cột văn bản báo chí bản quyền.",
       dl4_title: "4. Bản Tin VN-DARU Policy Brief (Số 01 — Phiên bản v2.3.5)",
@@ -70,16 +70,16 @@
       footer_lic: "Dữ liệu phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).",
     },
     en: {
-      site_title: "VN-DARU Open Data Observatory (v2.3.5) — Vietnam Digital-Asset Regulatory Uncertainty",
-      site_sub: "2025–2030 Pilot Cycle • Observed-Primary Series (Mean=100) • VN-DARU vs. VN-DARA • Poisson 95% CI",
+      site_title: "VN-DARU Open Data Observatory (v2.3.5) — Vietnam Digital-Asset Policy Uncertainty",
+      site_sub: "2025–2030 Pilot Cycle • Observed-Primary Series (Mean=100) • VN-DARU vs. VN-DARA • Jeffreys 95% Band",
       nav_chart: "Interactive Chart",
       nav_data: "Download CSV",
       nav_brief: "Policy Brief",
       nav_cite: "How to Cite",
       cron_badge: "Periodic Release (v2.3.5)",
       hero_eyebrow: "Open Academic & Macroprudential Data Infrastructure (CC-BY 4.0 • Release v2.3.5 Observed-Primary)",
-      hero_h1: "VN-DARU (v2.3.5): Observed-Primary Policy Uncertainty, Regulatory Attention (VN-DARA) & Multi-Archive Validation",
-      hero_desc: "Validated across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from a selected panel of 10 national outlets: primary observed <code>VN-DARU</code> (<code>Mean = 100.00</code>), domain-matched GDELT benchmarking (<code>r = 0.702</code> across <code>N = 301</code> non-missing weeks; <code>r = 0.885</code> monthly), a 19-question statutory ledger, and exploratory tier-stratified <code>π_t</code> checks.",
+      hero_h1: "VN-DARU (v2.3.5): Observed-Primary Policy Uncertainty, Regulatory Attention (VN-DARA) & Multi-Archive Benchmarks",
+      hero_desc: "Built across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from a selected panel of 10 national outlets: primary observed <code>VN-DARU</code> (<code>Mean = 100.00</code>), domain-matched GDELT benchmarking (<code>r = 0.702</code> across <code>N = 301</code> non-missing weeks; <code>r = 0.885</code> monthly), a 19-question statutory ledger, and exploratory tier-stratified <code>π_t</code> checks.",
       btn_dl_csv: "⬇ Download Weekly CSV v2.3.5 (308 Wks)",
       btn_dl_brief: "📄 Read Policy Brief No. 01 (v2.3.5 PDF)",
       btn_how_cite: "❝ How to Cite (BibTeX / APA)",
@@ -94,17 +94,17 @@
       kpi5_lbl: "Domain-Matched GDELT & Legal Ledger",
       kpi5_sub: "Matched GDELT (N=301 wks, 71 mos) • 19-question ledger",
       chart_title: "Interactive Explorer: VN-DARU v2.3.5, 95% Credible Intervals & Independent Benchmarks (2021–2026)",
-      chart_sub: "Hover to inspect weekly observed index values, exact Poisson 95% credible intervals, and open official statutory questions.",
+      chart_sub: "Hover to inspect weekly observed article rates, Jeffreys 95% credible bounds, and open official statutory questions.",
       rng_pilot: "Transition Window (2025–2026)",
       rng_all: "All 308 Weeks (2021–2026)",
-      tab_head: "1. VN-DARU (Observed Primary) & 95% CI",
+      tab_head: "1. VN-DARU (Observed Primary) & Jeffreys 95%",
       tab_cmp: "2. VN-DARU vs. VN-DARA vs. Matched GDELT",
       tab_sub: "3. Firm-Excluded Licensing & Sub-Indices",
       tab_spill: "4. Portfolio & 85-Firm Posterior Estimates",
       lbl_ma4: "4-Week Moving Average Smoothing (4W-MA)",
       dl_title: "Open Data Download Center v2.3.5 (CSV & SHA-256 Checksums)",
       dl_sub: "Byte-locked UTF-8 CSV releases, Sequential Bayesian Plan & Deviations Log, 19-question legal ledger, and SHA-256 integrity hashes.",
-      dl1_desc: "308 complete ISO weeks: primary observed VN-DARU (Mean=100 & 95% Poisson CI), real-time one-sided series, VN-DARA, domain-matched GDELT (N=301) & 19-question ledger.",
+      dl1_desc: "308 complete ISO weeks: primary observed VN-DARU (Mean=100 & Jeffreys 95% bounds), real-time one-sided series, VN-DARA, domain-matched GDELT (N=301) & 19-question ledger.",
       dl2_desc: "Outlet-level weekly panel (selected panel of 10 outlets × 308 weeks): raw sitemap counts, centered & one-sided 13w medians, VN-DARA & VN-DARU counts.",
       dl3_desc: "38,089 candidate URLs with content_tier flags, calibrated Platt probabilities & zero copyrighted newspaper prose.",
       dl4_title: "4. VN-DARU Policy Brief (Issue No. 01 — v2.3.5 Edition)",
@@ -134,10 +134,10 @@
   const CITATIONS = {
     bibtex: `@misc{HuynhTran2026_VNDARU_Dataset,
   author       = {Huynh, Tan Toi and Tran, Thi My Huong},
-  title        = {{VN-DARU}: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.3.5)},
+  title        = {{VN-DARU} and {VN-DARA}: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021--2026 (Release v2.3.5)},
   year         = {2026},
   publisher    = {GitHub / VN-DARU Open Data Observatory},
-  howpublished = {\\url{https://github.com/VHM43564H/VN-DARU-2}},
+  howpublished = {\\url{https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5}},
   note         = {Interactive portal: https://vhm43564h.github.io/VN-DARU-2/ (CC-BY 4.0)}
 }
 
@@ -149,7 +149,7 @@
   url         = {https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf}
 }`,
     apa: `1. Open Dataset & Live Observatory (Release v2.3.5):
-Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.3.5) [Data set]. VN-DARU Open Data Observatory / GitHub. https://github.com/VHM43564H/VN-DARU-2
+Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5) [Data set]. VN-DARU Open Data Observatory / GitHub. https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5
 
 2. Bilingual Policy Brief:
 Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilot execution: Bayesian digital-asset regulatory uncertainty in Vietnam (VN-DARU Policy Brief No. 01, v2.3.5). https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf`,
@@ -237,8 +237,8 @@ Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilo
       STATE.lang === "vi" ? `Tuần ${m.peak_week} (Nghị quyết 05)` : `Week ${m.peak_week} (Resolution 05)`;
     document.getElementById("kpiShiftSub").textContent =
       STATE.lang === "vi"
-        ? `95% ETI: 2024-07 đến 2024-11`
-        : `95% ETI: 2024-07 to 2024-11`;
+        ? `95% CI: 15/07 đến 25/11/2024`
+        : `95% CI: 15 Jul to 25 Nov 2024`;
 
     if (m.sha256_checksums) {
       document.getElementById("hashWeekly").textContent = "SHA-256: " + (m.sha256_checksums["VN_DARU_Weekly_Index.csv"] || "").slice(0, 28) + "...";
@@ -466,7 +466,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilo
 
     let legHtml = "";
     if (bandLo) {
-      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#93c5fd"></span>${STATE.lang === "vi" ? "Dải hậu nghiệm 95% ETI" : "95% Posterior ETI"}</span>`;
+      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#93c5fd"></span>${STATE.lang === "vi" ? "Dải tin cậy Jeffreys 95%" : "Jeffreys 95% Credible Band"}</span>`;
     }
     legHtml += series
       .map((s) => `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}</span>`)
@@ -539,8 +539,8 @@ Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilo
 
     document.getElementById("chartLegend").innerHTML =
       STATE.lang === "vi"
-        ? `<span><strong>Ghi chú (v2.3 Bayes):</strong> Trung vị hậu nghiệm (95% ETI) của chuỗi cấp phép đã hiệu chỉnh sai số đo lường (SUB_licensing_Exo_ME), kèm P(β > 0) và xác suất nằm trong vùng hiệu ứng nhỏ ROPE (±0,10 SD; ±0,20 SD cho VN-Index).</span>`
-        : `<span><strong>Note (v2.3 Bayes):</strong> Posterior median (95% ETI) of measurement-error-adjusted firm-excluded licensing news (SUB_licensing_Exo_ME), reporting P(β > 0) and ROPE probability (±0.10 SD; ±0.20 SD for VN-Index).</span>`;
+        ? `<span><strong>Ghi chú (v2.3.5 Bayes):</strong> Trung vị hậu nghiệm (95% ETI) trên chuỗi cấp phép quan sát loại trừ tên doanh nghiệp (SUB_licensing_Exo), kèm P(β > 0) và xác suất nằm trong vùng ROPE chính ±0,10 SD.</span>`
+        : `<span><strong>Note (v2.3.5 Bayes):</strong> Posterior median (95% ETI) on observed firm-excluded licensing coverage (SUB_licensing_Exo), reporting P(β > 0) and primary ±0.10 SD ROPE probability.</span>`;
     CHART_GEOM = null;
   }
 

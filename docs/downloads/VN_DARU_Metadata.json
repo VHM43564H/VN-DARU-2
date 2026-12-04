@@ -1,6 +1,6 @@
 {
   "index_family": "VN-DARU / ASEAN-DARU",
-  "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.5 Observed-Primary Bayesian Edition)",
+  "canonical_title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
   "version": "2.3.5",
   "method_version": "v2.3.5-obs-primary",
   "authors": [
@@ -54,9 +54,9 @@
   },
   "sha256_checksums": {
     "VN_DARU_10Papers_Panel.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
-    "VN_DARU_2_Policy_Brief_Latest.pdf": "137b6c9f0c1c2052bb7e75bf622672833f68fc2936675c6b8308b6a615a2ba41",
+    "VN_DARU_2_Policy_Brief_Latest.pdf": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd",
     "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
-    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "1a8ba7946ce457c2c94dfb22f4c1aac15a43ac9ab48b26628e2257c6e92657ae",
+    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd",
     "VN_DARU_Weekly_Index.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
@@ -90,8 +90,8 @@
     },
     {
       "file": "VN_DARU_2_Policy_Brief_Latest.pdf",
-      "bytes": 505292,
-      "sha256": "137b6c9f0c1c2052bb7e75bf622672833f68fc2936675c6b8308b6a615a2ba41"
+      "bytes": 426302,
+      "sha256": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd"
     },
     {
       "file": "VN_DARU_Article_Manifest_Public.csv",
@@ -100,8 +100,8 @@
     },
     {
       "file": "VN_DARU_Policy_Brief_Issue01_2026H2.pdf",
-      "bytes": 425783,
-      "sha256": "1a8ba7946ce457c2c94dfb22f4c1aac15a43ac9ab48b26628e2257c6e92657ae"
+      "bytes": 426302,
+      "sha256": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd"
     },
     {
       "file": "VN_DARU_Weekly_Index.csv",

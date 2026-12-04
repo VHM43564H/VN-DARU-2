@@ -43,12 +43,12 @@ def _load_portal_spillovers(up_d2: str, up_b3: str) -> list[dict]:
         r_pa_pl = dpa.iloc[5]
         return [
             {
-                "tier_vi": f"1. Thị trường chung VN-Index (P(|β|<0.20 SD)={r_vni['P_in_ROPE_020']:.2f})",
-                "tier_en": f"1. Aggregate VN-Index (P(|β|<0.20 SD)={r_vni['P_in_ROPE_020']:.2f})",
+                "tier_vi": f"1. Thị trường chung VN-Index (ROPE ±0,10 SD={r_vni['P_in_ROPE_010']:.2f}; ±0,20={r_vni['P_in_ROPE_020']:.2f})",
+                "tier_en": f"1. Aggregate VN-Index (ROPE ±0.10 SD={r_vni['P_in_ROPE_010']:.2f}; ±0.20={r_vni['P_in_ROPE_020']:.2f})",
                 "beta": float(r_vni["Posterior_Median_SD"]),
                 "se": _sd_from_eti(r_vni["ETI95_SD"]),
                 "p_dir": float(r_vni["P_Beta_gt_0"]),
-                "p_rope": float(r_vni["P_in_ROPE_020"]),
+                "p_rope": float(r_vni["P_in_ROPE_010"]),
                 "group": "macro",
             },
             {
@@ -338,7 +338,7 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.5 Observed-Primary Bayesian Edition)",
+        "canonical_title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
         "version": "2.3.5",
         "method_version": "v2.3.5-obs-primary",
         "authors": [
