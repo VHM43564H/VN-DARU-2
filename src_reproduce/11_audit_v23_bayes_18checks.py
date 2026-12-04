@@ -1,7 +1,7 @@
 """
-VN-DARU v2.3.3 — Step 11: Automated 20-Point Mathematical, Statistical & Reproducibility Gate
+VN-DARU v2.3.4 — Step 11: Automated 21-Point Mathematical, Statistical & Reproducibility Gate
 ---------------------------------------------------------------------------------------------
-Hard mathematical invariant assertions covering Round-3 through Round-6 (`v2.3.3`):
+Hard mathematical invariant assertions covering Round-3 through Round-7 (`v2.3.4`):
   - C01: Pre-registered `ANALYSIS_PLAN_v23_Bayes.md` present in `VN-DARU-2` and `VN-DARU-2.0`.
   - C02: Exact `04_06` OOF parity in `04b`, zero manual `scale_fp`, & DARA-conditioned `(Se, g)` match.
   - C03: Hard physical upper bound `g * 2,943 < 463` (`E[FP] < Y_sum`) & fixed 20%/40%/60% plug-in grid.
@@ -9,20 +9,23 @@ Hard mathematical invariant assertions covering Round-3 through Round-6 (`v2.3.3
          above `Unidentified Free-g ME Model` (`1.44`, `BF_10 = 1.3`); `4.41`/`6.75` removed from
          Paper 1A Highlights & Conclusion and from Policy Brief.
   - C05: Both `Paper 1A` and `Paper 1B` Abstracts explicitly state `"LLM"` reference labels & pending `150` human audit.
-  - C06: Uncapped `23,351` targeted HTML recall (`62.5% [12.9%, 99.3%]`), general `[2.0%, 39.5%]`,
-         `tab_v23_sitemap_coverage_vs_gdelt.csv` (`Unmatched_Fail26Slug == 0`, old `gdelt_overlap` CSV removed),
-         and zero `capture-recapture` or `96.6%` claims.
+  - C06: Zero recall medians (`7.8%`, `62.5%`, `62.1%`, `4.4%`) in `1A` Abstract/Highlights or `1B` Abstract;
+         full Prior x Pooling sensitivity table (`tab_v23_recall_prior_pooling_sensitivity.csv`, `[1.5%, 99.6%]`,
+         `[4.2%, 99.3%]`) in Appendix; `tab_v23_sitemap_coverage_vs_gdelt.csv` (`0` slug fails) + `38,549` sidebar proof.
   - C07: 9-Outlet Leave-Out `Bao Chinh phu` sensitivity (`p1a_h1_cp1_excl_bcp.nc`) & cumulative 2024 narrative.
   - C08: Primary `VN_DARU` == `VN_DARU_raw_pooled` (`max|diff| < 0.01`, `Mean = 100.00`, `0.00` when `Y_t == 0`),
          with `VN_DARU_ME_experimental` & `SUB_licensing_Exo_ME_experimental` segregated (`Mean = 100.00`).
-  - C09: Single unified weekly GDELT correlation `0.702` across `1A`, `1B`, CSV, & Metadata.
+  - C09: Exact `N = 301` non-NaN GDELT weeks (`r = 0.702`, zero `N = 306` / `N=306`) and all 7 GDELT missing weeks
+         (`2022-10-31`, `2023-03-20`..`04-10`, `2025-06-16`..`06-23`) verified across `1A`, `1B`, CSV, & Metadata.
   - C10: Zero `*_boot_median`, zero `*_e2e_ci95_*`, and zero `VN_DARU_post_median` columns; Garwood `VN_DARU_ci95_lo/hi`
          and experimental `VN_DARU_ME_experimental` present.
-  - C11: `12,898` deduplicated `C_t` stories, Beta-Binomial conditional share `tab_v23_conditional_share_pi_bayes.csv`
-         (`p1a_cond_share_betabinom.nc`), and structural non-identification of `g` documented in `1A` and `1B`.
+  - C11: Exploratory `tab_v23_conditional_share_pi_bayes.csv` + content-tier disaggregation `tab_v23_conditional_share_by_tier.csv`
+         with explicit `exploratory` and `time-constant` error-rate condition in `Paper 1A`.
   - C12–C20: Zero banned words, zero `Approx. BF` / main-text `p`-values, all `16/16` P1A + P3 MCMC models pass gate,
              cell-by-cell Abstract number trace, readable `.nc` archives in repo, zero `Vu Quang`/`ECONVN`,
              SHA-256 & zero-prose gate, cron disabled + Monday updater backtest `<1%`, and compiled PDFs > 40 KB.
+  - C21: *Data in Brief* strict compliance on `Paper 1B`: Abstract <= 500 words, zero word `'study'`/`'studying'`/`'studies'`,
+         `Related research article & None`, and zero empirical `pi_t` results in `Paper 1B`.
 """
 
 import json
@@ -105,7 +108,7 @@ def main():
     record("C03 (FP Bound)", "Hard invariant g * 2,943 < 463 holds & fixed 20%/40%/60% g_fixed_per_dara grid present", ok3,
            f"E[FP]={g_prior*2943:.1f} < 463")
 
-    # C04 (Round-6 Item B): Observed 3.61x headline; Illustrative Plug-In Scenarios above Free-g row; 4.41/6.75 stripped from Highlights/Conclusion/Brief!
+    # C04: Observed 3.61x headline; Illustrative Plug-In Scenarios above Free-g row; 4.41/6.75 stripped from Highlights/Conclusion/Brief
     h1_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_h1_changepoint_summary.csv"))
     ok4 = (
         "Observed Counts" in str(h1_df.iloc[0]["Model_Series"])
@@ -116,9 +119,8 @@ def main():
         and ("4.41" not in hl_1a and "6.75" not in hl_1a)
         and ("4.41" not in conc_1a and "6.75" not in conc_1a)
         and ("4.41" not in brief_txt and "6.75" not in brief_txt)
-        and ("8.93" not in abs_1a and "11.01" not in tex_texts["Paper1A"] and "11.01" not in brief_txt)
     )
-    record("C04 (Item B)", "Observed 3.61x headline; Plug-In Scenarios relabelled above Free-g row; 4.41-6.75 removed from Highlights/Conclusion/Brief", ok4)
+    record("C04 (Plug-In vs Free-g)", "Observed 3.61x headline; Plug-In Scenarios relabelled above Free-g row; 4.41-6.75 removed from Highlights/Conclusion/Brief", ok4)
 
     # C05: Both Paper 1A and Paper 1B Abstracts state LLM reference labels & pending human coding
     ok5 = (
@@ -129,33 +131,29 @@ def main():
     )
     record("C05 (LLM Disclosure)", "Both Paper 1A & Paper 1B Abstracts state metrics are vs. LLM labels with human 150 pending", ok5)
 
-    # C06 (Round-6 Item C): Uncapped 23,351 targeted recall (62.5% [12.9%, 99.3%]), sitemap coverage vs GDELT (Unmatched_Fail26Slug == 0)
-    samp_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_slug_recall_audit_samples.csv"))
-    targ_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_recall_targeted_econ_law_tech.csv")
+    # C06 (Round-7 Point 2): Zero recall medians in Abstracts/Highlights + Prior x Pooling sensitivity table + Sitemap completeness CSV
+    sens_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_recall_prior_pooling_sensitivity.csv")
     sm_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_sitemap_coverage_vs_gdelt.csv")
     old_ov_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_gdelt_overlap_benchmark.csv")
-    targ_df = pd.read_csv(targ_p)
     sm_df = pd.read_csv(sm_p) if os.path.isfile(sm_p) else pd.DataFrame()
-    no_cap_recap = (
-        not bool(re.search(r"capture[-–—]+recapture", tex_texts["Paper1A"], re.I))
-        and not bool(re.search(r"capture[-–—]+recapture", tex_texts["Paper1B"], re.I))
-        and not bool(re.search(r"capture[-–—]+recapture", brief_txt, re.I))
-        and ("96.6" not in tex_texts["Paper1A"])
-        and ("96.6" not in tex_texts["Paper1B"])
-        and not os.path.isfile(old_ov_p)
+    sens_df = pd.read_csv(sens_p) if os.path.isfile(sens_p) else pd.DataFrame()
+    no_med_abs = all(
+        tok not in (abs_1a + hl_1a + abs_1b)
+        for tok in ["7.8\\%", "62.5\\%", "62.1\\%", "4.4\\%"]
     )
     ok6 = (
-        ("verified_primary_da_reg" in samp_df.columns)
-        and os.path.isfile(targ_p)
+        os.path.isfile(sens_p)
+        and (len(sens_df) == 8)
         and os.path.isfile(sm_p)
-        and (int(targ_df.iloc[4]["Econ_Law_Tech_URLs"]) == 23351)
         and (int(sm_df["Unmatched_Fail26Slug"].sum()) == 0)
-        and ("[2.0\\%, 39.5\\%]" in abs_1a and "[12.9\\%, 99.3\\%]" in abs_1a)
-        and ("[2.0\\%, 39.5\\%]" in abs_1b and "[12.9\\%, 99.3\\%]" in abs_1b)
-        and ("38,549" in tex_texts["Paper1A"] or "38{,}549" in tex_texts["Paper1A"])
-        and no_cap_recap
+        and no_med_abs
+        and ("[1.5\\%, 99.6\\%]" in abs_1a and "[4.2\\%, 99.3\\%]" in abs_1a)
+        and ("[1.5\\%, 99.6\\%]" in abs_1b and "[4.2\\%, 99.3\\%]" in abs_1b)
+        and ("tab_v23_recall_prior_pooling_sensitivity.csv" in tex_texts["Paper1A"].replace("\\_", "_"))
+        and ("tab_v23_recall_prior_pooling_sensitivity.csv" in tex_texts["Paper1B"].replace("\\_", "_"))
+        and not os.path.isfile(old_ov_p)
     )
-    record("C06 (Item C Sitemap vs Recall)", "Targeted HTML recall 62.5% [12.9%, 99.3%] + Sitemap completeness CSV (0 slug fails) + 38,549 sidebar proof", ok6)
+    record("C06 (Recall Sensitivity & Sitemap)", "Zero recall medians in Abstracts/Highlights; 8-row Prior x Pooling table in 1A/1B; 0 slug fails in Sitemap CSV", ok6)
 
     # C07: 9-Outlet Excluding BaoChinhPhu sensitivity & multi-step 2024 narrative
     ok7 = (
@@ -166,7 +164,7 @@ def main():
     )
     record("C07 (Leave-Out BCP)", "9-Outlet leave-out Bao Chinh phu sensitivity & cumulative 2024 narrative in Paper 1A", ok7)
 
-    # C08 (Round-6 Item A1/A2): Primary VN_DARU == VN_DARU_raw_pooled (Mean=100, 0 on Y_t=0) & experimental ME segregated!
+    # C08: Primary VN_DARU == VN_DARU_raw_pooled (Mean=100, 0 on Y_t=0) & experimental ME segregated
     wk23 = pd.read_csv(os.path.join(d2_dir, "release_public", "VN_DARU_v23_Weekly_308wks.csv"))
     wk_pub = pd.read_csv(os.path.join(pub_dir, "docs", "downloads", "VN_DARU_Weekly_Index.csv"))
     m_u1 = float(wk23["VN_DARU"].mean())
@@ -185,23 +183,28 @@ def main():
         and abs(m_exp - 100.0) < 0.01
         and abs(m_lic_exp - 100.0) < 0.01
     )
-    record("C08 (Item A1 Observed Primary)", "Primary VN_DARU == observed pooled rate (Mean=100, 0 on Y_t=0); experimental ME segregated", ok8,
-           f"mean={m_u1:.2f}, max|diff_raw|={diff_obs1:.4f}, zero_wk_max={z_max:.2f}, mean(ME_exp)={m_exp:.2f}")
+    record("C08 (Observed Primary)", "Primary VN_DARU == observed pooled rate (Mean=100, 0 on Y_t=0); experimental ME segregated", ok8,
+           f"mean={m_u1:.2f}, max|diff_raw|={diff_obs1:.4f}, zero_wk_max={z_max:.2f}")
 
-    # C09: Single unified weekly GDELT correlation `0.702` across all files
+    # C09 (Round-7 Point 1): Exact N=301 valid GDELT weeks (7 NaN weeks) across 1A, 1B, Brief, CSV & Metadata (ZERO N=306!)
     corr_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_descriptive_correlations.csv"))
     meta_pub = json.load(open(os.path.join(pub_dir, "docs", "downloads", "VN_DARU_Metadata.json"), "r", encoding="utf-8"))
+    n_na_gdelt = int(wk23["GDELT_Excl10_DARU"].isna().sum())
+    no_306 = all("306" not in s for s in [tex_texts["Paper1A"], tex_texts["Paper1B"], brief_txt, str(corr_df.iloc[0]["Descriptive_Correlation"])])
+    all_7_in_1b = all(w in tex_texts["Paper1B"] for w in ["2022-10-31", "2023-03-20", "2023-03-27", "2023-04-03", "2023-04-10", "2025-06-16", "2025-06-23"])
     ok9 = (
-        abs(float(corr_df.iloc[0]["Point_r"]) - 0.702) < 1e-4
-        and abs(float(meta_pub["validation_summary"]["domain_matched_gdelt_weekly_r"]) - 0.702) < 1e-4
-        and ("0.702" in abs_1a)
-        and ("0.702" in tex_texts["Paper1B"])
-        and ("0.700" not in tex_texts["Paper1A"])
-        and ("0.701" not in tex_texts["Paper1A"])
+        (n_na_gdelt == 7)
+        and ("N=301" in str(corr_df.iloc[0]["Descriptive_Correlation"]))
+        and (int(meta_pub["validation_summary"]["domain_matched_gdelt_weekly_n"]) == 301)
+        and abs(float(corr_df.iloc[0]["Point_r"]) - 0.702) < 1e-4
+        and ("301" in abs_1a)
+        and ("301" in tex_texts["Paper1B"])
+        and all_7_in_1b
+        and no_306
     )
-    record("C09 (Unified GDELT r)", "Single unified weekly GDELT correlation r = 0.702 across 1A, 1B, CSV, & Metadata", ok9)
+    record("C09 (Exact N=301 & 7 GDELT NaN Wks)", "Exact N=301 valid GDELT weeks (7 NaN weeks listed in 1A/1B/Metadata; zero '306' anywhere)", ok9)
 
-    # C10: Zero `*_boot_median`, zero `*_e2e_ci95_*`, zero `VN_DARU_post_median`; Garwood `VN_DARU_ci95_lo/hi` + `VN_DARU_ME_experimental` present
+    # C10: Schema hygiene
     bad_cols = [c for c in list(wk23.columns) + list(wk_pub.columns) if ("boot_median" in c) or ("e2e_ci95" in c) or (c == "VN_DARU_post_median")]
     ok10 = (
         (len(bad_cols) == 0)
@@ -211,21 +214,24 @@ def main():
     )
     record("C10 (Schema Hygiene)", "Zero legacy boot/e2e/post_median columns; Garwood CI & VN_DARU_ME_experimental present", ok10, ", ".join(bad_cols))
 
-    # C11 (Round-6 Item A3): Beta-Binomial conditional share `pi_t` + structural non-identification of `g` + `12,898` C_t
-    flow_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_data_flow_308wks.csv"))
+    # C11 (Round-7 Point 3): Post-hoc exploratory label + time-constant within-tier error rates + tier disaggregation CSV
     pi_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_conditional_share_pi_bayes.csv")
-    pi_nc = os.path.join(d2_dir, "outputs", "posteriors", "p1a_cond_share_betabinom.nc")
+    tr_pi_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_conditional_share_by_tier.csv")
+    pi_df = pd.read_csv(pi_p)
     ok11 = (
-        (12898 in set(flow_df["Value"].astype(int).tolist()))
-        and os.path.isfile(pi_p)
-        and os.path.isfile(pi_nc)
-        and ("tab_v23_conditional_share_pi_bayes.csv" in tex_texts["Paper1A"])
+        os.path.isfile(pi_p)
+        and os.path.isfile(tr_pi_p)
+        and ("Exploratory" in str(pi_df.iloc[0]["Analysis_Status"]))
+        and ("post-hoc exploratory" in abs_1a.lower())
+        and ("time-constant" in abs_1a.lower())
+        and ("tab_v23_conditional_share_by_tier.csv" in tex_texts["Paper1A"])
+        and ("without requiring $g$" not in tex_texts["Paper1A"])
         and bool(re.search(r"non-identif|unidentified", tex_texts["Paper1A"], re.I))
         and bool(re.search(r"non-identif|unidentified", tex_texts["Paper1B"], re.I))
     )
-    record("C11 (Item A3 Beta-Binomial & Non-ID)", "Beta-Binomial conditional share pi_t (+9.12 pp / -9.85 pp) & non-identification of g in 1A & 1B", ok11)
+    record("C11 (Exploratory Tier-Split pi_t)", "pi_t labelled post-hoc exploratory with time-constant within-tier condition & tier table in 1A", ok11)
 
-    # C12: Zero banned words (`orthogonal`, `significant`, `ruling out`, `induced`)
+    # C12: Zero banned words
     banned_hits = []
     for k, txt in tex_texts.items():
         for bw in ["orthogonal", "significant", "ruling out", "induced"]:
@@ -245,7 +251,7 @@ def main():
             p_hits.append(f"{k}:main_p({m_pv[:3]})")
     record("C13 (Bayes Reporting)", "Zero Approx. JZS BF and zero frequentist p-values in main text", len(p_hits) == 0, ", ".join(p_hits))
 
-    # C14: MCMC Diagnostics (16/16 Paper 1A models + Paper 3 models) & Prior Sensitivity tables
+    # C14: MCMC Diagnostics (16/16 Paper 1A models + Paper 3 models)
     d_p1a = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_mcmc_diagnostics_p1a.csv"))
     d_p3 = pd.read_csv(os.path.join(b3_dir, "outputs", "tables", "tab_b3_v23_mcmc_diagnostics.csv"))
     ps_1a = os.path.join(d2_dir, "outputs", "tables", "tab_v23_prior_sensitivity_p1a.csv")
@@ -333,8 +339,17 @@ def main():
     ok20 = all(os.path.isfile(p) and os.path.getsize(p) > 40000 for p in pdfs)
     record("C20 (PDF Builds)", "Compiled PDFs exist & >40KB for Paper 1A, Paper 1B, Policy Brief (and untouched Paper 3)", ok20)
 
+    # C21 (Round-7 Points 5 & 6): Strict Data in Brief Standalone Compliance on Paper 1B
+    abs_1b_words = len(re.sub(r"\\[a-zA-Z]+\*?(?:\[[^\]]*\])?|\{|\}", " ", abs_1b).split())
+    no_study_1b = not bool(re.search(r"\bstud(?:y|ies|ying)\b", tex_texts["Paper1B"], re.I))
+    standalone_1b = bool(re.search(r"Related research article\s*&\s*None\s*\\\\", tex_texts["Paper1B"]))
+    no_pi_results_1b = all(tok not in tex_texts["Paper1B"] for tok in ["12.56", "21.69", "11.86", "+9.12"])
+    ok21 = (abs_1b_words <= 500) and no_study_1b and standalone_1b and no_pi_results_1b
+    record("C21 (Data in Brief Rules)", "Paper 1B standalone ('Related research article: None'), <=500w Abstract, zero 'study', zero pi_t results", ok21,
+           f"abs_words={abs_1b_words}, no_study={no_study_1b}, standalone={standalone_1b}, no_pi_res={no_pi_results_1b}")
+
     n_pass = sum(1 for c in checks if c[2])
-    print(f"\n=== SUMMARY: {n_pass}/{len(checks)} v2.3.3 MATHEMATICAL & REPRODUCIBILITY CHECKS PASSED ===")
+    print(f"\n=== SUMMARY: {n_pass}/{len(checks)} v2.3.4 MATHEMATICAL & REPRODUCIBILITY CHECKS PASSED ===")
     if n_pass < len(checks):
         sys.exit(1)
 

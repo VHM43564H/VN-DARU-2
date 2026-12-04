@@ -789,7 +789,7 @@ def main():
     wk23["VN_DARU_ME_exp_ci95_lo"] = np.round(vndaru_v23_lo, 2)
     wk23["VN_DARU_ME_exp_ci95_hi"] = np.round(vndaru_v23_hi, 2)
     wk23["SUB_licensing_Exo_ME_experimental"] = np.round(lic_v23_med, 3)
-    wk23["method_version"] = "v2.3.3-obs-primary"
+    wk23["method_version"] = "v2.3.4-obs-primary"
     assert abs(float(wk23["VN_DARU"].mean()) - 100.0) < 0.01
     assert abs(float(wk23["VN_DARU_ME_experimental"].mean()) - 100.0) < 0.01
     assert all("boot_median" not in c for c in wk23.columns)
@@ -982,6 +982,7 @@ def main():
                 y_sub_cnt = int(y_daru[raw_m].sum()) if raw_m is not None else np.nan
                 d_sub_cnt = int(y_dara[raw_m].sum()) if raw_m is not None else np.nan
                 pi_rows.append({
+                    "Analysis_Status": "Post-Hoc Exploratory (Added During Review; Not in Pre-Registered Plan)",
                     "Quantity": ph_lbl,
                     "Obs_Y_over_D": f"{y_sub_cnt}/{d_sub_cnt} ({100*y_sub_cnt/max(d_sub_cnt,1):.1f}%)" if raw_m is not None else "---",
                     "Posterior_Median_Pct_or_pp": round(float(np.median(arr_pct)), 2),
@@ -992,30 +993,89 @@ def main():
                 })
 
         prior_sens_rows.append({
-            "Model_Family": "Construct Separation (Beta-Binomial): Drafting Share Surge (pi_1 - pi_0, pp)",
+            "Model_Family": "Exploratory Construct Separation (Beta-Binomial): Drafting Share Surge (pi_1 - pi_0, pp)",
             "Prior_Variant": f"{g_tag}: gamma ~ Normal(0, {g_sd})",
             "Posterior_Median": round(float(np.median(diff_surge)), 2),
             "ETI95": eti95_str(diff_surge, "+.2f"),
             "P_Direction": round(float(np.mean(diff_surge > 0)), 4),
             "P_in_ROPE": round(float(np.mean(np.abs(diff_surge) < 2.5)), 4),
             "Log_BF_vs_Null": np.nan,
-            "g_Prior_vs_Posterior": "Invariant to constant (Se_c, g_0)",
+            "g_Prior_vs_Posterior": "Requires time-constant within-tier (Se_c, g_0)",
         })
         prior_sens_rows.append({
-            "Model_Family": "Construct Separation (Beta-Binomial): 2026 Clarification Drop (pi_3 - pi_1, pp)",
+            "Model_Family": "Exploratory Construct Separation (Beta-Binomial): 2026 Clarification Drop (pi_3 - pi_1, pp)",
             "Prior_Variant": f"{g_tag}: gamma ~ Normal(0, {g_sd})",
             "Posterior_Median": round(float(np.median(diff_clar)), 2),
             "ETI95": eti95_str(diff_clar, "+.2f"),
             "P_Direction": round(float(np.mean(diff_clar < 0)), 4),
             "P_in_ROPE": round(float(np.mean(np.abs(diff_clar) < 2.5)), 4),
             "Log_BF_vs_Null": np.nan,
-            "g_Prior_vs_Posterior": "Invariant to constant (Se_c, g_0)",
+            "g_Prior_vs_Posterior": "Requires time-constant within-tier (Se_c, g_0)",
         })
 
     df_pi = pd.DataFrame(pi_rows)
     df_pi.to_csv(os.path.join(out_tab, "tab_v23_conditional_share_pi_bayes.csv"), index=False)
-    print("\n=== CONDITIONAL UNCERTAINTY SHARE IN DARA: Y_t ~ BetaBinomial(D_t, pi_t) ===")
+    print("\n=== EXPLORATORY CONDITIONAL UNCERTAINTY SHARE IN DARA: Y_t ~ BetaBinomial(D_t, pi_t) ===")
     print(df_pi.to_string(index=False))
+
+    # Content-Tier Disaggregation of Conditional Uncertainty Share (`Y_t / D_t` within fixed text depth)
+    c10_dara = corp[
+        (corp["in_sitemap_10"] == 1)
+        & (corp["is_unique_paper_story_week"] == 1)
+        & (corp["week"].isin(set(weeks_arr)))
+        & (corp["pred_2_is_vn_reg"] == 1)
+    ].copy()
+    def _map_phase4(w_s: str) -> str:
+        if w_s < "2024-02-19":
+            return "P0_Pre2024"
+        if w_s < "2025-09-08":
+            return "P1_Drafting"
+        if w_s < "2026-03-30":
+            return "P2_Res05_Intake"
+        return "P3_PostCirculars"
+    c10_dara["ph4"] = c10_dara["week"].astype(str).map(_map_phase4)
+    rng_tr = np.random.default_rng(SEED + 99)
+    tier_rows = []
+    for t_code, t_lbl in [
+        ("ALL_TIERS", "All 10-Outlet DARA Stories (Pooled)"),
+        ("full_body", "Uniform Full-Body Stories Only (>=200 chars)"),
+        ("title_lead", "Uniform Title + Lead Stories Only"),
+        ("slug_only", "Slug-Only Records (Zero Body/Title)"),
+    ]:
+        sub_tr = c10_dara if t_code == "ALL_TIERS" else c10_dara[c10_dara["content_tier"] == t_code]
+        ph_stats = {}
+        for pk in ["P0_Pre2024", "P1_Drafting", "P2_Res05_Intake", "P3_PostCirculars"]:
+            sp = sub_tr[sub_tr["ph4"] == pk]
+            yk, dk = int(sp["pred_3_is_vn_strict_u"].sum()), int(len(sp))
+            ph_stats[pk] = (yk, dk, f"{yk}/{dk} ({100.0*yk/max(dk,1):.1f}%)")
+        y0, d0, s0 = ph_stats["P0_Pre2024"]
+        y1, d1_c, s1 = ph_stats["P1_Drafting"]
+        y2, d2_c, s2 = ph_stats["P2_Res05_Intake"]
+        y3, d3_c, s3 = ph_stats["P3_PostCirculars"]
+        if y0 + y1 + y3 > 0 and min(d0, d1_c, d3_c) > 0:
+            b0_d = rng_tr.beta(0.5 + y0, 0.5 + d0 - y0, size=40000)
+            b1_d = rng_tr.beta(0.5 + y1, 0.5 + d1_c - y1, size=40000)
+            b3_d = rng_tr.beta(0.5 + y3, 0.5 + d3_c - y3, size=40000)
+            ds = 100.0 * (b1_d - b0_d)
+            dc = 100.0 * (b3_d - b1_d)
+            surge_s = f"{np.median(ds):+.2f} pp {eti95_str(ds, '+.2f')} (P>0={np.mean(ds > 0):.4f})"
+            drop_s = f"{np.median(dc):+.2f} pp {eti95_str(dc, '+.2f')} (P<0={np.mean(dc < 0):.4f})"
+        else:
+            surge_s = "0.00 pp (0/40 vs 0/42)"
+            drop_s = "0.00 pp (0/25 vs 0/40)"
+        tier_rows.append({
+            "Content_Tier": t_lbl,
+            "Phase0_Pre2024": s0,
+            "Phase1_Drafting_2024_2025Aug": s1,
+            "Phase2_Res05_Intake_2025Sep_2026Mar": s2,
+            "Phase3_PostCirculars_2026Apr_Nov": s3,
+            "Drafting_Surge_P1_minus_P0": surge_s,
+            "Clarification_Drop_P3_minus_P1": drop_s,
+        })
+    df_tier_pi = pd.DataFrame(tier_rows)
+    df_tier_pi.to_csv(os.path.join(out_tab, "tab_v23_conditional_share_by_tier.csv"), index=False)
+    print("\n=== CONTENT-TIER DISAGGREGATION OF CONDITIONAL SHARE Y_t / D_t ===")
+    print(df_tier_pi.to_string(index=False))
 
     # =========================================================================
     # 5. H2 STACKED STUDENT-t BITCOIN MODEL ON OBSERVED `VN_DARU` (Round-6 Item A2!)
@@ -1348,8 +1408,10 @@ def main():
                 rs.append(stats.pearsonr(xb, yb)[0])
         return f"[{np.percentile(rs, 2.5):.3f}, {np.percentile(rs, 97.5):.3f}]"
 
+    n_wk_gdelt = int(len(u_vg_raw))
+    assert n_wk_gdelt == 301, f"Expected N=301 non-NaN GDELT weeks, got {n_wk_gdelt}"
     df_corr = pd.DataFrame([
-        {"Descriptive_Correlation": "Weekly VN-DARU (Observed Pooled) vs. Domain-Matched GDELT_Excl10 (N=306)", "Point_r": round(r_wk_raw, 3), "Block_Bootstrap_95_Interval": block_boot_corr_interval(u_vg_raw, g_vg, 13)},
+        {"Descriptive_Correlation": f"Weekly VN-DARU (Observed Pooled) vs. Domain-Matched GDELT_Excl10 (N={n_wk_gdelt})", "Point_r": round(r_wk_raw, 3), "Block_Bootstrap_95_Interval": block_boot_corr_interval(u_vg_raw, g_vg, 13)},
         {"Descriptive_Correlation": "Monthly VN-DARU vs. Domain-Matched GDELT_Excl10 (N=71)", "Point_r": round(r_mo_obs, 3), "Block_Bootstrap_95_Interval": block_boot_corr_interval(m_v["VN_DARU"].values, m_v["GDELT_Excl10_DARU"].values, 4)},
         {"Descriptive_Correlation": "Monthly VN-DARU vs. 19-Question Statutory Ledger (N=71)", "Point_r": round(r_led_mo, 3), "Block_Bootstrap_95_Interval": block_boot_corr_interval(m23["VN_DARU"].values, m23["open_questions_total"].values, 4)},
     ])
@@ -1386,7 +1448,7 @@ def main():
         ax1.text(de, ymax_f1 * 0.94, f" {lbl_e}", fontsize=7.0, rotation=90, va="top")
     ax1.set_ylim(0, ymax_f1)
     ax1.set_ylabel("Index (2021–2026 Mean = 100)")
-    ax1.set_title("Panel A: Primary Observed Policy Uncertainty (VN-DARU v2.3.3, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
+    ax1.set_title("Panel A: Primary Observed Policy Uncertainty (VN-DARU v2.3.4, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
     ax1.legend(loc="upper left", frameon=False, fontsize=7.6)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
@@ -1395,10 +1457,10 @@ def main():
     ax2.fill_between(dt_vec, 0, wk23["open_questions_total"], step="post", color="#99f6e4", alpha=0.32)
     ax2.set_ylabel("Open Questions", color="#0f766e")
     ax2.set_xlabel("ISO Week (Monday, 2021-01-04 to 2026-11-23, N = 308 Weeks)")
-    ax2.set_title("Panel B: Atomic 19-Question Statutory Ledger & Beta-Binomial Conditional Uncertainty Share pi_t (%)", fontweight="bold")
+    ax2.set_title("Panel B: Atomic 19-Question Statutory Ledger & Exploratory Beta-Binomial Share pi_t (%)", fontweight="bold")
     ax2.spines["top"].set_visible(False)
     ax2_r = ax2.twinx()
-    ax2_r.step(dt_vec, pi_phase_series, where="post", color="#b91c1c", lw=1.55, ls="-.", label="Beta-Binomial Share pi_t = P(DARU=1 | DARA=1) (%)")
+    ax2_r.step(dt_vec, pi_phase_series, where="post", color="#b91c1c", lw=1.55, ls="-.", label="Exploratory Beta-Binomial Share pi_t = P(DARU=1 | DARA=1) (%)")
     ax2_r.set_ylabel("pi_t Share in DARA (%)", color="#b91c1c")
     ax2_r.set_ylim(0, 32)
     ax2_r.spines["top"].set_visible(False)

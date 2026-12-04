@@ -1,7 +1,7 @@
-Quantity,Obs_Y_over_D,Posterior_Median_Pct_or_pp,ETI95,P_Direction,Direction_Tested,P_in_ROPE_25pp
-Phase 0: Pre-Drafting Baseline (2021-01 to 2024-02),108/854 (12.6%),12.56,"[10.05, 15.44]",,---,
-Phase 1: Drafting & Uncodified Mandate (2024-02 to 2025-08),192/841 (22.8%),21.69,"[17.93, 25.84]",,---,
-Phase 2: Pilot Resolution 05 & Intake (2025-09 to 2026-03),109/785 (13.9%),15.43,"[11.40, 20.36]",,---,
-Phase 3: Post-Circular Clarification (2026-04 to 2026-11),54/463 (11.7%),11.86,"[8.03, 16.42]",,---,
-Contrast A (Drafting Surge): pi_1 - pi_0 (pp),---,9.12,"[+4.11, +13.91]",1.0,P(>0),0.003
-Contrast B (2026 Clarification Drop): pi_3 - pi_1 (pp),---,-9.85,"[-15.42, -3.84]",0.999,P(<0),0.009
+Analysis_Status,Quantity,Obs_Y_over_D,Posterior_Median_Pct_or_pp,ETI95,P_Direction,Direction_Tested,P_in_ROPE_25pp
+Post-Hoc Exploratory (Added During Review; Not in Pre-Registered Plan),Phase 0: Pre-Drafting Baseline (2021-01 to 2024-02),108/854 (12.6%),12.56,"[10.05, 15.44]",,---,
+Post-Hoc Exploratory (Added During Review; Not in Pre-Registered Plan),Phase 1: Drafting & Uncodified Mandate (2024-02 to 2025-08),192/841 (22.8%),21.69,"[17.93, 25.84]",,---,
+Post-Hoc Exploratory (Added During Review; Not in Pre-Registered Plan),Phase 2: Pilot Resolution 05 & Intake (2025-09 to 2026-03),109/785 (13.9%),15.43,"[11.40, 20.36]",,---,
+Post-Hoc Exploratory (Added During Review; Not in Pre-Registered Plan),Phase 3: Post-Circular Clarification (2026-04 to 2026-11),54/463 (11.7%),11.86,"[8.03, 16.42]",,---,
+Post-Hoc Exploratory (Added During Review; Not in Pre-Registered Plan),Contrast A (Drafting Surge): pi_1 - pi_0 (pp),---,9.12,"[+4.11, +13.91]",1.0,P(>0),0.003
+Post-Hoc Exploratory (Added During Review; Not in Pre-Registered Plan),Contrast B (2026 Clarification Drop): pi_3 - pi_1 (pp),---,-9.85,"[-15.42, -3.84]",0.999,P(<0),0.009

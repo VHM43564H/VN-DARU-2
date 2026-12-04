@@ -1,6 +1,6 @@
-# VN-DARU v2.3 — Pre-Registered Bayesian & Measurement-Error Replication Guide (`src_reproduce/`)
+# VN-DARU v2.3.4 — Observed-Primary & Bayesian Replication Guide (`src_reproduce/`)
 
-This folder archives the complete Python pipeline used to produce all datasets, audit tables, Bayesian MCMC posteriors (`outputs/posteriors/*.nc`), and figures across **VN-DARU Release v2.3** (*Paper 1A*, *Paper 1B*, *Paper 3*, and *Policy Brief Issue No. 01*), governed by [`ANALYSIS_PLAN_v23_Bayes.md`](ANALYSIS_PLAN_v23_Bayes.md).
+This folder archives the complete Python pipeline used to produce all datasets, audit tables, Bayesian MCMC posteriors (`outputs/posteriors/*.nc`), and figures across **VN-DARU Release v2.3.4**, governed by [`ANALYSIS_PLAN_v23_Bayes.md`](ANALYSIS_PLAN_v23_Bayes.md).
 
 ## 1. Environment & Pinned Dependencies
 
@@ -18,8 +18,8 @@ This folder archives the complete Python pipeline used to produce all datasets, 
 3. `02d_date_source_recall_1200_and_2026_recrawl.py` — Audits URL date sources across all 10 selected national outlets, fetches `600` live HTML pages (`475` out-of-filter + `125` in-filter across `30,550` child-sitemap URLs), and re-crawls 2026 candidate pages (`slug_only` `25.7% -> 7.8%`).
 4. `04_06_calibrated_multitask_ml_v22.py` — Runs leak-free nested story-grouped CV + Platt sigmoid calibration + 2021–2024 $\to$ 2025–2026 out-of-time validation, enforcing `DARU ⊆ DARA \ CrimeOnly` (`0` violations).
 5. `04b_human_validation_and_me_priors_v23.py` — Exports two-phase stratified `N = 150` blind human coding sheets (`60/60`, `50/109`, `40/231`), computes Krippendorff's $\alpha$ and post-stratified OOF posteriors (`tab_v23_human_validation.csv`), moves LLM two-prompt self-consistency to Appendix (`tab_v23_llm_self_consistency_appendix.csv`), and saves DARA-conditioned `Se` and `g` priors (`v23_me_priors.json`).
-6. `02e_targeted_section_recall_audit_v23.py` — Audits URL-slug recall across uncapped `23,351` Economics/Law/Tech section URLs (`640` live HTML pages, Jeffreys `Beta(0.5, 0.5)` posteriors) and 10-outlet GDELT overlap (`tab_v23_gdelt_overlap_benchmark.csv`).
-7. `05_build_v22_indices.py` — Builds base pooled physical story rates (`Mean = 100`), real-time one-sided 13-week rolling median denominators, domain-matched `GDELT_Excl10_DARU`, and calendar-month panel (`N = 71` months).
-8. `08b_paper1a_bayes_v23.py` — Runs Paper 1A full Bayesian suite (`4 × 1,000+` NUTS draws, saving `.nc` files in `outputs/posteriors/`).
+6. `02e_targeted_section_recall_audit_v23.py` — Audits URL-slug recall across uncapped `23,351` Economics/Law/Tech section URLs (`640` live HTML pages), exports the Prior × Pooling zero-miss recall sensitivity matrix (`tab_v23_recall_prior_pooling_sensitivity.csv`), and evaluates 10-domain XML sitemap archive completeness on slug-matched GDELT URLs (`tab_v23_sitemap_coverage_vs_gdelt.csv`).
+7. `05_build_v22_indices.py` — Builds base pooled physical story rates (`Mean = 100.00`), real-time one-sided 13-week rolling median denominators, domain-matched `GDELT_Excl10_DARU` (`N = 301` valid weeks, `7` `NaN` GDELT drop weeks), and calendar-month panel (`N = 71` months).
+8. `08b_paper1a_bayes_v23.py` — Sets primary `VN_DARU` to observed pooled rates (`Mean = 100.00`, segregating `VN_DARU_ME_experimental`), runs all `16` Paper 1A Bayesian models (`4 × 1,000+` NUTS draws, saving `.nc` files in `outputs/posteriors/`), and exports exploratory tier-stratified conditional share tables (`tab_v23_conditional_share_pi_bayes.csv`, `tab_v23_conditional_share_by_tier.csv`).
 9. `branch3_micro/08_paper3_bayes_v23.py` — Runs Paper 3 full Bayesian corporate-finance suite (`4 × 1,000` NUTS draws + 48-spec Laplace curve + 200 Laplace permutations, saving `.nc` files in `outputs/posteriors/`).
 10. `python scripts/build_portal_bundle.py` & `python scripts/weekly_incremental_update.py --backtest-week 2025-09-08` & `python src_reproduce/11_audit_v23_bayes_18checks.py` — Builds and verifies the public portal bundle (`Exit Code 0`).

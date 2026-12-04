@@ -352,7 +352,7 @@ def score_and_aggregate_week_v22(
     bbd_cap3 = round(100.0 * float(np.mean(cap_norms)) / max(float(scaling_cfg["bbd_cap3_mu"]), 1e-6), 3)
     p10_row["VN_DARA"] = vn_dara
     p10_row["VN_DARU"] = np.nan
-    p10_row["method_version"] = "v2.3.2-realtime-obs-only"
+    p10_row["method_version"] = "v2.3.4-realtime-obs-only"
     p10_row["is_provisional"] = 1
 
     wk_row = {
@@ -394,7 +394,7 @@ def score_and_aggregate_week_v22(
         "VN_DARU_ME_exp_ci95_lo": np.nan,
         "VN_DARU_ME_exp_ci95_hi": np.nan,
         "open_questions_total": int(open_q_val),
-        "method_version": "v2.3.3-realtime-obs-only",
+        "method_version": "v2.3.4-realtime-obs-only",
         "is_provisional": 1,
     }
     for p in PAPERS_10:

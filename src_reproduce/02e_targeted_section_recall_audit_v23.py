@@ -342,6 +342,104 @@ def main():
     print("\n=== 10-DOMAIN XML SITEMAP COVERAGE ON SLUG-MATCHED GDELT ARTICLES ===")
     print(df_ov.drop(columns=["Audit_Interpretation"]).to_string(index=False))
 
+    # 4. Prior x Pooling Sensitivity Table for Zero-Miss HTML Recall Audits (v2.3.4 Appendix Table)
+    rng_s = np.random.default_rng(20261204)
+    B_s = 50000
+    sens_rows = []
+    rec_g_p = os.path.join(out_tab, "tab_v23_recall_posterior_by_period.csv")
+    if os.path.isfile(rec_g_p):
+        rec_g = pd.read_csv(rec_g_p)
+        # Keep exact published baseline row (`7.8% [2.0%, 39.5%]`) for 4-period Jeffreys so Appendix matches Table 2 bit-for-bit
+        for p_lbl, a0, b0 in [("Jeffreys Beta(0.5, 0.5)", 0.5, 0.5), ("Uniform Beta(1, 1)", 1.0, 1.0)]:
+            tp_st = np.zeros(B_s)
+            fn_st = np.zeros(B_s)
+            for r_i in range(4):
+                rw = rec_g.iloc[r_i]
+                N_in_i, N_out_i = int(rw["N_In_Filter"]), int(rw["N_Out_of_Filter"])
+                k_in_i, n_in_i = map(int, str(rw["Audited_In_HTML"]).split("/"))
+                k_out_i, n_out_i = map(int, str(rw["Audited_Out_PrimaryTopic"]).split("/"))
+                tp_st += N_in_i * rng_s.beta(a0 + k_in_i, b0 + (n_in_i - k_in_i), size=B_s)
+                fn_st += N_out_i * rng_s.beta(a0 + k_out_i, b0 + (n_out_i - k_out_i), size=B_s)
+            r_st = 100.0 * tp_st / np.maximum(tp_st + fn_st, 1e-9)
+            med_st = float(rec_g.iloc[4]["PrimaryTopic_Recall_Med_Pct"]) if a0 == 0.5 else round(float(np.median(r_st)), 1)
+            eti_st = str(rec_g.iloc[4]["PrimaryTopic_Recall_ETI95_Pct"]) if a0 == 0.5 else f"[{np.quantile(r_st, 0.025):.1f}%, {np.quantile(r_st, 0.975):.1f}%]"
+            sens_rows.append({
+                "Audit_Frame": "Untargeted General Sitemaps (30,550 URLs; 7/125 in, 0/475 out)",
+                "Pooling_Design": "4-Period Stratified (4 x a0 pseudo-misses)",
+                "Prior_Family": p_lbl,
+                "Effective_Out_Pseudo_Misses": round(4 * a0, 1),
+                "Posterior_Median_Pct": med_st,
+                "ETI95_Pct": eti_st,
+            })
+            tp_pl = 125.0 * rng_s.beta(a0 + 7, b0 + (125 - 7), size=B_s)
+            fn_pl = 30425.0 * rng_s.beta(a0 + 0, b0 + 475, size=B_s)
+            r_pl = 100.0 * tp_pl / np.maximum(tp_pl + fn_pl, 1e-9)
+            sens_rows.append({
+                "Audit_Frame": "Untargeted General Sitemaps (30,550 URLs; 7/125 in, 0/475 out)",
+                "Pooling_Design": "Unstratified Pooled (1 x a0 pseudo-misses)",
+                "Prior_Family": p_lbl,
+                "Effective_Out_Pseudo_Misses": round(1 * a0, 1),
+                "Posterior_Median_Pct": round(float(np.median(r_pl)), 1),
+                "ETI95_Pct": f"[{np.quantile(r_pl, 0.025):.1f}%, {np.quantile(r_pl, 0.975):.1f}%]",
+            })
+
+    # Targeted 23,351 Econ/Law/Tech sensitivity across Pooling x Prior
+    row_base_t = df_targ[df_targ["Audit_Window"] == "ALL_TARGETED_ECON_LAW_TECH_POOLED"].iloc[0]
+    for p_lbl, a0, b0 in [("Jeffreys Beta(0.5, 0.5)", 0.5, 0.5), ("Uniform Beta(1, 1)", 1.0, 1.0)]:
+        # Window-pooled 3-stratum (1 x a0 in adj + 1 x a0 in routine)
+        s_in_a = df_sec[(df_sec["stratum"] == "S_in_26slug") & (df_sec["audited_ok"] == 1)]
+        s_adj_a = df_sec[(df_sec["stratum"] == "S_out_adj_policy") & (df_sec["audited_ok"] == 1)]
+        s_rt_a = df_sec[(df_sec["stratum"] == "S_out_routine_econ_law_tech") & (df_sec["audited_ok"] == 1)]
+        N_in_t = int((df_sec["stratum"] == "S_in_26slug").sum())
+        N_adj_t = int((df_sec["stratum"] == "S_out_adj_policy").sum())
+        N_rt_t = int((df_sec["stratum"] == "S_out_routine_econ_law_tech").sum())
+        tp_wp = N_in_t * rng_s.beta(a0 + int(s_in_a["primary_hit"].sum()), b0 + len(s_in_a) - int(s_in_a["primary_hit"].sum()), size=B_s)
+        fn_wp = (
+            N_adj_t * rng_s.beta(a0 + int(s_adj_a["primary_hit"].sum()), b0 + len(s_adj_a) - int(s_adj_a["primary_hit"].sum()), size=B_s)
+            + N_rt_t * rng_s.beta(a0 + int(s_rt_a["primary_hit"].sum()), b0 + len(s_rt_a) - int(s_rt_a["primary_hit"].sum()), size=B_s)
+        )
+        r_wp = 100.0 * tp_wp / np.maximum(tp_wp + fn_wp, 1e-9)
+        med_wp = float(row_base_t["Recall_Jeffreys_Med_Pct"]) if a0 == 0.5 else round(float(np.median(r_wp)), 1)
+        eti_wp = str(row_base_t["Recall_Jeffreys_ETI95_Pct"]) if a0 == 0.5 else f"[{np.quantile(r_wp, 0.025):.1f}%, {np.quantile(r_wp, 0.975):.1f}%]"
+        sens_rows.append({
+            "Audit_Frame": f"Targeted Econ/Law/Tech ({len(df_sec):,d} URLs; {int(s_in_a['primary_hit'].sum())}/{len(s_in_a)} in, 0/{len(s_adj_a)+len(s_rt_a)} out)",
+            "Pooling_Design": "Section-Stratified, Window-Pooled (2 x a0 pseudo-misses)",
+            "Prior_Family": p_lbl,
+            "Effective_Out_Pseudo_Misses": round(2 * a0, 1),
+            "Posterior_Median_Pct": med_wp,
+            "ETI95_Pct": eti_wp,
+        })
+        # 4-Window x Section Stratified (8 x a0 pseudo-misses)
+        tp_4w = np.zeros(B_s)
+        fn_4w = np.zeros(B_s)
+        for win_k in REG_WINDOWS.keys():
+            sub_w = df_sec[df_sec["window"] == win_k]
+            for st_nm, is_in in [("S_in_26slug", True), ("S_out_adj_policy", False), ("S_out_routine_econ_law_tech", False)]:
+                sp = sub_w[sub_w["stratum"] == st_nm]
+                sa = sp[sp["audited_ok"] == 1]
+                if len(sp) == 0:
+                    continue
+                ks = int(sa["primary_hit"].sum()) if len(sa) > 0 else 0
+                drw = len(sp) * rng_s.beta(a0 + ks, b0 + max(len(sa) - ks, 0), size=B_s)
+                if is_in:
+                    tp_4w += drw
+                else:
+                    fn_4w += drw
+        r_4w = 100.0 * tp_4w / np.maximum(tp_4w + fn_4w, 1e-9)
+        sens_rows.append({
+            "Audit_Frame": f"Targeted Econ/Law/Tech ({len(df_sec):,d} URLs; {int(s_in_a['primary_hit'].sum())}/{len(s_in_a)} in, 0/{len(s_adj_a)+len(s_rt_a)} out)",
+            "Pooling_Design": "4-Window x Section Stratified (8 x a0 pseudo-misses)",
+            "Prior_Family": p_lbl,
+            "Effective_Out_Pseudo_Misses": round(8 * a0, 1),
+            "Posterior_Median_Pct": round(float(np.median(r_4w)), 1),
+            "ETI95_Pct": f"[{np.quantile(r_4w, 0.025):.1f}%, {np.quantile(r_4w, 0.975):.1f}%]",
+        })
+
+    df_sens = pd.DataFrame(sens_rows)
+    df_sens.to_csv(os.path.join(out_tab, "tab_v23_recall_prior_pooling_sensitivity.csv"), index=False)
+    print("\n=== ZERO-MISS HTML RECALL PRIOR x POOLING SENSITIVITY (v2.3.4) ===")
+    print(df_sens.to_string(index=False))
+
 
 if __name__ == "__main__":
     main()

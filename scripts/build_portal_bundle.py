@@ -263,8 +263,10 @@ def main():
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv"), os.path.join(dl_dir, "tab_v23_human_validation.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_two_phase_sampling_weights_150.csv"), os.path.join(dl_dir, "tab_v23_two_phase_sampling_weights_150.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_targeted_econ_law_tech.csv"), os.path.join(dl_dir, "tab_v23_recall_targeted_econ_law_tech.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_prior_pooling_sensitivity.csv"), os.path.join(dl_dir, "tab_v23_recall_prior_pooling_sensitivity.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_sitemap_coverage_vs_gdelt.csv"), os.path.join(dl_dir, "tab_v23_sitemap_coverage_vs_gdelt.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_conditional_share_pi_bayes.csv"), os.path.join(dl_dir, "tab_v23_conditional_share_pi_bayes.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_conditional_share_by_tier.csv"), os.path.join(dl_dir, "tab_v23_conditional_share_by_tier.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_statutory_calendar_official.csv"), os.path.join(dl_dir, "tab_statutory_calendar_official.csv")),
             (os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"), os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")),
@@ -295,6 +297,8 @@ def main():
         "deduplicated_10outlet_candidates_C_sum": 12898,
         "predicted_10outlet_dara_D_sum": 2943,
         "sitemap_10domain_coverage_on_slug_gdelt_daru_pct": 80.7,
+        "domain_matched_gdelt_weekly_n": 301,
+        "domain_matched_gdelt_missing_weeks": ["2022-10-31", "2023-03-20", "2023-03-27", "2023-04-03", "2023-04-10", "2025-06-16", "2025-06-23"],
         "domain_matched_gdelt_weekly_r": 0.702,
         "domain_matched_gdelt_monthly_r": 0.885,
         "statutory_ledger_monthly_r": 0.716,
@@ -320,9 +324,9 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.3 Observed-Primary Bayesian Edition)",
-        "version": "2.3.3",
-        "method_version": "v2.3.3-obs-primary",
+        "canonical_title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index (v2.3.4 Observed-Primary Bayesian Edition)",
+        "version": "2.3.4",
+        "method_version": "v2.3.4-obs-primary",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
@@ -411,7 +415,7 @@ def main():
         ],
         "spillovers": _load_portal_spillovers(up_d2, up_b3),
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.3)", "name_en": "Vietnam (VN-DARU v2.3.3)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.3 Observed-Primary (308 Weeks)"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.4)", "name_en": "Vietnam (VN-DARU v2.3.4)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.4 Observed-Primary (308 Weeks)"},
             {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "MAS Payment Services Act & DTSP Framework", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "SEC Royal Decree on Digital Asset Businesses", "status": "ASEAN-DARU Phase 2 Schema"},
             {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "P2SK Law Transition (Bappebti to OJK)", "status": "ASEAN-DARU Phase 2 Schema"},
@@ -420,12 +424,12 @@ def main():
         ],
         "changelog": [
             {
-                "version": "v2.3.3",
+                "version": "v2.3.4",
                 "date": "2026-12-04",
-                "title_vi": "Phiên bản v2.3.3: Chuẩn hóa Chuỗi Quan sát Chính (Mean = 100), Mô hình Tỷ trọng Beta-Binomial trong DARA & Tách Độ phủ Sitemap",
-                "title_en": "Release v2.3.3: Observed-Primary Standardization (`Mean = 100.00`), Beta-Binomial Conditional Share in `DARA` & XML Sitemap Completeness Audit",
-                "details_vi": "Đặt cột chính VN_DARU là tỷ lệ vật lý gộp 10 báo quan sát (Mean = 100,00; 0,00 ở tuần 0 bài; dải Poisson Garwood 95%) và tách chuỗi tiềm ẩn g tự do sang VN_DARU_ME_experimental do tính bất khả định danh của g từ số đếm gộp khi chưa có nhãn người; bổ sung mô hình Beta-Binomial Y_t ~ BetaBinomial(D_t, pi_t) chứng minh tỷ trọng bất định trong DARA tăng +9,12 điểm % giai đoạn soạn thảo và giảm -9,85 điểm % sau các Thông tư 2026; tách bạch độ phủ XML sitemap (80,4%-80,7% trên URL khớp 26-slug) khỏi recall HTML trực tiếp (62,5% [12,9%; 99,3%]).",
-                "details_en": "Sets primary VN_DARU strictly to the observed 10-outlet pooled physical rate (Mean = 100.00; 0.00 on zero-story weeks; exact Garwood/Jeffreys Poisson 95% bounds) and segregates free-g AR(1) estimates in VN_DARU_ME_experimental due to structural non-identification of g without external human labels; adds Bayesian Beta-Binomial conditional share estimation (Y_t ~ BetaBinomial(D_t, pi_t), +9.12 pp drafting surge and -9.85 pp 2026 drop); separates XML sitemap completeness (80.4%-80.7% on 26-slug GDELT URLs) from live HTML slug recall (62.5% [12.9%, 99.3%]).",
+                "title_vi": "Phiên bản v2.3.4: Chuẩn Quan sát Chính (Mean = 100), Phân rã Tỷ trọng theo Tầng Văn bản, Bảng Độ nhạy Recall & Đủ 7 Tuần GDELT NaN (N = 301)",
+                "title_en": "Release v2.3.4: Observed-Primary Series (`Mean = 100.00`), Tier-Stratified Exploratory Conditional Shares, Recall Sensitivity Matrix & Exact 7-Week GDELT NaN Accounting (`N = 301`)",
+                "details_vi": "Ghi nhận đủ 7 tuần GDELT NaN (N = 301 tuần hợp lệ, r = 0,702); xuất ma trận độ nhạy recall theo cách chia giai đoạn và prior (tab_v23_recall_prior_pooling_sensitivity.csv) và bỏ median recall khỏi tóm tắt; gắn nhãn mô hình Beta-Binomial tỷ trọng pi_t là phân tích khám phá hậu kiểm dưới giả định sai số bất biến trong từng tầng văn bản kèm bảng phân rã theo tầng (tab_v23_conditional_share_by_tier.csv).",
+                "details_en": "Documents all 7 GDELT missing weeks (N = 301 valid weeks, r = 0.702); exports the Prior x Pooling recall sensitivity matrix (tab_v23_recall_prior_pooling_sensitivity.csv) and drops prior-driven recall medians from abstracts; labels the Beta-Binomial conditional share pi_t check as post-hoc exploratory under time-constant within-tier error rates paired with content-tier disaggregation (tab_v23_conditional_share_by_tier.csv).",
             }
         ],
     }
@@ -439,7 +443,7 @@ def main():
         f.write("window.VNDARU_DATA = " + raw_json + ";\n")
 
     verify_downloads_integrity(dl_dir)
-    print(f"[OK] Portal v2.3.3 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
+    print(f"[OK] Portal v2.3.4 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
 
 
 if __name__ == "__main__":
