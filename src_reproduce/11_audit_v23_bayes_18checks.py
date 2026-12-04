@@ -119,18 +119,20 @@ def main():
     # C04: Observed 3.61x headline; Illustrative Plug-In Scenarios above Weakly Identified Free-g row; plug-in RRs stripped from Highlights/Conclusion/Brief
     h1_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_h1_changepoint_summary.csv"))
     abs_1a_words = len(re.sub(r"\\[a-zA-Z]+\*?(?:\[[^\]]*\])?|\{|\}", " ", abs_1a).split())
+    hl_items = [re.sub(r"^\\item\s*", "", ln.strip()).replace("--", "-") for ln in hl_1a.strip().splitlines() if ln.strip().startswith("\\item")]
     ok4 = (
         "Observed Counts" in str(h1_df.iloc[0]["Model_Series"])
         and abs(float(h1_df.iloc[0]["Rate_Ratio_Median"]) - 3.61) < 0.05
         and ("Illustrative Plug-In Scenario" in str(h1_df.iloc[1]["Model_Series"]))
         and ("Weakly Identified Free-g ME Model" in str(h1_df.iloc[4]["Model_Series"]))
-        and ("3.6-fold" in abs_1a and "3.61" in hl_1a and abs_1a_words <= 260 and "gemini-4-carbon-high" not in abs_1a)
+        and ("3.61 times" in abs_1a and "3.6-fold" in hl_1a and abs_1a_words <= 260 and "gemini-4-carbon-high" not in abs_1a)
+        and (len(hl_items) == 5 and all(len(it) < 85 for it in hl_items))
         and ("4.43" not in hl_1a and "7.02" not in hl_1a)
         and ("4.43" not in conc_1a and "7.02" not in conc_1a)
         and ("4.43" not in brief_txt and "7.02" not in brief_txt)
     )
-    record("C04 (Plug-In vs Free-g)", "Observed 3.61x headline; concise Paper 1A Abstract (<=260w); Plug-In Scenarios above Weakly Identified Free-g row", ok4,
-           f"abs_1a_words={abs_1a_words}")
+    record("C04 (Plug-In vs Free-g)", "Observed 3.61x headline; concise Paper 1A Abstract (<=260w) & Highlights (<85c); Plug-In above Free-g", ok4,
+           f"abs_1a_words={abs_1a_words}, max_hl_len={max(len(it) for it in hl_items) if hl_items else 0}")
 
     # C05: Untouched MS Excel + Pre-filled Sheets + Table X (19 adj) + Table Y (150 LOAO Se) + Exact S1-S6 Terminology
     adj_150_p1 = os.path.join(d2_dir, "data", "human_audit_v23", "completed_human_150_adjudicated.csv")
@@ -192,7 +194,9 @@ def main():
         and os.path.isfile(llm_400_p2)
         and (str(hv_df["Benchmark_Status"].iloc[0]) == "COAUTHOR_AI_ASSISTED_ADJUDICATED_150")
         and no_banned_s4
-        and ("150 ChatGPT pre-filled labels confirmed by the co-authors" in abs_1a)
+        and ("150 AI-prefilled labels reviewed and adjudicated by two co-authors" in abs_1a)
+        and ("in all 1,050 label cells" in tex_texts["Paper1A"])
+        and ("in all 1,050 label cells" in tex_texts["Paper1B"])
         and ("20 of the 59 sampled articles" in tex_texts["Paper1A"])
         and all(tok in tex_texts["Paper1A"] for tok in ["0.555", "0.213", "0.0700", "0.928"])
         and all(tok in abs_1b for tok in ["0.555", "0.213", "0.0700", "150-article reference sample of AI pre-filled labels reviewed and adjudicated by the two co-authors"])
