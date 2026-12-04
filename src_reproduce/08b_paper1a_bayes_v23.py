@@ -305,7 +305,7 @@ def main():
     y_sim_pp = rng_pp.poisson(np.minimum(g_rate, 1e6))
 
     df_pp = pd.DataFrame([{
-        "Prior_Specification": "Count & DARA-Conditioned OOF ME Priors: a~N(0,2), d~N(0,1), inv_disp~HN(1), Se~Beta(10.1,14.3), g~Beta(21.9,328.7)",
+        "Prior_Specification": f"Count & DARA-Conditioned ME Priors: a~N(0,2), d~N(0,1), inv_disp~HN(1), Se~Beta({a_se:.1f},{b_se:.1f}), g~Beta({a_g:.1f},{b_g:.1f})",
         "Sim_Weekly_Median": round(float(np.median(y_sim_pp)), 2),
         "Sim_Weekly_IQR": f"[{np.percentile(y_sim_pp, 25):.1f}, {np.percentile(y_sim_pp, 75):.1f}]",
         "Sim_Weekly_95pct": round(float(np.percentile(y_sim_pp, 95)), 1),
@@ -670,7 +670,7 @@ def main():
     g_post_str = f"Prior {a_g/(a_g+b_g):.4f} -> Post {float(np.median(g_post_cp1)):.4f} {eti95_str(g_post_cp1, '.4f')}"
     prior_sens_rows.append({
         "Model_Family": "H1 Illustrative Plug-In vs. Free-g ME Rate Ratio exp(d)",
-        "Prior_Variant": "Unidentified Free-g Beta Prior (g ~ Beta(21.9, 328.7), Se ~ Beta(10.1, 14.3))",
+        "Prior_Variant": f"Unidentified Free-g Beta Prior (g ~ Beta({a_g:.1f}, {b_g:.1f}), Se ~ Beta({a_se:.1f}, {b_se:.1f}))",
         "Posterior_Median": round(float(np.median(rr_oof_me)), 3),
         "ETI95": eti95_str(rr_oof_me, ".2f"),
         "P_Direction": round(float(np.mean(rr_oof_me > 1.0)), 4),
@@ -851,7 +851,7 @@ def main():
             "---", "Assumed fixed g = 0.0944 (277.8 FPs)",
         ),
         summarize_cp_row(
-            "2d. Unidentified Free-g ME Model (g ~ Beta(21.9, 328.7), Se = 0.413)",
+            f"2d. Unidentified Free-g ME Model (g ~ Beta({a_g:.1f}, {b_g:.1f}), Se = {a_se/(a_se+b_se):.3f})",
             p_tau_main, d_draws_1, f"BF_10 = {bf_10:.1e} (logBF={logz_1-logz_0:.1f})",
             g_post_str,
         ),
@@ -1458,6 +1458,11 @@ def main():
     df_div26.to_csv(os.path.join(out_tab, "tab_v23_post_apr2026_divergence.csv"), index=False)
 
     # Round-8 (v2.3.5): Explicit Pre-Analysis Plan Deviations Log (`ANALYSIS_PLAN_v23_Bayes.md`, commit c37f078)
+    r_2d = df_h1.iloc[4]
+    r_3 = df_h1.iloc[5]
+    r_h2_me = df_h2.iloc[-1]
+    r_h3_vni_me = df_h3.iloc[1]
+    r_h3_sp_me = df_h3.iloc[4]
     df_dev = pd.DataFrame([
         {
             "Deviation_ID": "D1",
@@ -1465,23 +1470,23 @@ def main():
             "Registered_Specification": "False-positive exposure scaled with total 10-outlet candidates f * C_t (sum = 12,898)",
             "Implemented_Specification": "False-positive exposure scales with predicted VN-DARA stories g * D_t (sum = 2,943)",
             "Methodological_Rationale": "Post-prediction hierarchy enforces pred_DARU <= pred_DARA on all 38,089 URLs; non-DARA candidates (e.g., 3,098/3,470 pure 2021 price articles) cannot generate DARU false positives, so f * C_t violated E[FP_t] < Y_t in 2021",
-            "Registered_Counterpart_Result": "Free-g under g * D_t: RR = 1.44 [0.15, 12.86], BF_10 = 1.30 (Table 5 Row 2d; Appendix Table A.2)",
+            "Registered_Counterpart_Result": f"Free-g under g * D_t: RR = {r_2d['Rate_Ratio_Median']:.2f} {r_2d['Rate_Ratio_95_ETI']}, BF_10 = {bf_10:.2f} (Table 5 Row 2d; Appendix Table A.2)",
         },
         {
             "Deviation_ID": "D2",
             "Plan_Section": "Sec. 5 (M1A_H1 & Primary Index)",
             "Registered_Specification": "NB Measurement-Error (ME) model as primary H1 headline and latent AR(1) lambda_t as primary VN_DARU",
-            "Implemented_Specification": "Observed 10-outlet pooled rate (Mean = 100.00) as primary VN_DARU and 1-break NB on observed counts as primary H1; free-g AR(1) quarantined in VN_DARU_ME_experimental alongside fixed-g (20/40/60%) plug-in scenarios",
-            "Methodological_Rationale": "In E[Y_t | D_t] = (Se * theta_t + g) * D_t, constant g and DARA-proportional uncertainty theta_t are structurally non-identified without external human labels, pulling free posterior g from 0.0624 to 0.1305 (384/463 FPs)",
-            "Registered_Counterpart_Result": "1-Break Free-g NB+ME: RR = 1.44 [0.15, 12.86], P(RR>1) = 0.6122, BF_10 = 1.30; 2-Break Free-g: RR = 1.20 [0.15, 15.94], BF_21 = 1.29 (Table 5 Rows 2d-3)",
+            "Implemented_Specification": "Observed 10-outlet pooled rate (Mean = 100.00) as primary VN_DARU and 1-break NB on observed counts as primary H1; free-g AR(1) quarantined in VN_DARU_ME_experimental alongside fixed-g (20/40/60% and co-author g) plug-in scenarios",
+            "Methodological_Rationale": f"In E[Y_t | D_t] = (Se * theta_t + g) * D_t, free-updating g on 2,943 aggregate D_t counts and DARA-proportional uncertainty theta_t remain ecologically non-identified even under N=150 priors, pulling free posterior g from {a_g/(a_g+b_g):.4f} to {float(np.median(g_post_cp1)):.4f}",
+            "Registered_Counterpart_Result": f"1-Break Free-g NB+ME: RR = {r_2d['Rate_Ratio_Median']:.2f} {r_2d['Rate_Ratio_95_ETI']}, P(RR>1) = {r_2d['P_RR_gt_1']:.4f}, BF_10 = {bf_10:.2f}; 2-Break Free-g: RR = {r_3['Rate_Ratio_Median']:.2f}, BF_21 = {bf_21:.2f} (Table 5 Rows 2d-3)",
         },
         {
             "Deviation_ID": "D3",
             "Plan_Section": "Sec. 5 (M1A_H2 & M1A_H3)",
             "Registered_Specification": "Stacked Bitcoin Student-t (H2) and equity volatility Student-t AR(1) regressions (H3) on latent ME series lambda_t",
             "Implemented_Specification": "Primary H2 and H3 estimated on observed VN_DARU and observed SUB_licensing_Exo for consistency with primary index, reporting latent ME series alongside",
-            "Methodological_Rationale": "Avoids mixing observed index definitions in H1 with unidentified free-g AR(1) smoothed series in H2-H3 before human coding anchors g",
-            "Registered_Counterpart_Result": "Substantively unchanged: H2 ME 3-way = -0.354 [-0.651, -0.061], P(<0) = 0.9900 (Table 5C Row 7); H3a VNI ME = +0.054 SD, P(ROPE 0.20) = 0.9505; H3b Spread ME = +0.220 SD [0.041, 0.403], P(>0) = 0.9925 (Table 6 Rows 1b, 4-5)",
+            "Methodological_Rationale": "Avoids mixing observed index definitions in H1 with ecologically distorted free-g AR(1) smoothed series in H2-H3",
+            "Registered_Counterpart_Result": f"Substantively unchanged: H2 ME 3-way = {r_h2_me['Posterior_Median']:+.3f} {r_h2_me['ETI95']}, P(<0) = {r_h2_me['P_Direction']:.4f} (Table 5C Row 7); H3a VNI ME = {r_h3_vni_me['Posterior_Median_SD']:+.3f} SD, P(ROPE 0.20) = {r_h3_vni_me['P_in_ROPE_020']:.4f}; H3b Spread ME = {r_h3_sp_me['Posterior_Median_SD']:+.3f} SD {r_h3_sp_me['ETI95_SD']}, P(>0) = {r_h3_sp_me['P_Beta_gt_0']:.4f} (Table 6 Rows 1b, 4-5)",
         },
         {
             "Deviation_ID": "D4",

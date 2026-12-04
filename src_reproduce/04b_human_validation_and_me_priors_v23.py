@@ -178,12 +178,14 @@ def main():
     ]:
         blind_base[col_c] = ""
 
-    blind_base.sample(frac=1.0, random_state=101).reset_index(drop=True).to_csv(
-        os.path.join(hum_dir, "blind_150_coder1_law.csv"), index=False
-    )
-    blind_base.sample(frac=1.0, random_state=202).reset_index(drop=True).to_csv(
-        os.path.join(hum_dir, "blind_150_coder2_finance.csv"), index=False
-    )
+    hum_done_p = os.path.join(hum_dir, "completed_human_150_adjudicated.csv")
+    if not os.path.isfile(hum_done_p):
+        blind_base.sample(frac=1.0, random_state=101).reset_index(drop=True).to_csv(
+            os.path.join(hum_dir, "blind_150_coder1_law.csv"), index=False
+        )
+        blind_base.sample(frac=1.0, random_state=202).reset_index(drop=True).to_csv(
+            os.path.join(hum_dir, "blind_150_coder2_finance.csv"), index=False
+        )
     sub150[["sample_id", "two_phase_stratum", "inclusion_prob_in_400", "url"]].to_csv(
         os.path.join(hum_dir, "adjudication_key_150_internal.csv"), index=False
     )
@@ -214,12 +216,12 @@ def main():
     Y_daru_sum = int((sm10_u["pred_3_is_vn_strict_u"] == 1).sum())
     assert C_sum == 12898 and D_dara_sum == 2943 and Y_daru_sum == 463
 
-    hum_done_p = os.path.join(hum_dir, "completed_human_150_adjudicated.csv")
     if os.path.isfile(hum_done_p):
         h_df = pd.read_csv(hum_done_p)
         eval_df = sub150.merge(h_df, on="sample_id", how="inner").copy()
+        assert len(eval_df) == 150, f"Expected 150 merged human rows, got {len(eval_df)}"
         eval_df["eval_w"] = eval_df["ipw_to_400"]
-        benchmark_status = "HUMAN_DOUBLE_CODED_150"
+        benchmark_status = "COAUTHOR_DUAL_CODED_ADJUDICATED_150"
         ref_prefix = "adj_"
     else:
         # Before human coding completes, evaluate exact 04_06 OOF predictions against held-out LLM codebook labels!
@@ -317,7 +319,7 @@ def main():
             lic_se_draws_10 = se_10
             lic_g_dara_draws_10 = g_per_dara_10
 
-        if benchmark_status == "HUMAN_DOUBLE_CODED_150":
+        if benchmark_status == "COAUTHOR_DUAL_CODED_ADJUDICATED_150":
             hh_alpha = krippendorff_alpha_binary(eval_df[f"c1_{t_code}"].values, eval_df[f"c2_{t_code}"].values)
             llm_hum_agree = round(100.0 * float(np.mean(eval_df[t_code].values == eval_df[y_col].values)), 1)
         else:
@@ -379,8 +381,14 @@ def main():
             "b_se": b_se,
         }
 
+    intercoder_alpha_dict = {}
+    if benchmark_status == "COAUTHOR_DUAL_CODED_ADJUDICATED_150":
+        for tk_a in ["2_is_vn_reg", "3_is_vn_strict_u", "4a_sub_lic", "4b_sub_aml", "4c_sub_tax", "4d_sub_prop", "6_crime_only"]:
+            intercoder_alpha_dict[tk_a] = krippendorff_alpha_binary(eval_df[f"c1_{tk_a}"].values, eval_df[f"c2_{tk_a}"].values)
+
     me_cfg = {
         "benchmark_status": benchmark_status,
+        "intercoder_alpha_150": intercoder_alpha_dict,
         "oof_pipeline_verified": "04_06_calibrated_multitask_ml_v22.leakfree_nested_grouped_cv (max_diff == 0.0)",
         "false_positive_exposure_source": "D_t (predicted VN-DARA stories, sum=2943; enforced by hierarchy DARU <= DARA)",
         "zero_manual_rescaling": True,

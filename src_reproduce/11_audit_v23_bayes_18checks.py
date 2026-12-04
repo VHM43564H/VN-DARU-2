@@ -8,7 +8,9 @@ Hard mathematical invariant assertions covering Round-3 through Round-8 (`v2.3.5
   - C04: Observed-Count 1-Break NB (`3.61`) is Row 1; Rows 2a-2c labelled `Illustrative Plug-In Scenario`
          above `Unidentified Free-g ME Model` (`1.44`, `BF_10 = 1.3`); `4.41`/`6.75` removed from
          Paper 1A Highlights & Conclusion and from Policy Brief.
-  - C05: Both `Paper 1A` and `Paper 1B` Abstracts explicitly state `"LLM"` reference labels & pending `150` human audit.
+  - C05: Completed two-author N = 150 validation (`COAUTHOR_DUAL_CODED_ADJUDICATED_150`, `completed_human_150_adjudicated.csv`
+         with 150 rows & 0 hierarchy violations), zero `'pending'`/`'awaiting'` human coding, and zero false `'external coders'`
+         claim across `Paper 1A`, `Paper 1B`, `Policy Brief`, and `README.md`.
   - C06: Zero recall medians (`7.8%`, `62.5%`, `62.1%`, `4.4%`) in `1A` Abstract/Highlights or `1B` Abstract;
          full Prior x Pooling sensitivity table (`tab_v23_recall_prior_pooling_sensitivity.csv`, `[1.5%, 99.6%]`,
          `[4.2%, 99.3%]`) in Appendix; `tab_v23_sitemap_coverage_vs_gdelt.csv` (`0` slug fails) + `38,549` sidebar proof.
@@ -122,14 +124,33 @@ def main():
     )
     record("C04 (Plug-In vs Free-g)", "Observed 3.61x headline; Plug-In Scenarios relabelled above Free-g row; 4.41-6.75 removed from Highlights/Conclusion/Brief", ok4)
 
-    # C05: Both Paper 1A and Paper 1B Abstracts state LLM reference labels & pending human coding
-    ok5 = (
-        ("LLM" in abs_1a)
-        and ("LLM" in abs_1b)
-        and bool(re.search(r"pending|awaiting|prepared for", abs_1a, re.I))
-        and bool(re.search(r"pending|awaiting|prepared for", abs_1b, re.I))
+    # C05: Completed Two-Author Domain Coding & Adjudication (N=150) + Honest Co-Author Disclosure (Zero 'pending' or 'external coders')
+    adj_150_p1 = os.path.join(d2_dir, "data", "human_audit_v23", "completed_human_150_adjudicated.csv")
+    adj_150_p2 = os.path.join(pub_dir, "docs", "downloads", "completed_human_150_adjudicated.csv")
+    llm_400_p1 = os.path.join(d2_dir, "outputs", "tables", "tab_v23_oof_vs_llm_reference_400.csv")
+    llm_400_p2 = os.path.join(pub_dir, "docs", "downloads", "tab_v23_oof_vs_llm_reference_400.csv")
+    adj_ok = False
+    if os.path.isfile(adj_150_p1) and os.path.isfile(adj_150_p2):
+        adj_df = pd.read_csv(adj_150_p1)
+        h_viol = int(((adj_df["adj_3_is_vn_strict_u"] > adj_df["adj_2_is_vn_reg"]) | ((adj_df["adj_6_crime_only"] == 1) & (adj_df["adj_3_is_vn_strict_u"] == 1))).sum())
+        adj_ok = (len(adj_df) == 150) and (h_viol == 0)
+    readme_txt_c5 = open(os.path.join(pub_dir, "README.md"), "r", encoding="utf-8").read()
+    no_pending_or_ext = not any(
+        re.search(r"pending completion|await(?:s|ing) external|external human|external coders|chờ chấm mù|pending blind", s, re.I)
+        for s in [tex_texts["Paper1A"], tex_texts["Paper1B"], brief_txt, readme_txt_c5]
     )
-    record("C05 (LLM Disclosure)", "Both Paper 1A & Paper 1B Abstracts state metrics are vs. LLM labels with human 150 pending", ok5)
+    ok5 = (
+        adj_ok
+        and os.path.isfile(llm_400_p1)
+        and os.path.isfile(llm_400_p2)
+        and (str(hv_df["Benchmark_Status"].iloc[0]) == "COAUTHOR_DUAL_CODED_ADJUDICATED_150")
+        and no_pending_or_ext
+        and all(tok in abs_1a for tok in ["0.555", "0.213", "0.0700", "0.957"])
+        and all(tok in abs_1b for tok in ["0.555", "0.213", "0.0700", "0.957"])
+        and bool(re.search(r"two-author|co-author", abs_1a, re.I))
+        and bool(re.search(r"two-author|co-author", abs_1b, re.I))
+    )
+    record("C05 (Two-Author N=150 Validation)", "Completed 150-row co-author adjudicated CSV (0 violations), exact 0.555/0.213/0.0700/0.957 in 1A/1B, zero 'pending'/'external coders'", ok5)
 
     # C06 (Round-7 Point 2): Zero recall medians in Abstracts/Highlights + Prior x Pooling sensitivity table + Sitemap completeness CSV
     sens_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_recall_prior_pooling_sensitivity.csv")

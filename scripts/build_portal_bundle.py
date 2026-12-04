@@ -260,7 +260,9 @@ def main():
             (man_rel, os.path.join(dl_dir, "VN_DARU_v23_Article_Manifest_Public.csv")),
             (man_rel, os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv")),
             (os.path.join(up_d2, "data", "processed", "workbook_400_public_sanitized.csv"), os.path.join(dl_dir, "workbook_400_public_sanitized.csv")),
+            (os.path.join(up_d2, "data", "human_audit_v23", "completed_human_150_adjudicated.csv"), os.path.join(dl_dir, "completed_human_150_adjudicated.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_human_validation.csv"), os.path.join(dl_dir, "tab_v23_human_validation.csv")),
+            (os.path.join(up_d2, "outputs", "tables", "tab_v23_oof_vs_llm_reference_400.csv"), os.path.join(dl_dir, "tab_v23_oof_vs_llm_reference_400.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_two_phase_sampling_weights_150.csv"), os.path.join(dl_dir, "tab_v23_two_phase_sampling_weights_150.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_targeted_econ_law_tech.csv"), os.path.join(dl_dir, "tab_v23_recall_targeted_econ_law_tech.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_recall_prior_pooling_sensitivity.csv"), os.path.join(dl_dir, "tab_v23_recall_prior_pooling_sensitivity.csv")),
@@ -311,6 +313,12 @@ def main():
         hv_df = pd.read_csv(hv_p)
         col_st = "Benchmark_Status" if "Benchmark_Status" in hv_df.columns else "Validation_Status"
         cv_meta["validation_status"] = str(hv_df[col_st].iloc[0])
+        r_u = hv_df[hv_df["Task_Code"] == "3_is_vn_strict_u"].iloc[0]
+        if "Human_Human_Alpha_150" in hv_df.columns and pd.notna(r_u["Human_Human_Alpha_150"]):
+            cv_meta["coauthor_alpha_150_daru"] = round(float(r_u["Human_Human_Alpha_150"]), 4)
+        cv_meta["stream10_precision_daru"] = round(float(r_u["Stream10_Precision_Med"]), 3)
+        cv_meta["stream10_se_daru"] = round(float(r_u["Stream10_Se_Recall_Med"]), 3)
+        cv_meta["stream10_g_per_dara"] = round(float(r_u["Stream10_g_per_DARA_Med"]), 4)
 
     dl_files = sorted(
         fn for fn in os.listdir(dl_dir)
@@ -431,8 +439,8 @@ def main():
                 "date": "2026-12-04",
                 "title_vi": "Phiên bản v2.3.5: Khai báo Kế hoạch Phân tích Tuần tự & Bảng Sai lệch (D1–D6), Mô hình 13 Cửa sổ Bước nhảy Pháp lý, ETI Chuẩn Sổ cái & Phân rã Hậu 04/2026",
                 "title_en": "Release v2.3.5: Sequential Bayesian Plan & Deviations Log (`D1–D6`), 13-Step-Window Statutory Model (16 Instruments), Exact Ledger 95% ETI & Post-April 2026 Cross-Archive Decomposition",
-                "details_vi": "Công bố đầy đủ nhật ký sai lệch so với kế hoạch phân tích Bayes khóa trước MCMC (tab_v23_pre_analysis_deviations.csv); chuẩn hóa thuật ngữ mô hình 13 cửa sổ bước nhảy bao phủ 16 văn bản pháp lý; xuất đúng 95% ETI [+0,055; +1,015] của tổng câu hỏi mở mới (tab_v23_ledger_dynamic_bayes.csv); và phân rã chênh lệch hậu 04/2026 giữa 10 báo (1,95x) và GDELT ngoài 10 báo (0,94x) trong tab_v23_post_apr2026_divergence.csv.",
-                "details_en": "Publishes the complete 6-item deviations log relative to the sequential pre-MCMC Bayesian analysis plan (tab_v23_pre_analysis_deviations.csv); standardizes terminology to the 13-step-window model covering all 16 statutory instruments; exports the exact [+0.055, +1.015] 95% ETI for newly opened statutory questions (tab_v23_ledger_dynamic_bayes.csv); and decomposes post-April 2026 divergence between 10-outlet VN-DARU (1.95x) and disjoint GDELT_Excl10_DARU (0.94x) in tab_v23_post_apr2026_divergence.csv.",
+                "details_vi": "Hoàn tất đối chiếu phân xử nhãn N = 150 bài của hai đồng tác giả (completed_human_150_adjudicated.csv, Krippendorff alpha = 0,886–0,957; VN-DARU Precision = 0,555, Se = 0,213, g = 0,0700 song song với chuẩn LLM N = 400 trong tab_v23_oof_vs_llm_reference_400.csv); công bố nhật ký sai lệch so với kế hoạch phân tích Bayes khóa trước MCMC (tab_v23_pre_analysis_deviations.csv); chuẩn hóa mô hình 13 cửa sổ bước nhảy bao phủ 16 văn bản pháp lý; xuất đúng 95% ETI [+0,055; +1,015] của câu hỏi mở mới (tab_v23_ledger_dynamic_bayes.csv); và phân rã chênh lệch hậu 04/2026 giữa 10 báo (1,95x) và GDELT ngoài 10 báo (0,94x).",
+                "details_en": "Completes two-author domain coding and adjudication on the two-phase N = 150 sample (completed_human_150_adjudicated.csv, Krippendorff alpha = 0.886-0.957; VN-DARU Precision = 0.555, Se = 0.213, g = 0.0700 alongside the N = 400 LLM codebook reference in tab_v23_oof_vs_llm_reference_400.csv); publishes the 6-item deviations log relative to the sequential pre-MCMC Bayesian analysis plan (tab_v23_pre_analysis_deviations.csv); standardizes the 13-step-window model covering all 16 statutory instruments; exports the exact [+0.055, +1.015] 95% ETI for newly opened statutory questions (tab_v23_ledger_dynamic_bayes.csv); and decomposes post-April 2026 divergence between 10-outlet VN-DARU (1.95x) and disjoint GDELT_Excl10_DARU (0.94x).",
             },
             {
                 "version": "v2.3.4",

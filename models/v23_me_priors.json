@@ -1,5 +1,14 @@
 {
-  "benchmark_status": "OOF_VS_LLM_CODEBOOK_LABELS_AWAITING_HUMAN_150",
+  "benchmark_status": "COAUTHOR_DUAL_CODED_ADJUDICATED_150",
+  "intercoder_alpha_150": {
+    "2_is_vn_reg": 0.8948,
+    "3_is_vn_strict_u": 0.9569,
+    "4a_sub_lic": 0.9144,
+    "4b_sub_aml": 0.9189,
+    "4c_sub_tax": 0.8975,
+    "4d_sub_prop": 0.8863,
+    "6_crime_only": 0.949
+  },
   "oof_pipeline_verified": "04_06_calibrated_multitask_ml_v22.leakfree_nested_grouped_cv (max_diff == 0.0)",
   "false_positive_exposure_source": "D_t (predicted VN-DARA stories, sum=2943; enforced by hierarchy DARU <= DARA)",
   "zero_manual_rescaling": true,
@@ -9,45 +18,45 @@
   "n_10outlet_observed_daru_total": 463,
   "observed_daru_share_of_dara": 0.15732,
   "primary_beta_priors": {
-    "a_se": 10.074,
-    "b_se": 14.315,
-    "se_mean": 0.4131,
-    "a_g": 21.891,
-    "b_g": 328.675,
-    "g_per_dara_mean": 0.06244,
-    "g_nonu_in_dara_med": 0.0744,
-    "implied_fp_stories": 183.8,
-    "implied_fp_share_of_463": 0.397
+    "a_se": 4.977,
+    "b_se": 17.047,
+    "se_mean": 0.226,
+    "a_g": 11.044,
+    "b_g": 145.581,
+    "g_per_dara_mean": 0.07051,
+    "g_nonu_in_dara_med": 0.0913,
+    "implied_fp_stories": 207.5,
+    "implied_fp_share_of_463": 0.448
   },
   "lic_exo_beta_priors": {
-    "a_se": 16.612,
-    "b_se": 15.771,
-    "se_mean": 0.513,
-    "a_g": 10.547,
-    "b_g": 173.518,
-    "g_per_dara_mean": 0.0573
+    "a_se": 4.413,
+    "b_se": 2.641,
+    "se_mean": 0.6256,
+    "a_g": 5.852,
+    "b_g": 77.219,
+    "g_per_dara_mean": 0.07045
   },
   "fp_share_sensitivity_grid": {
     "fp_share_20pct": {
       "fp_share_of_observed_daru": 0.2,
       "implied_fp_stories_out_of_463": 92.6,
       "g_fixed_per_dara": 0.03146,
-      "a_se": 10.074,
-      "b_se": 14.315
+      "a_se": 4.977,
+      "b_se": 17.047
     },
     "fp_share_40pct": {
       "fp_share_of_observed_daru": 0.4,
       "implied_fp_stories_out_of_463": 185.2,
       "g_fixed_per_dara": 0.06293,
-      "a_se": 10.074,
-      "b_se": 14.315
+      "a_se": 4.977,
+      "b_se": 17.047
     },
     "fp_share_60pct": {
       "fp_share_of_observed_daru": 0.6,
       "implied_fp_stories_out_of_463": 277.8,
       "g_fixed_per_dara": 0.09439,
-      "a_se": 10.074,
-      "b_se": 14.315
+      "a_se": 4.977,
+      "b_se": 17.047
     }
   }
 }
