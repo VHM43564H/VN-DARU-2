@@ -41,9 +41,14 @@ import pandas as pd
 
 
 def main():
-    d2_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    here_parent = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    if os.path.basename(here_parent) == "VN-DARU-2" and os.path.isdir(os.path.join(here_parent, "..", "VN-DARU-2.0")):
+        pub_dir = here_parent
+        d2_dir = os.path.abspath(os.path.join(here_parent, "..", "VN-DARU-2.0"))
+    else:
+        d2_dir = here_parent
+        pub_dir = os.path.abspath(os.path.join(d2_dir, "..", "VN-DARU-2"))
     b3_dir = os.path.abspath(os.path.join(d2_dir, "..", "VN-DARU-Branch3-Micro"))
-    pub_dir = os.path.abspath(os.path.join(d2_dir, "..", "VN-DARU-2"))
 
     p1a_tex = os.path.join(d2_dir, "manuscripts", "Paper1A_VNDARU2_Q1", "VN_DARU_2.0_Q1_Manuscript.tex")
     p1b_tex = os.path.join(d2_dir, "manuscripts", "Paper1B_DataInBrief", "VN_DARU_2.0_Data_in_Brief.tex")
