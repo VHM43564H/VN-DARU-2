@@ -19,8 +19,8 @@ Hard mathematical invariant assertions covering Round-3 through Round-8 (`v2.3.5
          with `VN_DARU_ME_experimental` & `SUB_licensing_Exo_ME_experimental` segregated (`Mean = 100.00`).
   - C09: Exact `N = 301` non-NaN GDELT weeks (`r = 0.702`, zero `N = 306` / `N=306`) and all 7 GDELT missing weeks
          (`2022-10-31`, `2023-03-20`..`04-10`, `2025-06-16`..`06-23`) verified across `1A`, `1B`, CSV, & Metadata.
-  - C10: Zero `*_boot_median`, zero `*_e2e_ci95_*`, and zero `VN_DARU_post_median` columns; Garwood `VN_DARU_ci95_lo/hi`
-         and experimental `VN_DARU_ME_experimental` present.
+  - C10: Zero `*_boot_median`, zero `*_e2e_ci95_*`, and zero `VN_DARU_post_median` columns; Jeffreys `VN_DARU_ci95_lo/hi`
+         (`Gamma(Y + 0.5)`) and experimental `VN_DARU_ME_experimental` present.
   - C11: Exploratory `tab_v23_conditional_share_pi_bayes.csv` + content-tier disaggregation `tab_v23_conditional_share_by_tier.csv`
          with explicit `exploratory` and `time-constant` error-rate condition in `Paper 1A`.
   - C12–C20: Zero banned words, zero `Approx. BF` / main-text `p`-values, all `16/16` P1A + P3 MCMC models pass gate,
@@ -36,6 +36,7 @@ import re
 import subprocess
 import sys
 import zipfile
+from scipy import stats
 import arviz as az
 import numpy as np
 import pandas as pd
@@ -199,7 +200,8 @@ def main():
         and ("in all 1,050 label cells" in tex_texts["Paper1B"])
         and ("20 of the 59 sampled articles" in tex_texts["Paper1A"])
         and all(tok in tex_texts["Paper1A"] for tok in ["0.555", "0.213", "0.0700", "0.928"])
-        and all(tok in abs_1b for tok in ["0.555", "0.213", "0.0700", "150-article reference sample of AI pre-filled labels reviewed and adjudicated by the two co-authors"])
+        and ("150 articles pre-labelled by a second model were reviewed and adjudicated by the two co-authors" in abs_1b)
+        and all(tok in tex_texts["Paper1B"] for tok in ["0.555", "0.213", "0.0700", "in all 1,050 label cells"])
         and ("Declaration of generative AI and AI-assisted technologies in the writing process" in tex_texts["Paper1A"])
         and ("Declaration of generative AI and AI-assisted technologies in the writing process" in tex_texts["Paper1B"])
     )
@@ -222,7 +224,7 @@ def main():
         and (int(sm_df["Unmatched_Fail26Slug"].sum()) == 0)
         and no_med_abs
         and ("[1.5\\%, 99.6\\%]" in tex_texts["Paper1A"] and "[4.2\\%, 99.3\\%]" in tex_texts["Paper1A"])
-        and ("[1.5\\%, 99.6\\%]" in abs_1b and "[4.2\\%, 99.3\\%]" in abs_1b)
+        and ("[1.5\\%, 99.6\\%]" in tex_texts["Paper1B"] and "[4.2\\%, 99.3\\%]" in tex_texts["Paper1B"])
         and ("tab_v23_recall_prior_pooling_sensitivity.csv" in tex_texts["Paper1A"].replace("\\_", "_"))
         and ("tab_v23_recall_prior_pooling_sensitivity.csv" in tex_texts["Paper1B"].replace("\\_", "_"))
         and not os.path.isfile(old_ov_p)
@@ -278,15 +280,28 @@ def main():
     )
     record("C09 (Exact N=301 & 7 GDELT NaN Wks)", "Exact N=301 valid GDELT weeks (7 NaN weeks listed in 1A/1B/Metadata; zero '306' anywhere)", ok9)
 
-    # C10: Schema hygiene
+    # C10: Schema hygiene & exact Jeffreys Gamma(Y + 0.5) 95% credible bounds
     bad_cols = [c for c in list(wk23.columns) + list(wk_pub.columns) if ("boot_median" in c) or ("e2e_ci95" in c) or (c == "VN_DARU_post_median")]
+    y_chk = wk23["n_daru_stories"].to_numpy(dtype=float)
+    t_chk = wk23["tot_10papers_stab"].to_numpy(dtype=float)
+    mu_chk = float(np.mean(10000.0 * y_chk / t_chk))
+    j_lo = np.round(100.0 * (10000.0 * np.where(y_chk > 0, stats.gamma.ppf(0.025, y_chk + 0.5), 0.0) / t_chk) / mu_chk, 2)
+    j_hi = np.round(100.0 * (10000.0 * stats.gamma.ppf(0.975, y_chk + 0.5) / t_chk) / mu_chk, 2)
+    jeff_ok = (
+        float(np.max(np.abs(wk23["VN_DARU_ci95_lo"].to_numpy() - j_lo))) < 0.02
+        and float(np.max(np.abs(wk23["VN_DARU_ci95_hi"].to_numpy() - j_hi))) < 0.02
+        and float(np.max(np.abs(wk_pub["VN_DARU_ci95_lo"].iloc[:308].to_numpy() - j_lo))) < 0.02
+        and ("garwood" not in tex_texts["Paper1A"].lower())
+        and ("garwood" not in tex_texts["Paper1B"].lower())
+    )
     ok10 = (
         (len(bad_cols) == 0)
+        and jeff_ok
         and ("VN_DARU_ME_experimental" in wk23.columns)
         and ("VN_DARU_ME_experimental" in wk_pub.columns)
         and ("VN_DARU_ci95_lo" in wk_pub.columns)
     )
-    record("C10 (Schema Hygiene)", "Zero legacy boot/e2e/post_median columns; Garwood CI & VN_DARU_ME_experimental present", ok10, ", ".join(bad_cols))
+    record("C10 (Schema & Jeffreys Band)", "Zero legacy columns; exact Jeffreys Gamma(Y+0.5) 95% bounds & zero 'Garwood' in 1A/1B", ok10, ", ".join(bad_cols))
 
     # C11 (Round-7 Point 3 & S4): Post-hoc exploratory label + time-constant within-tier error rates + functional-form identification wording
     pi_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_conditional_share_pi_bayes.csv")
@@ -421,9 +436,16 @@ def main():
     no_study_1b = not bool(re.search(r"\bstud(?:y|ies|ying)\b", tex_texts["Paper1B"], re.I))
     standalone_1b = bool(re.search(r"Related research article\s*&\s*None\s*\\\\", tex_texts["Paper1B"]))
     no_pi_results_1b = all(tok not in tex_texts["Paper1B"] for tok in ["12.56", "21.69", "11.86", "+9.12"])
-    ok21 = (abs_1b_words <= 500) and no_study_1b and standalone_1b and no_pi_results_1b
-    record("C21 (Data in Brief Rules)", "Paper 1B standalone ('Related research article: None'), <=500w Abstract, zero 'study', zero pi_t results", ok21,
-           f"abs_words={abs_1b_words}, no_study={no_study_1b}, standalone={standalone_1b}, no_pi_res={no_pi_results_1b}")
+    dim_tex_p = os.path.join(os.path.dirname(p1b_tex), "tab_release_file_dimensions.tex")
+    p1b_norm = tex_texts["Paper1B"].replace("\\_", "_")
+    cols_1b_ok = all(
+        c in p1b_norm
+        for c in ["SUB_aml_fatf", "SUB_tax_accounting", "SUB_property_payment", "open_questions_total", "newly_opened_q", "newly_clarified_q"]
+    )
+    dims_1b_ok = os.path.isfile(dim_tex_p) and ("71\\text{ rows} \\times 12\\text{ columns}" in tex_texts["Paper1B"]) and ("38{,}089\\text{ rows} \\times 26\\text{ columns}" in tex_texts["Paper1B"])
+    ok21 = (abs_1b_words <= 500) and no_study_1b and standalone_1b and no_pi_results_1b and cols_1b_ok and dims_1b_ok
+    record("C21 (Data in Brief Rules)", "Paper 1B standalone, <=500w Abstract, zero 'study', exact dims (71x12, 38089x26) & full col names", ok21,
+           f"abs_words={abs_1b_words}, no_study={no_study_1b}, standalone={standalone_1b}, dims={dims_1b_ok}")
 
     # C22 (Round-8 Point 1): Sequential Registration Disclosure & Pre-Analysis Deviations Table (D1-D6)
     dev_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_pre_analysis_deviations.csv")

@@ -1,8 +1,8 @@
 {
-  "title": "VN-DARU: Vietnam Digital-Asset Regulatory Uncertainty Index and Statutory Sub-Indices (Open Dataset v2.2.0, 2021-2026)",
+  "title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
   "upload_type": "dataset",
-  "publication_date": "2026-12-02",
-  "version": "2.2.0",
+  "publication_date": "2026-12-04",
+  "version": "2.3.5",
   "access_right": "open",
   "license": "CC-BY-4.0",
   "creators": [
@@ -15,7 +15,7 @@
       "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
     }
   ],
-  "description": "<p><strong>VN-DARU (Release v2.2.0)</strong> provides construct-validated weekly and monthly series of strict domestic digital-asset policy uncertainty (<code>VN_DARU</code>, pooled physical rate Mean=100 across 3,573,983 XML sitemap entries from a selected panel of 10 national Vietnamese outlets, with 1,000-draw weekly bootstrap CIs and 200-iteration end-to-end story-cluster classifier-refit bootstrap), domestic regulatory attention (<code>VN_DARA</code>), licensing news excluding sample-firm articles (<code>SUB_licensing_Exo</code>), statutory sub-indices, domain-matched disjoint GDELT benchmarks, and a 19-question official statutory ledger through November 2026. Zero copyrighted article prose is redistributed.</p>",
+  "description": "<p><strong>VN-DARU and VN-DARA (Release v2.3.5)</strong> provide weekly and monthly indices of reported domestic digital-asset policy uncertainty (<code>VN_DARU</code>, observed article rate normalized to Mean=100.00 with Jeffreys 95% credible bounds across 3,573,983 XML sitemap entries from ten national Vietnamese news outlets, alongside <code>VN_DARU_ME_experimental</code>) and regulatory attention (<code>VN_DARA</code>), licensing series excluding sample-firm articles (<code>SUB_licensing_Exo</code>), statutory sub-indices, domain-matched disjoint GDELT benchmarks, ArviZ NetCDF posteriors, and a 19-question statutory ledger across 16 official legal instruments from January 2021 to November 2026. No article text is redistributed.</p>",
   "keywords": [
     "VN-DARU",
     "VN-DARA",

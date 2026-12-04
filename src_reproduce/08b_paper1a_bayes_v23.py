@@ -764,13 +764,21 @@ def main():
     # Export `VN_DARU_v23_Weekly_308wks.csv` (Round-6 Item A: `VN_DARU` = Primary Observed Pooled Rate `Mean = 100.00`;
     # weakly identified free-g latent series segregated strictly into `*_ME_experimental` columns!)
     obs_daru_vec = wk22["VN_DARU"].to_numpy(dtype=float)
+    obs_dara_vec = wk22["VN_DARA"].to_numpy(dtype=float)
     assert abs(float(np.mean(obs_daru_vec)) - 100.0) < 1e-3
     mu_rate_obs10k = float(np.mean(10000.0 * y_daru / tot_stab))
-    obs_cnt_lo = np.where(y_daru > 0, stats.gamma.ppf(0.025, y_daru.astype(float)), 0.0)
+    obs_cnt_lo = np.where(y_daru > 0, stats.gamma.ppf(0.025, y_daru.astype(float) + 0.5), 0.0)
     obs_cnt_hi = stats.gamma.ppf(0.975, y_daru.astype(float) + 0.5)
     obs_ci_lo = 100.0 * (10000.0 * obs_cnt_lo / tot_stab) / mu_rate_obs10k
     obs_ci_hi = 100.0 * (10000.0 * obs_cnt_hi / tot_stab) / mu_rate_obs10k
     assert np.all((obs_ci_lo <= obs_daru_vec + 1e-6) & (obs_daru_vec <= obs_ci_hi + 1e-6))
+
+    mu_rate_dara10k = float(np.mean(10000.0 * d_dara / tot_stab))
+    dara_cnt_lo = np.where(d_dara > 0, stats.gamma.ppf(0.025, d_dara.astype(float) + 0.5), 0.0)
+    dara_cnt_hi = stats.gamma.ppf(0.975, d_dara.astype(float) + 0.5)
+    dara_ci_lo = 100.0 * (10000.0 * dara_cnt_lo / tot_stab) / mu_rate_dara10k
+    dara_ci_hi = 100.0 * (10000.0 * dara_cnt_hi / tot_stab) / mu_rate_dara10k
+    assert np.all((dara_ci_lo <= obs_dara_vec + 1e-6) & (obs_dara_vec <= dara_ci_hi + 1e-6))
 
     drop_cols = [
         c for c in [
@@ -785,6 +793,8 @@ def main():
     wk23["VN_DARU_raw_pooled"] = np.round(obs_daru_vec, 3)
     wk23["VN_DARU_ci95_lo"] = np.round(obs_ci_lo, 2)
     wk23["VN_DARU_ci95_hi"] = np.round(obs_ci_hi, 2)
+    wk23["VN_DARA_ci95_lo"] = np.round(dara_ci_lo, 2)
+    wk23["VN_DARA_ci95_hi"] = np.round(dara_ci_hi, 2)
     wk23["VN_DARU_ME_experimental"] = np.round(vndaru_v23_med, 3)
     wk23["VN_DARU_ME_exp_ci95_lo"] = np.round(vndaru_v23_lo, 2)
     wk23["VN_DARU_ME_exp_ci95_hi"] = np.round(vndaru_v23_hi, 2)
@@ -1526,14 +1536,18 @@ def main():
     plt.rcParams.update({"font.size": 8.6, "axes.titlesize": 9.5, "axes.labelsize": 8.6})
     dt_vec = pd.to_datetime(weeks_arr)
 
-    # Figure 1: Primary Observed `VN-DARU` (`Mean = 100.00`) vs `VN-DARA` (Panel A) & Ledger + Conditional Share `pi_t` (Panel B)
+    # Figure 1: Primary Observed `VN-DARU` (`Mean = 100.00`) with Jeffreys 95% Credible Band vs `VN-DARA` (Panel A) & Ledger + Conditional Share `pi_t` (Panel B)
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9.4, 5.9), sharex=True, gridspec_kw={"height_ratios": [2.15, 1.15]})
     ma4_obs_u = pd.Series(wk23["VN_DARU"]).rolling(4, min_periods=1).mean()
     ma4_obs_a = pd.Series(wk23["VN_DARA"]).rolling(4, min_periods=1).mean()
-    ax1.bar(dt_vec, wk23["VN_DARU"], width=5.0, color="#fca5a5", alpha=0.55, label="VN-DARU Weekly Observed Rate (Mean = 100.00)")
+    ax1.fill_between(
+        dt_vec, wk23["VN_DARU_ci95_lo"], wk23["VN_DARU_ci95_hi"],
+        step="mid", color="#fecaca", alpha=0.42, label="Jeffreys 95% Credible Band (Gamma(Y + 0.5))",
+    )
+    ax1.bar(dt_vec, wk23["VN_DARU"], width=5.0, color="#f87171", alpha=0.58, label="VN-DARU Observed Article Rate (Mean = 100.00)")
     ax1.plot(dt_vec, ma4_obs_a, color="#64748b", lw=1.15, ls="--", label="VN-DARA Regulatory Attention (4W-MA, Mean = 100)")
-    ax1.plot(dt_vec, ma4_obs_u, color="#991b1b", lw=1.75, label="VN-DARU Primary Observed Series (4W-MA)")
-    ymax_f1 = float(np.max(wk23["VN_DARU"])) * 1.07
+    ax1.plot(dt_vec, ma4_obs_u, color="#991b1b", lw=1.75, label="VN-DARU Observed Article Rate (4W-MA)")
+    ymax_f1 = float(np.max(wk23["VN_DARU_ci95_hi"])) * 1.05
     for d_s, lbl_e in [
         ("2024-02-19", "Dec. 194"), ("2024-08-19", "Aug 24 Symp."), ("2024-11-18", "Draft DTI"),
         ("2025-02-24", "Dir. 05"), ("2025-06-09", "Law 71"), ("2025-09-08", "Res. 05"),
@@ -1544,7 +1558,7 @@ def main():
         ax1.text(de, ymax_f1 * 0.94, f" {lbl_e}", fontsize=7.0, rotation=90, va="top")
     ax1.set_ylim(0, ymax_f1)
     ax1.set_ylabel("Index (2021–2026 Mean = 100)")
-    ax1.set_title("Panel A: Primary Observed Policy Uncertainty (VN-DARU v2.3.5, Mean = 100.00) vs. Regulatory Attention", fontweight="bold")
+    ax1.set_title("Panel A: Primary Observed Article Rate (VN-DARU v2.3.5, Mean = 100.00) with Jeffreys 95% Band vs. VN-DARA", fontweight="bold")
     ax1.legend(loc="upper left", frameon=False, fontsize=7.6)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)

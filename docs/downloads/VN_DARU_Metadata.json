@@ -57,11 +57,11 @@
     "VN_DARU_2_Policy_Brief_Latest.pdf": "137b6c9f0c1c2052bb7e75bf622672833f68fc2936675c6b8308b6a615a2ba41",
     "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
     "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "1a8ba7946ce457c2c94dfb22f4c1aac15a43ac9ab48b26628e2257c6e92657ae",
-    "VN_DARU_Weekly_Index.csv": "8c7185898ce62e53a6bd135dd8ec9d96a73b5d12b6312e2c716adbc1ea0fc6e2",
+    "VN_DARU_Weekly_Index.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
     "VN_DARU_v23_Monthly_2021_2026.csv": "24fb73a2d0c54f43caa480716fc04422e42b31194fdb3dfde83af8d0afa9ab40",
-    "VN_DARU_v23_Weekly_308wks.csv": "8c7185898ce62e53a6bd135dd8ec9d96a73b5d12b6312e2c716adbc1ea0fc6e2",
+    "VN_DARU_v23_Weekly_308wks.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
     "completed_human_150_adjudicated.csv": "b15ec3b88686deb25147467dad13e91dd9fe0c552cab9d54d29498a918fd9e9e",
     "prefilled_150_ai_suggestions.csv": "c5d7e5f32e33be678eb8d1bc990db20d63ba4d1c88663d9d0cfb0fe70dcca107",
     "tab_b3_v22_firm_consortium_dossiers_85.csv": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1",
@@ -105,8 +105,8 @@
     },
     {
       "file": "VN_DARU_Weekly_Index.csv",
-      "bytes": 157252,
-      "sha256": "8c7185898ce62e53a6bd135dd8ec9d96a73b5d12b6312e2c716adbc1ea0fc6e2"
+      "bytes": 157442,
+      "sha256": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd"
     },
     {
       "file": "VN_DARU_v23_10Papers_Panel_308wks.csv",
@@ -125,8 +125,8 @@
     },
     {
       "file": "VN_DARU_v23_Weekly_308wks.csv",
-      "bytes": 157252,
-      "sha256": "8c7185898ce62e53a6bd135dd8ec9d96a73b5d12b6312e2c716adbc1ea0fc6e2"
+      "bytes": 157442,
+      "sha256": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd"
     },
     {
       "file": "completed_human_150_adjudicated.csv",
