@@ -762,7 +762,7 @@ def main():
     assert abs(float(np.mean(lic_v23_med)) - 100.0) < 1e-5
 
     # Export `VN_DARU_v23_Weekly_308wks.csv` (Round-6 Item A: `VN_DARU` = Primary Observed Pooled Rate `Mean = 100.00`;
-    # unidentified free-g latent series segregated strictly into `*_ME_experimental` columns!)
+    # weakly identified free-g latent series segregated strictly into `*_ME_experimental` columns!)
     obs_daru_vec = wk22["VN_DARU"].to_numpy(dtype=float)
     assert abs(float(np.mean(obs_daru_vec)) - 100.0) < 1e-3
     mu_rate_obs10k = float(np.mean(10000.0 * y_daru / tot_stab))
