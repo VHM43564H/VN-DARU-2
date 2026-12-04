@@ -670,7 +670,7 @@ def main():
     g_post_str = f"Prior {a_g/(a_g+b_g):.4f} -> Post {float(np.median(g_post_cp1)):.4f} {eti95_str(g_post_cp1, '.4f')}"
     prior_sens_rows.append({
         "Model_Family": "H1 Illustrative Plug-In vs. Free-g ME Rate Ratio exp(d)",
-        "Prior_Variant": f"Unidentified Free-g Beta Prior (g ~ Beta({a_g:.1f}, {b_g:.1f}), Se ~ Beta({a_se:.1f}, {b_se:.1f}))",
+        "Prior_Variant": f"Weakly Identified Free-g Beta Prior (g ~ Beta({a_g:.1f}, {b_g:.1f}), Se ~ Beta({a_se:.1f}, {b_se:.1f}))",
         "Posterior_Median": round(float(np.median(rr_oof_me)), 3),
         "ETI95": eti95_str(rr_oof_me, ".2f"),
         "P_Direction": round(float(np.mean(rr_oof_me > 1.0)), 4),
@@ -851,12 +851,12 @@ def main():
             "---", "Assumed fixed g = 0.0944 (277.8 FPs)",
         ),
         summarize_cp_row(
-            f"2d. Unidentified Free-g ME Model (g ~ Beta({a_g:.1f}, {b_g:.1f}), Se = {a_se/(a_se+b_se):.3f})",
+            f"2d. Weakly Identified Free-g ME Model (g ~ Beta({a_g:.1f}, {b_g:.1f}), Se = {a_se/(a_se+b_se):.3f})",
             p_tau_main, d_draws_1, f"BF_10 = {bf_10:.1e} (logBF={logz_1-logz_0:.1f})",
             g_post_str,
         ),
         {
-            "Model_Series": "3. Unidentified 2-Break NB + Free-g ME (Upward d1 / Moderation d2)",
+            "Model_Series": "3. Weakly Identified 2-Break NB + Free-g ME (Upward d1 / Moderation d2)",
             "Rate_Ratio_Median": round(float(np.median(np.exp(idata_cp2.posterior["d1"].values))), 2),
             "Rate_Ratio_95_ETI": f"Up {eti95_str(np.exp(idata_cp2.posterior['d1'].values.ravel()), '.2f')}; Down {eti95_str(np.exp(idata_cp2.posterior['d2'].values.ravel()), '.2f')}",
             "P_RR_gt_1": round(float(np.mean(idata_cp2.posterior["d1"].values > 0)), 4),
@@ -1476,16 +1476,16 @@ def main():
             "Deviation_ID": "D2",
             "Plan_Section": "Sec. 5 (M1A_H1 & Primary Index)",
             "Registered_Specification": "NB Measurement-Error (ME) model as primary H1 headline and latent AR(1) lambda_t as primary VN_DARU",
-            "Implemented_Specification": "Observed 10-outlet pooled rate (Mean = 100.00) as primary VN_DARU and 1-break NB on observed counts as primary H1; free-g AR(1) quarantined in VN_DARU_ME_experimental alongside fixed-g (20/40/60% and co-author g) plug-in scenarios",
-            "Methodological_Rationale": f"In E[Y_t | D_t] = (Se * theta_t + g) * D_t, free-updating g on 2,943 aggregate D_t counts and DARA-proportional uncertainty theta_t remain ecologically non-identified even under N=150 priors, pulling free posterior g from {a_g/(a_g+b_g):.4f} to {float(np.median(g_post_cp1)):.4f}",
-            "Registered_Counterpart_Result": f"1-Break Free-g NB+ME: RR = {r_2d['Rate_Ratio_Median']:.2f} {r_2d['Rate_Ratio_95_ETI']}, P(RR>1) = {r_2d['P_RR_gt_1']:.4f}, BF_10 = {bf_10:.2f}; 2-Break Free-g: RR = {r_3['Rate_Ratio_Median']:.2f}, BF_21 = {bf_21:.2f} (Table 5 Rows 2d-3)",
+            "Implemented_Specification": "Observed 10-outlet pooled rate (Mean = 100.00) as primary VN_DARU and 1-break NB on observed counts as primary H1; free-g AR(1) quarantined in VN_DARU_ME_experimental alongside fixed-g (20/40/60% bracketing co-author-reviewed g) plug-in scenarios",
+            "Methodological_Rationale": f"In E[Y_t | D_t] = (Se * theta_t + g) * D_t, aggregate (Y_t, D_t) counts identify g only through functional form: if genuine uncertainty scales with D_t (theta_t * D_t), free-updating g moves from its review-based prior mean {a_g/(a_g+b_g):.4f} to {float(np.median(g_post_cp1)):.4f} via prior-data conflict",
+            "Registered_Counterpart_Result": f"1-Break Weakly Identified Free-g NB+ME: RR = {r_2d['Rate_Ratio_Median']:.2f} {r_2d['Rate_Ratio_95_ETI']}, P(RR>1) = {r_2d['P_RR_gt_1']:.4f}, BF_10 = {bf_10:.2f}; 2-Break Free-g: RR = {r_3['Rate_Ratio_Median']:.2f}, BF_21 = {bf_21:.2f} (Table 5 Rows 2d-3)",
         },
         {
             "Deviation_ID": "D3",
             "Plan_Section": "Sec. 5 (M1A_H2 & M1A_H3)",
             "Registered_Specification": "Stacked Bitcoin Student-t (H2) and equity volatility Student-t AR(1) regressions (H3) on latent ME series lambda_t",
             "Implemented_Specification": "Primary H2 and H3 estimated on observed VN_DARU and observed SUB_licensing_Exo for consistency with primary index, reporting latent ME series alongside",
-            "Methodological_Rationale": "Avoids mixing observed index definitions in H1 with ecologically distorted free-g AR(1) smoothed series in H2-H3",
+            "Methodological_Rationale": "Avoids mixing observed index definitions in H1 with weakly identified free-g AR(1) smoothed series in H2-H3",
             "Registered_Counterpart_Result": f"Substantively unchanged: H2 ME 3-way = {r_h2_me['Posterior_Median']:+.3f} {r_h2_me['ETI95']}, P(<0) = {r_h2_me['P_Direction']:.4f} (Table 5C Row 7); H3a VNI ME = {r_h3_vni_me['Posterior_Median_SD']:+.3f} SD, P(ROPE 0.20) = {r_h3_vni_me['P_in_ROPE_020']:.4f}; H3b Spread ME = {r_h3_sp_me['Posterior_Median_SD']:+.3f} SD {r_h3_sp_me['ETI95_SD']}, P(>0) = {r_h3_sp_me['P_Beta_gt_0']:.4f} (Table 6 Rows 1b, 4-5)",
         },
         {

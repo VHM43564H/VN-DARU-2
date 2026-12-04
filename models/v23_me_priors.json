@@ -1,6 +1,14 @@
 {
   "benchmark_status": "COAUTHOR_AI_ASSISTED_ADJUDICATED_150",
-  "intercoder_alpha_150": {},
+  "intercoder_alpha_150": {
+    "2_is_vn_reg": 0.8948,
+    "3_is_vn_strict_u": 0.9282,
+    "4a_sub_lic": 0.9144,
+    "4b_sub_aml": 0.8379,
+    "4c_sub_tax": 0.8107,
+    "4d_sub_prop": 0.8514,
+    "6_crime_only": 0.949
+  },
   "oof_pipeline_verified": "04_06_calibrated_multitask_ml_v22.leakfree_nested_grouped_cv (max_diff == 0.0)",
   "false_positive_exposure_source": "D_t (predicted VN-DARA stories, sum=2943; enforced by hierarchy DARU <= DARA)",
   "zero_manual_rescaling": true,

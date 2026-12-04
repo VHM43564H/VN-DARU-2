@@ -47,6 +47,7 @@
     "domain_matched_gdelt_monthly_r": 0.885,
     "statutory_ledger_monthly_r": 0.716,
     "validation_status": "COAUTHOR_AI_ASSISTED_ADJUDICATED_150",
+    "coauthor_alpha_150_daru": 0.9282,
     "stream10_precision_daru": 0.555,
     "stream10_se_daru": 0.213,
     "stream10_g_per_dara": 0.07
@@ -55,23 +56,26 @@
     "VN_DARU_10Papers_Panel.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "137b6c9f0c1c2052bb7e75bf622672833f68fc2936675c6b8308b6a615a2ba41",
     "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
-    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "d18985dacd6a1c37b0e1457409da08a64cd082747912e9e4e278cb58c56076a1",
+    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "1a8ba7946ce457c2c94dfb22f4c1aac15a43ac9ab48b26628e2257c6e92657ae",
     "VN_DARU_Weekly_Index.csv": "8c7185898ce62e53a6bd135dd8ec9d96a73b5d12b6312e2c716adbc1ea0fc6e2",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
     "VN_DARU_v23_Monthly_2021_2026.csv": "24fb73a2d0c54f43caa480716fc04422e42b31194fdb3dfde83af8d0afa9ab40",
     "VN_DARU_v23_Weekly_308wks.csv": "8c7185898ce62e53a6bd135dd8ec9d96a73b5d12b6312e2c716adbc1ea0fc6e2",
     "completed_human_150_adjudicated.csv": "b15ec3b88686deb25147467dad13e91dd9fe0c552cab9d54d29498a918fd9e9e",
+    "prefilled_150_ai_suggestions.csv": "c5d7e5f32e33be678eb8d1bc990db20d63ba4d1c88663d9d0cfb0fe70dcca107",
     "tab_b3_v22_firm_consortium_dossiers_85.csv": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1",
     "tab_licensing_open_questions_ledger.csv": "2606f74205654e5d5afb61365682afb80ba9dd15b7583dc33b65bc36e191ef88",
     "tab_statutory_calendar_official.csv": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5",
+    "tab_v23_coauthor_19_adjudications.csv": "3c54e843c15ad1702febcf572d9ea9911b5f0c73b2460721d91363ab744bf1c5",
     "tab_v23_conditional_share_by_tier.csv": "c02fc38ed054f159cf53f419b94eb59ecb493b4ca94f17446c3b9167eb7a2eae",
     "tab_v23_conditional_share_pi_bayes.csv": "ad87296d0aaaa95ec20088b016174f52cfe24940854b36428e5d38bf0aefb6a7",
-    "tab_v23_human_validation.csv": "f688faf0a54198942a16a8333d1bd54d84a3379d268a3cd3e8e1292a692703c8",
+    "tab_v23_human_validation.csv": "9e2cc23fbd099e1e200a255bac41fd169fb32efca5b945f1f99cdc3241ea77c1",
     "tab_v23_ledger_dynamic_bayes.csv": "ab8a79f3c4ef13dbe6eea926f65cde3618784922c600822376319a1c2459ef34",
+    "tab_v23_loao_sensitivity_150.csv": "272db91769d1b880b1b556baf15b06e66898bab2dc031f6c2581e1ed4f1c2676",
     "tab_v23_oof_vs_llm_reference_400.csv": "4131b0cc34e17a06d02990427e981316511571c419b4c2bd58d1f803f4db98bf",
     "tab_v23_post_apr2026_divergence.csv": "cd64f5de53c9bd456fb130eca923c2dca000a9fbb030fd6c679b9565edc4489d",
-    "tab_v23_pre_analysis_deviations.csv": "092d619b560393f6dd677d5dcc2e42fc84088f50a2edaafcedab5659e6d3af72",
+    "tab_v23_pre_analysis_deviations.csv": "3fac60a499b5f648f680a5bc13edbe08abd053e99cb812ed5e4e0e6f4e918e00",
     "tab_v23_recall_prior_pooling_sensitivity.csv": "4ad47c5f612cb0a2cea46959f7e1351077d10e3da0433b8b3ffc728d71b6860c",
     "tab_v23_recall_targeted_econ_law_tech.csv": "9dd3a267a6afc304d340011c8c562fb1db42b4b91e43b2549979a427fcd49bf1",
     "tab_v23_sitemap_coverage_vs_gdelt.csv": "4866eef5f136ae18f8c1a480328ab7af13508905645d36ea74a2e26e2fa896cc",
@@ -96,8 +100,8 @@
     },
     {
       "file": "VN_DARU_Policy_Brief_Issue01_2026H2.pdf",
-      "bytes": 425517,
-      "sha256": "d18985dacd6a1c37b0e1457409da08a64cd082747912e9e4e278cb58c56076a1"
+      "bytes": 425783,
+      "sha256": "1a8ba7946ce457c2c94dfb22f4c1aac15a43ac9ab48b26628e2257c6e92657ae"
     },
     {
       "file": "VN_DARU_Weekly_Index.csv",
@@ -130,6 +134,11 @@
       "sha256": "b15ec3b88686deb25147467dad13e91dd9fe0c552cab9d54d29498a918fd9e9e"
     },
     {
+      "file": "prefilled_150_ai_suggestions.csv",
+      "bytes": 22637,
+      "sha256": "c5d7e5f32e33be678eb8d1bc990db20d63ba4d1c88663d9d0cfb0fe70dcca107"
+    },
+    {
       "file": "tab_b3_v22_firm_consortium_dossiers_85.csv",
       "bytes": 12986,
       "sha256": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1"
@@ -145,6 +154,11 @@
       "sha256": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5"
     },
     {
+      "file": "tab_v23_coauthor_19_adjudications.csv",
+      "bytes": 2430,
+      "sha256": "3c54e843c15ad1702febcf572d9ea9911b5f0c73b2460721d91363ab744bf1c5"
+    },
+    {
       "file": "tab_v23_conditional_share_by_tier.csv",
       "bytes": 859,
       "sha256": "c02fc38ed054f159cf53f419b94eb59ecb493b4ca94f17446c3b9167eb7a2eae"
@@ -156,13 +170,18 @@
     },
     {
       "file": "tab_v23_human_validation.csv",
-      "bytes": 1981,
-      "sha256": "f688faf0a54198942a16a8333d1bd54d84a3379d268a3cd3e8e1292a692703c8"
+      "bytes": 2041,
+      "sha256": "9e2cc23fbd099e1e200a255bac41fd169fb32efca5b945f1f99cdc3241ea77c1"
     },
     {
       "file": "tab_v23_ledger_dynamic_bayes.csv",
       "bytes": 564,
       "sha256": "ab8a79f3c4ef13dbe6eea926f65cde3618784922c600822376319a1c2459ef34"
+    },
+    {
+      "file": "tab_v23_loao_sensitivity_150.csv",
+      "bytes": 12981,
+      "sha256": "272db91769d1b880b1b556baf15b06e66898bab2dc031f6c2581e1ed4f1c2676"
     },
     {
       "file": "tab_v23_oof_vs_llm_reference_400.csv",
@@ -176,8 +195,8 @@
     },
     {
       "file": "tab_v23_pre_analysis_deviations.csv",
-      "bytes": 3772,
-      "sha256": "092d619b560393f6dd677d5dcc2e42fc84088f50a2edaafcedab5659e6d3af72"
+      "bytes": 3820,
+      "sha256": "3fac60a499b5f648f680a5bc13edbe08abd053e99cb812ed5e4e0e6f4e918e00"
     },
     {
       "file": "tab_v23_recall_prior_pooling_sensitivity.csv",

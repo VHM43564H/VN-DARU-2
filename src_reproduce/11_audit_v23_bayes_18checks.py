@@ -116,29 +116,33 @@ def main():
     record("C03 (FP Bound)", "Hard invariant g * 2,943 < 463 holds & fixed 20%/40%/60% g_fixed_per_dara grid present", ok3,
            f"E[FP]={g_prior*2943:.1f} < 463")
 
-    # C04: Observed 3.61x headline; Illustrative Plug-In Scenarios above Free-g row; 4.41/6.75 stripped from Highlights/Conclusion/Brief
+    # C04: Observed 3.61x headline; Illustrative Plug-In Scenarios above Weakly Identified Free-g row; plug-in RRs stripped from Highlights/Conclusion/Brief
     h1_df = pd.read_csv(os.path.join(d2_dir, "outputs", "tables", "tab_v23_h1_changepoint_summary.csv"))
     ok4 = (
         "Observed Counts" in str(h1_df.iloc[0]["Model_Series"])
         and abs(float(h1_df.iloc[0]["Rate_Ratio_Median"]) - 3.61) < 0.05
         and ("Illustrative Plug-In Scenario" in str(h1_df.iloc[1]["Model_Series"]))
-        and ("Unidentified Free-g ME Model" in str(h1_df.iloc[4]["Model_Series"]))
+        and ("Weakly Identified Free-g ME Model" in str(h1_df.iloc[4]["Model_Series"]))
         and ("3.61" in abs_1a)
-        and ("4.41" not in hl_1a and "6.75" not in hl_1a)
-        and ("4.41" not in conc_1a and "6.75" not in conc_1a)
-        and ("4.41" not in brief_txt and "6.75" not in brief_txt)
+        and ("4.43" not in hl_1a and "7.02" not in hl_1a)
+        and ("4.43" not in conc_1a and "7.02" not in conc_1a)
+        and ("4.43" not in brief_txt and "7.02" not in brief_txt)
     )
-    record("C04 (Plug-In vs Free-g)", "Observed 3.61x headline; Plug-In Scenarios relabelled above Free-g row; 4.41-6.75 removed from Highlights/Conclusion/Brief", ok4)
+    record("C04 (Plug-In vs Free-g)", "Observed 3.61x headline; Plug-In Scenarios above Weakly Identified Free-g row; plug-in RRs omitted from Highlights/Conclusion/Brief", ok4)
 
-    # C05: Untouched Microsoft Excel Workbooks + Raw Pre-Adjudication c1/c2 (131/19, alpha=0.928) + Full AI-Assisted Disclosure
+    # C05: Untouched MS Excel + Pre-filled Sheets + Table X (19 adj) + Table Y (150 LOAO Se) + Exact S1-S6 Terminology (Zero 'two-author validation' / 'non-identified')
     adj_150_p1 = os.path.join(d2_dir, "data", "human_audit_v23", "completed_human_150_adjudicated.csv")
     adj_150_p2 = os.path.join(pub_dir, "docs", "downloads", "completed_human_150_adjudicated.csv")
+    pf_150_p1 = os.path.join(d2_dir, "data", "human_audit_v23", "VN_DARU_prefilled_coder1_law.xlsx")
+    pf_150_p2 = os.path.join(d2_dir, "data", "human_audit_v23", "VN_DARU_prefilled_coder2_finance.xlsx")
+    t19_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_coauthor_19_adjudications.csv")
+    loao_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_loao_sensitivity_150.csv")
     llm_400_p1 = os.path.join(d2_dir, "outputs", "tables", "tab_v23_oof_vs_llm_reference_400.csv")
     llm_400_p2 = os.path.join(pub_dir, "docs", "downloads", "tab_v23_oof_vs_llm_reference_400.csv")
     xl_c1 = os.path.join(d2_dir, "data", "human_audit_v23", "VN_DARU_coder1_law_completed.xlsx")
     xl_c2 = os.path.join(d2_dir, "data", "human_audit_v23", "VN_DARU_coder2_finance_completed.xlsx")
     excel_ok = False
-    if os.path.isfile(xl_c1) and os.path.isfile(xl_c2):
+    if os.path.isfile(xl_c1) and os.path.isfile(xl_c2) and os.path.isfile(pf_150_p1) and os.path.isfile(pf_150_p2):
         with zipfile.ZipFile(xl_c1, "r") as z1, zipfile.ZipFile(xl_c2, "r") as z2:
             a1 = z1.read("docProps/app.xml").decode("utf-8", errors="ignore")
             a2 = z2.read("docProps/app.xml").decode("utf-8", errors="ignore")
@@ -152,16 +156,19 @@ def main():
                 and bool(m1 and m2 and m1.group(1) != m2.group(1))
             )
     adj_ok = False
-    if os.path.isfile(adj_150_p1) and os.path.isfile(adj_150_p2):
+    if os.path.isfile(adj_150_p1) and os.path.isfile(adj_150_p2) and os.path.isfile(t19_p) and os.path.isfile(loao_p):
         adj_df = pd.read_csv(adj_150_p1)
+        t19_df = pd.read_csv(t19_p)
+        loao_df = pd.read_csv(loao_p)
         h_viol = int(((adj_df["adj_3_is_vn_strict_u"] > adj_df["adj_2_is_vn_reg"]) | ((adj_df["adj_6_crime_only"] == 1) & (adj_df["adj_3_is_vn_strict_u"] == 1))).sum())
         n_conc = int((adj_df["adjudication_status"] == "CONCORDANT").sum())
         n_adj = int((adj_df["adjudication_status"] == "ADJUDICATED").sum())
-        adj_ok = (len(adj_df) == 150) and (h_viol == 0) and (n_conc == 131) and (n_adj == 19)
+        adj_ok = (len(adj_df) == 150) and (h_viol == 0) and (n_conc == 131) and (n_adj == 19) and (len(t19_df) == 19) and (len(loao_df) == 150)
     readme_txt_c5 = open(os.path.join(pub_dir, "README.md"), "r", encoding="utf-8").read()
-    no_pending_or_ext = not any(
-        re.search(r"pending completion|await(?:s|ing) external|external human|external coders|chờ chấm mù|pending blind|(?<!unassisted )blind human", s, re.I)
-        for s in [tex_texts["Paper1A"], tex_texts["Paper1B"], brief_txt, readme_txt_c5]
+    dev_txt_c5 = open(os.path.join(d2_dir, "outputs", "tables", "tab_v23_pre_analysis_deviations.csv"), "r", encoding="utf-8").read()
+    no_banned_s4 = not any(
+        re.search(r"two-author validation|two-author domain validation|non-identif|unidentified|ecologically|we prove that|human-adjudicated priors|two-author adjudicated|pending completion|await(?:s|ing) external|external coders", s, re.I)
+        for s in [tex_texts["Paper1A"], tex_texts["Paper1B"], brief_txt, readme_txt_c5, dev_txt_c5]
     )
     ok5 = (
         excel_ok
@@ -169,14 +176,13 @@ def main():
         and os.path.isfile(llm_400_p1)
         and os.path.isfile(llm_400_p2)
         and (str(hv_df["Benchmark_Status"].iloc[0]) == "COAUTHOR_AI_ASSISTED_ADJUDICATED_150")
-        and no_pending_or_ext
+        and no_banned_s4
         and all(tok in abs_1a for tok in ["0.555", "0.213", "0.0700", "0.928"])
-        and all(tok in abs_1b for tok in ["0.555", "0.213", "0.0700", "0.928"])
-        and ("AI-assisted" in abs_1a and "AI-assisted" in abs_1b)
-        and ("Declaration of Generative AI" in tex_texts["Paper1A"] and "Declaration of Generative AI" in tex_texts["Paper1B"])
-        and ("anchoring" in tex_texts["Paper1A"].lower() and "anchoring" in tex_texts["Paper1B"].lower())
+        and all(tok in abs_1b for tok in ["0.555", "0.213", "0.0700", "150-article reference sample of AI pre-filled labels reviewed and adjudicated by the two co-authors"])
+        and ("Declaration of generative AI and AI-assisted technologies in the writing process" in tex_texts["Paper1A"])
+        and ("Declaration of generative AI and AI-assisted technologies in the writing process" in tex_texts["Paper1B"])
     )
-    record("C05 (Excel Provenance & AI Disclosure)", "Untouched MS Excel workbooks (distinct save times), raw 131/19 c1/c2 (alpha=0.928), & full AI-assisted/anchoring disclosure", ok5)
+    record("C05 (S1-S6 Provenance & Terminology)", "MS Excel + prefilled sheets + Table X (19) + Table Y (150 LOAO) + zero 'two-author validation'/'non-identified'", ok5)
 
     # C06 (Round-7 Point 2): Zero recall medians in Abstracts/Highlights + Prior x Pooling sensitivity table + Sitemap completeness CSV
     sens_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_recall_prior_pooling_sensitivity.csv")
@@ -261,7 +267,7 @@ def main():
     )
     record("C10 (Schema Hygiene)", "Zero legacy boot/e2e/post_median columns; Garwood CI & VN_DARU_ME_experimental present", ok10, ", ".join(bad_cols))
 
-    # C11 (Round-7 Point 3): Post-hoc exploratory label + time-constant within-tier error rates + tier disaggregation CSV
+    # C11 (Round-7 Point 3 & S4): Post-hoc exploratory label + time-constant within-tier error rates + functional-form identification wording
     pi_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_conditional_share_pi_bayes.csv")
     tr_pi_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_conditional_share_by_tier.csv")
     pi_df = pd.read_csv(pi_p)
@@ -273,10 +279,10 @@ def main():
         and ("time-constant" in abs_1a.lower())
         and ("tab_v23_conditional_share_by_tier.csv" in tex_texts["Paper1A"])
         and ("without requiring $g$" not in tex_texts["Paper1A"])
-        and bool(re.search(r"non-identif|unidentified", tex_texts["Paper1A"], re.I))
-        and bool(re.search(r"non-identif|unidentified", tex_texts["Paper1B"], re.I))
+        and bool(re.search(r"only through functional form|weakly identified", tex_texts["Paper1A"], re.I))
+        and bool(re.search(r"only through functional form|weakly identified", tex_texts["Paper1B"], re.I))
     )
-    record("C11 (Exploratory Tier-Split pi_t)", "pi_t labelled post-hoc exploratory with time-constant within-tier condition & tier table in 1A", ok11)
+    record("C11 (Exploratory Tier-Split pi_t & Weak ID)", "pi_t labelled post-hoc exploratory + functional-form identification wording in 1A/1B", ok11)
 
     # C12: Zero banned words
     banned_hits = []
