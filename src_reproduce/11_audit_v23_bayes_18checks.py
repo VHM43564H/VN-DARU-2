@@ -35,6 +35,7 @@ import os
 import re
 import subprocess
 import sys
+import zipfile
 import arviz as az
 import numpy as np
 import pandas as pd
@@ -129,33 +130,53 @@ def main():
     )
     record("C04 (Plug-In vs Free-g)", "Observed 3.61x headline; Plug-In Scenarios relabelled above Free-g row; 4.41-6.75 removed from Highlights/Conclusion/Brief", ok4)
 
-    # C05: Completed Two-Author Domain Coding & Adjudication (N=150) + Honest Co-Author Disclosure (Zero 'pending' or 'external coders')
+    # C05: Untouched Microsoft Excel Workbooks + Raw Pre-Adjudication c1/c2 (131/19, alpha=0.928) + Full AI-Assisted Disclosure
     adj_150_p1 = os.path.join(d2_dir, "data", "human_audit_v23", "completed_human_150_adjudicated.csv")
     adj_150_p2 = os.path.join(pub_dir, "docs", "downloads", "completed_human_150_adjudicated.csv")
     llm_400_p1 = os.path.join(d2_dir, "outputs", "tables", "tab_v23_oof_vs_llm_reference_400.csv")
     llm_400_p2 = os.path.join(pub_dir, "docs", "downloads", "tab_v23_oof_vs_llm_reference_400.csv")
+    xl_c1 = os.path.join(d2_dir, "data", "human_audit_v23", "VN_DARU_coder1_law_completed.xlsx")
+    xl_c2 = os.path.join(d2_dir, "data", "human_audit_v23", "VN_DARU_coder2_finance_completed.xlsx")
+    excel_ok = False
+    if os.path.isfile(xl_c1) and os.path.isfile(xl_c2):
+        with zipfile.ZipFile(xl_c1, "r") as z1, zipfile.ZipFile(xl_c2, "r") as z2:
+            a1 = z1.read("docProps/app.xml").decode("utf-8", errors="ignore")
+            a2 = z2.read("docProps/app.xml").decode("utf-8", errors="ignore")
+            c1_xml = z1.read("docProps/core.xml").decode("utf-8", errors="ignore")
+            c2_xml = z2.read("docProps/core.xml").decode("utf-8", errors="ignore")
+            m1 = re.search(r"<dcterms:modified[^>]*>(.*?)</dcterms:modified>", c1_xml)
+            m2 = re.search(r"<dcterms:modified[^>]*>(.*?)</dcterms:modified>", c2_xml)
+            excel_ok = (
+                ("<Application>Microsoft Excel</Application>" in a1)
+                and ("<Application>Microsoft Excel</Application>" in a2)
+                and bool(m1 and m2 and m1.group(1) != m2.group(1))
+            )
     adj_ok = False
     if os.path.isfile(adj_150_p1) and os.path.isfile(adj_150_p2):
         adj_df = pd.read_csv(adj_150_p1)
         h_viol = int(((adj_df["adj_3_is_vn_strict_u"] > adj_df["adj_2_is_vn_reg"]) | ((adj_df["adj_6_crime_only"] == 1) & (adj_df["adj_3_is_vn_strict_u"] == 1))).sum())
-        adj_ok = (len(adj_df) == 150) and (h_viol == 0)
+        n_conc = int((adj_df["adjudication_status"] == "CONCORDANT").sum())
+        n_adj = int((adj_df["adjudication_status"] == "ADJUDICATED").sum())
+        adj_ok = (len(adj_df) == 150) and (h_viol == 0) and (n_conc == 131) and (n_adj == 19)
     readme_txt_c5 = open(os.path.join(pub_dir, "README.md"), "r", encoding="utf-8").read()
     no_pending_or_ext = not any(
-        re.search(r"pending completion|await(?:s|ing) external|external human|external coders|chờ chấm mù|pending blind", s, re.I)
+        re.search(r"pending completion|await(?:s|ing) external|external human|external coders|chờ chấm mù|pending blind|(?<!unassisted )blind human", s, re.I)
         for s in [tex_texts["Paper1A"], tex_texts["Paper1B"], brief_txt, readme_txt_c5]
     )
     ok5 = (
-        adj_ok
+        excel_ok
+        and adj_ok
         and os.path.isfile(llm_400_p1)
         and os.path.isfile(llm_400_p2)
-        and (str(hv_df["Benchmark_Status"].iloc[0]) == "COAUTHOR_DUAL_CODED_ADJUDICATED_150")
+        and (str(hv_df["Benchmark_Status"].iloc[0]) == "COAUTHOR_AI_ASSISTED_ADJUDICATED_150")
         and no_pending_or_ext
-        and all(tok in abs_1a for tok in ["0.555", "0.213", "0.0700", "0.957"])
-        and all(tok in abs_1b for tok in ["0.555", "0.213", "0.0700", "0.957"])
-        and bool(re.search(r"two-author|co-author", abs_1a, re.I))
-        and bool(re.search(r"two-author|co-author", abs_1b, re.I))
+        and all(tok in abs_1a for tok in ["0.555", "0.213", "0.0700", "0.928"])
+        and all(tok in abs_1b for tok in ["0.555", "0.213", "0.0700", "0.928"])
+        and ("AI-assisted" in abs_1a and "AI-assisted" in abs_1b)
+        and ("Declaration of Generative AI" in tex_texts["Paper1A"] and "Declaration of Generative AI" in tex_texts["Paper1B"])
+        and ("anchoring" in tex_texts["Paper1A"].lower() and "anchoring" in tex_texts["Paper1B"].lower())
     )
-    record("C05 (Two-Author N=150 Validation)", "Completed 150-row co-author adjudicated CSV (0 violations), exact 0.555/0.213/0.0700/0.957 in 1A/1B, zero 'pending'/'external coders'", ok5)
+    record("C05 (Excel Provenance & AI Disclosure)", "Untouched MS Excel workbooks (distinct save times), raw 131/19 c1/c2 (alpha=0.928), & full AI-assisted/anchoring disclosure", ok5)
 
     # C06 (Round-7 Point 2): Zero recall medians in Abstracts/Highlights + Prior x Pooling sensitivity table + Sitemap completeness CSV
     sens_p = os.path.join(d2_dir, "outputs", "tables", "tab_v23_recall_prior_pooling_sensitivity.csv")

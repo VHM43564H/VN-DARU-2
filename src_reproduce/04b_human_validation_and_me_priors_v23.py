@@ -192,13 +192,20 @@ def main():
 
     with open(os.path.join(hum_dir, "README_HUMAN_CODING_PROTOCOL_v23.md"), "w", encoding="utf-8") as f:
         f.write(
-            "# Two-Phase Stratified 150-Article Blind Human Coding Protocol (v2.3.1)\n\n"
-            "1. **Pilot Calibration (`30` articles):** Both human coders (Coder 1: Legal background; Coder 2: Finance background) "
-            "first independently code `../processed/blind_30_pilot_calibration.csv` under `../../prompts/CODEBOOK_VN_DARU_v2_2.md` and reconcile edge rules.\n"
-            "2. **Independent Blind Coding (`150` articles):** Coder 1 fills `blind_150_coder1_law.csv`; Coder 2 fills `blind_150_coder2_finance.csv` "
-            "(independently shuffled; zero LLM labels visible).\n"
-            "3. **Adjudication & Re-Run:** Merge and adjudicate disagreements into `completed_human_150_adjudicated.csv` (`sample_id`, `c1_*`, `c2_*`, `adj_*`), "
-            "then run `python -u src/04b_human_validation_and_me_priors_v23.py` followed by `src/08b_paper1a_bayes_v23.py`.\n"
+            "# Two-Phase Stratified 150-Article AI-Assisted Two-Author Verification & Adjudication Provenance (v2.3.5)\n\n"
+            "1. **Actual Workflow & AI Assistance Disclosure:** To evaluate the `N = 400` LLM training pool against human domain judgment, "
+            "an LLM pre-drafted Vietnamese rationale notes across all `150` `CHAM_150` rows (including `DARU = 0` rows, whereas `PILOT_20` contained no pre-drafted notes for Coder 2) "
+            "alongside provisional codebook suggestions from templates created via `openpyxl` (`2026-12-04T03:25:10Z` / `10:25:10` UTC+7). "
+            "Both co-authors (`Tran Thi My Huong`, Economic Law; `Huynh Tan Toi`, Finance) then reviewed the `20` pilot and `150` audit articles directly in **Microsoft Excel 16.0 (`AppVersion 16.0300`)** "
+            "on the first author's licensed Windows workstation (`lastModifiedBy = Huynh Tan Toi`):\n"
+            "   - `VN_DARU_coder1_law_completed.xlsx`: untouched Microsoft Excel save at `2026-12-04T07:24:05Z` (`14:24:05` UTC+7; `7/150` binary row overrides vs. initial sheet, `13` notes edited/cleared, `137/150` notes retained).\n"
+            "   - `VN_DARU_coder2_finance_completed.xlsx`: untouched Microsoft Excel save at `2026-12-04T07:55:35Z` (`14:55:35` UTC+7; `14/150` binary row overrides vs. initial sheet, `150/150` pre-drafted notes retained).\n"
+            "2. **Strict Raw Pre-Adjudication Preservation (`NEVER` overwrite with `openpyxl.save()`):** Both `.xlsx` files are archived byte-for-byte as saved by Microsoft Excel. "
+            "Pre-adjudication `c1_*` and `c2_*` columns in `completed_human_150_adjudicated.csv` record the **exact raw unedited Excel entries** (`131` concordant rows + `19` discordant rows; "
+            "raw Krippendorff's `alpha = 0.811–0.949`, `0.928` on `VN-DARU` across `5/150` disagreements). Because both co-authors reviewed AI-pre-screened materials, "
+            "`alpha` reflects post-anchoring co-author concordance rather than unassisted blind human inter-rater reliability.\n"
+            "3. **Joint Adjudication (`adj_*`):** All `19` discordant articles (including `6` adjacent-column click slips in Coder 2 whose notes contradicted the clicked cell) "
+            "were jointly adjudicated under `CODEBOOK_VN_DARU_v2_2.md` (`0` hierarchy violations).\n"
         )
 
     # =========================================================================
@@ -221,7 +228,7 @@ def main():
         eval_df = sub150.merge(h_df, on="sample_id", how="inner").copy()
         assert len(eval_df) == 150, f"Expected 150 merged human rows, got {len(eval_df)}"
         eval_df["eval_w"] = eval_df["ipw_to_400"]
-        benchmark_status = "COAUTHOR_DUAL_CODED_ADJUDICATED_150"
+        benchmark_status = "COAUTHOR_AI_ASSISTED_ADJUDICATED_150"
         ref_prefix = "adj_"
     else:
         # Before human coding completes, evaluate exact 04_06 OOF predictions against held-out LLM codebook labels!
