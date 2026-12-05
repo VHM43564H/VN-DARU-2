@@ -7,12 +7,14 @@
     {
       "name": "Huynh Tan Toi",
       "affiliation": "Agribank, Ho Chi Minh City, Vietnam",
-      "email": "Huynhtantoi.law@gmail.com"
+      "email": "Huynhtantoi.law@gmail.com",
+      "orcid": "0009-0008-2542-6645"
     },
     {
       "name": "Tran Thi My Huong",
       "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam",
       "email": "Huongttm@hub.edu.vn",
+      "orcid": "0009-0000-8579-680X",
       "corresponding": true
     }
   ],
@@ -54,9 +56,9 @@
   },
   "sha256_checksums": {
     "VN_DARU_10Papers_Panel.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
-    "VN_DARU_2_Policy_Brief_Latest.pdf": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd",
+    "VN_DARU_2_Policy_Brief_Latest.pdf": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8",
     "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
-    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd",
+    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8",
     "VN_DARU_Weekly_Index.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
@@ -90,8 +92,8 @@
     },
     {
       "file": "VN_DARU_2_Policy_Brief_Latest.pdf",
-      "bytes": 426302,
-      "sha256": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd"
+      "bytes": 425377,
+      "sha256": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8"
     },
     {
       "file": "VN_DARU_Article_Manifest_Public.csv",
@@ -100,8 +102,8 @@
     },
     {
       "file": "VN_DARU_Policy_Brief_Issue01_2026H2.pdf",
-      "bytes": 426302,
-      "sha256": "934901534c70909b48f770f613695ec83367461a4e8bb63e9ff5cb0c293bb1dd"
+      "bytes": 425377,
+      "sha256": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8"
     },
     {
       "file": "VN_DARU_Weekly_Index.csv",

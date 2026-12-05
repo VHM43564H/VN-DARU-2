@@ -342,8 +342,8 @@ def main():
         "version": "2.3.5",
         "method_version": "v2.3.5-obs-primary",
         "authors": [
-            {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com"},
-            {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "corresponding": True},
+            {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com", "orcid": "0009-0008-2542-6645"},
+            {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "orcid": "0009-0000-8579-680X", "corresponding": True},
         ],
         "license": "CC-BY-4.0",
         "portal_url": "https://vhm43564h.github.io/VN-DARU-2/",

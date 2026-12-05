@@ -1,8 +1,8 @@
 # VN-DARU / ASEAN-DARU — Repository Citation, Persistent Identifiers & Metadata Standard
 
 **Authors:**
-1. **Huynh Tan Toi** — Agribank, Ho Chi Minh City, Vietnam (`Huynhtantoi.law@gmail.com`)
-2. **Tran Thi My Huong** *(Corresponding Author)* — Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam (`Huongttm@hub.edu.vn`)
+1. **Huynh Tan Toi** — Agribank, Ho Chi Minh City, Vietnam (`Huynhtantoi.law@gmail.com`; ORCID: `https://orcid.org/0009-0008-2542-6645`)
+2. **Tran Thi My Huong** *(Corresponding Author)* — Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam (`Huongttm@hub.edu.vn`; ORCID: `https://orcid.org/0009-0000-8579-680X`)
 
 ---
 

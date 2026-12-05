@@ -13,10 +13,11 @@
     },
     {
       "name": "Tran, Thi My Huong",
-      "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
+      "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "orcid": "0009-0000-8579-680X"
     }
   ],
-  "description": "<p><strong>Authors:</strong> Huynh Tan Toi (Agribank, Ho Chi Minh City, Vietnam; Email: <code>Huynhtantoi.law@gmail.com</code>; ORCID: <code>0009-0008-2542-6645</code>) and Tran Thi My Huong* (Corresponding Author; Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam; Email: <code>Huongttm@hub.edu.vn</code>).</p><p><strong>VN-DARU and VN-DARA (Release v2.3.5)</strong> provide weekly and monthly indices of reported domestic digital-asset policy uncertainty (<code>VN_DARU</code>, observed classified article rate normalized to Mean = 100.00 with Jeffreys 95% credible bounds across 3,573,983 XML sitemap entries from ten national Vietnamese news outlets over 308 complete ISO weeks from 4 January 2021 to 29 November 2026, alongside experimental <code>VN_DARU_ME_experimental</code>) and regulatory attention (<code>VN_DARA</code>), licensing series excluding sample-firm articles (<code>SUB_licensing_Exo</code>), statutory sub-indices (<code>SUB_aml_fatf</code>, <code>SUB_tax_accounting</code>, <code>SUB_property_payment</code>), domain-matched disjoint GDELT benchmarks (<code>N = 301</code> valid weeks), ArviZ NetCDF posteriors, audit tables, and a 19-question statutory ledger across 16 official legal instruments. No article text is redistributed.</p>",
+  "description": "<p><strong>Authors:</strong> Huynh Tan Toi (Agribank, Ho Chi Minh City, Vietnam; Email: <code>Huynhtantoi.law@gmail.com</code>; ORCID: <code>0009-0008-2542-6645</code>) and Tran Thi My Huong* (Corresponding Author; Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam; Email: <code>Huongttm@hub.edu.vn</code>; ORCID: <code>0009-0000-8579-680X</code>).</p><p><strong>VN-DARU and VN-DARA (Release v2.3.5)</strong> provide weekly and monthly indices of reported domestic digital-asset policy uncertainty (<code>VN_DARU</code>, observed classified article rate normalized to Mean = 100.00 with Jeffreys 95% credible bounds across 3,573,983 XML sitemap entries from ten national Vietnamese news outlets over 308 complete ISO weeks from 4 January 2021 to 29 November 2026, alongside experimental <code>VN_DARU_ME_experimental</code>) and regulatory attention (<code>VN_DARA</code>), licensing series excluding sample-firm articles (<code>SUB_licensing_Exo</code>), statutory sub-indices (<code>SUB_aml_fatf</code>, <code>SUB_tax_accounting</code>, <code>SUB_property_payment</code>), domain-matched disjoint GDELT benchmarks (<code>N = 301</code> valid weeks), ArviZ NetCDF posteriors, audit tables, and a 19-question statutory ledger across 16 official legal instruments. No article text is redistributed.</p>",
   "keywords": [
     "VN-DARU",
     "VN-DARA",
@@ -27,5 +28,5 @@
     "text-as-data",
     "Bayesian count models"
   ],
-  "notes": "Corresponding author (*): Tran Thi My Huong (Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam; Email: Huongttm@hub.edu.vn). Co-author: Huynh Tan Toi (Agribank, Ho Chi Minh City, Vietnam; Email: Huynhtantoi.law@gmail.com). Live interactive observatory: https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2)."
+  "notes": "Corresponding author (*): Tran Thi My Huong (Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam; Email: Huongttm@hub.edu.vn; ORCID: 0009-0000-8579-680X). Co-author: Huynh Tan Toi (Agribank, Ho Chi Minh City, Vietnam; Email: Huynhtantoi.law@gmail.com; ORCID: 0009-0008-2542-6645). Live interactive observatory: https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2)."
 }
