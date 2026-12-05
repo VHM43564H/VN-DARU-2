@@ -22,13 +22,14 @@
       </div>
       <div class="nav-actions">
         <a href="#explorer" class="nav-link" data-i18n="nav_chart">Biểu đồ</a>
+        <a href="#weekly-report" class="nav-link" data-i18n="nav_report">Báo cáo Tuần</a>
         <a href="#downloads" class="nav-link" data-i18n="nav_data">Tải CSV</a>
         <a href="#briefs" class="nav-link" data-i18n="nav_brief">Policy Brief</a>
         <a href="#cite" class="nav-link" data-i18n="nav_cite">Trích dẫn</a>
         <a href="#changelog" class="nav-link">Changelog</a>
-        <span class="cron-pill" title="GitHub Actions workflow_dispatch (Observed-Only Append + Periodic Full-Sample MCMC)">
+        <span class="cron-pill" title="GitHub Actions cron 0 1 * * 1 — Runs every Monday at 08:00 ICT (One-Sided Observed Append + Bilingual Weekly Report)">
           <span class="cron-dot"></span>
-          <span data-i18n="cron_badge">Cập nhật kiểm định (v2.3.5)</span>
+          <span data-i18n="cron_badge">Tự động 08:00 Thứ Hai (v2.3.5)</span>
         </span>
         <div class="lang-toggle" role="group" aria-label="Language switcher">
           <button class="lang-btn active" id="btnVi" onclick="setLang('vi')">VI</button>
@@ -49,7 +50,8 @@
         </p>
         <div class="hero-btns">
           <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-primary" data-i18n="btn_dl_csv">⬇ Tải Chuỗi Tuần CSV (2021–2026+)</a>
-          <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" target="_blank" class="btn btn-teal" data-i18n="btn_dl_brief">📄 Đọc Policy Brief Số 01 (PDF Song ngữ)</a>
+          <a href="#weekly-report" class="btn btn-teal" data-i18n="btn_weekly_rep">📊 Báo Cáo Tuần Tự Động (Thứ Hai)</a>
+          <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" target="_blank" class="btn btn-outline" data-i18n="btn_dl_brief">📄 Đọc Policy Brief Số 01 (PDF Song ngữ)</a>
           <a href="#cite" class="btn btn-outline" data-i18n="btn_how_cite">❝ How to Cite (BibTeX / APA)</a>
         </div>
       </div>
@@ -132,6 +134,38 @@
         <div id="chartTooltip" class="chart-tooltip"></div>
       </div>
       <div id="chartLegend" class="legend-bar"></div>
+    </section>
+
+    <!-- Automated Monday Weekly Monitoring Report -->
+    <section class="panel report-panel" id="weekly-report">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" data-i18n="rep_title">Báo Cáo Giám Sát Tuần Tự Động (Cập Nhật 08:00 Sáng Thứ Hai Hàng Tuần)</div>
+          <div class="panel-subtitle" id="repSubtitle">Tự động cào 10 XML Sitemap quốc gia, cập nhật chuỗi quan sát một phía và sinh báo cáo song ngữ chuẩn hóa theo Paper 1A.</div>
+        </div>
+        <div class="hero-btns">
+          <a href="reports/VN_DARU_Weekly_Report_Latest.html" target="_blank" class="btn btn-outline" data-i18n="rep_btn_html">🌐 Mở Bản In Web Song Ngữ</a>
+          <a href="reports/VN_DARU_Weekly_Report_Latest.pdf" target="_blank" class="btn btn-primary" data-i18n="rep_btn_pdf">⬇ Tải Báo Cáo Tuần PDF (2 Trang)</a>
+        </div>
+      </div>
+      <div class="rep-headline" id="repHeadline">--</div>
+      <div class="rep-grid" id="repNarrativeGrid"></div>
+      <details class="rep-details">
+        <summary data-i18n="rep_outlets_toggle">Xem bảng phân rã hoạt động 10 đầu báo quốc gia trong tuần hoàn chỉnh gần nhất</summary>
+        <div class="table-scroll" style="margin-top:12px;">
+          <table class="data-table" id="repOutletsTable">
+            <thead>
+              <tr>
+                <th data-i18n="rep_th_outlet">Đầu báo Quốc gia</th>
+                <th class="num" data-i18n="rep_th_raw">Tổng mục XML Sitemap</th>
+                <th class="num" data-i18n="rep_th_dara">Số tin VN-DARA (Chú ý)</th>
+                <th class="num" data-i18n="rep_th_daru">Số tin VN-DARU (Bất định)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
     </section>
 
     <!-- Download Center & Policy Brief Box -->
@@ -259,6 +293,7 @@
   </footer>
 
   <script src="data/vndaru_portal_data.js"></script>
+  <script src="data/vndaru_weekly_report.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

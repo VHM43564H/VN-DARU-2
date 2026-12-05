@@ -18,9 +18,11 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import numpy as np
 import pandas as pd
+from scipy.stats import gamma as sp_gamma
 
 
 def _load_portal_spillovers(up_d2: str, up_b3: str) -> list[dict]:
@@ -423,13 +425,14 @@ def main():
 
     wk_dt = pd.to_datetime(wk["week"])
     wk_q = wk.copy()
+    wk_q["active_daru"] = wk_q["VN_DARU"].where(wk_q["VN_DARU"].notna(), wk_q["VN_DARU_Realtime_OneSided"])
     wk_q["yq"] = wk_dt.dt.year.astype(str) + "Q" + wk_dt.dt.quarter.astype(str)
     lic_col = "SUB_licensing_Exo"
     q_grp = (
         wk_q.groupby("yq", as_index=False)
         .agg(
             n_weeks=("week", "count"),
-            bbd=("VN_DARU", "mean"),
+            bbd=("active_daru", "mean"),
             dara=("VN_DARA", "mean"),
             sub_lic=(lic_col, "mean"),
             sub_aml=("SUB_aml_fatf", "mean"),
@@ -443,24 +446,42 @@ def main():
     def _clean_num_list(s: pd.Series, ndig: int = 2) -> list:
         return [None if pd.isna(v) else round(float(v), ndig) for v in s]
 
+    sc_cfg_p = os.path.join(models_dir, "v22_scaling_constants.json")
+    mu_u_cfg = float(json.load(open(sc_cfg_p, "r", encoding="utf-8"))["mu_rate_daru_per10k"]) if os.path.isfile(sc_cfg_p) else 1.0
+    act_ci_lo, act_ci_hi = [], []
+    for _, r_w in wk.iterrows():
+        if pd.notna(r_w.get("VN_DARU_ci95_lo", np.nan)) and pd.notna(r_w.get("VN_DARU_ci95_hi", np.nan)):
+            act_ci_lo.append(round(float(r_w["VN_DARU_ci95_lo"]), 2))
+            act_ci_hi.append(round(float(r_w["VN_DARU_ci95_hi"]), 2))
+        else:
+            y_v = max(0.0, float(r_w.get("n_daru_stories", 0.0) or 0.0))
+            dm_v = float(r_w.get("tot_10papers_onesided", 10000.0) or 10000.0)
+            mult = 100.0 * (10000.0 / max(dm_v, 1.0)) / max(mu_u_cfg, 1e-6)
+            lo_q = 0.0 if y_v == 0.0 else float(sp_gamma.ppf(0.025, y_v + 0.5, scale=1.0))
+            hi_q = float(sp_gamma.ppf(0.975, y_v + 0.5, scale=1.0))
+            act_ci_lo.append(round(lo_q * mult, 2))
+            act_ci_hi.append(round(hi_q * mult, 2))
+
+    active_bbd = wk_q["active_daru"].dropna()
     valid_bbd = wk["VN_DARU"].dropna()
     portal_bundle = {
         "meta": {
             **meta_out,
             "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "latest_bbd": round(float(valid_bbd.iloc[-1]), 2),
-            "latest_bbd_4w_ma": round(float(valid_bbd.tail(4).mean()), 2),
-            "peak_week": str(wk.loc[wk["VN_DARU"].idxmax(), "week"]),
-            "peak_bbd": round(float(valid_bbd.max()), 2),
+            "latest_bbd": round(float(active_bbd.iloc[-1]), 2),
+            "latest_bbd_4w_ma": round(float(active_bbd.tail(4).mean()), 2),
+            "peak_week": str(wk.loc[active_bbd.idxmax(), "week"]),
+            "peak_bbd": round(float(active_bbd.max()), 2),
             "post_law71_mean": round(float(wk[wk["week"] >= "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
             "pre_law71_mean": round(float(wk[wk["week"] < "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
         },
         "weekly": {
             "week": wk["week"].tolist(),
             "bbd": _clean_num_list(wk["VN_DARU"], 2),
+            "active_daru": _clean_num_list(wk_q["active_daru"], 2),
             "me_experimental": _clean_num_list(wk["VN_DARU_ME_experimental"], 2) if "VN_DARU_ME_experimental" in wk.columns else [],
-            "ci_lo": _clean_num_list(wk["VN_DARU_ci95_lo"], 2),
-            "ci_hi": _clean_num_list(wk["VN_DARU_ci95_hi"], 2),
+            "ci_lo": act_ci_lo,
+            "ci_hi": act_ci_hi,
             "realtime_onesided": _clean_num_list(wk["VN_DARU_Realtime_OneSided"], 2),
             "dara": _clean_num_list(wk["VN_DARA"], 2),
             "nonfin7": _clean_num_list(wk["VN_DARU_NonFin7"], 2),
@@ -494,6 +515,14 @@ def main():
         ],
         "changelog": [
             {
+                "version": "v2.3.5-live",
+                "date": "2026-12-05",
+                "title_vi": "Tự Động Hóa Cào XML Sitemap & Xuất Báo Cáo Song Ngữ Sáng Thứ Hai (08:00 ICT)",
+                "title_en": "Automated Monday 08:00 ICT XML Sitemap Crawl & Bilingual Weekly Monitoring Report",
+                "details_vi": "Kích hoạt lịch chạy tự động 08:00 sáng Thứ Hai hàng tuần (01:00 UTC) qua GitHub Actions: trích xuất ngày đăng thực từ HTML (article:published_time), ghi nối tiếp vào các cột quan sát một phía (VN_DARU_Realtime_OneSided, giữ nguyên NaN ở cột lịch sử hai phía và cột thử nghiệm MCMC), đồng thời tự động xuất Báo cáo Giám sát Tuần song ngữ VI–EN (HTML/PDF/JSON tại docs/reports/) bám sát thuật ngữ và chuẩn phương pháp của Paper 1A.",
+                "details_en": "Activates scheduled Monday 08:00 ICT (01:00 UTC) GitHub Actions runs: extracts HTML article:published_time, appends backward-looking one-sided observed columns (VN_DARU_Realtime_OneSided, keeping centered historical and experimental MCMC columns NaN), and auto-generates the bilingual Weekly Monitoring Report (HTML/PDF/JSON in docs/reports/) aligned strictly with revised Paper 1A.",
+            },
+            {
                 "version": "v2.3.5",
                 "date": "2026-12-04",
                 "title_vi": "Phiên bản v2.3.5: Khai báo Kế hoạch Phân tích Tuần tự & Bảng Sai lệch (D1–D6), Mô hình 13 Cửa sổ Bước nhảy Pháp lý, ETI Chuẩn Sổ cái & Phân rã Hậu 04/2026",
@@ -520,8 +549,12 @@ def main():
     with open(js_bundle_path, "w", encoding="utf-8", newline="\n") as f:
         f.write("window.VNDARU_DATA = " + raw_json + ";\n")
 
+    rep_script = os.path.join(repo_root, "scripts", "generate_weekly_report.py")
+    if os.path.isfile(rep_script):
+        subprocess.check_call([sys.executable, rep_script])
+
     verify_downloads_integrity(dl_dir)
-    print(f"[OK] Portal v2.3.5 bundle built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
+    print(f"[OK] Portal v2.3.5 bundle & weekly report built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
 
 
 if __name__ == "__main__":

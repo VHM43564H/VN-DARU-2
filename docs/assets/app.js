@@ -6,6 +6,7 @@
     range: "all",
     citeFmt: "bibtex",
     data: window.VNDARU_DATA || null,
+    report: window.VNDARU_WEEKLY_REPORT || null,
   };
 
   const I18N = {
@@ -13,14 +14,16 @@
       site_title: "Cổng Dữ Liệu Mở Bất Định Pháp Lý Tài Sản Số Việt Nam (v2.3.5)",
       site_sub: "Chu kỳ Thí điểm 2025–2030 • Chuỗi Quan sát Chính (Mean=100) • Tách VN-DARU & VN-DARA • Dải Jeffreys 95%",
       nav_chart: "Biểu đồ",
+      nav_report: "Báo cáo Tuần",
       nav_data: "Tải CSV",
       nav_brief: "Policy Brief",
       nav_cite: "Trích dẫn",
-      cron_badge: "Cập nhật kiểm định (v2.3.5)",
+      cron_badge: "Tự động 08:00 Thứ Hai (v2.3.5)",
       hero_eyebrow: "Hạ tầng Dữ liệu Mở Học thuật & Pháp lý Tài chính (CC-BY 4.0 • Release v2.3.5 Observed-Primary)",
       hero_h1: "VN-DARU (v2.3.5): Bất định Pháp lý Tài sản số (Chuỗi Quan sát Chuẩn 100), Chú ý Pháp lý (VN-DARA) & Kiểm định Độc lập",
-      hero_desc: "Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: chuỗi chính <code>VN-DARU</code> là tỷ lệ gộp quan sát (<code>Mean = 100.00</code>), đối chiếu GDELT khớp tên miền (<code>r = 0,702</code> trên <code>N = 301</code> tuần; <code>r = 0,885</code> tháng), sổ cái 19 câu hỏi pháp lý và phân tích khám phá <code>π_t</code> theo tầng văn bản.",
-      btn_dl_csv: "⬇ Tải Chuỗi Tuần CSV v2.3.5 (308 Tuần)",
+      hero_desc: "Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: chuỗi chính <code>VN-DARU</code> là tỷ lệ gộp quan sát (<code>Mean = 100.00</code>), đối chiếu GDELT khớp tên miền (<code>r = 0,702</code> trên <code>N = 301</code> tuần; <code>r = 0,885</code> tháng), sổ cái 19 câu hỏi pháp lý và cập nhật tự động sáng Thứ Hai hàng tuần.",
+      btn_dl_csv: "⬇ Tải Chuỗi Tuần CSV v2.3.5 (2021–2026+)",
+      btn_weekly_rep: "📊 Báo Cáo Tuần Tự Động (Thứ Hai)",
       btn_dl_brief: "📄 Đọc Policy Brief Số 01 (PDF v2.3.5)",
       btn_how_cite: "❝ How to Cite (BibTeX / APA)",
       auth_heading: "Nhóm Tác Giả Sáng Lập & Quản Trị Chỉ Số",
@@ -65,22 +68,32 @@
       cite_sub: "Trích dẫn trực tiếp bộ dữ liệu mở công khai, mã nguồn tái lập GitHub và Policy Brief trực tuyến.",
       btn_copy: "📋 Sao chép trích dẫn",
       cite_tab_press: "Trích dẫn Báo chí & Policy Brief",
+      rep_title: "Báo Cáo Giám Sát Tuần Tự Động (Cập Nhật 08:00 Sáng Thứ Hai Hàng Tuần)",
+      rep_btn_html: "🌐 Mở Bản In Web Song Ngữ",
+      rep_btn_pdf: "⬇ Tải Báo Cáo Tuần PDF (2 Trang)",
+      rep_outlets_toggle: "Xem bảng phân rã hoạt động 10 đầu báo quốc gia trong tuần hoàn chỉnh gần nhất",
+      rep_th_outlet: "Đầu báo Quốc gia",
+      rep_th_raw: "Tổng mục XML Sitemap",
+      rep_th_dara: "Số tin VN-DARA (Chú ý)",
+      rep_th_daru: "Số tin VN-DARU (Bất định)",
       cl_title: "Nhật Ký Phiên Bản & Kiểm Toán Phương Pháp (Changelog)",
-      cl_sub: "Ghi nhận đầy đủ bản phát hành v2.3.5, lưu trữ hậu nghiệm .nc, kiểm tra SHA-256 và quy trình cập nhật thủ công workflow_dispatch.",
+      cl_sub: "Mọi kỳ cào dữ liệu sáng Thứ Hai (08:00 ICT) qua GitHub Actions, bản xuất báo cáo tuần và mã băm SHA-256 đều được ghi nhận tại đây.",
       footer_lic: "Dữ liệu phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).",
     },
     en: {
       site_title: "VN-DARU Open Data Observatory (v2.3.5) — Vietnam Digital-Asset Regulatory Uncertainty",
       site_sub: "2025–2030 Pilot Cycle • Observed-Primary Series (Mean=100) • VN-DARU vs. VN-DARA • Jeffreys 95% Band",
       nav_chart: "Interactive Chart",
+      nav_report: "Weekly Report",
       nav_data: "Download CSV",
       nav_brief: "Policy Brief",
       nav_cite: "How to Cite",
-      cron_badge: "Periodic Release (v2.3.5)",
+      cron_badge: "Auto Monday 08:00 ICT (v2.3.5)",
       hero_eyebrow: "Open Academic & Macroprudential Data Infrastructure (CC-BY 4.0 • Release v2.3.5 Observed-Primary)",
       hero_h1: "VN-DARU (v2.3.5): Observed-Primary Regulatory Uncertainty, Regulatory Attention (VN-DARA) & Multi-Archive Benchmarks",
-      hero_desc: "Built across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from a selected panel of 10 national outlets: primary observed <code>VN-DARU</code> (<code>Mean = 100.00</code>), domain-matched GDELT benchmarking (<code>r = 0.702</code> across <code>N = 301</code> non-missing weeks; <code>r = 0.885</code> monthly), a 19-question statutory ledger, and exploratory tier-stratified <code>π_t</code> checks.",
-      btn_dl_csv: "⬇ Download Weekly CSV v2.3.5 (308 Wks)",
+      hero_desc: "Built across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from a selected panel of 10 national outlets: primary observed <code>VN-DARU</code> (<code>Mean = 100.00</code>), domain-matched GDELT benchmarking (<code>r = 0.702</code> across <code>N = 301</code> non-missing weeks; <code>r = 0.885</code> monthly), a 19-question statutory ledger, and automated Monday monitoring.",
+      btn_dl_csv: "⬇ Download Weekly CSV v2.3.5 (2021–2026+)",
+      btn_weekly_rep: "📊 Automated Monday Report",
       btn_dl_brief: "📄 Read Policy Brief No. 01 (v2.3.5 PDF)",
       btn_how_cite: "❝ How to Cite (BibTeX / APA)",
       auth_heading: "Founding Authors & Index Curators",
@@ -125,8 +138,16 @@
       cite_sub: "Cite the live public dataset, GitHub replication repository, and bilingual Policy Brief below.",
       btn_copy: "📋 Copy Citation",
       cite_tab_press: "Media & Policy Brief Citation",
+      rep_title: "Automated Weekly Monitoring Report (Updated Every Monday at 08:00 ICT)",
+      rep_btn_html: "🌐 Open Printable Bilingual Web Report",
+      rep_btn_pdf: "⬇ Download Weekly Report PDF (2 Pages)",
+      rep_outlets_toggle: "View disaggregated 10-outlet sitemap & classification counts for the latest completed week",
+      rep_th_outlet: "National Newspaper",
+      rep_th_raw: "Raw Sitemap URLs",
+      rep_th_dara: "VN-DARA Stories (Attention)",
+      rep_th_daru: "VN-DARU Stories (Uncertainty)",
       cl_title: "Release History & Methodological Changelog",
-      cl_sub: "Documents Release v2.3.5, .nc posterior archives, manual workflow_dispatch append rules, and automated SHA-256 verification.",
+      cl_sub: "Documents Release v2.3.5, .nc posterior archives, scheduled Monday 08:00 ICT updates, and automated SHA-256 verification.",
       footer_lic: "Licensed under Creative Commons Attribution 4.0 International (CC-BY 4.0).",
     },
   };
@@ -287,6 +308,63 @@ Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilo
       .join("");
 
     document.getElementById("citeBox").textContent = CITATIONS[STATE.citeFmt];
+    renderWeeklyReport();
+  }
+
+  function renderWeeklyReport() {
+    const rep = STATE.report;
+    const grid = document.getElementById("repNarrativeGrid");
+    if (!rep || !grid) return;
+
+    const isVi = STATE.lang === "vi";
+    const nar = isVi ? rep.narrative.vi : rep.narrative.en;
+    const subEl = document.getElementById("repSubtitle");
+    if (subEl) {
+      subEl.textContent = isVi
+        ? `Kỳ báo cáo: Tuần ISO ${rep.week_start} đến ${rep.week_end} (Tổng N = ${rep.n_total_weeks} tuần) • Xuất tự động: ${rep.generated_at_ict} • Văn phong chuẩn hóa theo Paper 1A`
+        : `Reporting window: ISO Week ${rep.week_start} to ${rep.week_end} (Total N = ${rep.n_total_weeks} weeks) • Auto-generated: ${rep.generated_at_ict} • Aligned with revised Paper 1A`;
+    }
+    const hlEl = document.getElementById("repHeadline");
+    if (hlEl) {
+      hlEl.textContent = nar.headline;
+    }
+
+    const cards = isVi
+      ? [
+          { tag: "1. Diễn biến tuần hoàn chỉnh gần nhất", body: nar.p1_exec },
+          { tag: "2. Chỉ số thành phần & Sổ cái 19 câu hỏi pháp lý", body: nar.p2_sub_and_ledger },
+          { tag: "3. Đối chiếu điểm gãy năm 2024 & Biến động thị trường (Paper 1A)", body: nar.p3_regime_context },
+          { tag: "4. Minh bạch sai số phân loại & Kiến trúc cập nhật Thứ Hai", body: nar.p4_method_guard },
+        ]
+      : [
+          { tag: "1. Latest Completed ISO Week Summary", body: nar.p1_exec },
+          { tag: "2. Statutory Sub-Indices & 19-Question Legal Ledger", body: nar.p2_sub_and_ledger },
+          { tag: "3. 2024 Structural Break & Market Benchmarks (Paper 1A)", body: nar.p3_regime_context },
+          { tag: "4. Classifier Error & Monday Update Architecture", body: nar.p4_method_guard },
+        ];
+
+    grid.innerHTML = cards
+      .map(
+        (c) => `<div class="rep-card">
+          <div class="rep-card-tag">${c.tag}</div>
+          <p>${c.body}</p>
+        </div>`
+      )
+      .join("");
+
+    const outBody = document.querySelector("#repOutletsTable tbody");
+    if (outBody && Array.isArray(rep.outlets)) {
+      outBody.innerHTML = rep.outlets
+        .map(
+          (o) => `<tr>
+            <td><strong>${isVi ? o.name_vi : o.name_en}</strong> <span style="color:#64748b;font-size:12px;">(${o.code})</span></td>
+            <td class="num">${o.tot_raw.toLocaleString()}</td>
+            <td class="num">${o.dara}</td>
+            <td class="num" style="font-weight:700;color:${o.daru > 0 ? "#b91c1c" : "#475569"}">${o.daru}</td>
+          </tr>`
+        )
+        .join("");
+    }
   }
 
   let CHART_GEOM = null;
@@ -324,28 +402,39 @@ Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilo
 
     let series = [];
     let bandLo = null, bandHi = null;
+    const activeDaru = wk.active_daru || wk.bbd;
+    const hasRealtimeTail = Array.isArray(wk.realtime_onesided) && wk.bbd.some((v, idx) => v === null && wk.realtime_onesided[idx] !== null);
     if (STATE.mode === "headline") {
       bandLo = rollingMeanNullable(wk.ci_lo, win).slice(startIdx);
       bandHi = rollingMeanNullable(wk.ci_hi, win).slice(startIdx);
       series = [
         {
-          label: STATE.lang === "vi" ? "VN-DARU Hàng tuần (D×R×U)" : "Weekly Strict VN-DARU (D×R×U)",
+          label: STATE.lang === "vi" ? "VN-DARU Hàng tuần (Quan sát)" : "Weekly Observed VN-DARU",
           color: "#94a3b8",
           width: 1.0,
-          values: wk.bbd.slice(startIdx),
+          values: activeDaru.slice(startIdx),
         },
         {
           label: STATE.lang === "vi" ? "VN-DARU (Trung bình trượt 4 tuần)" : "VN-DARU (4-Week Moving Avg)",
           color: "#0b2545",
           width: 2.3,
-          values: rollingMeanNullable(wk.bbd, 4).slice(startIdx),
+          values: rollingMeanNullable(activeDaru, 4).slice(startIdx),
         },
       ];
+      if (hasRealtimeTail) {
+        const rtOnly = wk.bbd.map((v, idx) => (v === null ? wk.realtime_onesided[idx] : null));
+        series.push({
+          label: STATE.lang === "vi" ? "Nối tiếp Một phía Thứ Hai (Realtime)" : "Monday One-Sided Extension (Realtime)",
+          color: "#0f766e",
+          width: 2.1,
+          values: rollingMeanNullable(rtOnly, win).slice(startIdx),
+        });
+      }
     } else if (STATE.mode === "compare") {
       series = [
-        { label: "Strict VN-DARU (10 Papers)", color: "#0b2545", width: 2.2, values: rollingMeanNullable(wk.bbd, win).slice(startIdx) },
+        { label: "Observed VN-DARU (10 Outlets)", color: "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx) },
         { label: "VN-DARA Regulatory Attention", color: "#d97706", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx) },
-        { label: "Disjoint Non-10-Paper GDELT", color: "#0f766e", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx) },
+        { label: "Domain-Matched Non-10-Outlet GDELT", color: "#0f766e", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx) },
       ];
     } else if (STATE.mode === "subindices") {
       series = [
@@ -589,6 +678,17 @@ Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilo
   }
 
   function init() {
+    if (!STATE.report) {
+      fetch("data/vndaru_weekly_report.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((rep) => {
+          if (rep) {
+            STATE.report = rep;
+            renderWeeklyReport();
+          }
+        })
+        .catch(() => {});
+    }
     if (STATE.data) {
       populateMetaAndTables();
       renderChart();

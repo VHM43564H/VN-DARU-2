@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24855725.svg)](https://doi.org/10.5281/zenodo.24855725)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![Update Workflow](https://img.shields.io/badge/Updates-Manual_Observed_Append_%2B_Periodic_Release-0f766e.svg)](.github/workflows/weekly_update.yml)
+[![Update Workflow](https://img.shields.io/badge/Updates-Auto_Monday_08:00_ICT_%2B_Weekly_Report-0f766e.svg)](.github/workflows/weekly_update.yml)
 [![Coverage](https://img.shields.io/badge/Coverage-2021--2026_(308_Complete_Weeks)-1d4ed8.svg)](docs/downloads/VN_DARU_Weekly_Index.csv)
 
 **VN-DARU (Vietnam Digital-Asset Regulatory Uncertainty Index, Release v2.3.5)** is an open weekly and monthly dataset measuring domestic digital-asset regulatory uncertainty (`VN_DARU`, the primary observed 10-outlet article rate normalized to exact `Mean = 100.00` with Jeffreys 95% credible bounds, accompanied by `VN_DARU_ME_experimental` for research on classifier measurement-error propagation), domestic regulatory attention (`VN_DARA`), licensing news excluding articles naming sample firms (`SUB_licensing_Exo`), and statutory sub-indices across Vietnam's 2021–2026 legal transition (`N = 308` complete ISO weeks; `N = 71` calendar months).
@@ -11,6 +11,7 @@
 - **Sequential Bayesian Analysis Plan & Deviations Log:** [`ANALYSIS_PLAN_v23_Bayes.md`](ANALYSIS_PLAN_v23_Bayes.md) (committed prior to Bayesian MCMC sampling after frequentist `v2.1–v2.2` baselines; all specification deviations logged in [`docs/downloads/tab_v23_pre_analysis_deviations.csv`](docs/downloads/tab_v23_pre_analysis_deviations.csv))
 - **Live Interactive Observatory (VI / EN):** [`https://vhm43564h.github.io/VN-DARU-2/`](https://vhm43564h.github.io/VN-DARU-2/)
 - **Bilingual Policy Brief (Issue No. 01 — v2.3.5, 2-Page PDF):** [`docs/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf`](docs/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf)
+- **Automated Monday Weekly Report (VI / EN, HTML & 2-Page PDF):** [`docs/reports/VN_DARU_Weekly_Report_Latest.pdf`](docs/reports/VN_DARU_Weekly_Report_Latest.pdf) ([Live Printable Web Report](https://vhm43564h.github.io/VN-DARU-2/reports/VN_DARU_Weekly_Report_Latest.html)) — auto-generated every Monday at `08:00 ICT` (`01:00 UTC`) after 10-outlet XML sitemap ingestion into one-sided observed columns (`VN_DARU_Realtime_OneSided`).
 - **Formal Annotation Codebook (v2.2/v2.3):** [`prompts/CODEBOOK_VN_DARU_v2_2.md`](prompts/CODEBOOK_VN_DARU_v2_2.md)
 - **Posterior NetCDF Archive (`InferenceData`):** [`outputs/posteriors/`](outputs/posteriors/)
 - **Full Pipeline Replication Guide:** [`README_REPRODUCE.md`](README_REPRODUCE.md)

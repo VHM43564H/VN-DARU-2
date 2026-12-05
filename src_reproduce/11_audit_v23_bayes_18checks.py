@@ -411,15 +411,25 @@ def main():
     )
     record("C18 (SHA-256 & F3)", "VN-DARU-2 docs/downloads/ SHA-256, byte-size, zero-prose & Mean=100 check", cp_res.returncode == 0, cp_res.stdout.strip() or cp_res.stderr.strip())
 
-    # C19: Cron disabled in workflow & Monday Updater Backtest (<1% error + NaN experimental separation)
+    # C19: Active Monday 08:00 ICT schedule, Weekly Report outputs & Monday Updater Backtest (<1% error + NaN separation)
     wf_txt = open(os.path.join(pub_dir, ".github", "workflows", "weekly_update.yml"), "r", encoding="utf-8").read()
-    no_cron = not bool(re.search(r"^\s*schedule\s*:|^\s*-\s*cron\s*:", wf_txt, re.M))
+    has_monday_cron = bool(re.search(r"cron:\s*['\"]0 1 \* \* 1['\"]", wf_txt))
+    rep_html_p = os.path.join(pub_dir, "docs", "reports", "VN_DARU_Weekly_Report_Latest.html")
+    rep_pdf_p = os.path.join(pub_dir, "docs", "reports", "VN_DARU_Weekly_Report_Latest.pdf")
+    rep_json_p = os.path.join(pub_dir, "docs", "data", "vndaru_weekly_report.json")
+    rep_ok = (
+        os.path.isfile(rep_html_p)
+        and os.path.isfile(rep_pdf_p)
+        and os.path.getsize(rep_pdf_p) > 20000
+        and os.path.isfile(rep_json_p)
+        and not bool(re.search(r"\b(?:orthogonal|significant|significantly|ruling\s+out|induced|garwood|vu\s*quang|econvn)\b", open(rep_html_p, "r", encoding="utf-8").read(), re.I))
+    )
     bt_res = subprocess.run(
         [sys.executable, os.path.join(pub_dir, "scripts", "weekly_incremental_update.py"), "--backtest-week", "2025-09-08"],
         capture_output=True, text=True,
     )
-    record("C19 (Updater Backtest)", "Cron disabled in weekly_update.yml & --backtest-week 2025-09-08 <1% error + NaN separation",
-           no_cron and (bt_res.returncode == 0), bt_res.stdout.strip().splitlines()[-1] if bt_res.stdout.strip() else bt_res.stderr.strip())
+    record("C19 (Monday Cron, Report & Backtest)", "Monday 08:00 ICT cron active, bilingual report clean, & --backtest-week 2025-09-08 <1% error + NaN separation",
+           has_monday_cron and rep_ok and (bt_res.returncode == 0), bt_res.stdout.strip().splitlines()[-1] if bt_res.stdout.strip() else bt_res.stderr.strip())
 
     # C20: Compiled PDFs exist & non-empty
     pdfs = [

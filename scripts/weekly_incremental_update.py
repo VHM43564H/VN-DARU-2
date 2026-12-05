@@ -1,20 +1,20 @@
 """
-VN-DARU v2.2 — Automated Weekly Incremental Updater (Runs Every Monday 08:00 ICT)
----------------------------------------------------------------------------------
-Addresses Referee Critique F5 (and A2, A4, A7, B2):
+VN-DARU v2.3.5 — Automated Monday Incremental Updater & Report Trigger (Every Monday 08:00 ICT)
+-----------------------------------------------------------------------------------------------
+Architecture aligned strictly with Paper 1A ("Measuring Digital-Asset Regulatory Uncertainty in Vietnam"):
   1. Extracts TRUE article publication date (`url_path` date -> `<news:publication_date>`
      -> HTML `<meta property="article:published_time">` / JSON-LD `datePublished` / `<time>`
-     before ever falling back to `<lastmod>`), preventing batch sitemap `<lastmod>` distortions!
-  2. Loads the exact serialized `v2.2` Platt-calibrated multi-task models (`models/v22_multitask_models.pkl`)
+     before ever falling back to `<lastmod>`), preventing batch sitemap `<lastmod>` distortions.
+  2. Loads the exact serialized Platt-calibrated multi-task models (`models/v22_multitask_models.pkl`)
      and frozen 308-week scaling constants (`models/v22_scaling_constants.json`), enforcing
      post-prediction hierarchy `DARU <= DARA \ CrimeOnly` and within-outlet story deduplication.
-  3. Uses the operational one-sided 13-week rolling median denominator (`shift(1)` over the
-     trailing 13 weeks of `p10`) and runs genuine 1,000-draw Poisson x Bernoulli article-level
-     bootstrap for `VN_DARU_boot_median`, `VN_DARU_ci95_lo`, `VN_DARU_ci95_hi` (NEVER fixed multipliers!).
-  4. Sets `method_version = "v2.2"` and flags the trailing 4 weeks with `is_provisional = 1`.
-  5. Enforces strict automated assertions (`4000 <= tot_10papers <= 30000`, non-negative series,
-     `ci95_lo <= boot_median <= ci95_hi`, `daru_stories <= dara_stories`) and provides
-     `--backtest-week YYYY-MM-DD` verifying `< 1%` discrepancy against the full pipeline.
+  3. Populates ONLY backward-looking one-sided observed columns (`VN_DARU_Realtime_OneSided`, `VN_DARA`,
+     statutory sub-indices, `tot_10papers_onesided`) with `method_version = "v2.3.5-realtime-obs-only"`,
+     leaving centered historical (`VN_DARU`, `VN_DARU_raw_pooled`) and experimental measurement-error
+     (`VN_DARU_ME_experimental`) columns as `NaN` until periodic full-sample re-estimation.
+  4. Appends prose-free candidate URL metadata (zero `title`/`lead`/`body`) to `VN_DARU_Article_Manifest_Public.csv`,
+     rebuilds SHA-256 portal bundle (`build_portal_bundle.py --verify-only-source`), and generates the
+     synchronized bilingual Weekly Monitoring Report (`generate_weekly_report.py`).
 """
 
 import argparse
@@ -26,6 +26,7 @@ import pickle
 import re
 import subprocess
 import sys
+from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 import numpy as np
 import pandas as pd
@@ -221,6 +222,7 @@ def score_and_aggregate_week_v22(
     scaling_cfg: dict,
     open_q_val: int,
     seed: int = 20261202,
+    out_manifest_rows: list[dict] | None = None,
 ) -> tuple[dict, dict]:
     """
     Exact v2.2 scoring, post-prediction hierarchy, one-sided 13-week rolling median
@@ -279,6 +281,43 @@ def score_and_aggregate_week_v22(
             u_keep = within_outlet_dedup(
                 cand_df["sitemap_paper"].tolist(), cand_df["title"].fillna("").tolist(), cand_df["url"].fillna("").tolist()
             ).astype(float)
+
+        if out_manifest_rows is not None:
+            for idx_r in range(n_c):
+                r_c = cand_df.iloc[idx_r]
+                u_str = str(r_c.get("url", ""))
+                bd_len = len(str(r_c.get("body", "")).strip())
+                ttl_len = len(str(r_c.get("title", "")).strip()) + len(str(r_c.get("lead", "")).strip())
+                c_tier = "full_body" if bd_len >= 200 else ("title_lead" if ttl_len > 0 else "slug_only")
+                dom = urlparse(u_str).netloc.lower().removeprefix("www.")
+                out_manifest_rows.append({
+                    "pub_date": str(r_c.get("pub_date", week_str)),
+                    "week": week_str,
+                    "in_sitemap_10": True,
+                    "sitemap_paper": str(r_c.get("sitemap_paper", "")),
+                    "domain": dom,
+                    "url": u_str,
+                    "content_tier": c_tier,
+                    "is_unique_paper_story_week": int(u_keep[idx_r]),
+                    "mentions_sample_firm": int(firm_m[idx_r]),
+                    "prob_1_is_reg": round(float(probs["1_is_reg"][idx_r]), 6),
+                    "pred_1_is_reg": int(preds["1_is_reg"][idx_r]),
+                    "prob_2_is_vn_reg": round(float(probs["2_is_vn_reg"][idx_r]), 6),
+                    "pred_2_is_vn_reg": int(preds["2_is_vn_reg"][idx_r]),
+                    "prob_3_is_vn_strict_u": round(float(probs["3_is_vn_strict_u"][idx_r]), 6),
+                    "pred_3_is_vn_strict_u": int(preds["3_is_vn_strict_u"][idx_r]),
+                    "prob_4a_sub_lic": round(float(probs["4a_sub_lic"][idx_r]), 6),
+                    "pred_4a_sub_lic": int(preds["4a_sub_lic"][idx_r]),
+                    "prob_4b_sub_aml": round(float(probs["4b_sub_aml"][idx_r]), 6),
+                    "pred_4b_sub_aml": int(preds["4b_sub_aml"][idx_r]),
+                    "prob_4c_sub_tax": round(float(probs["4c_sub_tax"][idx_r]), 6),
+                    "pred_4c_sub_tax": int(preds["4c_sub_tax"][idx_r]),
+                    "prob_4d_sub_prop": round(float(probs["4d_sub_prop"][idx_r]), 6),
+                    "pred_4d_sub_prop": int(preds["4d_sub_prop"][idx_r]),
+                    "pred_5a_creating": int(preds["5a_creating"][idx_r]),
+                    "pred_5b_resolving": int(preds["5b_resolving"][idx_r]),
+                    "pred_6_crime_only": int(p6[idx_r]),
+                })
     else:
         preds = {ck: np.zeros(0, dtype=int) for ck in prod_bundle["models"]}
         probs = {ck: np.zeros(0, dtype=float) for ck in prod_bundle["models"]}
@@ -514,7 +553,8 @@ def main():
     latest_complete_monday = current_week_monday - dt.timedelta(days=7)
 
     if latest_complete_monday <= last_week_dt:
-        print(f"[VN-DARU v2.2 Cron] Up to date through {last_week_str}. Nothing to append.")
+        print(f"[VN-DARU v2.3.5 Monday Cron] Dataset up to date through {last_week_str}. Refreshing weekly monitoring report...")
+        subprocess.check_call([sys.executable, os.path.join(repo_root, "scripts", "generate_weekly_report.py")])
         return
 
     target_weeks = []
@@ -553,6 +593,7 @@ def main():
                         w_true = iso_monday(final_dt)
                         if w_true in tot_counts:
                             raw_cands.append({
+                                "pub_date": final_dt.isoformat(),
                                 "week": w_true, "sitemap_paper": paper, "url": u,
                                 "title": ttl, "lead": ld, "body": bd,
                                 "date_source": "article_html_or_url" if true_dt else d_src,
@@ -560,14 +601,15 @@ def main():
         except Exception as e:
             print(f"  [WARN] {paper} harvest warning: {e}")
 
-    cand_all_df = pd.DataFrame(raw_cands) if raw_cands else pd.DataFrame(columns=["week", "sitemap_paper", "url", "title", "lead", "body"])
-    new_wk_rows, new_p10_rows = [], []
+    cand_all_df = pd.DataFrame(raw_cands) if raw_cands else pd.DataFrame(columns=["pub_date", "week", "sitemap_paper", "url", "title", "lead", "body"])
+    new_wk_rows, new_p10_rows, new_man_rows = [], [], []
     running_p10 = p10.copy()
 
     for w_s in target_weeks:
         sub_c = cand_all_df[cand_all_df["week"] == w_s].copy().reset_index(drop=True)
         wk_r, p10_r = score_and_aggregate_week_v22(
-            w_s, sub_c, tot_counts[w_s], running_p10.tail(13), prod_bundle, scaling_cfg, int(wk["open_questions_total"].iloc[-1])
+            w_s, sub_c, tot_counts[w_s], running_p10.tail(13), prod_bundle, scaling_cfg,
+            int(wk["open_questions_total"].iloc[-1]), out_manifest_rows=new_man_rows,
         )
         base_r = {c: np.nan for c in wk.columns}
         base_r.update(wk_r)
@@ -578,18 +620,27 @@ def main():
     wk_updated = pd.concat([wk, pd.DataFrame(new_wk_rows)], ignore_index=True)
     p10_updated = pd.concat([p10, pd.DataFrame(new_p10_rows)], ignore_index=True)
 
-    # Preserve `method_version` on historical MCMC rows; flag trailing 4 weeks with `is_provisional = 1`
+    # Preserve `method_version` on historical rows; flag trailing 4 weeks with `is_provisional = 1`
     wk_updated["is_provisional"] = (np.arange(len(wk_updated)) >= len(wk_updated) - 4).astype(int)
     p10_updated["is_provisional"] = wk_updated["is_provisional"].values
 
     wk_updated.to_csv(wk_path, index=False, lineterminator="\n")
     p10_updated.to_csv(p10_path, index=False, lineterminator="\n")
 
+    man_live_path = os.path.join(repo_root, "docs", "downloads", "VN_DARU_Article_Manifest_Public.csv")
+    if new_man_rows and os.path.isfile(man_live_path):
+        man_old = pd.read_csv(man_live_path, low_memory=False)
+        man_new = pd.DataFrame(new_man_rows)
+        man_cols = [c for c in man_old.columns if c in man_new.columns]
+        man_updated = pd.concat([man_old, man_new[man_cols]], ignore_index=True)
+        man_updated = man_updated.drop_duplicates(subset=["url"], keep="first")
+        man_updated.to_csv(man_live_path, index=False, lineterminator="\n")
+
     with open(os.path.join(repo_root, "CHANGELOG.md"), "a", encoding="utf-8") as f:
         f.write(
-            f"\n## [Incremental Real-Time Observed Append v2.3.5] — {now_ict.isoformat()}\n"
-            f"- Appended `{len(new_wk_rows)}` completed ISO week(s) (`{target_weeks[0]}` to `{target_weeks[-1]}`) into one-sided observed columns only (`VN_DARU` latent MCMC left `NaN` pending full-sample re-estimation).\n"
-            f"- Latest `VN_DARU_Realtime_OneSided` = `{new_wk_rows[-1]['VN_DARU_Realtime_OneSided']:.2f}`.\n"
+            f"\n## [Automated Monday Observed Append v2.3.5] — {now_ict.isoformat()}\n"
+            f"- Appended `{len(new_wk_rows)}` completed ISO week(s) (`{target_weeks[0]}` to `{target_weeks[-1]}`) into one-sided observed columns only (`VN_DARU` centered historical and `VN_DARU_ME_experimental` left `NaN` pending periodic full-sample re-estimation).\n"
+            f"- Latest `VN_DARU_Realtime_OneSided` = `{new_wk_rows[-1]['VN_DARU_Realtime_OneSided']:.2f}` ({len(new_man_rows)} prose-free candidate URLs added to live manifest).\n"
         )
 
     subprocess.check_call([sys.executable, os.path.join(repo_root, "scripts", "build_portal_bundle.py"), "--verify-only-source"])

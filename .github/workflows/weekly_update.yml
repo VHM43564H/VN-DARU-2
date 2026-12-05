@@ -1,14 +1,19 @@
-name: VN-DARU Manual Incremental Update & GitHub Pages Deploy
+name: VN-DARU Automated Monday Crawl, Report & GitHub Pages Deploy
 
 on:
-  # Scheduled Monday cron intentionally disabled so real-time one-sided observations
-  # are never auto-spliced into full-sample AR(1) MCMC posterior columns without review.
+  schedule:
+    # Runs automatically every Monday at 08:00 ICT (01:00 UTC):
+    # Crawls completed ISO weeks across the 10 national Vietnamese XML sitemaps,
+    # populates backward-looking one-sided observed columns only (leaving centered
+    # historical VN_DARU and experimental MCMC columns NaN), and generates the
+    # bilingual Weekly Monitoring Report (HTML / PDF / Markdown / JSON).
+    - cron: '0 1 * * 1'
   workflow_dispatch:
     inputs:
       run_incremental_crawl:
-        description: 'Crawl completed ISO weeks into real-time observed columns (leaving latent MCMC VN_DARU as NaN until full-sample re-estimation)'
+        description: 'Crawl completed ISO weeks into one-sided observed columns & regenerate bilingual weekly report'
         required: false
-        default: 'false'
+        default: 'true'
   push:
     branches:
       - main
@@ -45,8 +50,8 @@ jobs:
       - name: Install pinned dependencies
         run: pip install -r requirements.txt
 
-      - name: Optional manual incremental XML sitemap crawl (real-time observed columns only)
-        if: github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl == 'true'
+      - name: Automated Monday / Manual XML Sitemap Crawl & Bilingual Weekly Report Generation
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl != 'false')
         run: |
           python -u scripts/weekly_incremental_update.py
           python -u scripts/build_portal_bundle.py --verify-only-source
@@ -55,18 +60,19 @@ jobs:
         run: |
           python -u scripts/build_portal_bundle.py --verify-checksums
 
-      - name: Commit & push manual incremental observations (if requested)
-        if: github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl == 'true'
+      - name: Commit & push Monday data & weekly report updates
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl != 'false')
         run: |
           git config user.name "vn-daru-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/downloads/*.csv docs/downloads/*.json docs/data/vndaru_portal_data.json docs/data/vndaru_portal_data.js CHANGELOG.md
+          git pull --rebase origin main
+          git add docs/downloads/*.csv docs/downloads/*.json docs/data/*.json docs/data/*.js docs/reports/*.html docs/reports/*.pdf docs/reports/*.md docs/reports/archive/*.md CHANGELOG.md
           if ! git diff --cached --quiet; then
             LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
-            git commit -m "chore(data): manual real-time observed VN-DARU append through ISO week ${LAST_WEEK}"
+            git commit -m "chore(monday-monitor): automated VN-DARU update & bilingual report through ISO week ${LAST_WEEK}"
             git push origin HEAD:main
           else
-            echo "No new complete ISO week beyond latest published row; skipping data commit."
+            echo "No changes to commit."
           fi
 
       - name: Configure GitHub Pages

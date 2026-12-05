@@ -383,6 +383,63 @@ canvas#mainChart {
   border-radius: 2px;
 }
 
+/* Automated Weekly Monitoring Report Panel */
+.report-panel {
+  border-top: 3px solid var(--teal);
+}
+.rep-headline {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--navy);
+  padding: 11px 15px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.rep-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+@media (max-width: 900px) {
+  .rep-grid { grid-template-columns: 1fr; }
+}
+.rep-card {
+  background: #fcfdff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 13px 15px;
+}
+.rep-card-tag {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+.rep-card p {
+  font-size: 13.3px;
+  color: var(--ink-secondary);
+  line-height: 1.56;
+  text-align: justify;
+}
+.rep-details {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.rep-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  user-select: none;
+}
+
 /* Two-Column Grid */
 .two-col {
   display: grid;
