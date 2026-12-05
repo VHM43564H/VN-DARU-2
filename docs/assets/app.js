@@ -10,15 +10,15 @@
 
   const I18N = {
     vi: {
-      site_title: "Cổng Dữ Liệu Mở Bất Định Chính Sách Tài Sản Số Việt Nam (v2.3.5)",
+      site_title: "Cổng Dữ Liệu Mở Bất Định Pháp Lý Tài Sản Số Việt Nam (v2.3.5)",
       site_sub: "Chu kỳ Thí điểm 2025–2030 • Chuỗi Quan sát Chính (Mean=100) • Tách VN-DARU & VN-DARA • Dải Jeffreys 95%",
       nav_chart: "Biểu đồ",
       nav_data: "Tải CSV",
       nav_brief: "Policy Brief",
       nav_cite: "Trích dẫn",
       cron_badge: "Cập nhật kiểm định (v2.3.5)",
-      hero_eyebrow: "Hạ tầng Dữ liệu Mở Học thuật & Chính sách Tài chính (CC-BY 4.0 • Release v2.3.5 Observed-Primary)",
-      hero_h1: "VN-DARU (v2.3.5): Bất định Chính sách Tài sản số (Chuỗi Quan sát Chuẩn 100), Chú ý Pháp lý (VN-DARA) & Kiểm định Độc lập",
+      hero_eyebrow: "Hạ tầng Dữ liệu Mở Học thuật & Pháp lý Tài chính (CC-BY 4.0 • Release v2.3.5 Observed-Primary)",
+      hero_h1: "VN-DARU (v2.3.5): Bất định Pháp lý Tài sản số (Chuỗi Quan sát Chuẩn 100), Chú ý Pháp lý (VN-DARA) & Kiểm định Độc lập",
       hero_desc: "Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) trên <strong>3.573.983 mục XML Sitemap</strong> của mẫu 10 đầu báo quốc gia được chọn: chuỗi chính <code>VN-DARU</code> là tỷ lệ gộp quan sát (<code>Mean = 100.00</code>), đối chiếu GDELT khớp tên miền (<code>r = 0,702</code> trên <code>N = 301</code> tuần; <code>r = 0,885</code> tháng), sổ cái 19 câu hỏi pháp lý và phân tích khám phá <code>π_t</code> theo tầng văn bản.",
       btn_dl_csv: "⬇ Tải Chuỗi Tuần CSV v2.3.5 (308 Tuần)",
       btn_dl_brief: "📄 Đọc Policy Brief Số 01 (PDF v2.3.5)",
@@ -70,7 +70,7 @@
       footer_lic: "Dữ liệu phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).",
     },
     en: {
-      site_title: "VN-DARU Open Data Observatory (v2.3.5) — Vietnam Digital-Asset Policy Uncertainty",
+      site_title: "VN-DARU Open Data Observatory (v2.3.5) — Vietnam Digital-Asset Regulatory Uncertainty",
       site_sub: "2025–2030 Pilot Cycle • Observed-Primary Series (Mean=100) • VN-DARU vs. VN-DARA • Jeffreys 95% Band",
       nav_chart: "Interactive Chart",
       nav_data: "Download CSV",
@@ -78,7 +78,7 @@
       nav_cite: "How to Cite",
       cron_badge: "Periodic Release (v2.3.5)",
       hero_eyebrow: "Open Academic & Macroprudential Data Infrastructure (CC-BY 4.0 • Release v2.3.5 Observed-Primary)",
-      hero_h1: "VN-DARU (v2.3.5): Observed-Primary Policy Uncertainty, Regulatory Attention (VN-DARA) & Multi-Archive Benchmarks",
+      hero_h1: "VN-DARU (v2.3.5): Observed-Primary Regulatory Uncertainty, Regulatory Attention (VN-DARA) & Multi-Archive Benchmarks",
       hero_desc: "Built across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from a selected panel of 10 national outlets: primary observed <code>VN-DARU</code> (<code>Mean = 100.00</code>), domain-matched GDELT benchmarking (<code>r = 0.702</code> across <code>N = 301</code> non-missing weeks; <code>r = 0.885</code> monthly), a 19-question statutory ledger, and exploratory tier-stratified <code>π_t</code> checks.",
       btn_dl_csv: "⬇ Download Weekly CSV v2.3.5 (308 Wks)",
       btn_dl_brief: "📄 Read Policy Brief No. 01 (v2.3.5 PDF)",
@@ -134,7 +134,7 @@
   const CITATIONS = {
     bibtex: `@dataset{HuynhTran2026_VNDARU_Dataset,
   author       = {Huynh, Tan Toi and Tran, Thi My Huong},
-  title        = {{VN-DARU} and {VN-DARA}: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021--2026 (Release v2.3.5)},
+  title        = {{VN-DARU} and {VN-DARA}: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021--2026 (Release v2.3.5)},
   year         = {2026},
   publisher    = {Zenodo},
   version      = {v2.3.5},
@@ -150,11 +150,11 @@
   url         = {https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf}
 }`,
     apa: `1. Open Dataset on Zenodo (Release v2.3.5):
-Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (v2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
+Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (v2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
 
 2. Bilingual Policy Brief:
 Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilot execution: Bayesian digital-asset regulatory uncertainty in Vietnam (VN-DARU Policy Brief No. 01, v2.3.5). https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf`,
-    policy: `[VN] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số Bất định Chính sách Tài sản số Việt Nam (VN-DARU v2.3.5), xây dựng bởi Huỳnh Tấn Tới (Agribank) & Trần Thị Mỹ Hướng* (Trường Đại học Ngân hàng TP.HCM), truy cập tại https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2).
+    policy: `[VN] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số Bất định Pháp lý Tài sản số Việt Nam (VN-DARU v2.3.5), xây dựng bởi Huỳnh Tấn Tới (Agribank) & Trần Thị Mỹ Hướng* (Trường Đại học Ngân hàng TP.HCM), truy cập tại https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2).
 
 [EN] Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU v2.3.5), developed by Huynh Tan Toi (Agribank) & Tran Thi My Huong (Banking University of Ho Chi Minh City), available at https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2).`,
   };

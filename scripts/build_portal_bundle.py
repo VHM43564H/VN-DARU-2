@@ -338,7 +338,7 @@ def main():
 
     meta_out = {
         "index_family": "VN-DARU / ASEAN-DARU",
-        "canonical_title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
+        "canonical_title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
         "version": "2.3.5",
         "method_version": "v2.3.5-obs-primary",
         "authors": [
@@ -475,9 +475,9 @@ def main():
         },
         "quarterly": q_grp.to_dict(orient="records"),
         "events": [
-            {"week": "2024-08-19", "code": "HT Thuế", "vi": "Tọa đàm Cổng TTĐT Chính phủ (21/08/2024): Chính sách thuế - tài sản số & rà soát Dự thảo Luật CNCNS", "en": "Gov. Web Portal Policy Symposium (21 Aug 2024): Digital-asset taxation & pre-plenary DTI review"},
+            {"week": "2024-08-19", "code": "HT Thuế", "vi": "Tọa đàm Cổng TTĐT Chính phủ (21/08/2024): Thuế tài sản số & rà soát Dự thảo Luật CNCNS", "en": "Gov. Web Portal Symposium (21 Aug 2024): Digital-asset taxation & pre-plenary DTI review"},
             {"week": "2024-11-18", "code": "Dự thảo", "vi": "Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "8th NA Session plenary debate on Draft Law on Digital Technology Industry"},
-            {"week": "2025-03-03", "code": "CT 05", "vi": "Chỉ thị 05/CT-TTg (01/03/2025): Giao BTC & NHNN trình khung thí điểm tài sản số", "en": "PM Directive 05/CT-TTg mandates MoF & SBV digital-asset pilot framework"},
+            {"week": "2025-03-03", "code": "CT 05", "vi": "Chỉ thị 05/CT-TTg (01/03/2025): Giao BTC & NHNN đề xuất khung pháp lý tài sản số", "en": "PM Directive 05/CT-TTg mandates MoF & SBV digital-asset legal framework"},
             {"week": "2025-06-09", "code": "Luật 71", "vi": "Quốc hội thông qua Luật Công nghiệp Công nghệ số 71/2025/QH15 (14/06/2025)", "en": "Law No. 71/2025/QH15 enacted recognizing digital/crypto assets as civil property"},
             {"week": "2025-09-08", "code": "NQ 05", "vi": "Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa (Điều 8: vốn VASP >=10.000 tỷ)", "en": "Resolution 05/2025/NQ-CP launches 5-year crypto pilot (Art. 8: >=10,000B VND VASP capital)"},
             {"week": "2026-03-23", "code": "TT 32", "vi": "Thông tư 32/2026/TT-BTC (27/03/2026) ấn định thuế TNCN 0,1% & TNDN 20% (DARA cao, DARU hạ nhiệt)", "en": "Circular 32/2026/TT-BTC clarifies 0.1% PIT & 20% CIT on crypto transfers"},

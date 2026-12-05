@@ -16,7 +16,7 @@ To maintain consistent bibliographic indexing across Zenodo, OpenAlex, and publi
 | **Fixed Dataset Release Tag** | `https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5` |
 | **Source & Replication Repository** | `https://github.com/VHM43564H/VN-DARU-2` |
 | **Public Data Observatory** | `https://vhm43564h.github.io/VN-DARU-2/` |
-| **Dataset Archive Title** | `VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5)` |
+| **Dataset Archive Title** | `VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5)` |
 | **Technical Policy Brief Series** | `VN-DARU Policy Brief — Issue No. 01 (2026 H2, v2.3.5): Vietnam Digital-Asset Regulatory Uncertainty Monitor` |
 
 ---
