@@ -60,9 +60,12 @@ NEWSPAPER_SITEMAPS = [
 ]
 
 RE_DA_SLUG = re.compile(
-    r"(tai-san-so|tai-san-ma-hoa|tai-san-ao|tien-ma-hoa|tien-ao|tien-ky-thuat-so|"
-    r"tien-so|dong-tien-so|bitcoin|ethereum|blockchain|chuoi-khoi|crypto|stablecoin|"
-    r"usdt|cbdc|san-tien-so|san-giao-dich-tai-san|luat-cong-nghiep-cong-nghe-so)",
+    r"(?:^|[-/])("
+    r"tai-san-so|tai-san-ma-hoa|tai-san-ao|tien-ma-hoa|tien-ao|tien-ky-thuat-so|"
+    r"tien-so|tien-dien-tu|dong-tien-so|san-tien-so|san-giao-dich-tai-san|"
+    r"bitcoin|ethereum|blockchain|chuoi-khoi|crypto|cryptocurrency|stablecoin|"
+    r"usdt|cbdc|defi|web3|luat-cong-nghiep-cong-nghe-so"
+    r")(?:[-/.]|$)",
     re.I,
 )
 
@@ -101,8 +104,8 @@ SAMPLE_FIRM_PAT = re.compile(
     r"\bctg\b|vietinbank|\bfpt\b|\bcmg\b|\bhpg\b|hòa phát|\bvnm\b|vinamilk|\bmsn\b|masan|\bmwg\b)"
 )
 
-RE_URL_DATE_8 = re.compile(r"-(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{6,9}(?:\.chn|\.htm|\.html|/|$)")
-RE_URL_DATE_SLASH = re.compile(r"/(202\d)/(0[1-9]|1[0-2])/(0[1-9]|[12]\d|3[01])/")
+RE_URL_DATE_8 = re.compile(r"-(20[2-3]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{6,9}(?:\.chn|\.htm|\.html|/|$)")
+RE_URL_DATE_SLASH = re.compile(r"/(20[2-3]\d)/(0[1-9]|1[0-2])/(0[1-9]|[12]\d|3[01])/")
 
 
 def iso_monday(d: dt.date) -> str:
@@ -443,10 +446,38 @@ def score_and_aggregate_week_v22(
     return wk_row, p10_row
 
 
-def extract_child_sitemaps_for_year_month(root_xml: str, ym_set: set[tuple[int, int]]) -> list[str]:
+OUTLET_CHILD_REGEX = {
+    "BaoChinhPhu": re.compile(r"StaticSitemaps/sitemaps-(20[2-3]\d)-(\d{1,2})-\d{1,2}-\d+\.xml", re.I),
+    "NhanDan": re.compile(r"sitemaps/news-(20[2-3]\d)-(\d{1,2})\.xml", re.I),
+    "CafeF": re.compile(r"sitemaps/sitemaps-(20[2-3]\d)-(\d{1,2})-\d{1,2}-\d+\.xml", re.I),
+    "VnEconomy": re.compile(r"sitemap/news-(20[2-3]\d)-(\d{1,2})\.xml", re.I),
+    "TinNhanhCK": re.compile(r"sitemaps/news-(20[2-3]\d)-(\d{1,2})\.xml", re.I),
+    "TuoiTre": re.compile(r"StaticSitemaps/sitemaps-(20[2-3]\d)-(\d{1,2})-\d{1,2}-\d+\.xml", re.I),
+    "ThanhNien": re.compile(r"sitemaps/sitemaps-(20[2-3]\d)-(\d{1,2})-\d{1,2}-\d+\.xml", re.I),
+    "DanTri": re.compile(r"sitemaps/article-(20[2-3]\d)-(\d{2})-\d{2}\.xml", re.I),
+    "VietNamNet": re.compile(r"sitemap-article-(\d{2})-(20[2-3]\d)-\d+\.xml", re.I),
+    "VTV": re.compile(r"sitemaps/sitemaps-(20[2-3]\d)-(\d{1,2})-\d{1,2}-\d+\.xml", re.I),
+}
+
+
+def extract_child_sitemaps_for_year_month(root_xml: str, ym_set: set[tuple[int, int]], paper: str = "") -> list[str]:
     locs = [x.replace("&amp;", "&").strip() for x in re.findall(r"<loc>(.*?)</loc>", root_xml)]
     matched = []
+    rx = OUTLET_CHILD_REGEX.get(paper)
     for u in locs:
+        if rx is not None:
+            m_rx = rx.search(u)
+            if not m_rx:
+                continue
+            if paper == "VietNamNet":
+                ym = (int(m_rx.group(2)), int(m_rx.group(1)))
+            else:
+                ym = (int(m_rx.group(1)), int(m_rx.group(2)))
+            if ym in ym_set:
+                matched.append(u)
+            continue
+        if any(bad in u.lower() for bad in ("/video-", "sitemap-video", "category", "static.xml")):
+            continue
         for y, m in ym_set:
             pats = [
                 f"{y}-{m:02d}", f"{y}-{m}-", f"{m:02d}-{y}",
@@ -455,7 +486,7 @@ def extract_child_sitemaps_for_year_month(root_xml: str, ym_set: set[tuple[int, 
             if any(p in u for p in pats):
                 matched.append(u)
                 break
-    return list(dict.fromkeys(matched))[:25]
+    return list(dict.fromkeys(matched))[:80]
 
 
 def parse_sitemap_url_blocks(xml_text: str) -> list[tuple[str, dt.date | None, str]]:
@@ -470,14 +501,14 @@ def parse_sitemap_url_blocks(xml_text: str) -> list[tuple[str, dt.date | None, s
         if d_url:
             out.append((loc, d_url, "url_path"))
             continue
-        m_news = re.search(r"<news:publication_date>\s*(202\d-\d{2}-\d{2})", blk)
+        m_news = re.search(r"<news:publication_date>\s*(20[2-3]\d-\d{2}-\d{2})", blk)
         if m_news:
             try:
                 out.append((loc, dt.date.fromisoformat(m_news.group(1)), "news_publication_date"))
                 continue
             except ValueError:
                 pass
-        m_lm = re.search(r"<lastmod>\s*(202\d-\d{2}-\d{2})", blk)
+        m_lm = re.search(r"<lastmod>\s*(20[2-3]\d-\d{2}-\d{2})", blk)
         if m_lm:
             try:
                 out.append((loc, dt.date.fromisoformat(m_lm.group(1)), "lastmod"))
@@ -575,7 +606,7 @@ def main():
     for paper, sm_url in NEWSPAPER_SITEMAPS:
         try:
             r = requests.get(sm_url, headers=HEADERS, timeout=12)
-            children = extract_child_sitemaps_for_year_month(r.text, ym_needed)
+            children = extract_child_sitemaps_for_year_month(r.text, ym_needed, paper=paper)
             seen_u = set()
             for ch_url in children:
                 rc = requests.get(ch_url, headers=HEADERS, timeout=15)

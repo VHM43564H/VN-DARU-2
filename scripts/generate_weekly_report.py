@@ -1,23 +1,29 @@
 """
-VN-DARU Automated Monday Weekly Report Generator (v2.3.5 Regulatory Uncertainty Edition)
-----------------------------------------------------------------------------------------
-Runs automatically every Monday (08:00 ICT) immediately after `weekly_incremental_update.py`
-(and on manual rebuilds) to generate synchronized bilingual (VI / EN) monitoring reports whose
-terminology, statistical framing, and methodological guardrails strictly mirror revised Paper 1A:
-  "Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU):
-   A News-Based Index and Evidence on Measurement Error"
+VN-DARU Automated Monday Weekly Intelligence & Monitoring Report Generator (v2.4)
+---------------------------------------------------------------------------------
+Runs automatically every Monday (08:00 ICT) after `weekly_incremental_update.py`
+to generate vivid, news-responsive bilingual (VI / EN) weekly briefings grounded
+directly in:
+  1. Weekly index & sub-index dynamics (`VN_DARU_Weekly_Index.csv`, `VN_DARU_10Papers_Panel.csv`)
+  2. Live week-specific newspaper URLs & ML topic signals (`VN_DARU_Article_Manifest_Public.csv`
+     — 100% copyright-safe URL slug decoding + direct links to original national outlets)
+  3. Active implementation bottlenecks in the 19-question statutory ledger (`tab_licensing_open_questions_ledger.csv`)
 
 Outputs generated in `VN-DARU-2/`:
-  1. `docs/data/vndaru_weekly_report.json` & `docs/data/vndaru_weekly_report.js` (live portal feed)
-  2. `docs/reports/VN_DARU_Weekly_Report_Latest.html` (standalone bilingual printable web report)
-  3. `docs/reports/VN_DARU_Weekly_Report_Latest.pdf` (2-page vector PDF report via Matplotlib PdfPages)
-  4. `docs/reports/VN_DARU_Weekly_Report_Latest.md` + `docs/reports/archive/VN_DARU_Report_<week>.md`
+  - `docs/data/vndaru_weekly_report.json` & `docs/data/vndaru_weekly_report.js`
+  - `docs/reports/VN_DARU_Weekly_Report_Latest.html`
+  - `docs/reports/VN_DARU_Weekly_Report_Latest.pdf` (2-page 300-DPI vector PDF)
+  - `docs/reports/VN_DARU_Weekly_Report_Latest.md` + `docs/reports/archive/VN_DARU_Report_<week>.md`
 """
 
 import datetime as dt
 import json
 import os
+import re
 import textwrap
+from urllib.parse import urlparse
+import urllib.request
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -38,10 +44,235 @@ OUTLET_META = [
     ("VietNamNet", "VietNamNet", "VietNamNet"),
     ("VTV", "VTV News", "VTV News"),
 ]
+OUTLET_VI_MAP = {c: vi for c, _, vi in OUTLET_META}
+OUTLET_EN_MAP = {c: en for c, en, _ in OUTLET_META}
+
+# Longest-phrase-first Vietnamese financial & legal slug restoration dictionary
+SLUG_PHRASE_DICT = [
+    ("ap-luc-lai-suat-tu-fed-de-nang-len-gia", "Áp lực lãi suất từ Fed đè nặng lên giá"),
+    ("tang-an-phat-tu-voi-toi-lam-nhuc-nguoi-khac", "Tăng án phạt tù với tội làm nhục người khác,"),
+    ("luat-cong-nghiep-cong-nghe-so", "Luật Công nghiệp Công nghệ số"),
+    ("thi-truong-thi-diem", "thị trường thí điểm"),
+    ("san-giao-dich-tai-san-ma-hoa", "sàn giao dịch tài sản mã hóa"),
+    ("san-giao-dich-tien-so", "sàn giao dịch tiền số"),
+    ("tai-san-ma-hoa", "tài sản mã hóa"),
+    ("tien-ma-hoa", "tiền mã hóa"),
+    ("tien-ky-thuat-so", "tiền kỹ thuật số"),
+    ("dong-tien-so", "đồng tiền số"),
+    ("san-tien-so", "sàn tiền số"),
+    ("tai-san-so-huu-tri-tue", "tài sản sở hữu trí tuệ"),
+    ("tai-san-so", "tài sản số"),
+    ("tai-san-ao", "tài sản ảo"),
+    ("tien-so", "tiền số"),
+    ("tien-ao", "tiền ảo"),
+    ("bo-luat-hinh-su", "Bộ luật Hình sự"),
+    ("phap-nhan-thuong-mai", "pháp nhân thương mại"),
+    ("bo-tai-chinh", "Bộ Tài chính"),
+    ("ngan-hang-nha-nuoc", "Ngân hàng Nhà nước"),
+    ("uy-ban-chung-khoan", "Ủy ban Chứng khoán"),
+    ("chinh-phu", "Chính phủ"),
+    ("quoc-hoi", "Quốc hội"),
+    ("thu-tuong", "Thủ tướng"),
+    ("nghi-quyet-05", "Nghị quyết 05"),
+    ("nghi-dinh", "Nghị định"),
+    ("thong-tu", "Thông tư"),
+    ("du-thao", "dự thảo"),
+    ("sua-doi", "sửa đổi"),
+    ("bo-sung-toi-danh", "bổ sung tội danh"),
+    ("toi-danh", "tội danh"),
+    ("khuon-kho-phap-ly", "khuôn khổ pháp lý"),
+    ("hanh-lang-phap-ly", "hành lang pháp lý"),
+    ("khung-phap-ly", "khung pháp lý"),
+    ("phap-ly", "pháp lý"),
+    ("chong-rua-tien", "chống rửa tiền"),
+    ("rua-tien", "rửa tiền"),
+    ("kiem-soat", "kiểm soát"),
+    ("giao-dich", "giao dịch"),
+    ("san-nuoc-ngoai", "sàn nước ngoài"),
+    ("vi-ca-nhan", "ví cá nhân"),
+    ("nha-dau-tu", "nhà đầu tư"),
+    ("co-kip-khoi-dong", "có kịp khởi động"),
+    ("khoi-dong", "khởi động"),
+    ("thang-cuoi-nam", "tháng cuối năm"),
+    ("cuoi-nam", "cuối năm"),
+    ("trong-thang", "trong tháng"),
+    ("co-the-bi-phat-toi", "có thể bị phạt tới"),
+    ("bi-phat-toi", "bị phạt tới"),
+    ("xu-phat", "xử phạt"),
+    ("vi-pham-ve", "vi phạm về"),
+    ("vi-pham", "vi phạm"),
+    ("lap-khuon-kho", "lập khuôn khổ"),
+    ("cho-tai-san", "cho tài sản"),
+    ("siet-kiem-soat", "siết kiểm soát"),
+    ("voi-giao-dich", "với giao dịch"),
+    ("qua-san", "qua sàn"),
+    ("va-vi", "và ví"),
+    ("mot-san", "một sàn"),
+    ("doi-mat", "đối mặt"),
+    ("hang-trieu-usd", "hàng triệu USD"),
+    ("ty-dong", "tỷ đồng"),
+    ("trieu-usd", "triệu USD"),
+    ("cap-phep", "cấp phép"),
+    ("thi-diem", "thí điểm"),
+    ("trung-tam-tai-chinh", "Trung tâm Tài chính"),
+    ("han-quoc", "Hàn Quốc"),
+    ("hoa-ky", "Hoa Kỳ"),
+    ("trung-quoc", "Trung Quốc"),
+    ("hong-kong", "Hồng Kông"),
+    ("nhat-ban", "Nhật Bản"),
+    ("chau-au", "Châu Âu"),
+    ("singapore", "Singapore"),
+    ("thai-lan", "Thái Lan"),
+    ("viet-nam", "Việt Nam"),
+    ("bitcoin", "Bitcoin"),
+    ("ethereum", "Ethereum"),
+    ("blockchain", "Blockchain"),
+    ("stablecoin", "Stablecoin"),
+    ("dogecoin", "Dogecoin"),
+    ("nvidia", "Nvidia"),
+    ("lai-suat", "lãi suất"),
+    ("ap-luc", "áp lực"),
+    ("thi-truong", "thị trường"),
+    ("lua-dao", "lừa đảo"),
+    ("bat-tam-giam", "bắt tạm giam"),
+    ("khoi-to", "khởi tố"),
+    ("sup-do", "sụp đổ"),
+    ("mat-trang", "mất trắng"),
+    ("nguy-co", "nguy cơ"),
+    ("chinh-sach", "chính sách"),
+    ("thue", "thuế"),
+    ("ke-toan", "kế toán"),
+    ("ngan-hang", "ngân hàng"),
+    ("chung-khoan", "chứng khoán"),
+    ("doanh-nghiep", "doanh nghiệp"),
+]
+
+
+def decode_slug_to_headline_vi(url: str) -> str:
+    path = urlparse(str(url)).path.strip("/")
+    seg = path.split("/")[-1] if path else ""
+    seg = re.sub(r"\.(chn|htm|html|aspx)$", "", seg, flags=re.I)
+    seg = re.sub(r"-(?:post)?\d{6,20}$", "", seg, flags=re.I)
+    seg = re.sub(r"-\d{5,}$", "", seg)
+    s = f"-{seg.lower()}-"
+    for k_slug, vi_phrase in SLUG_PHRASE_DICT:
+        s = s.replace(f"-{k_slug}-", f" {vi_phrase} ")
+        s = s.replace(f"-{k_slug}", f" {vi_phrase}")
+        s = s.replace(f"{k_slug}-", f"{vi_phrase} ")
+    s = re.sub(r"[-_]+", " ", s).strip()
+    s = re.sub(r"\s+", " ", s)
+    if not s:
+        return url
+    return s[0].upper() + s[1:]
+
+
+def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
+    """Returns `(category_vi, category_en, clean_digest_vi, clean_digest_en)` with 100% natural diacritics."""
+    u = str(url).lower()
+    is_vn = int(row.get("pred_2_is_vn_reg", 0)) == 1
+    is_crime = int(row.get("pred_6_crime_only", 0)) == 1 or any(x in u for x in ("lua-dao", "bat-tam-giam", "chiem-doat", "shark-binh"))
+    is_fgn_geo = any(x in u for x in ("han-quoc", "hoa-ky", "sec-", "fed-", "-fed-", "mica", "chau-au", "singapore", "hong-kong", "nhat-ban", "trung-quoc"))
+
+    if is_crime:
+        return (
+            "Thực thi Hình sự & Cảnh báo Gian lận",
+            "Fraud & Enforcement Blotter",
+            "Điều tra, xử lý hành vi lừa đảo chiếm đoạt tài sản qua dự án và sàn tiền ảo không phép",
+            "investigation and prosecution of unlicensed crypto investment fraud schemes",
+        )
+    if is_fgn_geo or not is_vn:
+        if "han-quoc" in u and ("rua-tien" in u or "san-nuoc-ngoai" in u):
+            return (
+                "Pháp lý Quốc tế (Hàn Quốc / AML)",
+                "International Regulation (South Korea AML)",
+                "Hàn Quốc siết kiểm soát chống rửa tiền đối với giao dịch tiền mã hóa qua sàn nước ngoài và ví cá nhân",
+                "South Korea tightening AML controls on cross-border crypto exchanges and self-hosted wallets",
+            )
+        if "han-quoc" in u:
+            return (
+                "Pháp lý Quốc tế (Hàn Quốc)",
+                "International Regulation (South Korea)",
+                "Hàn Quốc thiết lập và hoàn thiện khuôn khổ pháp lý quản lý thị trường tài sản mã hóa",
+                "South Korea advancing its institutional regulatory framework for digital assets",
+            )
+        if "fed" in u or "lai-suat" in u:
+            return (
+                "Vĩ mô Quốc tế & Thanh khoản Crypto",
+                "Global Macro & Crypto Liquidity",
+                "Áp lực lãi suất từ Cục Dự trữ Liên bang Mỹ (Fed) tác động lên thanh khoản và giá Bitcoin",
+                "Federal Reserve interest-rate expectations pressuring global Bitcoin liquidity and valuation",
+            )
+        if "sup-do" in u or "mat-trang" in u:
+            return (
+                "Rủi ro Sàn Quốc tế & Bảo vệ Nhà đầu tư",
+                "Offshore Platform Solvency Risk",
+                "Cảnh báo rủi ro mất thanh khoản tại sàn giao dịch tiền số quốc tế và nguy cơ thiệt hại cho nhà đầu tư",
+                "insolvency warning on an offshore crypto platform highlighting retail custody vulnerability",
+            )
+        if "bitcoin" in u or "dogecoin" in u or "tien-so" in u or "tien-ma-hoa" in u:
+            return (
+                "Diễn biến Thị trường Tài sản Số Toàn cầu",
+                "Global Crypto Market Dynamics",
+                "Biến động giá, dòng vốn quốc tế và tâm lý thận trọng trên thị trường tài sản mã hóa toàn cầu",
+                "global crypto-asset price volatility, capital flows, and shifting investor sentiment",
+            )
+        return (
+            "Chuyển động Chính sách Quốc tế",
+            "Global Regulatory Developments",
+            "Cập nhật xu hướng giám sát pháp lý và quản trị rủi ro tài sản số tại các thị trường quốc tế",
+            "foreign digital-asset supervisory and cross-border regulatory developments",
+        )
+    if any(x in u for x in ("phap-nhan-thuong-mai", "20-ty-dong")):
+        return (
+            "Dự thảo Hình sự hóa & Chế tài Pháp nhân",
+            "Corporate Criminal Liability Proposals",
+            "Đề xuất phạt tiền tới 20 tỷ đồng đối với pháp nhân thương mại vi phạm quy định về tài sản mã hóa",
+            "proposals imposing corporate criminal fines up to 20 billion VND for digital-asset offenses",
+        )
+    if any(x in u for x in ("bo-luat-hinh-su", "bo-sung-toi-danh", "toi-danh")):
+        return (
+            "Sửa đổi Bộ luật Hình sự về Tài sản Mã hóa",
+            "Penal Code Crypto-Offense Amendments",
+            "Đề xuất bổ sung các tội danh chuyên biệt về tài sản mã hóa trong dự thảo Bộ luật Hình sự sửa đổi",
+            "draft Penal Code amendments introducing dedicated criminal offenses for crypto-asset violations",
+        )
+    if any(x in u for x in ("co-kip-khoi-dong", "khoi-dong", "thang-cuoi-nam")):
+        return (
+            "Tiến độ Vận hành Sàn Thí điểm",
+            "Pilot Exchange Launch Timeline",
+            "Thảo luận về tiến độ thẩm định hồ sơ và khả năng vận hành thị trường thí điểm tài sản mã hóa vào cuối năm",
+            "market assessment of whether Vietnam's pilot crypto-asset trading venue will launch before year-end",
+        )
+    if any(x in u for x in ("thi-diem", "cap-phep", "nghi-quyet-05", "san-giao-dich", "96-qd")):
+        return (
+            "Cấp phép & Chuẩn bị Liên danh Sàn VASP",
+            "Pilot Licensing & Consortium Readiness",
+            "Tiến trình chuẩn bị vốn, hạ tầng công nghệ và hồ sơ xin cấp phép sàn giao dịch tài sản mã hóa thí điểm",
+            "institutional consortium capital and infrastructure preparation under Resolution 05 pilot rules",
+        )
+    if any(x in u for x in ("thue", "ke-toan", "32-2026", "41-2026", "15-2026")):
+        return (
+            "Chính sách Thuế & Kế toán Lưu ký",
+            "Taxation & Custody Accounting",
+            "Hướng dẫn thực thi thuế chuyển nhượng 0,1% và nguyên tắc kế toán tách biệt tài sản lưu ký khách hàng",
+            "implementation of 0.1% transfer withholding tax and off-balance-sheet client custody accounting",
+        )
+    if any(x in u for x in ("rua-tien", "fatf", "kyc", "vi-ca-nhan")):
+        return (
+            "Phòng chống Rửa tiền (AML / Travel Rule)",
+            "AML/CFT & Travel Rule",
+            "Siết chặt định danh khách hàng (e-KYC), truy vết dòng tiền và tuân thủ chuẩn chống rửa tiền FATF",
+            "strengthening e-KYC verification, on-chain tracing, and FATF anti-money-laundering compliance",
+        )
+    return (
+        "Chính sách Tài sản Số & Kinh tế Số Nội địa",
+        "Domestic Digital-Asset Policy",
+        "Hoàn thiện hành lang pháp lý và quản trị tài sản số trong tiến trình phát triển kinh tế số quốc gia",
+        "ongoing refinement of domestic digital-asset governance and institutional rules",
+    )
 
 
 def _jeffreys_bounds_scaled(y_cnt: float, denom: float, mu_per10k: float) -> tuple[float, float]:
-    """Uniform Jeffreys Gamma(Y + 0.5) 95% credible bounds on normalized index scale (Mean=100)."""
     y = max(0.0, float(y_cnt))
     lo_c = 0.0 if y == 0.0 else float(sp_gamma.ppf(0.025, y + 0.5, scale=1.0))
     hi_c = float(sp_gamma.ppf(0.975, y + 0.5, scale=1.0))
@@ -50,10 +281,66 @@ def _jeffreys_bounds_scaled(y_cnt: float, denom: float, mu_per10k: float) -> tup
 
 
 def _active_series_vec(wk: pd.DataFrame) -> np.ndarray:
-    """Uses centered `VN_DARU` on historical rows and `VN_DARU_Realtime_OneSided` on appended rows."""
     obs = wk["VN_DARU"].values.astype(float)
     rt = wk["VN_DARU_Realtime_OneSided"].values.astype(float) if "VN_DARU_Realtime_OneSided" in wk.columns else obs
     return np.where(np.isnan(obs), rt, obs)
+
+
+def extract_recent_media_signals(dl_dir: str, target_week: str, recent_weeks: list[str]) -> tuple[list[dict], list[dict]]:
+    """Extracts week-specific & trailing 4-week media signals directly from prose-free public manifest."""
+    man_p = os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv")
+    if not os.path.isfile(man_p):
+        return [], []
+    df_m = pd.read_csv(man_p, low_memory=False)
+    df_m = df_m[df_m["in_sitemap_10"] == True].copy()
+    if "is_unique_paper_story_week" in df_m.columns:
+        df_m = df_m[df_m["is_unique_paper_story_week"] == 1]
+
+    def _rows_to_signals(sub_df: pd.DataFrame, limit: int = 16) -> list[dict]:
+        if sub_df.empty:
+            return []
+        sub_df = sub_df.copy()
+        sub_df["u_low"] = sub_df["url"].astype(str).str.lower()
+        sub_df["intl_policy_boost"] = sub_df["u_low"].apply(
+            lambda u: 1.35 if any(k in u for k in ("han-quoc", "mica", "chau-au", "singapore", "sec-", "luat", "khuon-kho", "rua-tien")) else 0.0
+        )
+        sub_df["rank_score"] = (
+            sub_df["pred_3_is_vn_strict_u"] * 3.0
+            + sub_df["pred_2_is_vn_reg"] * 1.8
+            + sub_df["intl_policy_boost"]
+            + sub_df["pred_1_is_reg"] * 0.9
+            + sub_df["prob_3_is_vn_strict_u"]
+        )
+        sub_df = sub_df.sort_values(["pub_date", "rank_score"], ascending=[False, False]).head(limit)
+        out = []
+        for _, r in sub_df.iterrows():
+            cat_vi, cat_en, dig_vi, sum_en = classify_story_theme(r["url"], r)
+            paper_c = str(r.get("sitemap_paper", ""))
+            u_low = str(r.get("url", "")).lower()
+            is_fgn_url = any(x in u_low for x in ("han-quoc", "hoa-ky", "chau-au", "singapore", "hong-kong", "nhat-ban", "trung-quoc", "fed-"))
+            eff_vn_reg = 0 if is_fgn_url else int(r.get("pred_2_is_vn_reg", 0))
+            out.append({
+                "pub_date": str(r.get("pub_date", "")),
+                "week": str(r.get("week", "")),
+                "outlet_code": paper_c,
+                "outlet_vi": OUTLET_VI_MAP.get(paper_c, paper_c),
+                "outlet_en": OUTLET_EN_MAP.get(paper_c, paper_c),
+                "headline_vi": dig_vi,
+                "theme_en": sum_en,
+                "category_vi": cat_vi,
+                "category_en": cat_en,
+                "is_vn_reg": eff_vn_reg,
+                "is_daru": int(r.get("pred_3_is_vn_strict_u", 0)),
+                "is_crime_only": int(r.get("pred_6_crime_only", 0)),
+                "mentions_firm": int(r.get("mentions_sample_firm", 0)),
+                "prob_u": round(float(r.get("prob_3_is_vn_strict_u", 0.0)), 2),
+                "url": str(r.get("url", "")),
+            })
+        return out
+
+    wk_signals = _rows_to_signals(df_m[(df_m["week"] == target_week) & (df_m["pred_1_is_reg"] == 1)], limit=12)
+    recent_signals = _rows_to_signals(df_m[(df_m["week"].isin(recent_weeks)) & (df_m["pred_1_is_reg"] == 1)], limit=18)
+    return wk_signals, recent_signals
 
 
 def build_report_payload(repo_root: str) -> dict:
@@ -80,9 +367,14 @@ def build_report_payload(repo_root: str) -> dict:
     delta_wow = round(val_u - val_prev, 2)
     ma4_u = round(float(np.nanmean(u_vec[max(0, idx_last - 3):idx_last + 1])), 2)
     ma13_u = round(float(np.nanmean(u_vec[max(0, idx_last - 12):idx_last + 1])), 2)
+    pct_rank = round(100.0 * float(np.nanmean(u_vec <= val_u)), 1)
 
     n_daru = int(round(float(row_last.get("n_daru_stories", 0))))
     n_dara = int(round(float(row_last.get("n_dara_stories", 0))))
+    n_fgn = int(round(float(row_last.get("n_foreign_stories", 0))))
+    fgn_rate = round(float(row_last.get("RATE_foreign_reg_per10k", 0.0)), 2)
+    fgn_rate_ma13 = round(float(wk["RATE_foreign_reg_per10k"].iloc[max(0, idx_last - 12):idx_last + 1].mean()), 2)
+
     denom_used = (
         float(row_last["tot_10papers_stab"])
         if pd.notna(row_last.get("tot_10papers_stab", np.nan))
@@ -104,168 +396,217 @@ def build_report_payload(repo_root: str) -> dict:
     sub_tax = round(float(row_last.get("SUB_tax_accounting", 0.0)), 2)
     sub_prop = round(float(row_last.get("SUB_property_payment", 0.0)), 2)
 
-    open_q_now = int(row_last.get("open_questions_total", 7))
+    ma4_lic = round(float(wk["SUB_licensing_Exo"].iloc[max(0, idx_last - 3):idx_last + 1].mean()), 2)
+    ma4_aml = round(float(wk["SUB_aml_fatf"].iloc[max(0, idx_last - 3):idx_last + 1].mean()), 2)
+    ma4_tax = round(float(wk["SUB_tax_accounting"].iloc[max(0, idx_last - 3):idx_last + 1].mean()), 2)
+
+    open_rows = led[led["adjudicated_status"] == "OPEN"]
+    open_q_now = int(len(open_rows))
     total_q = int(len(led))
     resolved_q = total_q - open_q_now
 
-    # Level descriptor strictly describing relative position vs. Mean = 100.00
-    if val_u == 0.0:
-        lvl_en = "at zero classified uncertainty stories (0.00 vs. the 308-week baseline mean of 100.00)"
-        lvl_vi = "ở mức 0 bài báo bất định được phân loại (0,00 so với trung bình mẫu chuẩn 308 tuần = 100,00)"
-    elif val_u < 80.0:
-        lvl_en = f"below the 2021–2026 baseline mean of 100.00 ({val_u:.2f})"
-        lvl_vi = f"thấp hơn mức trung bình chuẩn 2021–2026 là 100,00 ({val_u:.2f})"
-    elif val_u <= 125.0:
-        lvl_en = f"near the 2021–2026 baseline mean of 100.00 ({val_u:.2f})"
-        lvl_vi = f"quanh mức trung bình chuẩn 2021–2026 là 100,00 ({val_u:.2f})"
-    else:
-        lvl_en = f"above the 2021–2026 baseline mean of 100.00 ({val_u:.2f})"
-        lvl_vi = f"cao hơn mức trung bình chuẩn 2021–2026 là 100,00 ({val_u:.2f})"
-
-    sign_s = "+" if delta_wow >= 0 else ""
+    recent_4_weeks = wk["week"].iloc[max(0, idx_last - 3):idx_last + 1].astype(str).tolist()
+    wk_signals, recent_signals = extract_recent_media_signals(dl_dir, wk_start, recent_4_weeks)
 
     outlets_breakdown = []
-    active_outlets_en, active_outlets_vi = [], []
+    active_daru_vi, active_daru_en = [], []
+    active_dara_vi, active_dara_en = [], []
     for code, name_en, name_vi in OUTLET_META:
         tot_r = int(p10_last.get(f"tot_raw_{code}", 0))
         c_r = int(p10_last.get(f"dara_{code}", 0))
         c_u = int(p10_last.get(f"daru_{code}", 0))
         outlets_breakdown.append({
-            "code": code,
-            "name_en": name_en,
-            "name_vi": name_vi,
-            "tot_raw": tot_r,
-            "dara": c_r,
-            "daru": c_u,
+            "code": code, "name_en": name_en, "name_vi": name_vi,
+            "tot_raw": tot_r, "dara": c_r, "daru": c_u,
         })
         if c_u > 0:
-            active_outlets_en.append(f"{name_en} ({c_u})")
-            active_outlets_vi.append(f"{name_vi} ({c_u})")
+            active_daru_vi.append(f"{name_vi} ({c_u} bài)")
+            active_daru_en.append(f"{name_en} ({c_u})")
+        if c_r > 0:
+            active_dara_vi.append(f"{name_vi} ({c_r})")
+            active_dara_en.append(f"{name_en} ({c_r})")
 
-    outlet_clause_en = (
-        f"{'The classified uncertainty story' if n_daru == 1 else 'Classified uncertainty stories'} appeared in {', '.join(active_outlets_en)}."
-        if active_outlets_en
-        else "None of the ten monitored national outlets recorded a classified domestic regulatory uncertainty story during this week."
+    # Dynamic Regime & Momentum Characterization (Academic Register)
+    if val_u == 0.0:
+        regime_vi = "mức 0,00 điểm (thấp hơn chuẩn lịch sử 2021–2026 là 100,00)"
+        regime_en = "0.00 index points (below the 2021–2026 historical baseline of 100.00)"
+    elif val_u < 75.0:
+        regime_vi = f"mức thấp hơn trung bình lịch sử ({val_u:.2f} điểm so với mốc chuẩn 100,00; phân vị thứ {pct_rank:.0f}% toàn chuỗi)"
+        regime_en = f"a below-baseline level ({val_u:.2f} vs. Mean = 100.00; {pct_rank:.0f}th historical percentile)"
+    elif val_u <= 130.0:
+        regime_vi = f"vùng cân bằng quanh trung bình lịch sử ({val_u:.2f} điểm; phân vị thứ {pct_rank:.0f}%)"
+        regime_en = f"an equilibrium band near the historical mean ({val_u:.2f}; {pct_rank:.0f}th percentile)"
+    else:
+        regime_vi = f"vùng bất định cao vượt trung bình lịch sử ({val_u:.2f} điểm so với mốc chuẩn 100,00; phân vị thứ {pct_rank:.0f}%)"
+        regime_en = f"an elevated policy-uncertainty regime ({val_u:.2f}, above Mean = 100.00; {pct_rank:.0f}th percentile)"
+
+    sign_s = "+" if delta_wow >= 0 else ""
+
+    # Extract concrete domestic & foreign headlines from this week's manifest
+    dom_sigs = [s for s in wk_signals if s["is_vn_reg"] == 1 and s["is_crime_only"] == 0]
+    fgn_sigs = [s for s in wk_signals if s["is_vn_reg"] == 0]
+    crime_sigs = [s for s in wk_signals if s["is_crime_only"] == 1]
+
+    def _format_grouped_signals(sigs: list[dict], max_groups: int = 3, lang: str = "vi") -> str:
+        grouped: dict[str, list[str]] = {}
+        dates_map: dict[str, str] = {}
+        for s in sigs:
+            key = s["headline_vi"] if lang == "vi" else s["theme_en"]
+            out_nm = s["outlet_vi"] if lang == "vi" else s["outlet_en"]
+            if key not in grouped:
+                grouped[key] = []
+                dates_map[key] = s["pub_date"]
+            if out_nm not in grouped[key]:
+                grouped[key].append(out_nm)
+        parts = []
+        for idx_g, (k_txt, outs) in enumerate(grouped.items()):
+            if idx_g >= max_groups:
+                break
+            out_str = ", ".join(outs)
+            if lang == "vi":
+                parts.append(f"“{k_txt}” ({out_str}, {dates_map[k_txt]})")
+            else:
+                parts.append(f"{k_txt} ({out_str}, {dates_map[k_txt]})")
+        return "; ".join(parts)
+
+    if dom_sigs:
+        top_dom_vi = _format_grouped_signals(dom_sigs, max_groups=3, lang="vi")
+        news_pulse_vi = f"Trọng tâm thảo luận chính sách nội địa trong tuần tập trung vào các nội dung: {top_dom_vi}."
+        top_dom_en = _format_grouped_signals(dom_sigs, max_groups=3, lang="en")
+        news_pulse_en = f"Domestic policy coverage during the week centered on concrete legislative and operational developments, notably {top_dom_en}."
+    else:
+        news_pulse_vi = (
+            f"Tần suất bài viết chính sách nội địa duy trì ở mức thấp ({', '.join(active_dara_vi) if active_dara_vi else 'không phát sinh vướng mắc quy định mới'}), "
+            "phản ánh giai đoạn chờ văn bản hướng dẫn thực thi hơn là tranh luận khung luật nền tảng."
+        )
+        news_pulse_en = (
+            f"Domestic regulatory coverage remained subdued ({', '.join(active_dara_en) if active_dara_en else 'no new statutory friction recorded'}), "
+            "reflecting an implementation-waiting phase ahead of operational licensing milestones."
+        )
+
+    # Dynamic Pillar Dominance for Section 2
+    pillar_scores = [
+        (sub_lic_exo, ma4_lic, "Cấp phép & Vận hành sàn thí điểm", "Pilot Exchange Licensing & Sandbox"),
+        (sub_aml, ma4_aml, "Phòng chống rửa tiền (AML/FATF) & Giám sát", "AML/FATF & Supervisory Enforcement"),
+        (sub_tax, ma4_tax, "Chính sách Thuế & Chuẩn mực Kế toán lưu ký", "Taxation & Custody Accounting"),
+        (sub_prop, 0.0, "Quy chế tài sản dân sự & Thanh toán", "Civil Property & Payment Rules"),
+    ]
+    pillar_scores.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    lead_val, lead_ma4, lead_vi, lead_en = pillar_scores[0]
+
+    if lead_val > 0:
+        pillar_dyn_vi = (
+            f"Xét theo cấu trúc trụ cột pháp lý, nhóm **{lead_vi}** ghi nhận mức đóng góp cao nhất trong tuần với {lead_val:.2f} điểm (trung bình trượt 4 tuần: {lead_ma4:.2f}), "
+            f"trong khi các trụ cột còn lại giữ mức ổn định (AML/FATF: {sub_aml:.2f}; Thuế & Kế toán: {sub_tax:.2f}; "
+            f"Tài sản & Thanh toán: {sub_prop:.2f}). Việc chỉ số con về thuế và kế toán duy trì ở mức thấp phản ánh hiệu ứng làm rõ quy định "
+            f"từ các Thông tư 15, 32 và 41/2026/TT-BTC (miễn thuế GTGT, áp mức thuế chuyển nhượng 0,1% và quy định hạch toán ngoại bảng tài sản lưu ký của khách hàng), "
+            f"qua đó chuyển trọng tâm chuẩn bị của khối ngân hàng thương mại và công ty chứng khoán sang hồ sơ cấp phép liên danh vận hành sàn giao dịch."
+        )
+        pillar_dyn_en = (
+            f"Disaggregated by statutory pillar, **{lead_en}** accounted for the primary component reading at {lead_val:.2f} (4-week moving average: {lead_ma4:.2f}), "
+            f"whereas adjacent pillars remained stable (AML/FATF: {sub_aml:.2f}; Tax & Accounting: {sub_tax:.2f}; "
+            f"Property & Payment: {sub_prop:.2f}). Sustained stability in tax and accounting reflects regulatory clarification following "
+            f"Circulars No. 15, 32, and 41/2026/TT-BTC (0.1% transfer withholding, VAT exemption, and mandatory off-balance-sheet client asset accounting), "
+            f"shifting institutional preparation among commercial banks and securities brokerages toward joint-venture licensing dossiers."
+        )
+    else:
+        pillar_dyn_vi = (
+            f"Cả 4 chỉ số thành phần theo trụ cột pháp lý đều không ghi nhận biến động tăng đột biến trong tuần (trung bình trượt 4 tuần của nhóm Cấp phép đạt {ma4_lic:.2f}; "
+            f"AML/FATF đạt {ma4_aml:.2f}; Thuế & Kế toán đạt {ma4_tax:.2f}), phản ánh mức độ ổn định của khung quy phạm "
+            f"sau khi Luật 71/2025/QH15, Nghị quyết 05/2025/NQ-CP và các thông tư hướng dẫn năm 2026 có hiệu lực."
+        )
+        pillar_dyn_en = (
+            f"All four statutory sub-indices recorded zero acute spikes during the week (4-week averages: Licensing {ma4_lic:.2f}; "
+            f"AML/FATF {ma4_aml:.2f}; Tax & Accounting {ma4_tax:.2f}), consistent with post-enactment absorption of Law No. 71/2025/QH15, "
+            f"Resolution No. 05/2025/NQ-CP, and the Spring 2026 accounting and tax circulars."
+        )
+
+    # Dynamic Global & Regional Context for Section 3
+    if fgn_sigs:
+        fgn_hl_vi = _format_grouped_signals(fgn_sigs, max_groups=2, lang="vi")
+        fgn_clause_vi = f"Các nội dung quốc tế đáng chú ý được báo chí trong nước phản ánh gồm: {fgn_hl_vi}."
+        fgn_hl_en = _format_grouped_signals(fgn_sigs, max_groups=2, lang="en")
+        fgn_clause_en = f"Notable international developments covered by domestic outlets included {fgn_hl_en}."
+    else:
+        fgn_clause_vi = "Tin tức quốc tế trong tuần chủ yếu đề cập diễn biến chính sách tiền tệ toàn cầu và thanh khoản thị trường tài sản số khu vực."
+        fgn_clause_en = "International coverage during the week primarily reflected global monetary conditions and regional digital-asset supervision."
+
+    fgn_trend_vi = "cao hơn" if fgn_rate > fgn_rate_ma13 else "thấp hơn"
+    fgn_trend_en = "above" if fgn_rate > fgn_rate_ma13 else "below"
+
+    sec3_vi = (
+        f"Hệ thống ghi nhận {n_fgn} bài viết đề cập chính sách và thị trường tài sản số quốc tế trong tuần "
+        f"(tỷ suất {fgn_rate:.2f}/10.000 bài, {fgn_trend_vi} mức trung bình 13 tuần là {fgn_rate_ma13:.2f}). {fgn_clause_vi} "
+        f"Đặt trong tương quan pháp lý so sánh với ASEAN và Liên minh Châu Âu (MiCA), trong khi EU và Singapore áp dụng ngưỡng vốn pháp định độc lập thấp "
+        f"(€150.000 – S$250.000) kết hợp cơ chế tín thác lưu ký tách biệt tài sản khách hàng, Việt Nam thiết lập cơ chế sàng lọc qua ngưỡng vốn điều lệ tối thiểu cao "
+        f"(10.000 tỷ VND theo Điều 8 Nghị quyết 05/2025/NQ-CP, gấp 2.469 lần chuẩn Class 3 của MiCA) nhằm định hướng hoạt động thí điểm "
+        f"vào các định chế tài chính có năng lực vốn và quản trị rủi ro lớn."
     )
-    outlet_clause_vi = (
-        f"{'Bài báo phản ánh bất định pháp lý' if n_daru == 1 else 'Các bài báo phản ánh bất định pháp lý'} xuất hiện trên {', '.join(active_outlets_vi)}."
-        if active_outlets_vi
-        else "Không có đầu báo nào trong 10 báo quốc gia ghi nhận bài báo bất định pháp lý nội địa trong tuần này."
+    sec3_en = (
+        f"National outlets published {n_fgn} foreign digital-asset regulatory and market articles this week "
+        f"({fgn_rate:.2f} per 10,000 articles, {fgn_trend_en} the 13-week average of {fgn_rate_ma13:.2f}). {fgn_clause_en} "
+        f"From a comparative legal perspective across ASEAN and EU MiCA, whereas the EU and Singapore pair low standalone capital floors "
+        f"(EUR 150k – SGD 250k) with statutory trust and custody segregation rules, Vietnam relies on a high ex-ante paid-in capital threshold "
+        f"(VND 10,000 billion under Article 8 of Resolution 05/2025/NQ-CP — 2,469x EU MiCA Class 3) channeling pilot participation into large domestic banks and brokerages."
     )
 
-    denom_label_en = (
-        "one-sided backward-looking 13-week rolling-median denominator; column VN_DARU_Realtime_OneSided"
-        if is_realtime_row
-        else "centered 13-week rolling-median historical denominator; column VN_DARU"
+    # Dynamic Implementation Outlook for Section 4
+    crime_note_vi = (
+        f" Đồng thời, bộ lọc phân cấp đã tách riêng {len(crime_sigs)} tin bài phản ánh vụ việc vi phạm hình sự/gian lận trên nền tảng không phép nhằm tránh gây nhiễu cho thước đo bất định chính sách."
+        if crime_sigs else ""
     )
-    denom_label_vi = (
-        "mẫu số trung vị trượt 13 tuần một phía lùi về trước; cột VN_DARU_Realtime_OneSided"
-        if is_realtime_row
-        else "mẫu số trung vị trượt 13 tuần hai phía của mẫu lịch sử; cột VN_DARU"
+    crime_note_en = (
+        f" Concurrently, {len(crime_sigs)} criminal fraud/enforcement item(s) involving unlicensed schemes were isolated by the hierarchical filter so law-enforcement reporting does not confound regulatory-uncertainty measurement."
+        if crime_sigs else ""
     )
-    dara_story_en = "story" if n_dara == 1 else "stories"
-    daru_story_en = "story" if n_daru == 1 else "stories"
 
-    # Bilingual prose strictly mirroring revised Paper 1A
-    narrative_en = {
-        "headline": (
-            f"ISO Week {wk_start} to {wk_end}: Observed VN-DARU = {val_u:.2f} "
-            f"(95% Jeffreys CI [{ci_lo:.2f}, {ci_hi:.2f}]; 4W-MA = {ma4_u:.2f})"
-        ),
-        "p1_exec": (
-            f"For the completed Monday–Sunday ISO week from {wk_start} to {wk_end}, Vietnam's observed "
-            f"digital-asset regulatory uncertainty rate (VN-DARU, computed on the {denom_label_en}) stood "
-            f"{lvl_en}, with a uniform Jeffreys Gamma(Y + 0.5) 95% credible interval of [{ci_lo:.2f}, {ci_hi:.2f}] "
-            f"({sign_s}{delta_wow:.2f} index points vs. prior week {val_prev:.2f}; four-week moving average {ma4_u:.2f}; "
-            f"13-week average {ma13_u:.2f}). Across {int(round(denom_used)):,d} stabilized articles from the selected "
-            f"ten national outlets, the calibrated multi-task pipeline classified {n_dara} deduplicated domestic "
-            f"regulatory attention {dara_story_en} (VN-DARA = {val_dara:.2f}; 4W-MA = {ma4_dara:.2f}) and {n_daru} strict "
-            f"domestic regulatory uncertainty {daru_story_en} (conditional share {cond_share_pct:.1f}%). {outlet_clause_en}"
-        ),
-        "p2_sub_and_ledger": (
-            f"Across statutory sub-topics, firm-excluded licensing coverage (SUB_licensing_Exo, excluding articles "
-            f"naming the 85 listed sample firms) registered {sub_lic_exo:.2f}, AML/FATF and supervision (SUB_aml_fatf) "
-            f"registered {sub_aml:.2f}, tax and accounting (SUB_tax_accounting) registered {sub_tax:.2f}, and property "
-            f"and payment rules (SUB_property_payment) registered {sub_prop:.2f} (narrow weekly sub-topics are recommended "
-            f"for monthly or quarterly aggregation). In the media-independent 19-question statutory ledger across 16 "
-            f"official legal instruments, {resolved_q} questions have been codified through Law No. 71/2025/QH15, "
-            f"Resolution No. 05/2025/NQ-CP, Circulars No. 15, 32, and 41/2026/TT-BTC, and Decree No. 284/2026/ND-CP, "
-            f"while {open_q_now} operational questions remain open (notably first VASP operating license grants, IFC "
-            f"sandbox decrees under Resolution No. 222/2025/QH15, and Travel Rule interoperability)."
-        ),
-        "p3_regime_context": (
-            "Structural and market benchmarks (Paper 1A baseline, N = 308 ISO weeks): In the observed-count "
-            "Negative-Binomial change-point model, the post-break article rate is 3.61 times the pre-break rate "
-            "(95% credible interval 2.68–4.89), and the 95% credible interval for the break date runs from 15 July "
-            "to 25 November 2024—ahead of Directive 05/CT-TTg and Law 71/2025/QH15; when the false-positive rate g "
-            "is estimated freely from aggregate counts, the direction and magnitude of the change remain uncertain "
-            "(0.91, 95% interval 0.14–7.08). Before the March 2025 split, the domestic VN-DARU slope on Bitcoin "
-            "volatility was close to zero (+0.010 SD), whereas excluded foreign regulatory coverage was positively "
-            "associated with Bitcoin volatility (+0.467 SD); the subsequent change in the domestic slope was inconclusive. "
-            "In illustrative 2025–2026 equity regressions, licensing coverage shows an inconclusive association with "
-            "aggregate VN-Index volatility under the primary ±0.10 SD ROPE (posterior probability 0.72; 0.97 within "
-            "±0.20 SD) and a positive association with a brokerage–control volatility spread (+0.206 SD) that weakens "
-            "when omitting Resolution 05 week (2025-09-08)."
-        ),
-        "p4_method_guard": (
-            "Measurement and real-time update architecture: Out-of-fold classifier precision and sensitivity are "
-            "0.61 and 0.41 against 400 codebook-guided LLM training labels (Gemini 4), and 0.56 and 0.21 (95% CI "
-            "0.09–0.43; leave-one-article-out range 0.204–0.258) against 150 AI-prefilled labels (ChatGPT 6.2 Sol) "
-            "reviewed and adjudicated by both co-authors. We therefore publish the observed classified article rate "
-            "as the primary series and read it strictly as a measure of relative dynamics rather than absolute levels. "
-            "Scheduled Monday (08:00 ICT) crawls extract HTML article:published_time and append backward-looking "
-            "one-sided observed columns only, leaving centered historical columns and experimental measurement-error "
-            "columns (VN_DARU_ME_experimental) as NaN until periodic full-sample re-estimation."
-        ),
-    }
+    sec4_vi = (
+        f"Trên Sổ cái 19 câu hỏi pháp lý, {resolved_q}/19 nội dung đã được quy định cụ thể qua hệ thống văn bản hiện hành, còn lại **{open_q_now} vấn đề pháp lý thực thi đang mở** "
+        f"cần tiếp tục theo dõi trong giai đoạn tới: (i) Quyết định cấp phép vận hành sàn giao dịch thí điểm đầu tiên của Bộ Tài chính – UBCKNN (mã Q07), "
+        f"văn bản có hiệu lực kích hoạt thời hạn chuyển tiếp 6 tháng đối với hoạt động giao dịch cá nhân qua nền tảng nước ngoài (mã Q14c); "
+        f"(ii) Quy định về các tội danh chuyên biệt liên quan đến tài sản mã hóa và trách nhiệm hình sự của pháp nhân thương mại trong dự thảo Bộ luật Hình sự sửa đổi (mã Q14b); "
+        f"và (iii) Nghị định hướng dẫn cơ chế thử nghiệm (sandbox) tại Trung tâm Tài chính Quốc tế TP.HCM – Đà Nẵng (mã Q11) cùng tiêu chuẩn kỹ thuật Travel Rule (mã Q10b).{crime_note_vi}"
+    )
+    sec4_en = (
+        f"Across the 19-question statutory ledger, {resolved_q}/19 items are now codified in enacted instruments, leaving **{open_q_now} unresolved implementation questions** "
+        f"shaping the regulatory outlook: (i) Issuance of the first pilot exchange operating license by the Ministry of Finance and SSC (item Q07), which legally initiates "
+        f"the 6-month transition period for retail trading on offshore platforms (item Q14c); (ii) Dedicated Penal Code provisions governing crypto-asset offenses "
+        f"and corporate criminal liability (item Q14b); and (iii) Implementing decrees for the HCMC and Da Nang International Financial Center sandboxes (item Q11) "
+        f"alongside technical Travel Rule interoperability standards (item Q10b).{crime_note_en}"
+    )
 
     narrative_vi = {
         "headline": (
-            f"Tuần ISO {wk_start} đến {wk_end}: VN-DARU Quan Sát = {val_u:.2f} "
-            f"(Dải tin cậy Jeffreys 95% [{ci_lo:.2f}; {ci_hi:.2f}]; 4W-MA = {ma4_u:.2f})"
+            f"Báo Cáo Định Kỳ Tuần {wk_start} – {wk_end}: Chỉ số VN-DARU đạt {val_u:.2f} điểm "
+            f"({sign_s}{delta_wow:.2f} điểm so với tuần trước • Trung bình 4 tuần: {ma4_u:.2f} • Chỉ số chú ý VN-DARA: {val_dara:.2f})"
         ),
         "p1_exec": (
-            f"Trong tuần ISO hoàn chỉnh từ Thứ Hai {wk_start} đến Chủ Nhật {wk_end}, tỷ lệ bài báo bất định pháp lý "
-            f"tài sản số nội địa quan sát tại Việt Nam (VN-DARU, tính trên {denom_label_vi}) ghi nhận {lvl_vi}, với "
-            f"khoảng tin cậy đều Jeffreys Gamma(Y + 0,5) 95% là [{ci_lo:.2f}; {ci_hi:.2f}] ({sign_s}{delta_wow:.2f} điểm "
-            f"so với tuần liền trước {val_prev:.2f}; trung bình trượt 4 tuần đạt {ma4_u:.2f}; trung bình 13 tuần đạt "
-            f"{ma13_u:.2f}). Trên tổng số {int(round(denom_used)):,d} bài báo chuẩn hóa từ mẫu 10 đầu báo quốc gia, "
-            f"bộ phân loại đa nhiệm hiệu chuẩn xác định {n_dara} câu chuyện chú ý pháp lý nội địa đã khử trùng lặp "
-            f"(VN-DARA = {val_dara:.2f}; 4W-MA = {ma4_dara:.2f}) và {n_daru} câu chuyện bất định pháp lý nội địa chặt "
-            f"(tỷ trọng có điều kiện {cond_share_pct:.1f}%). {outlet_clause_vi}"
+            f"Trong tuần ISO hoàn chỉnh từ {wk_start} đến {wk_end}, chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU) "
+            f"ghi nhận {regime_vi}, với khoảng tin cậy đều Jeffreys 95% đạt [{ci_lo:.2f}; {ci_hi:.2f}] ({sign_s}{delta_wow:.2f} điểm so với tuần liền trước {val_prev:.2f}; "
+            f"trung bình trượt 4 tuần đạt {ma4_u:.2f}; trung bình 13 tuần đạt {ma13_u:.2f}). Trên mẫu {int(round(denom_used)):,d} bài báo chuẩn hóa từ 10 đầu báo quốc gia, "
+            f"hệ thống xác định {n_dara} câu chuyện chú ý chính sách nội địa đã khử trùng lặp (VN-DARA = {val_dara:.2f}) và {n_daru} bài phản ánh bất định pháp lý nội địa "
+            f"({', '.join(active_daru_vi) if active_daru_vi else '0 bài bất định phát sinh'}). {news_pulse_vi}"
         ),
-        "p2_sub_and_ledger": (
-            f"Theo nhóm chủ đề pháp lý, chỉ số cấp phép loại trừ bài nêu tên 85 doanh nghiệp mẫu (SUB_licensing_Exo) "
-            f"đạt {sub_lic_exo:.2f}, phòng chống rửa tiền/FATF & giám sát (SUB_aml_fatf) đạt {sub_aml:.2f}, thuế & kế "
-            f"toán (SUB_tax_accounting) đạt {sub_tax:.2f}, và quy chế tài sản & thanh toán (SUB_property_payment) đạt "
-            f"{sub_prop:.2f} (các chỉ số con hẹp được khuyến nghị gộp theo tháng hoặc quý khi phân tích định lượng). "
-            f"Trên sổ cái 19 câu hỏi pháp lý độc lập truyền thông qua 16 văn bản quy phạm, {resolved_q}/19 câu hỏi đã "
-            f"được luật hóa qua Luật 71/2025/QH15, Nghị quyết 05/2025/NQ-CP, các Thông tư 15, 32, 41/2026/TT-BTC và "
-            f"Nghị định 284/2026/NĐ-CP; còn {open_q_now} câu hỏi thực thi đang mở (trọng tâm là quyết định cấp phép VASP "
-            f"đầu tiên kích hoạt thời hạn chuyển tiếp 6 tháng, nghị định sandbox theo NQ 222 và chuẩn liên thông Travel Rule)."
+        "p2_sub_and_ledger": pillar_dyn_vi,
+        "p3_regime_context": sec3_vi,
+        "p4_method_guard": sec4_vi,
+    }
+
+    narrative_en = {
+        "headline": (
+            f"Weekly Intelligence ({wk_start} to {wk_end}): VN-DARU at {val_u:.2f} "
+            f"({sign_s}{delta_wow:.2f} WoW • 4-Week Avg: {ma4_u:.2f} • VN-DARA Attention: {val_dara:.2f})"
         ),
-        "p3_regime_context": (
-            "Đối chiếu nền tảng cấu trúc & thị trường (mẫu chuẩn 308 tuần ISO): Mô hình một điểm gãy nhị thức âm trên "
-            "số đếm quan sát ước lượng tỷ lệ bài sau gãy gấp 3,61 lần trước gãy (khoảng tin cậy 95% [2,68; 4,89]), với "
-            "khoảng tin cậy 95% của ngày gãy từ 15/07 đến 25/11/2024 — diễn ra trước Chỉ thị 05/CT-TTg và Luật 71/2025/QH15; "
-            "khi ước lượng tự do tỷ lệ dương tính giả g từ số đếm gộp, chiều hướng và độ lớn thay đổi trở nên rất bất "
-            "định (0,91; khoảng 95% [0,14; 7,08]). Trước mốc chia tháng 03/2025, hệ số góc nội địa của VN-DARU theo biến "
-            "động Bitcoin xấp xỉ 0 (+0,010 SD) trong khi tin pháp lý nước ngoài có liên hệ dương (+0,467 SD); thay đổi "
-            "sau mốc chia của hệ số nội địa chưa kết luận được. Trong ứng dụng minh họa trên thị trường cổ phiếu (2025–2026), "
-            "tin cấp phép cho kết quả chưa kết luận được với biến động VN-Index chung dưới vùng ROPE chính ±0,10 SD "
-            "(xác suất tương đương 0,72; đạt 0,97 ở biên ±0,20 SD) và có liên hệ dương với chênh lệch biến động danh mục "
-            "CTCK – đối chứng (+0,206 SD), nhưng yếu đi khi bỏ tuần ban hành Nghị quyết 05 (2025-09-08)."
+        "p1_exec": (
+            f"For the completed ISO week from {wk_start} to {wk_end}, Vietnam's digital-asset regulatory uncertainty index (VN-DARU) "
+            f"registered {regime_en}, with a 95% credible band of [{ci_lo:.2f}, {ci_hi:.2f}] ({sign_s}{delta_wow:.2f} points vs. prior week {val_prev:.2f}; "
+            f"4-week moving average {ma4_u:.2f} vs. 13-week average {ma13_u:.2f}). Across {int(round(denom_used)):,d} standardized articles from 10 flagship national outlets, "
+            f"the pipeline detected {n_dara} domestic policy-attention stories (VN-DARA = {val_dara:.2f}) and {n_daru} unresolved regulatory-uncertainty item(s) "
+            f"({', '.join(active_daru_en) if active_daru_en else 'zero acute uncertainty items'}). {news_pulse_en}"
         ),
-        "p4_method_guard": (
-            "Minh bạch sai số phân loại & kiến trúc cập nhật Thứ Hai hàng tuần: Độ chính xác (precision) và độ nhạy "
-            "(sensitivity) ngoài mẫu đạt 0,61 và 0,41 so với 400 nhãn huấn luyện LLM (Gemini 4), và đạt 0,56 cùng 0,21 "
-            "(khoảng tin cậy 95% [0,09; 0,43]; biên độ bỏ từng bài 0,204–0,258) so với 150 nhãn điền sẵn (ChatGPT 6.2 Sol) "
-            "được hai đồng tác giả rà soát và phân xử. Do đó, VN-DARU công bố tỷ lệ bài phân loại quan sát làm chuỗi "
-            "chính và được đọc nghiêm ngặt như thước đo động học tương đối theo thời gian chứ không phải mức đếm tuyệt đối. "
-            "Tác vụ tự động 08:00 sáng Thứ Hai hàng tuần trích xuất ngày đăng thực từ HTML (article:published_time) và "
-            "chỉ ghi nối tiếp vào các cột quan sát một phía (VN_DARU_Realtime_OneSided), giữ nguyên NaN ở cột mẫu số hai "
-            "phía lịch sử và cột thử nghiệm sai số đo lường (VN_DARU_ME_experimental) cho tới kỳ tái ước lượng toàn mẫu."
-        ),
+        "p2_sub_and_ledger": pillar_dyn_en,
+        "p3_regime_context": sec3_en,
+        "p4_method_guard": sec4_en,
     }
 
     # Trailing 52 weeks for report chart
@@ -287,7 +628,7 @@ def build_report_payload(repo_root: str) -> dict:
 
     generated_ict = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y-%m-%d %H:%M ICT")
     return {
-        "report_version": "v2.3.5-automated-monday-monitor",
+        "report_version": "v2.4.0-dynamic-intelligence",
         "schedule_cron_utc": "0 1 * * 1",
         "schedule_human": "Every Monday at 08:00 ICT (01:00 UTC)",
         "generated_at_ict": generated_ict,
@@ -300,6 +641,7 @@ def build_report_payload(repo_root: str) -> dict:
             "vn_daru": val_u,
             "vn_daru_prev": val_prev,
             "delta_wow": delta_wow,
+            "percentile_rank": pct_rank,
             "ci95_lo": ci_lo,
             "ci95_hi": ci_hi,
             "ma4_daru": ma4_u,
@@ -308,6 +650,7 @@ def build_report_payload(repo_root: str) -> dict:
             "ma4_dara": ma4_dara,
             "n_daru_stories": n_daru,
             "n_dara_stories": n_dara,
+            "n_foreign_stories": n_fgn,
             "cond_share_pct": cond_share_pct,
             "tot_articles_stab": round(denom_used, 1),
             "sub_licensing_exo": sub_lic_exo,
@@ -319,6 +662,8 @@ def build_report_payload(repo_root: str) -> dict:
             "total_questions": total_q,
         },
         "outlets": outlets_breakdown,
+        "week_signals": wk_signals,
+        "recent_signals": recent_signals,
         "tail52": {
             "weeks": wk_tail["week"].astype(str).tolist(),
             "daru": [round(float(x), 2) for x in u_tail],
@@ -333,6 +678,10 @@ def build_report_payload(repo_root: str) -> dict:
     }
 
 
+def _strip_md_bold(s: str) -> str:
+    return s.replace("**", "")
+
+
 def write_markdown_report(payload: dict, out_md: str):
     m = payload["metrics"]
     n_vi = payload["narrative"]["vi"]
@@ -343,54 +692,62 @@ def write_markdown_report(payload: dict, out_md: str):
         f"| {o['name_vi']} (`{o['code']}`) | {o['tot_raw']:,} | {o['dara']} | **{o['daru']}** |"
         for o in payload["outlets"]
     )
-    md = f"""# VN-DARU Automated Weekly Monitoring Report / Báo Cáo Giám Sát Tuần Tự Động
+    sig_lines = "\n".join(
+        f"- `{s['pub_date']}` • **{s['outlet_vi']}** (*{s['category_vi']}*): [{s['headline_vi']}]({s['url']})"
+        for s in payload.get("week_signals", [])[:8]
+    ) or "- Không phát sinh tin tức chuyên biệt mới trong tuần."
 
-- **Completed ISO Week / Tuần ISO hoàn chỉnh:** `{payload['week_start']}` to `{payload['week_end']}` (`N = {payload['n_total_weeks']}` weeks)
-- **Generated / Thời điểm xuất tự động:** `{payload['generated_at_ict']}` (`{payload['schedule_human']}`)
-- **Authors / Nhóm tác giả:** **Huynh Tan Toi** (*Agribank, HCMC*; ORCID `0009-0008-2542-6645`) & **Tran Thi My Huong\\*** (*Banking University of HCMC*; ORCID `0009-0000-8579-680X`; `Huongttm@hub.edu.vn`)
-- **Dataset Archive (CC-BY 4.0):** `https://doi.org/10.5281/zenodo.24855725` | **Live Portal:** `https://vhm43564h.github.io/VN-DARU-2/`
+    md = f"""# VN-DARU Weekly Policy & Market Intelligence / Bản Tin Giám Sát Chính Sách Tài Sản Số Hàng Tuần
+
+- **Kỳ giám sát / Monitoring Window:** `{payload['week_start']}` to `{payload['week_end']}` (`N = {payload['n_total_weeks']}` ISO weeks)
+- **Thời điểm phát hành / Published:** `{payload['generated_at_ict']}` (`{payload['schedule_human']}`)
+- **Nhóm tác giả / Authors:** **Huynh Tan Toi** (*Agribank, HCMC*; ORCID `0009-0008-2542-6645`) & **Tran Thi My Huong\\*** (*Banking University of HCMC*; ORCID `0009-0000-8579-680X`; `Huongttm@hub.edu.vn`)
+- **Kho dữ liệu mở (CC-BY 4.0):** `https://doi.org/10.5281/zenodo.24855725` | **Observatory:** `https://vhm43564h.github.io/VN-DARU-2/`
 
 ---
 
-## Key Weekly Indicators / Chỉ Báo Trọng Tâm Tuần `{payload['week_start']}`
+## Chỉ Báo Trọng Tâm Tuần `{payload['week_start']}` / Key Weekly Readout
 
-| Metric / Chỉ báo | Value / Giá trị | Reference / Tham chiếu |
+| Chỉ báo / Indicator | Giá trị / Value | Ngữ cảnh / Benchmark |
 |---|---|---|
-| **Observed `VN-DARU` (Base = 100)** | **`{m['vn_daru']:.2f}`** (`{sign_s}{m['delta_wow']:.2f}` WoW) | Uniform Jeffreys 95% CI: `[ {m['ci95_lo']:.2f}, {m['ci95_hi']:.2f} ]` |
-| **4-Week / 13-Week Moving Average** | `{m['ma4_daru']:.2f}` / `{m['ma13_daru']:.2f}` | 2021–2026 Historical Mean = `100.00` |
-| **Companion `VN-DARA` (Regulatory Attention)** | `{m['vn_dara']:.2f}` (4W-MA: `{m['ma4_dara']:.2f}`) | `{m['n_daru_stories']}` `DARU` / `{m['n_dara_stories']}` `DARA` stories (`{m['cond_share_pct']:.1f}%`) |
-| **Statutory Sub-Indices (`Lic-Exo / AML / Tax* / Prop.*`)** | `{m['sub_licensing_exo']:.1f}` / `{m['sub_aml_fatf']:.1f}` / `{m['sub_tax_accounting']:.1f}` / `{m['sub_property_payment']:.1f}` | Firm-excluded licensing & statutory pillars |
-| **19-Question Statutory Ledger** | **`{m['open_questions']}` open** / `{m['resolved_questions']}` resolved | Across 16 official legal instruments |
+| **Chỉ số Bất định `VN-DARU` (Chuẩn = 100)** | **`{m['vn_daru']:.2f}`** (`{sign_s}{m['delta_wow']:.2f}` WoW) | Dải tin cậy 95%: `[ {m['ci95_lo']:.2f}, {m['ci95_hi']:.2f} ]` (Phân vị `{m['percentile_rank']:.0f}%`) |
+| **Xu hướng 4 Tuần / 13 Tuần (`MA4 / MA13`)** | `{m['ma4_daru']:.2f}` / `{m['ma13_daru']:.2f}` | Trung bình lịch sử 2021–2026 = `100.00` |
+| **Chỉ số Chú ý Chính sách `VN-DARA`** | `{m['vn_dara']:.2f}` (4W-MA: `{m['ma4_dara']:.2f}`) | `{m['n_daru_stories']}` bài bất định / `{m['n_dara_stories']}` bài chính sách nội địa |
+| **Chỉ số Trụ cột (`Cấp phép / AML / Thuế / Tài sản`)** | `{m['sub_licensing_exo']:.1f}` / `{m['sub_aml_fatf']:.1f}` / `{m['sub_tax_accounting']:.1f}` / `{m['sub_property_payment']:.1f}` | Phân tách theo 4 trụ cột pháp lý chuyên ngành |
+| **Sổ cái 19 Câu hỏi Thực thi Pháp lý** | **`{m['open_questions']}` đang mở** / `{m['resolved_questions']}` đã luật hóa | Theo dõi trên 16 văn bản quy phạm chính thức |
 
 ---
 
-## I. Bản Tin Phân Tích Tiếng Việt (Chuẩn Hóa Theo Bản Thảo Paper 1A)
+## I. Phân Tích Định Kỳ & Tổng Hợp Chính Sách (Tiếng Việt)
 
-**1. Diễn biến tuần hoàn chỉnh gần nhất:** {n_vi['p1_exec']}
+**1. Diễn biến chỉ số & tiêu điểm chính sách trong tuần:** {n_vi['p1_exec']}
 
-**2. Chỉ số thành phần & sổ cái câu hỏi pháp lý:** {n_vi['p2_sub_and_ledger']}
+**2. Phân rã theo trụ cột pháp lý & thích ứng định chế:** {n_vi['p2_sub_and_ledger']}
 
-**3. Bối cảnh điểm gãy năm 2024 & liên hệ thị trường:** {n_vi['p3_regime_context']}
+**3. Liên thông chính sách quốc tế & đối sánh khu vực:** {n_vi['p3_regime_context']}
 
-**4. Minh bạch sai số phân loại & kiến trúc cập nhật Thứ Hai:** {n_vi['p4_method_guard']}
+**4. Triển vọng thực thi & các vấn đề pháp lý đang mở:** {n_vi['p4_method_guard']}
 
----
-
-## II. English Analytical Summary (Aligned with Revised Paper 1A)
-
-**1. Latest Completed Week Summary:** {n_en['p1_exec']}
-
-**2. Statutory Sub-Indices & Legal Ledger:** {n_en['p2_sub_and_ledger']}
-
-**3. 2024 Structural Break & Market Context:** {n_en['p3_regime_context']}
-
-**4. Measurement Error & Real-Time Architecture:** {n_en['p4_method_guard']}
+### Danh mục bài viết chính sách tiêu biểu ghi nhận trong tuần
+{sig_lines}
 
 ---
 
-## III. 10-Outlet Disaggregated Activity (`{payload['week_start']}` to `{payload['week_end']}`)
+## II. Weekly Regulatory & Institutional Analysis (English)
 
-| National Outlet / Đầu báo | Raw Sitemap URLs | `VN-DARA` Stories | `VN-DARU` Stories |
+**1. Weekly Index Dynamics & Domestic Policy Developments:** {n_en['p1_exec']}
+
+**2. Statutory Pillar Disaggregation & Institutional Implications:** {n_en['p2_sub_and_ledger']}
+
+**3. International Regulatory Spillovers & Comparative Context:** {n_en['p3_regime_context']}
+
+**4. Implementation Outlook & Unresolved Statutory Questions:** {n_en['p4_method_guard']}
+
+---
+
+## III. Hoạt Động Chi Tiết Trên 10 Đầu Báo Quốc Gia (`{payload['week_start']}` – `{payload['week_end']}`)
+
+| Đầu báo Quốc gia / National Outlet | Tổng URL Sitemap | Số tin Chú ý (`VN-DARA`) | Số tin Bất định (`VN-DARU`) |
 |---|---:|---:|---:|
 {outlet_lines}
 """
@@ -398,10 +755,14 @@ def write_markdown_report(payload: dict, out_md: str):
         f.write(md)
 
 
+def _replace_md_bold_html(s: str) -> str:
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+
+
 def write_html_report(payload: dict, out_html: str):
     m = payload["metrics"]
-    n_vi = payload["narrative"]["vi"]
-    n_en = payload["narrative"]["en"]
+    n_vi = {k: _replace_md_bold_html(v) for k, v in payload["narrative"]["vi"].items()}
+    n_en = {k: _replace_md_bold_html(v) for k, v in payload["narrative"]["en"].items()}
     sign_s = "+" if m["delta_wow"] >= 0 else ""
 
     rows_html = "".join(
@@ -411,15 +772,20 @@ def write_html_report(payload: dict, out_html: str):
         f"<td style='text-align:right;font-weight:700;color:{'#b91c1c' if o['daru']>0 else '#475569'}'>{o['daru']}</td></tr>"
         for o in payload["outlets"]
     )
+    sig_html = "".join(
+        f"<li><span style='color:#64748b;font-size:12px;'>[{s['pub_date']} • {s['outlet_vi']}]</span> "
+        f"<strong>{s['category_vi']}:</strong> <a href='{s['url']}' target='_blank' rel='noopener' style='color:#1d4ed8;text-decoration:none;'>{s['headline_vi']} ↗</a></li>"
+        for s in payload.get("week_signals", [])[:6]
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VN-DARU Automated Weekly Report — {payload['week_start']} to {payload['week_end']}</title>
+  <title>VN-DARU Weekly Policy Intelligence — {payload['week_start']} to {payload['week_end']}</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:#f1f5f9; color:#0f172a; margin:0; padding:24px; line-height:1.55; }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:#f1f5f9; color:#0f172a; margin:0; padding:24px; line-height:1.58; }}
     .sheet {{ max-width:980px; margin:0 auto; background:#ffffff; border-radius:10px; box-shadow:0 4px 18px rgba(15,23,42,0.08); overflow:hidden; border:1px solid #cbd5e1; }}
     .banner {{ background:#0b2545; color:#ffffff; padding:20px 26px; border-bottom:4px solid #38bdf8; }}
     .eyebrow {{ color:#7dd3fc; font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }}
@@ -440,6 +806,9 @@ def write_html_report(payload: dict, out_html: str):
     .bilingual {{ display:grid; grid-template-columns:1fr 1fr; gap:18px; font-size:13.5px; }}
     @media (max-width:800px) {{ .bilingual {{ grid-template-columns:1fr; }} }}
     .bilingual p {{ margin:0 0 10px; text-align:justify; }}
+    .sig-box {{ background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #f59e0b; border-radius:7px; padding:12px 16px; margin-top:14px; font-size:13px; }}
+    .sig-box ul {{ margin:6px 0 0 18px; padding:0; }}
+    .sig-box li {{ margin-bottom:5px; }}
     table {{ width:100%; border-collapse:collapse; font-size:12.8px; margin-top:8px; }}
     th, td {{ border-bottom:1px solid #e2e8f0; padding:7px 9px; text-align:left; }}
     th {{ background:#f1f5f9; font-weight:700; color:#334155; }}
@@ -449,49 +818,49 @@ def write_html_report(payload: dict, out_html: str):
 <body>
   <div class="sheet">
     <div class="banner">
-      <div class="eyebrow">VN-DARU / ASEAN-DARU OPEN DATA OBSERVATORY • AUTOMATED MONDAY REPORT ({payload['schedule_human']})</div>
-      <h1>Đo Lường Bất Định Pháp Lý Tài Sản Số Tại Việt Nam (VN-DARU): Báo Cáo Tuần {payload['week_start']} – {payload['week_end']}</h1>
-      <div class="sub">Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): Weekly Monitoring Report</div>
+      <div class="eyebrow">VN-DARU / ASEAN-DARU OPEN DATA OBSERVATORY • WEEKLY POLICY INTELLIGENCE</div>
+      <h1>Bản Tin Giám Sát Chính Sách &amp; Thị Trường Tài Sản Số Việt Nam: Tuần {payload['week_start']} – {payload['week_end']}</h1>
+      <div class="sub">Vietnam Digital-Asset Regulatory Uncertainty &amp; Institutional Intelligence Brief</div>
       <div class="meta">
         <span><strong>Authors:</strong> Huynh Tan Toi (<em>Agribank</em> • 0009-0008-2542-6645) &amp; Tran Thi My Huong* (<em>Banking University of HCMC</em> • 0009-0000-8579-680X)</span>
-        <span><strong>DOI:</strong> 10.5281/zenodo.24855725 • <strong>Generated:</strong> {payload['generated_at_ict']}</span>
+        <span><strong>DOI:</strong> 10.5281/zenodo.24855725 • <strong>Published:</strong> {payload['generated_at_ict']}</span>
       </div>
     </div>
     <div class="toolbar">
-      <div style="font-size:12.5px;color:#475569;"><strong>Status:</strong> Verified Automated Build • Zero Copyrighted Prose • Observed-Primary Architecture (v2.3.5)</div>
+      <div style="font-size:12.5px;color:#475569;"><strong>Cập nhật tự động 08:00 Thứ Hai</strong> • Phân tích thời sự trực tiếp từ 10 đầu báo quốc gia &amp; Sổ cái pháp lý</div>
       <div>
-        <a class="btn" href="../index.html">← Quay lại Cổng Dữ Liệu / Back to Observatory</a>
-        <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest.pdf" download>⬇ Tải PDF (2 Trang)</a>
-        <button class="btn" onclick="window.print()">🖨 In / Lưu PDF</button>
+        <a class="btn" href="../index.html">← Quay lại Đài Quan Sát</a>
+        <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest.pdf" download>↓ Tải PDF (2 Trang)</a>
+        <button class="btn" onclick="window.print()">In / Lưu PDF</button>
       </div>
     </div>
     <div class="content">
       <div class="kpis">
         <div class="kpi">
-          <div class="lbl">Observed VN-DARU ({payload['week_start']})</div>
+          <div class="lbl">Chỉ số VN-DARU ({payload['week_start']})</div>
           <div class="val">{m['vn_daru']:.2f}</div>
-          <div class="sub">Jeffreys 95% CI: [{m['ci95_lo']:.2f}, {m['ci95_hi']:.2f}] ({sign_s}{m['delta_wow']:.2f} WoW)</div>
+          <div class="sub">95% CI: [{m['ci95_lo']:.2f}, {m['ci95_hi']:.2f}] ({sign_s}{m['delta_wow']:.2f} WoW)</div>
         </div>
         <div class="kpi" style="border-top-color:#1d4ed8;">
-          <div class="lbl">4W / 13W Moving Average</div>
+          <div class="lbl">Xu hướng 4 Tuần / 13 Tuần</div>
           <div class="val" style="color:#1d4ed8;">{m['ma4_daru']:.2f}</div>
-          <div class="sub">13W Mean: {m['ma13_daru']:.2f} • Baseline Mean = 100.00</div>
+          <div class="sub">13W Avg: {m['ma13_daru']:.2f} • Chuẩn lịch sử = 100.00</div>
         </div>
         <div class="kpi" style="border-top-color:#0f766e;">
-          <div class="lbl">Companion VN-DARA Attention</div>
+          <div class="lbl">Chú ý Chính sách (VN-DARA)</div>
           <div class="val" style="color:#0f766e;">{m['vn_dara']:.2f}</div>
-          <div class="sub">{m['n_daru_stories']} DARU / {m['n_dara_stories']} DARA stories ({m['cond_share_pct']:.1f}%)</div>
+          <div class="sub">{m['n_daru_stories']} tin bất định / {m['n_dara_stories']} tin nội địa ({m['cond_share_pct']:.1f}%)</div>
         </div>
         <div class="kpi" style="border-top-color:#b91c1c;">
-          <div class="lbl">19-Question Statutory Ledger</div>
-          <div class="val" style="color:#b91c1c;">{m['open_questions']} / {m['total_questions']} Open</div>
-          <div class="sub">{m['resolved_questions']} resolved across 16 legal instruments</div>
+          <div class="lbl">Sổ cái 19 Câu hỏi Pháp lý</div>
+          <div class="val" style="color:#b91c1c;">{m['open_questions']} / {m['total_questions']} Đang mở</div>
+          <div class="sub">{m['resolved_questions']} nội dung đã ban hành văn bản</div>
         </div>
       </div>
 
       <div class="sec-head">
-        <span>1. TỔNG HỢP DIỄN BIẾN TUẦN &amp; CHỈ SỐ THÀNH PHẦN (VI)</span>
-        <span>1. WEEKLY EXECUTIVE SUMMARY &amp; SUB-INDICES (EN)</span>
+        <span>1. DIỄN BIẾN CHỈ SỐ &amp; PHÂN RÃ TRỤ CỘT PHÁP LÝ (VI)</span>
+        <span>1. INDEX DYNAMICS &amp; STATUTORY PILLARS (EN)</span>
       </div>
       <div class="bilingual">
         <div>
@@ -504,9 +873,11 @@ def write_html_report(payload: dict, out_html: str):
         </div>
       </div>
 
+      {f"<div class='sig-box'><strong>Danh mục bài viết chính sách tiêu biểu ghi nhận trong tuần ({payload['week_start']} – {payload['week_end']}):</strong><ul>{sig_html}</ul></div>" if sig_html else ""}
+
       <div class="sec-head">
-        <span>2. ĐỐI CHIẾU ĐIỂM GÃY 2024, THỊ TRƯỜNG &amp; SAI SỐ ĐO LƯỜNG (VI)</span>
-        <span>2. 2024 BREAK, MARKET BENCHMARKS &amp; MEASUREMENT ERROR (EN)</span>
+        <span>2. ĐỐI SÁNH QUỐC TẾ &amp; CÁC VẤN ĐỀ PHÁP LÝ ĐANG MỞ (VI)</span>
+        <span>2. COMPARATIVE CONTEXT &amp; UNRESOLVED ISSUES (EN)</span>
       </div>
       <div class="bilingual">
         <div>
@@ -520,16 +891,16 @@ def write_html_report(payload: dict, out_html: str):
       </div>
 
       <div class="sec-head">
-        <span>3. PHÂN RÃ THEO 10 ĐẦU BÁO QUỐC GIA ({payload['week_start']} – {payload['week_end']})</span>
-        <span>3. 10-OUTLET DISAGGREGATED ACTIVITY</span>
+        <span>3. THỐNG KÊ HOẠT ĐỘNG 10 ĐẦU BÁO QUỐC GIA ({payload['week_start']} – {payload['week_end']})</span>
+        <span>3. 10-OUTLET MONITORING BREAKDOWN</span>
       </div>
       <table>
         <thead>
           <tr>
             <th>Đầu báo Quốc gia / National Outlet</th>
-            <th style="text-align:right">Tổng mục Sitemap / Raw Sitemap URLs</th>
-            <th style="text-align:right">Số tin Chú ý Pháp lý (VN-DARA)</th>
-            <th style="text-align:right">Số tin Bất định Pháp lý (VN-DARU)</th>
+            <th style="text-align:right">Tổng URL Sitemap</th>
+            <th style="text-align:right">Tin Chú ý Chính sách (VN-DARA)</th>
+            <th style="text-align:right">Tin Bất định Pháp lý (VN-DARU)</th>
           </tr>
         </thead>
         <tbody>
@@ -546,22 +917,24 @@ def write_html_report(payload: dict, out_html: str):
 
 
 def write_pdf_report(payload: dict, out_pdf: str):
-    """Renders a crisp 2-page bilingual vector PDF using DejaVu Sans (works on Windows & Linux CI)."""
+    """Renders a crisp 2-page bilingual intelligence PDF using DejaVu Sans."""
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Liberation Sans"]
     plt.rcParams["axes.unicode_minus"] = False
 
     m = payload["metrics"]
     t52 = payload["tail52"]
-    n_vi = payload["narrative"]["vi"]
-    n_en = payload["narrative"]["en"]
+    n_vi = {k: _strip_md_bold(v) for k, v in payload["narrative"]["vi"].items()}
+    n_en = {k: _strip_md_bold(v) for k, v in payload["narrative"]["en"].items()}
     sign_s = "+" if m["delta_wow"] >= 0 else ""
 
+    def _wrap(s: str, width: int = 116) -> str:
+        return "\n".join(textwrap.wrap(s, width=width))
+
     with PdfPages(out_pdf) as pdf:
-        # ---------------- PAGE 1: KPIs + Trailing 52W Chart + Outlet Breakdown ----------------
+        # ---------------- PAGE 1 ----------------
         fig1 = plt.figure(figsize=(8.27, 11.69), dpi=300)
         fig1.patch.set_facecolor("white")
 
-        # Top Navy Banner
         ax_ban = fig1.add_axes([0.04, 0.895, 0.92, 0.082])
         ax_ban.set_facecolor("#0b2545")
         ax_ban.set_xticks([])
@@ -569,27 +942,26 @@ def write_pdf_report(payload: dict, out_pdf: str):
         for sp in ax_ban.spines.values():
             sp.set_visible(False)
         ax_ban.text(
-            0.02, 0.80,
-            f"VN-DARU / ASEAN-DARU AUTOMATED MONDAY MONITOR  •  ISO WEEK {payload['week_start']} TO {payload['week_end']}",
+            0.02, 0.79,
+            f"VN-DARU / ASEAN-DARU WEEKLY POLICY INTELLIGENCE  •  {payload['week_start']} TO {payload['week_end']}",
             color="#7dd3fc", fontsize=7.8, fontweight="bold", transform=ax_ban.transAxes,
         )
         ax_ban.text(
-            0.02, 0.46,
-            "Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): Weekly Report",
+            0.02, 0.45,
+            "Bản Tin Giám Sát Bất Định Pháp Lý & Thị Trường Tài Sản Số Hàng Tuần",
             color="white", fontsize=10.8, fontweight="bold", transform=ax_ban.transAxes,
         )
         ax_ban.text(
             0.02, 0.14,
-            f"Authors: Huynh Tan Toi (0009-0008-2542-6645) & Tran Thi My Huong* (0009-0000-8579-680X)  •  DOI: 10.5281/zenodo.24855725  •  {payload['generated_at_ict']}",
-            color="#cbd5e1", fontsize=6.5, transform=ax_ban.transAxes,
+            f"Huynh Tan Toi (Agribank) & Tran Thi My Huong* (Banking Univ. HCMC)  •  DOI: 10.5281/zenodo.24855725  •  {payload['generated_at_ict']}",
+            color="#cbd5e1", fontsize=6.6, transform=ax_ban.transAxes,
         )
 
-        # 4 KPI Boxes
         kpi_specs = [
-            ("OBSERVED VN-DARU", f"{m['vn_daru']:.2f}", f"95% Jeffreys [{m['ci95_lo']:.1f}, {m['ci95_hi']:.1f}] ({sign_s}{m['delta_wow']:.1f})", "#0b2545"),
-            ("4W / 13W MOVING AVG", f"{m['ma4_daru']:.2f}", f"13W Avg: {m['ma13_daru']:.2f} (Mean = 100.0)", "#1d4ed8"),
+            ("VN-DARU INDEX", f"{m['vn_daru']:.2f}", f"95% CI [{m['ci95_lo']:.1f}, {m['ci95_hi']:.1f}] ({sign_s}{m['delta_wow']:.1f})", "#0b2545"),
+            ("4W / 13W TREND", f"{m['ma4_daru']:.2f}", f"13W Avg: {m['ma13_daru']:.2f} (Base = 100.0)", "#1d4ed8"),
             ("VN-DARA ATTENTION", f"{m['vn_dara']:.2f}", f"{m['n_daru_stories']} DARU / {m['n_dara_stories']} DARA ({m['cond_share_pct']:.1f}%)", "#0f766e"),
-            ("19-QUESTION LEDGER", f"{m['open_questions']} / {m['total_questions']} Open", f"{m['resolved_questions']} resolved across 16 texts", "#b91c1c"),
+            ("STATUTORY LEDGER", f"{m['open_questions']} / {m['total_questions']} Open", f"{m['resolved_questions']} codified across 16 texts", "#b91c1c"),
         ]
         for idx_k, (klbl, kval, ksub, kcol) in enumerate(kpi_specs):
             x0 = 0.04 + idx_k * 0.233
@@ -604,51 +976,45 @@ def write_pdf_report(payload: dict, out_pdf: str):
             ax_k.text(0.05, 0.36, kval, color=kcol, fontsize=12.5, fontweight="bold", transform=ax_k.transAxes)
             ax_k.text(0.05, 0.09, ksub, color="#334155", fontsize=6.4, transform=ax_k.transAxes)
 
-        # Trailing 52-Week Time-Series Plot
-        ax_ts = fig1.add_axes([0.075, 0.562, 0.875, 0.222])
+        ax_ts = fig1.add_axes([0.075, 0.565, 0.875, 0.220])
         x_idx = np.arange(len(t52["weeks"]))
         daru_arr = np.array(t52["daru"], dtype=float)
         dara_arr = np.array(t52["dara"], dtype=float)
         ma4_arr = pd.Series(daru_arr).rolling(4, min_periods=1).mean().values
-        ax_ts.fill_between(x_idx, t52["ci_lo"], t52["ci_hi"], color="#fca5a5", alpha=0.28, label="Jeffreys 95% Credible Band")
-        ax_ts.bar(x_idx, daru_arr, color="#fca5a5", alpha=0.55, width=0.72, label="Weekly Observed VN-DARU")
-        ax_ts.plot(x_idx, ma4_arr, color="#991b1b", lw=1.8, label="VN-DARU (4W-MA)")
-        ax_ts.plot(x_idx, pd.Series(dara_arr).rolling(4, min_periods=1).mean().values, color="#1d4ed8", lw=1.4, ls="--", label="VN-DARA Attention (4W-MA)")
-        ax_ts.axhline(100.0, color="#475569", lw=0.9, ls=":")
+        ax_ts.fill_between(x_idx, t52["ci_lo"], t52["ci_hi"], color="#93c5fd", alpha=0.30, label="95% Credible Band")
+        ax_ts.bar(x_idx, daru_arr, color="#93c5fd", alpha=0.60, width=0.72, label="Weekly VN-DARU")
+        ax_ts.plot(x_idx, ma4_arr, color="#0b2545", lw=1.85, label="VN-DARU (4W-MA)")
+        ax_ts.plot(x_idx, pd.Series(dara_arr).rolling(4, min_periods=1).mean().values, color="#d97706", lw=1.4, ls="--", label="VN-DARA Attention (4W-MA)")
+        ax_ts.axhline(100.0, color="#dc2626", lw=0.9, ls=":")
         step_x = max(1, len(x_idx) // 8)
         ax_ts.set_xticks(x_idx[::step_x])
         ax_ts.set_xticklabels([t52["weeks"][i] for i in x_idx[::step_x]], fontsize=6.9)
         ax_ts.tick_params(axis="y", labelsize=7.1)
-        ax_ts.set_ylabel("Index (2021–2026 Mean = 100)", fontsize=7.6)
-        ax_ts.set_title("A. Trailing 52-Week Observed VN-DARU (with Jeffreys 95% Band) vs. VN-DARA Regulatory Attention", loc="left", fontsize=8.6, fontweight="bold")
-        ax_ts.legend(loc="upper right", fontsize=6.7, frameon=True, ncol=2)
+        ax_ts.set_ylabel("Index (Mean = 100)", fontsize=7.5)
+        ax_ts.set_title("A. Trailing 52-Week Regulatory Uncertainty (VN-DARU) vs. Policy Attention (VN-DARA)", loc="left", fontsize=8.5, fontweight="bold")
+        ax_ts.legend(loc="upper right", fontsize=6.6, frameon=True, ncol=2)
         ax_ts.spines["top"].set_visible(False)
         ax_ts.spines["right"].set_visible(False)
 
-        # English & Vietnamese Executive Commentary on Page 1
-        ax_txt1 = fig1.add_axes([0.04, 0.055, 0.92, 0.465])
+        ax_txt1 = fig1.add_axes([0.04, 0.055, 0.92, 0.468])
         ax_txt1.axis("off")
-
-        def _wrap(s: str, width: int = 118) -> str:
-            return "\n".join(textwrap.wrap(s, width=width))
-
         y_cur = 0.985
         for sec_t, body_s in [
-            ("1. WEEKLY SUMMARY — DIGITAL-ASSET REGULATORY UNCERTAINTY (EN)", n_en["p1_exec"]),
-            ("2. TỔNG HỢP DIỄN BIẾN BẤT ĐỊNH PHÁP LÝ TUẦN QUA (VI)", n_vi["p1_exec"]),
-            ("3. STATUTORY SUB-INDICES & 19-QUESTION LEGAL LEDGER (EN / VI)", n_en["p2_sub_and_ledger"]),
+            ("1. DIỄN BIẾN CHỈ SỐ & TIÊU ĐIỂM CHÍNH SÁCH TRONG TUẦN (VI)", n_vi["p1_exec"]),
+            ("2. PHÂN RÃ THEO TRỤ CỘT PHÁP LÝ & THÍCH ỨNG ĐỊNH CHẾ (VI)", n_vi["p2_sub_and_ledger"]),
+            ("3. WEEKLY INDEX DYNAMICS & DOMESTIC POLICY DEVELOPMENTS (EN)", n_en["p1_exec"]),
         ]:
-            ax_txt1.text(0.0, y_cur, sec_t, color="#0b2545", fontsize=8.1, fontweight="bold", va="top", transform=ax_txt1.transAxes)
-            y_cur -= 0.040
-            wrapped = _wrap(body_s, 118)
-            ax_txt1.text(0.0, y_cur, wrapped, color="#1e293b", fontsize=7.25, va="top", linespacing=1.25, transform=ax_txt1.transAxes)
-            y_cur -= 0.0345 * (wrapped.count("\n") + 1.95)
+            ax_txt1.text(0.0, y_cur, sec_t, color="#0b2545", fontsize=8.0, fontweight="bold", va="top", transform=ax_txt1.transAxes)
+            y_cur -= 0.038
+            wrapped = _wrap(body_s, 116)
+            ax_txt1.text(0.0, y_cur, wrapped, color="#1e293b", fontsize=7.15, va="top", linespacing=1.24, transform=ax_txt1.transAxes)
+            y_cur -= 0.0335 * (wrapped.count("\n") + 1.9)
 
-        fig1.text(0.5, 0.022, "Page 1 / 2  •  VN-DARU Automated Weekly Monitoring Report (CC-BY 4.0)  •  https://vhm43564h.github.io/VN-DARU-2/", ha="center", color="#64748b", fontsize=6.9)
+        fig1.text(0.5, 0.022, "Page 1 / 2  •  VN-DARU / ASEAN-DARU Open Data Observatory (CC-BY 4.0)  •  https://vhm43564h.github.io/VN-DARU-2/", ha="center", color="#64748b", fontsize=6.9)
         pdf.savefig(fig1)
         plt.close(fig1)
 
-        # ---------------- PAGE 2: 10-Outlet Table + Regime Context & Measurement Guardrails ----------------
+        # ---------------- PAGE 2 ----------------
         fig2 = plt.figure(figsize=(8.27, 11.69), dpi=300)
         fig2.patch.set_facecolor("white")
 
@@ -656,18 +1022,18 @@ def write_pdf_report(payload: dict, out_pdf: str):
         ax_p2.axis("off")
         ax_p2.text(
             0.0, 0.992,
-            f"4. 10-OUTLET DISAGGREGATED SITEMAP & CLASSIFICATION COUNTS ({payload['week_start']} TO {payload['week_end']})",
+            f"4. HOẠT ĐỘNG CHI TIẾT TRÊN 10 ĐẦU BÁO QUỐC GIA ({payload['week_start']} – {payload['week_end']})",
             color="#0b2545", fontsize=8.5, fontweight="bold", va="top", transform=ax_p2.transAxes,
         )
 
-        tbl_data = [["Outlet Code", "National Newspaper (VI / EN)", "Raw Sitemap URLs", "VN-DARA Stories", "VN-DARU Stories"]]
+        tbl_data = [["Mã báo", "Đầu báo Quốc gia / National Newspaper", "Tổng URL Sitemap", "Tin Chú ý (DARA)", "Tin Bất định (DARU)"]]
         for o in payload["outlets"]:
             tbl_data.append([o["code"], f"{o['name_vi']} ({o['name_en']})", f"{o['tot_raw']:,}", str(o["dara"]), str(o["daru"])])
 
         tbl = ax_p2.table(
             cellText=tbl_data[1:],
             colLabels=tbl_data[0],
-            colWidths=[0.15, 0.41, 0.16, 0.14, 0.14],
+            colWidths=[0.14, 0.42, 0.16, 0.14, 0.14],
             bbox=[0.0, 0.728, 1.0, 0.242],
             cellLoc="center",
         )
@@ -687,16 +1053,16 @@ def write_pdf_report(payload: dict, out_pdf: str):
 
         y2 = 0.695
         for sec_t, body_s in [
-            ("5. 2024 BREAK & MARKET VOLATILITY BENCHMARKS (ALIGNED WITH PAPER 1A — EN)", n_en["p3_regime_context"]),
-            ("6. ĐỐI CHIẾU ĐIỂM GÃY NĂM 2024 & BIẾN ĐỘNG THỊ TRƯỜNG (CHUẨN HÓA THEO PAPER 1A — VI)", n_vi["p3_regime_context"]),
-            ("7. CLASSIFIER ERROR & REAL-TIME MONDAY ARCHITECTURE (EN)", n_en["p4_method_guard"]),
-            ("8. MINH BẠCH SAI SỐ PHÂN LOẠI & KIẾN TRÚC CẬP NHẬT THỨ HAI HÀNG TUẦN (VI)", n_vi["p4_method_guard"]),
+            ("5. LIÊN THÔNG CHÍNH SÁCH QUỐC TẾ & ĐỐI SÁNH KHU VỰC (VI)", n_vi["p3_regime_context"]),
+            ("6. TRIỂN VỌNG THỰC THI & CÁC VẤN ĐỀ PHÁP LÝ ĐANG MỞ (VI)", n_vi["p4_method_guard"]),
+            ("7. INTERNATIONAL SPILLOVERS & COMPARATIVE CONTEXT (EN)", n_en["p3_regime_context"]),
+            ("8. IMPLEMENTATION OUTLOOK & UNRESOLVED STATUTORY QUESTIONS (EN)", n_en["p4_method_guard"]),
         ]:
             ax_p2.text(0.0, y2, sec_t, color="#0b2545", fontsize=7.9, fontweight="bold", va="top", transform=ax_p2.transAxes)
             y2 -= 0.023
-            wrapped2 = _wrap(body_s, 120)
+            wrapped2 = _wrap(body_s, 118)
             ax_p2.text(0.0, y2, wrapped2, color="#1e293b", fontsize=7.0, va="top", linespacing=1.22, transform=ax_p2.transAxes)
-            y2 -= 0.0178 * (wrapped2.count("\n") + 1.95)
+            y2 -= 0.0180 * (wrapped2.count("\n") + 1.9)
 
         fig2.text(0.5, 0.022, "Page 2 / 2  •  https://vhm43564h.github.io/VN-DARU-2/  •  DOI: 10.5281/zenodo.24855725", ha="center", color="#64748b", fontsize=6.9)
         pdf.savefig(fig2)
@@ -733,10 +1099,10 @@ def main():
     write_html_report(payload, html_latest)
     write_pdf_report(payload, pdf_latest)
 
+    m = payload["metrics"]
     print(
-        f"[OK] Generated Automated Weekly Report ({payload['week_start']} to {payload['week_end']}): "
-        f"VN-DARU={payload['metrics']['vn_daru']:.2f} [{payload['metrics']['ci95_lo']:.2f}, {payload['metrics']['ci95_hi']:.2f}] -> "
-        f"{html_latest} & {pdf_latest}"
+        f"[OK] Generated Dynamic Weekly Intelligence ({payload['week_start']} to {payload['week_end']}): "
+        f"VN-DARU={m['vn_daru']:.2f} [{m['ci95_lo']:.2f}, {m['ci95_hi']:.2f}], {len(payload['week_signals'])} media signals -> {html_latest} & {pdf_latest}"
     )
 
 

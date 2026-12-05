@@ -212,6 +212,42 @@ def main():
 
     up_d2 = os.path.abspath(os.path.join(repo_root, "..", "VN-DARU-2.0"))
     up_b3 = os.path.abspath(os.path.join(repo_root, "..", "VN-DARU-Branch3-Micro"))
+    up_asean = os.path.abspath(os.path.join(repo_root, "..", "ASEAN-DARU"))
+
+    def _copy_lf_csv(src_csv: str, dst_csv: str, drop_cols: list[str] | None = None):
+        if os.path.isfile(src_csv):
+            df_tmp = pd.read_csv(src_csv)
+            if drop_cols:
+                df_tmp = df_tmp.drop(columns=[c for c in drop_cols if c in df_tmp.columns])
+            df_tmp.to_csv(dst_csv, index=False, encoding="utf-8", lineterminator="\n")
+
+    if not args.verify_only_source:
+        # Sync ASEAN-DARU v1.0 & Paper 3 cross-border counterfactual CSVs with strict UTF-8 LF line endings
+        _copy_lf_csv(
+            os.path.join(up_asean, "outputs", "tables", "tab_asean_eu_capital_and_custody_comparison.csv"),
+            os.path.join(dl_dir, "tab_asean_eu_capital_and_custody_comparison.csv"),
+        )
+        _copy_lf_csv(
+            os.path.join(up_asean, "outputs", "tables", "tab_asean_daru_harmonized_ledger_36.csv"),
+            os.path.join(dl_dir, "tab_asean_daru_harmonized_ledger_36.csv"),
+        )
+        _copy_lf_csv(
+            os.path.join(up_asean, "outputs", "tables", "tab_asean_verified_enforcement_events.csv"),
+            os.path.join(dl_dir, "tab_asean_verified_enforcement_events.csv"),
+        )
+        _copy_lf_csv(
+            os.path.join(up_asean, "data", "processed", "asean_daru_weekly_backlog_308w.csv"),
+            os.path.join(dl_dir, "asean_daru_weekly_backlog_308w.csv"),
+            drop_cols=["VN_DARU", "VN_DARA", "open_questions_total", "RATE_foreign_reg_per10k", "SUB_licensing_Exo"],
+        )
+        _copy_lf_csv(
+            os.path.join(up_b3, "outputs", "tables", "tab_b3_v23_crossborder_capacity_thresholds.csv"),
+            os.path.join(dl_dir, "tab_b3_v23_crossborder_capacity_thresholds.csv"),
+        )
+        _copy_lf_csv(
+            os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"),
+            os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv"),
+        )
 
     if not args.verify_only_source and os.path.isdir(up_d2):
         corp_v22 = os.path.join(up_d2, "data", "processed", "corpus_v22_calibrated.csv")
@@ -464,6 +500,60 @@ def main():
 
     active_bbd = wk_q["active_daru"].dropna()
     valid_bbd = wk["VN_DARU"].dropna()
+
+    def _read_dl_records(fn_csv: str, keep_cols: list[str] | None = None) -> list[dict]:
+        p_c = os.path.join(dl_dir, fn_csv)
+        if not os.path.isfile(p_c):
+            return []
+        df_c = pd.read_csv(p_c)
+        if keep_cols:
+            df_c = df_c[[c for c in keep_cols if c in df_c.columns]]
+        df_c = df_c.where(pd.notna(df_c), "")
+        return df_c.to_dict(orient="records")
+
+    asean_wk_p = os.path.join(dl_dir, "asean_daru_weekly_backlog_308w.csv")
+    asean_weekly_obj = {}
+    if os.path.isfile(asean_wk_p):
+        df_aw = pd.read_csv(asean_wk_p)
+        # Align onto wk['week'] (appending trailing None if Monday incremental crawl added >308 weeks)
+        df_aw_m = pd.DataFrame({"week": wk["week"]}).merge(df_aw, on="week", how="left")
+        for col_aw in ["open_q_VN", "open_q_SG", "open_q_TH", "open_q_PH", "open_q_ID", "open_q_MY", "ASEAN6_Backlog_Index"]:
+            if col_aw in df_aw_m.columns:
+                asean_weekly_obj[col_aw] = _clean_num_list(df_aw_m[col_aw], 2)
+
+    firms_85_records = _read_dl_records(
+        "tab_b3_v22_firm_consortium_dossiers_85.csv",
+        [
+            "ticker", "sector_group", "exchange", "name_en", "public_date_2024q3",
+            "eq_2024q3_bn", "charter_2024q3_bn", "assets_2024q3_bn", "trailing_profit_2024q3_bn",
+            "Expected_Exposure", "Charter_10T_Direct", "raw_dae_pre2025_strict", "verified_pilot_consortium_note",
+        ],
+    )
+    ledger_19_records = _read_dl_records(
+        "tab_licensing_open_questions_ledger.csv",
+        [
+            "question_id", "sub_question", "pillar", "affected_actor",
+            "open_date", "open_source", "resolved_date", "resolved_doc_clause",
+            "effective_date", "scope_note", "adjudicated_status",
+        ],
+    )
+    asean_cap_7_records = _read_dl_records("tab_asean_eu_capital_and_custody_comparison.csv")
+    asean_led_36_records = _read_dl_records("tab_asean_daru_harmonized_ledger_36.csv")
+    asean_enf_records = _read_dl_records("tab_asean_verified_enforcement_events.csv")
+    cap_thresh_records = _read_dl_records("tab_b3_v23_crossborder_capacity_thresholds.csv")
+
+    p10_panel_p = os.path.join(dl_dir, "VN_DARU_10Papers_Panel.csv")
+    outlets_10_cube = {}
+    if os.path.isfile(p10_panel_p):
+        df_p10 = pd.read_csv(p10_panel_p)
+        df_p10_m = pd.DataFrame({"week": wk["week"]}).merge(df_p10, on="week", how="left")
+        for p_code in ["BaoChinhPhu", "NhanDan", "CafeF", "VnEconomy", "TinNhanhCK", "TuoiTre", "ThanhNien", "DanTri", "VietNamNet", "VTV"]:
+            outlets_10_cube[p_code] = {
+                "tot": [int(x) if pd.notna(x) else 0 for x in df_p10_m.get(f"tot_raw_{p_code}", pd.Series([0]*len(wk)))],
+                "dara": [int(x) if pd.notna(x) else 0 for x in df_p10_m.get(f"dara_{p_code}", pd.Series([0]*len(wk)))],
+                "daru": [int(x) if pd.notna(x) else 0 for x in df_p10_m.get(f"daru_{p_code}", pd.Series([0]*len(wk)))],
+            }
+
     portal_bundle = {
         "meta": {
             **meta_out,
@@ -493,6 +583,7 @@ def main():
             "sub_prop": wk["SUB_property_payment"].round(2).tolist(),
             "open_q": wk["open_questions_total"].astype(int).tolist(),
             "is_provisional": wk["is_provisional"].astype(int).tolist(),
+            "asean_backlog": asean_weekly_obj,
         },
         "quarterly": q_grp.to_dict(orient="records"),
         "events": [
@@ -501,43 +592,36 @@ def main():
             {"week": "2025-03-03", "code": "CT 05", "vi": "Chỉ thị 05/CT-TTg (01/03/2025): Giao BTC & NHNN đề xuất khung pháp lý tài sản số", "en": "PM Directive 05/CT-TTg mandates MoF & SBV digital-asset legal framework"},
             {"week": "2025-06-09", "code": "Luật 71", "vi": "Quốc hội thông qua Luật Công nghiệp Công nghệ số 71/2025/QH15 (14/06/2025)", "en": "Law No. 71/2025/QH15 enacted recognizing digital/crypto assets as civil property"},
             {"week": "2025-09-08", "code": "NQ 05", "vi": "Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa (Điều 8: vốn VASP >=10.000 tỷ)", "en": "Resolution 05/2025/NQ-CP launches 5-year crypto pilot (Art. 8: >=10,000B VND VASP capital)"},
+            {"week": "2026-03-02", "code": "TT 15", "vi": "Thông tư 15/2026/TT-BTC (04/03/2026) bắt buộc tách biệt ngoại bảng tài sản lưu ký khách hàng khỏi VASP", "en": "Circular 15/2026/TT-BTC mandates off-balance-sheet segregation of client custody assets"},
             {"week": "2026-03-23", "code": "TT 32", "vi": "Thông tư 32/2026/TT-BTC (27/03/2026) ấn định thuế TNCN 0,1% & TNDN 20% (DARA cao, DARU hạ nhiệt)", "en": "Circular 32/2026/TT-BTC clarifies 0.1% PIT & 20% CIT on crypto transfers"},
             {"week": "2026-07-13", "code": "NĐ 284", "vi": "Nghị định 284/2026/NĐ-CP (16/07/2026) quy định chế tài xử phạt vi phạm hành chính tài sản mã hóa", "en": "Decree 284/2026/ND-CP establishes administrative sanctions for crypto violations"},
         ],
         "spillovers": _load_portal_spillovers(up_d2, up_b3),
+        "firms_85": firms_85_records,
+        "ledger_19": ledger_19_records,
+        "asean_capital_7": asean_cap_7_records,
+        "asean_ledger_36": asean_led_36_records,
+        "asean_enforcement": asean_enf_records,
+        "capacity_thresholds": cap_thresh_records,
+        "outlets_10_cube": outlets_10_cube,
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Law 71/2025, Res 05/2025 & 2026 MoF Circulars", "status": "LIVE v2.3.5 Observed-Primary (308 Weeks)"},
-            {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "MAS Payment Services Act & DTSP Framework", "status": "ASEAN-DARU Phase 2 Schema"},
-            {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "SEC Royal Decree on Digital Asset Businesses", "status": "ASEAN-DARU Phase 2 Schema"},
-            {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "P2SK Law Transition (Bappebti to OJK)", "status": "ASEAN-DARU Phase 2 Schema"},
-            {"iso": "MY", "name_vi": "Malaysia (MY-DARU)", "name_en": "Malaysia (MY-DARU)", "regime": "SC Recognized Market Operators (DAX)", "status": "ASEAN-DARU Phase 2 Schema"},
-            {"iso": "PH", "name_vi": "Philippines (PH-DARU)", "name_en": "Philippines (PH-DARU)", "regime": "BSP Circular 1108 VASP & SEC CASP Rules", "status": "ASEAN-DARU Phase 2 Schema"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Law 71/2025, Res 05/2025 (10,000B VND) & TT 15/32/41", "status": "LIVE v2.3.5 (308w + 19-Q Ledger)"},
+            {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "PSA 2019 (SGD 250k MPI), Trust Custody & [2023] SGHC 199", "status": "LIVE Statutory & Risk Ledger v1.0"},
+            {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "Emergency Decree B.E. 2561 (THB 100M) & TH/SEC Enforcement", "status": "LIVE Statutory & Enforcement v1.0"},
+            {"iso": "PH", "name_vi": "Philippines (PH-DARU)", "name_en": "Philippines (PH-DARU)", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 Moratorium", "status": "LIVE Statutory & Enforcement v1.0"},
+            {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "UU P2SK Law 4/2023 (Bappebti->OJK, IDR 100B, CFX)", "status": "LIVE Statutory & Risk Ledger v1.0"},
+            {"iso": "MY", "name_vi": "Malaysia (MY-DARU)", "name_en": "Malaysia (MY-DARU)", "regime": "SC RMO-DAX (MYR 15M May 2026 Rev.) & Trust Custody", "status": "LIVE Statutory & Risk Ledger v1.0"},
+            {"iso": "EU", "name_vi": "EU MiCA (Chuẩn đối sánh)", "name_en": "EU MiCA (Global Benchmark)", "regime": "Reg. (EU) 2023/1114 (EUR 150k Class 3, Art. 75 Custody)", "status": "LIVE Benchmark (1x Capital Baseline)"},
         ],
         "changelog": [
             {
-                "version": "v2.3.5-live",
+                "version": "v2.4.0-observatory",
                 "date": "2026-12-05",
-                "title_vi": "Tự Động Hóa Cào XML Sitemap & Xuất Báo Cáo Song Ngữ Sáng Thứ Hai (08:00 ICT)",
-                "title_en": "Automated Monday 08:00 ICT XML Sitemap Crawl & Bilingual Weekly Monitoring Report",
-                "details_vi": "Kích hoạt lịch chạy tự động 08:00 sáng Thứ Hai hàng tuần (01:00 UTC) qua GitHub Actions: trích xuất ngày đăng thực từ HTML (article:published_time), ghi nối tiếp vào các cột quan sát một phía (VN_DARU_Realtime_OneSided, giữ nguyên NaN ở cột lịch sử hai phía và cột thử nghiệm MCMC), đồng thời tự động xuất Báo cáo Giám sát Tuần song ngữ VI–EN (HTML/PDF/JSON tại docs/reports/) bám sát thuật ngữ và chuẩn phương pháp của Paper 1A.",
-                "details_en": "Activates scheduled Monday 08:00 ICT (01:00 UTC) GitHub Actions runs: extracts HTML article:published_time, appends backward-looking one-sided observed columns (VN_DARU_Realtime_OneSided, keeping centered historical and experimental MCMC columns NaN), and auto-generates the bilingual Weekly Monitoring Report (HTML/PDF/JSON in docs/reports/) aligned strictly with revised Paper 1A.",
-            },
-            {
-                "version": "v2.3.5",
-                "date": "2026-12-04",
-                "title_vi": "Phiên bản v2.3.5: Khai báo Kế hoạch Phân tích Tuần tự & Bảng Sai lệch (D1–D6), Mô hình 13 Cửa sổ Bước nhảy Pháp lý, ETI Chuẩn Sổ cái & Phân rã Hậu 04/2026",
-                "title_en": "Release v2.3.5: Sequential Bayesian Plan & Deviations Log (`D1–D6`), 13-Step-Window Statutory Model (16 Instruments), Exact Ledger 95% ETI & Post-April 2026 Cross-Archive Decomposition",
-                "details_vi": "Hoàn tất rà soát có hỗ trợ AI và phân xử nhãn N = 150 bài của hai đồng tác giả (completed_human_150_adjudicated.csv, tab_v23_coauthor_19_adjudications.csv, kiểm tra bỏ từng bài tab_v23_loao_sensitivity_150.csv; Krippendorff alpha thô = 0,811–0,949, VN-DARU alpha = 0,928, Precision = 0,555, Se = 0,213, g = 0,0700 song song với chuẩn LLM N = 400); làm rõ định danh yếu qua dạng hàm của g; công bố nhật ký sai lệch D1–D6 (tab_v23_pre_analysis_deviations.csv); chuẩn hóa mô hình 13 cửa sổ bước nhảy bao phủ 16 văn bản pháp lý; xuất đúng 95% ETI [+0,055; +1,015] của câu hỏi mở mới; và phân rã chênh lệch hậu 04/2026 giữa 10 báo (1,95x) và GDELT ngoài 10 báo (0,94x).",
-                "details_en": "Completes AI-assisted co-author review and adjudication on the two-phase N = 150 sample (completed_human_150_adjudicated.csv, tab_v23_coauthor_19_adjudications.csv, and leave-one-article-out Se check tab_v23_loao_sensitivity_150.csv; raw pre-adjudication Krippendorff alpha = 0.811-0.949, VN-DARU alpha = 0.928, Precision = 0.555, Se = 0.213, g = 0.0700 alongside the N = 400 LLM codebook reference); documents weak functional-form identification of free g; publishes the 6-item deviations log (tab_v23_pre_analysis_deviations.csv); standardizes the 13-step-window model covering all 16 statutory instruments; exports the exact [+0.055, +1.015] 95% ETI for newly opened statutory questions; and decomposes post-April 2026 divergence between 10-outlet VN-DARU (1.95x) and disjoint GDELT_Excl10_DARU (0.94x).",
-            },
-            {
-                "version": "v2.3.4",
-                "date": "2026-12-04",
-                "title_vi": "Phiên bản v2.3.4: Chuẩn Quan sát Chính (Mean = 100), Phân rã Tỷ trọng theo Tầng Văn bản, Bảng Độ nhạy Recall & Đủ 7 Tuần GDELT NaN (N = 301)",
-                "title_en": "Release v2.3.4: Observed-Primary Series (`Mean = 100.00`), Tier-Stratified Exploratory Conditional Shares, Recall Sensitivity Matrix & Exact 7-Week GDELT NaN Accounting (`N = 301`)",
-                "details_vi": "Ghi nhận đủ 7 tuần GDELT NaN (N = 301 tuần hợp lệ, r = 0,702); xuất ma trận độ nhạy recall theo cách chia giai đoạn và prior (tab_v23_recall_prior_pooling_sensitivity.csv) và bỏ median recall khỏi tóm tắt; gắn nhãn mô hình Beta-Binomial tỷ trọng pi_t là phân tích khám phá hậu kiểm dưới giả định sai số bất biến trong từng tầng văn bản kèm bảng phân rã theo tầng (tab_v23_conditional_share_by_tier.csv).",
-                "details_en": "Documents all 7 GDELT missing weeks (N = 301 valid weeks, r = 0.702); exports the Prior x Pooling recall sensitivity matrix (tab_v23_recall_prior_pooling_sensitivity.csv) and drops prior-driven recall medians from abstracts; labels the Beta-Binomial conditional share pi_t check as post-hoc exploratory under time-constant within-tier error rates paired with content-tier disaggregation (tab_v23_conditional_share_by_tier.csv).",
-            },
+                "title_vi": "Nâng Cấp Đài Quan Sát v2.4.0: Khung Đối Sánh ASEAN-DARU & EU MiCA, Bộ Mô Phỏng Ngưỡng Vốn 85 Doanh Nghiệp & Radar Thời Sự Trực Tuyến",
+                "title_en": "Observatory Upgrade v2.4.0: ASEAN-DARU & EU MiCA Cross-Border Matrix, 85-Firm Capital Wall Simulator & Live Policy Signal Radar",
+                "details_vi": "Tích hợp trực tiếp bảng đối sánh vốn tối thiểu, tách biệt lưu ký ngoại bảng (Thông tư 15/2026/TT-BTC vs. MiCA Điều 70 & 75), ma trận rủi ro 7 vùng tài phán, bộ mô phỏng 85 doanh nghiệp niêm yết và Radar Tín hiệu Báo chí tự động mỗi sáng Thứ Hai.",
+                "details_en": "Integrates the 7-jurisdiction capital and custody risk matrix, 308-week ASEAN-6 statutory backlogs, interactive 85-firm VAS balance-sheet simulator, and automated Monday media signal intelligence.",
+            }
         ],
     }
 

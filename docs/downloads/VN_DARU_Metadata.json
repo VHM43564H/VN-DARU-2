@@ -64,9 +64,14 @@
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
     "VN_DARU_v23_Monthly_2021_2026.csv": "24fb73a2d0c54f43caa480716fc04422e42b31194fdb3dfde83af8d0afa9ab40",
     "VN_DARU_v23_Weekly_308wks.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
+    "asean_daru_weekly_backlog_308w.csv": "07d43f50c914a35d7145004caa3706cd931e54aa027dc1d60d5c21174edae436",
     "completed_human_150_adjudicated.csv": "b15ec3b88686deb25147467dad13e91dd9fe0c552cab9d54d29498a918fd9e9e",
     "prefilled_150_ai_suggestions.csv": "c5d7e5f32e33be678eb8d1bc990db20d63ba4d1c88663d9d0cfb0fe70dcca107",
+    "tab_asean_daru_harmonized_ledger_36.csv": "cbb8dbb3f0e0b9f49fdd3b6f4d2a261dc5da2af34b18444db7614f13cc8cd807",
+    "tab_asean_eu_capital_and_custody_comparison.csv": "e7068998911891c1f9878dac4b41960607b110807931d4a3b520fe27f5594b1a",
+    "tab_asean_verified_enforcement_events.csv": "c2cfe6ba3ebf1885d442090dedb19607b09b428d887bc091c5ced286383b5c70",
     "tab_b3_v22_firm_consortium_dossiers_85.csv": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1",
+    "tab_b3_v23_crossborder_capacity_thresholds.csv": "1815ff53abcf9ab64268e7192d32f8952332fbc64e495ea3320614df431a12e8",
     "tab_licensing_open_questions_ledger.csv": "2606f74205654e5d5afb61365682afb80ba9dd15b7583dc33b65bc36e191ef88",
     "tab_statutory_calendar_official.csv": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5",
     "tab_v23_coauthor_19_adjudications.csv": "3c54e843c15ad1702febcf572d9ea9911b5f0c73b2460721d91363ab744bf1c5",
@@ -131,6 +136,11 @@
       "sha256": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd"
     },
     {
+      "file": "asean_daru_weekly_backlog_308w.csv",
+      "bytes": 17608,
+      "sha256": "07d43f50c914a35d7145004caa3706cd931e54aa027dc1d60d5c21174edae436"
+    },
+    {
       "file": "completed_human_150_adjudicated.csv",
       "bytes": 32074,
       "sha256": "b15ec3b88686deb25147467dad13e91dd9fe0c552cab9d54d29498a918fd9e9e"
@@ -141,9 +151,29 @@
       "sha256": "c5d7e5f32e33be678eb8d1bc990db20d63ba4d1c88663d9d0cfb0fe70dcca107"
     },
     {
+      "file": "tab_asean_daru_harmonized_ledger_36.csv",
+      "bytes": 9036,
+      "sha256": "cbb8dbb3f0e0b9f49fdd3b6f4d2a261dc5da2af34b18444db7614f13cc8cd807"
+    },
+    {
+      "file": "tab_asean_eu_capital_and_custody_comparison.csv",
+      "bytes": 9534,
+      "sha256": "e7068998911891c1f9878dac4b41960607b110807931d4a3b520fe27f5594b1a"
+    },
+    {
+      "file": "tab_asean_verified_enforcement_events.csv",
+      "bytes": 2772,
+      "sha256": "c2cfe6ba3ebf1885d442090dedb19607b09b428d887bc091c5ced286383b5c70"
+    },
+    {
       "file": "tab_b3_v22_firm_consortium_dossiers_85.csv",
       "bytes": 12986,
       "sha256": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1"
+    },
+    {
+      "file": "tab_b3_v23_crossborder_capacity_thresholds.csv",
+      "bytes": 1542,
+      "sha256": "1815ff53abcf9ab64268e7192d32f8952332fbc64e495ea3320614df431a12e8"
     },
     {
       "file": "tab_licensing_open_questions_ledger.csv",
