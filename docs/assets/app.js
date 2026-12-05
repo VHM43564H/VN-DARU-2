@@ -1,4 +1,4 @@
-/* VN-DARU / ASEAN-DARU Interactive Bilingual Observatory Engine v2.4.0 (Zero External Dependencies) */
+/* VN-DARU Open Data Portal Interactive Script (Dataset v2.3.5 — Neutral Academic Register) */
 (function () {
   let STATE = {
     lang: "vi",
@@ -6,11 +6,10 @@
     mode: "headline",
     range: "all",
     citeFmt: "bibtex",
-    simRegimeIdx: 8, // Default: Vietnam Res. 05 Standalone 10,000B VND Floor (highlights the 2,469x wall)
+    simRegimeIdx: 5, // Default: Vietnam Res. 05 Art. 8 10,000B VND illustrative benchmark
     simSector: "ALL",
-    ledView: "vn19",
     ledFilter: "ALL",
-    radarTab: "signals",
+    aseanTab: "comp",
     hoverIdx: null,
     pbi: {
       year: "ALL",
@@ -25,345 +24,369 @@
     report: window.VNDARU_WEEKLY_REPORT || null,
   };
 
+  // Illustrative hypothetical comparison rules (parent-firm 2024Q3 charter capital vs. exchange statutory minimums)
   const SIM_REGIMES = [
-    { code: "EU_MiCA", vi: "EU MiCA Class 3 (€150k ≈ 4,05 tỷ)", en: "EU MiCA Class 3 (€150k ≈ 4.05B VND)", vndBn: 4.05, vnRule: false },
-    { code: "SG_PSA", vi: "Singapore PSA MPI (S$250k ≈ 4,65 tỷ)", en: "Singapore PSA MPI (S$250k ≈ 4.65B VND)", vndBn: 4.65, vnRule: false },
-    { code: "PH_BSP", vi: "Philippines BSP (₱50M ≈ 21,5 tỷ)", en: "Philippines BSP (₱50M ≈ 21.5B VND)", vndBn: 21.5, vnRule: false },
-    { code: "TH_SEC", vi: "Thái Lan SEC DAX (฿100M ≈ 72,5 tỷ)", en: "Thailand SEC DAX (฿100M ≈ 72.5B VND)", vndBn: 72.5, vnRule: false },
-    { code: "MY_SC", vi: "Malaysia SC DAX (RM15M ≈ 85 tỷ)", en: "Malaysia SC DAX (RM15M ≈ 85B VND)", vndBn: 85.0, vnRule: false },
-    { code: "ID_OJK", vi: "Indonesia OJK (Rp100B ≈ 157,5 tỷ)", en: "Indonesia OJK (Rp100B ≈ 157.5B VND)", vndBn: 157.5, vnRule: false },
-    { code: "VN_TRANCHE", vi: "VN Đồng sáng lập SPV (≥1.750 tỷ & Có lãi)", en: "VN JV Co-Anchor (≥1,750B VND & Profitable)", vndBn: 1750.0, vnRule: true },
-    { code: "VN_EXP", vi: "VN Expected_Exposure (VCSH 15k/5k tỷ)", en: "VN Expected_Exposure (15T/5T Eq.)", vndBn: null, vnRule: true },
-    { code: "VN_10T", vi: "★ VN Độc lập NQ 05 (≥10.000 tỷ VND)", en: "★ VN Standalone Res. 05 (≥10,000B VND)", vndBn: 10000.0, vnRule: true },
+    { code: "EU_MiCA", vi: "Giả định sàn MiCA Class 3 (mức sàn €150k ≈ 4,05 tỷ VND*)", en: "Hypothetical MiCA Class 3 floor (€150k ≈ 4.05B VND*)", vndBn: 4.05, vnRule: false },
+    { code: "SG_PSA", vi: "Giả định sàn Singapore MPI (S$250k ≈ 4,65 tỷ VND)", en: "Hypothetical Singapore MPI floor (S$250k ≈ 4.65B VND)", vndBn: 4.65, vnRule: false },
+    { code: "PH_BSP", vi: "Giả định sàn Philippines VASP (₱50M ≈ 21,5 tỷ VND)", en: "Hypothetical Philippines VASP floor (₱50M ≈ 21.5B VND)", vndBn: 21.5, vnRule: false },
+    { code: "TH_SEC", vi: "Giả định sàn Thái Lan DAX (฿100M ≈ 72,5 tỷ VND)", en: "Hypothetical Thailand DAX floor (฿100M ≈ 72.5B VND)", vndBn: 72.5, vnRule: false },
+    { code: "ID_OJK", vi: "Giả định sàn Indonesia PAKD (Rp100B ≈ 157,5 tỷ VND)", en: "Hypothetical Indonesia PAKD floor (Rp100B ≈ 157.5B VND)", vndBn: 157.5, vnRule: false },
+    { code: "VN_10T", vi: "Minh họa vốn điều lệ ≥ 10.000 tỷ VND & có lãi (NQ 05 Điều 8)", en: "Illustrative ≥ 10,000B VND charter & profitable (Res. 05 Art. 8)", vndBn: 10000.0, vnRule: true },
   ];
 
   const I18N = {
     vi: {
-      site_title: "Đài Quan Sát Dữ Liệu Mở Bất Định Pháp Lý Tài Sản Số (v2.4.0)",
-      site_sub: "Chuỗi Quan sát 308 Tuần (Mean=100) • Đối sánh ASEAN-6 & EU MiCA • Mô phỏng 85 Định chế Niêm yết",
-      nav_pbi: "Phân tích Đa chiều",
+      site_title: "Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở",
+      site_sub: "308 tuần ISO (04/01/2021 – 29/11/2026) • DOI: 10.5281/zenodo.24855725",
+      nav_method: "Phương pháp & giới hạn",
       nav_chart: "Biểu đồ",
-      nav_asean: "ASEAN & MiCA",
-      nav_sim: "Mô phỏng 85 DN",
-      nav_ledger: "Sổ cái 19 Q",
-      nav_report: "Báo cáo Tuần",
-      nav_radar: "Điểm báo & Lộ trình",
-      nav_data: "Dữ liệu CSV",
+      nav_data: "Tải dữ liệu",
       nav_cite: "Trích dẫn",
-      cron_badge: "Tự động 08:00 Thứ Hai",
-      hero_eyebrow: "Hạ tầng Dữ liệu Mở Học thuật & Pháp lý Tài chính (CC-BY 4.0 • Observatory v2.4.0 / Dataset v2.3.5)",
-      hero_h1: "VN-DARU & ASEAN-DARU: Bất định Pháp lý Tài sản số, Ngưỡng Vốn Pháp định & Thích ứng Định chế Tài chính",
-      hero_desc: "Chuẩn hóa trên <strong>308 tuần ISO đầy đủ</strong> (2021–2026) từ <strong>3.573.983 mục XML Sitemap</strong> của 10 đầu báo quốc gia và <strong>13.772.017 bản ghi GDELT</strong>: kết nối trực tiếp chỉ số vĩ mô <code>VN-DARU</code> (<code>Mean = 100.00</code>), ma trận pháp lý so sánh <strong>7 vùng tài phán ASEAN & EU MiCA</strong>, và mô hình kiểm định bảng cân đối kế toán <strong>85 doanh nghiệp niêm yết</strong> trong khuôn khổ Nghị quyết 05/2025/NQ-CP & Thông tư 15/2026/TT-BTC.",
-      btn_open_pbi: "Bảng Phân Tích Đa Chiều",
-      btn_dl_csv: "↓ Tải Chuỗi Tuần CSV (2021–2026+)",
-      btn_open_sim: "Mô Phỏng Vốn 85 DN",
-      btn_open_asean: "Đối Sánh ASEAN & EU MiCA",
-      btn_dl_brief: "Policy Brief Số 01 (PDF)",
-      pbi_title: "Bảng Phân Tích Đa Chiều — Chọn Cột Thời Gian, Đầu Báo Hoặc Trụ Cột Pháp Lý Để Lọc Chéo",
-      pbi_reset: "↺ Đặt lại bộ lọc",
-      pbi_sl_yr: "NĂM:",
-      pbi_sl_gran: "ĐỘ PHÂN GIẢI:",
-      pbi_gr_q: "Theo Quý",
-      pbi_gr_w: "Theo Tuần",
-      pbi_sl_reg: "GIAI ĐOẠN:",
-      pbi_v2_title: "2. Phân Bổ Theo 10 Đầu Báo Quốc Gia (Chọn Để Lọc Chéo)",
-      pbi_v2_sub: "Chọn tên đầu báo để tách riêng chuỗi thời gian và thống kê của tờ báo đó.",
-      pbi_v3_title: "3. Tỷ Trọng 4 Trụ Cột Pháp Lý (Chọn Để Lọc Chéo)",
-      pbi_v3_sub: "Chọn trụ cột để cập nhật biểu đồ xu hướng và lọc bảng câu hỏi pháp lý tương ứng.",
-      pbi_v4_title: "4. Ma Trận Dữ Liệu Chi Tiết (Chọn Dòng Để Xem Hồ Sơ)",
-      pbi_v4_sub: "Chuyển tab để tra cứu Sổ cái 19 Câu hỏi, Ma trận 7 Vùng tài phán, Khối Định chế hoặc Danh mục Báo chí.",
-      pbi_mt_led: "Sổ cái 19 Q",
-      pbi_mt_jur: "7 Nước & MiCA",
-      pbi_mt_firms: "Khối Định chế",
-      pbi_mt_news: "Báo chí Chính sách",
-      auth_heading: "Nhóm Tác Giả Sáng Lập & Quản Trị Chỉ Số",
+      nav_ledger: "Sổ cái 19 câu hỏi",
+      nav_ongoing: "Nghiên cứu đang thực hiện",
+      nav_report: "Báo cáo số liệu",
+      hero_h1: "VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở",
+      doi_rel_lbl: "DOI bản phát hành (v2.3.5) & DOI khái niệm:",
+      doi_cov_lbl: "Phạm vi đóng băng: 308 tuần ISO, tuần đầu bắt đầu 04/01/2021, tuần cuối 23–29/11/2026",
+      hero_desc: "VN-DARU là chỉ số theo tuần về mức độ báo chí trong nước đưa tin về bất định pháp lý đối với tài sản số ở Việt Nam, từ tháng 1/2021. Chỉ số được xây dựng từ 3,57 triệu mục sitemap của 10 báo quốc gia bằng một bộ phân loại văn bản, chuẩn hóa trung bình = 100. Trang cung cấp dữ liệu mở (CC-BY 4.0), sổ cái 19 câu hỏi pháp lý và các bảng dữ liệu phục vụ nghiên cứu đang thực hiện.",
+      btn_dl_csv: "↓ Tải chuỗi tuần CSV (v2.3.5)",
+      btn_open_dict: "Từ điển dữ liệu (Markdown)",
+      btn_dl_brief: "Policy Brief số 01 (PDF)",
+      btn_repo: "Kho mã nguồn GitHub ↗",
+      auth_heading: "Tác giả bộ dữ liệu",
       corr_badge: "Tác giả liên hệ",
-      brand_note: "Hệ sinh thái dữ liệu mở: <strong>VN-DARU v2.3.5</strong> (Chỉ số vĩ mô 308 tuần) • <strong>Khối 85 Định chế Niêm yết</strong> (Mô phỏng vốn & lưu ký VAS) • <strong>ASEAN-DARU v1.0</strong> (Sổ cái pháp lý & cưỡng chế 6 nước ASEAN + EU MiCA). Bản quyền CC-BY 4.0, 0 văn bản báo chí gốc.",
-      kpi1_lbl: "VN-DARU Tuần Đầy Đủ Gần Nhất",
-      kpi2_lbl: "Đỉnh Lịch Sử (NQ 05/2025/NQ-CP)",
-      kpi3_lbl: "Điểm Gãy Bayes (Nhị thức Âm Quan sát)",
-      kpi_wall_lbl: "Ngưỡng Vốn Pháp Định VASP (VN vs. MiCA)",
-      kpi_wall_sub: "10.000 tỷ ($400M) vs. €150k Class 3",
-      kpi4_lbl: "Panel 85 DN (Mundlak Bayes, 25.479 obs)",
-      kpi4_sub: "P(β > 0) = 0,9992 • Tiền mặt +0,72 pp TS",
-      kpi5_lbl: "Đối Chiếu GDELT & Sổ Cái ASEAN",
-      kpi5_sub: "GDELT tháng • Sổ cái 19Q vs 6Q r = 0,894",
-      chart_title: "Biểu Đồ Tương Tác Chuỗi Thời Gian VN-DARU, Hậu Nghiệm Panel 85 DN & Sổ Cái ASEAN-6 (2021–2026+)",
-      chart_sub: "Di chuột để tra cứu giá trị từng tuần ISO, dải tin cậy Jeffreys 95%, vùng tương đương ROPE ±0,10 SD và các mốc ban hành văn bản pháp lý.",
-      rng_pilot: "Chuyển đổi (2025–2026)",
-      rng_all: "Toàn bộ (2021–2026)",
-      btn_export_png: "↓ Xuất PNG",
-      tab_head: "1. VN-DARU & Dải Jeffreys 95%",
-      tab_cmp: "2. VN-DARU vs. VN-DARA vs. GDELT",
-      tab_sub: "3. Cấp phép Ngoại sinh & Chỉ số Con",
-      tab_spill: "4. Hậu nghiệm Danh mục & 85 DN",
-      tab_asean_bk: "5. Sổ Cái Pháp Lý 6 Nước ASEAN",
-      lbl_ma4: "Trung bình trượt 4 tuần (4W-MA)",
-      asean_sec_title: "Đối Sánh Pháp Lý Xuyên Biên Giới & Ma Trận Rủi Ro Định Chế: Việt Nam – ASEAN-6 – EU MiCA",
-      asean_sec_sub: "Đối chiếu trực tiếp ngưỡng vốn điều lệ sàn VASP (thang logarit), cơ chế tách biệt lưu ký ngoại bảng (Thông tư 15/2026/TT-BTC vs. MiCA Điều 70 & 75) và điểm rủi ro pháp lý (1–25) có liên kết văn bản gốc xác thực.",
-      btn_dl_asean_mat: "↓ Tải Ma Trận 7 Nước CSV",
-      btn_dl_asean_led: "↓ Tải Sổ Cái 36 Mục CSV",
-      capwall_heading: "So Sánh Ngưỡng Vốn Điều Lệ Tối Thiểu Đối Với Sàn Giao Dịch Có Lưu Ký (Quy Đổi USD — Thang Logarit)",
-      ac_th_jur: "Vùng tài phán & Cơ quan",
-      ac_th_stat: "Đạo luật gốc xác thực",
-      ac_th_cap: "Vốn tối thiểu (vs. MiCA)",
-      ac_th_cust: "Tách biệt Lưu ký & Phá sản",
-      ac_th_tax: "Thuế & Travel Rule",
-      ac_th_risk: "Điểm Rủi Ro (1–25)",
-      sim_title: "Mô Phỏng Ngưỡng Vốn Pháp Định & Hồ Sơ 85 Doanh Nghiệp Niêm Yết (BCTC VAS 2024Q3 Point-in-Time)",
-      sim_sub: "Chọn chuẩn vốn pháp định bên dưới để đối chiếu trên báo cáo tài chính 2024Q3: 100% (67/67) ngân hàng, CTCK và doanh nghiệp công nghệ niêm yết đáp ứng ngưỡng vốn độc lập của EU MiCA, Singapore, Thái Lan, Philippines — giảm xuống 35,8% (chỉ 3/28 CTCK) dưới ngưỡng vốn điều lệ 10.000 tỷ VND tại Điều 8 Nghị quyết 05/2025/NQ-CP.",
-      btn_dl_85firms: "↓ Tải Hồ Sơ 85 DN CSV",
+      hero_disclaimer_short: "Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý.",
+      kpi1_lbl: "Trung bình 13 tuần gần nhất (31/08–29/11/2026)",
+      kpi2_lbl: "Đỉnh lịch sử chuỗi quan sát (2021–2026)",
+      kpi3_lbl: "Số câu hỏi pháp lý còn mở (đến 29/11/2026)",
+      meth_title: "1. Phương pháp xây dựng, giới hạn đo lường và chính sách phiên bản",
+      meth_sub: "Người sử dụng dữ liệu cần nắm rõ định nghĩa biến số, sai số phân loại và độ thưa theo tuần trước khi khai thác biểu đồ hoặc chạy mô hình định lượng.",
+      m_b1_h: "Định nghĩa chỉ số và giải thích thuật ngữ",
+      m_b1_p: "<strong>VN-DARU</strong> đo tỷ lệ bài báo trong nước được phân loại là phản ánh bất định pháp lý đối với tài sản số trên mẫu số trung vị trượt 13 tuần của 10 báo quốc gia (<em>Báo Chính phủ, Nhân Dân, CafeF, VnEconomy, Tin Nhanh Chứng Khoán, Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VTV News</em>), chuẩn hóa để trung bình 308 tuần bằng <code>100,00</code>. <strong>VN-DARA</strong> đo tỷ lệ bài chú ý chính sách nội địa (dù tạo ra hay giải quyết bất định). <strong>Khoảng Jeffreys 95%</strong> là khoảng hậu nghiệm Bayes với prior <code>Gamma(Y + 0,5)</code> trên số đếm quan sát. <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) là chỉ số con về cấp phép đã loại trừ bài viết nêu tên 85 doanh nghiệp trong mẫu nghiên cứu. <strong>ROPE</strong> (vùng tương đương thực tiễn, ví dụ <code>±0,10 SD</code>) chỉ dùng để đánh giá hệ số hồi quy, không áp dụng cho mức điểm của chỉ số.",
+      m_b2_h: "Khai báo sử dụng AI và sai số bộ phân loại",
+      m_b2_p: "Bộ phân loại vận hành hàng tuần là mô hình hồi quy logistic đa nhiệm hiệu chuẩn xác suất trên đặc trưng văn bản cục bộ (không gọi mô hình ngôn ngữ lớn đám mây khi chạy tự động). Tập huấn luyện <code>N = 400</code> bài được gán nhãn theo quy tắc mã hóa bằng <em>Gemini 4</em>; tập kiểm định hai pha <code>N = 150</code> bài được điền nhãn gợi ý sơ bộ bằng <em>ChatGPT</em> và do hai đồng tác giả trực tiếp rà soát, phân xử độc lập mọi trường hợp bất đồng. Đối chiếu ngoài mẫu trên tập <code>N = 150</code> cho độ chính xác <code>P = 0,56</code>, độ nhạy <code>Se = 0,21</code> (khoảng hậu nghiệm 95% <code>[0,09; 0,43]</code>) và tỷ lệ dương tính giả <code>g = 0,070</code> (trên tập <code>N = 400</code>: <code>P = 0,61; Se = 0,41</code>). Vì vậy, chỉ số chỉ phản ánh <em>biến động tương đối theo thời gian</em> của lượng bài được phân loại, không đo số lượng tuyệt đối.",
+      m_b3_h: "Độ thưa theo tuần, điểm gãy năm 2024 và đối chiếu GDELT",
+      m_b3_p: "<strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rất rộng. Người đọc nên dùng trung bình 13 tuần, tháng hoặc quý.<br /><strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ lệ bài được phân loại sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>); ngày gãy nằm trong khoảng <code>15/07–25/11/2024</code> (khoảng hậu nghiệm 95%). Tuy nhiên, khi ước lượng tự do tỷ lệ dương tính giả <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>), chiều hướng và độ lớn trở nên bất định.<br /><strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với chuỗi GDELT ngoài 10 báo đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần có dữ liệu). Do 47 miền báo chí GDELT được chấm bằng <em>cùng bộ phân loại</em>, đây là kiểm tra độ phủ nguồn tin chứ không phải kiểm định độc lập về sai số phân loại.",
+      m_b4_h: "Chính sách sửa đổi dữ liệu và quản lý phiên bản",
+      m_b4_p: "Dữ liệu được tách thành hai lớp rõ ràng: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo DOI <code>10.5281/zenodo.24855725</code>, dùng mẫu số hai phía cố định — không bao giờ chỉnh sửa lùi) và <strong>(2) Các dòng cập nhật nối tiếp tạm tính</strong> (<code>is_provisional = 1</code>) chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code> để không làm thay đổi các tuần lịch sử đã công bố. Các tuần tạm tính chỉ được chuyển sang bản đóng băng chính thức trong kỳ phát hành phiên bản mới định kỳ hàng quý trên Zenodo.",
+      rev_log_toggle: "Xem nhật ký phiên bản dữ liệu và kiểm tra mã băm tự động",
+      rl_th_dt: "Ngày ghi nhận",
+      rl_th_ver: "Phiên bản dữ liệu",
+      rl_th_frz: "Số tuần đóng băng",
+      rl_th_prv: "Số tuần tạm tính",
+      rl_th_rng: "Tuần cuối cùng",
+      rl_th_sha: "Mã băm SHA-256 (VN_DARU_Weekly_Index.csv)",
+      chart_title: "2. Biểu đồ chuỗi thời gian chỉ số VN-DARU (2021–2026)",
+      chart_sub: "Di chuột trên biểu đồ để xem giá trị từng tuần ISO, số bài được phân loại và khoảng Jeffreys 95%. Các đường gióng thẳng đứng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm quy về tuần ISO tương ứng.",
+      rng_pilot: "2025–2026",
+      rng_all: "Toàn bộ 308 tuần (2021–2026)",
+      btn_export_png: "↓ Xuất ảnh PNG",
+      tab_head: "1. VN-DARU & khoảng Jeffreys 95%",
+      tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
+      tab_sub: "3. Bốn chỉ số thành phần",
+      tab_open_q: "4. Số câu hỏi pháp lý còn mở (0–19)",
+      tab_spill: "5. Hệ số hồi quy hậu nghiệm (chuỗi quan sát)",
+      lbl_ma13: "Làm mượt trung bình trượt 13 tuần (13W-MA)",
+      eq_table_toggle: "Bảng số liệu tương đương theo quý (2025Q1–2026Q4*, phục vụ tra cứu nhanh và khả năng truy cập)",
+      th_q: "Quý",
+      th_lic: "Lic-Excl",
+      th_tax: "Thuế/KT*",
+      dash_badge: "Bảng phân tích tương tác",
+      pbi_title: "Lọc chéo số đếm bài viết theo năm, giai đoạn pháp lý, 10 đầu báo quốc gia và 4 nhóm chủ đề",
+      pbi_reset: "↺ Đặt lại bộ lọc",
+      pbi_sl_yr: "Năm:",
+      pbi_sl_gran: "Đơn vị gộp:",
+      pbi_gr_q: "Theo quý",
+      pbi_gr_w: "Theo tuần",
+      pbi_sl_reg: "Giai đoạn:",
+      pbi_v1_sub: "Chọn một cột để lọc chéo bảng 10 đầu báo và xem phân rã số bài của kỳ đó.",
+      pbi_v2_title: "2. Số bài phân loại theo 10 đầu báo quốc gia",
+      pbi_v2_sub: "Chọn một đầu báo để lọc riêng chuỗi thời gian của tờ báo đó.",
+      pbi_v3_title: "3. Cơ cấu tương đối 4 chỉ số thành phần",
+      pbi_v3_sub: "Chọn một nhóm chủ đề để lọc bảng câu hỏi pháp lý bên phải.",
+      pbi_v4_title: "4. Bảng tham chiếu chi tiết (chọn dòng để xem chi tiết)",
+      pbi_v4_sub: "Tra cứu nhanh Sổ cái 19 câu hỏi pháp lý hoặc danh mục URL ứng viên gần nhất.",
+      pbi_mt_led: "Sổ cái 19 câu hỏi",
+      pbi_mt_news: "URL ứng viên gần nhất",
+      dl_title: "3. Tải dữ liệu mở và từ điển biến số (v2.3.5)",
+      dl_sub: "Tất cả tệp CSV mã hóa UTF-8 (dòng kết thúc LF), mã băm SHA-256 được ghi trực tiếp trong HTML tĩnh và đối kiểm tự động qua GitHub Actions.",
+      btn_full_dict: "Mở toàn văn từ điển dữ liệu (DATA_DICTIONARY.md) ↗",
+      dl1_desc: "308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi.",
+      dl2_desc: "Bảng số đếm cấp đầu báo (10 báo quốc gia × 308 tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía & một phía, số bài VN-DARA và VN-DARU.",
+      dl3_desc: "38.089 URL ứng viên (26 cột) kèm cờ phân tầng văn bản và xác suất hiệu chuẩn; không chứa bất kỳ cột tiêu đề hay nội dung văn bản bài báo có bản quyền nào.",
+      dl4_led_desc: "Sổ cái 19 câu hỏi pháp lý nguyên tử độc lập truyền thông qua 16 văn bản quy phạm pháp luật Việt Nam (12 đã quy định, 7 đang mở tính đến 29/11/2026).",
+      dl6_title: "5. Bảng doanh nghiệp niêm yết (đang nghiên cứu)",
+      dl6_desc: "Chỉ tiêu tóm tắt BCTC quý 3/2024 (Vietcap IQ-Insight & Simplize, truy xuất 01/12/2026) và ghi chú công bố công khai có ngày; không cấp lại CC-BY cho số liệu BCTC bên thứ ba.",
+      dl5_title: "6. Sổ cái pháp lý so sánh ASEAN (thí điểm)",
+      dl5_desc: "Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (nhập thủ công bởi nhóm tác giả, kiểm tra cuối 05/12/2026).",
+      dl_btn_csv: "↓ Tải CSV chuỗi tuần",
+      dl_btn_panel: "↓ Tải bảng 10 báo CSV",
+      dl_btn_man: "↓ Tải Manifest CSV",
+      dl_btn_led19: "↓ Tải Sổ cái 19 câu hỏi CSV",
+      dl_btn_firms: "↓ Tải bảng 85 DN CSV",
+      dl_btn_asean: "↓ Tải bảng so sánh CSV",
+      lbl_col_dict: "Từ điển cột",
+      dict_inline_toggle: "Tra cứu nhanh từ điển cột chính của VN_DARU_Weekly_Index.csv và trích dẫn nguồn dữ liệu bên thứ ba",
+      third_party_note: "<strong>Nguồn bên thứ ba & điều khoản bản quyền:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> cho các miền báo chí Việt Nam giai đoạn <code>2021-01-04</code> – <code>2026-11-29</code> (ngày truy xuất cuối <code>02/12/2026</code>). (2) <em>Số liệu BCTC quý 3/2024 của 85 doanh nghiệp:</em> tổng hợp từ báo cáo tài chính công khai qua cổng dữ liệu <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày <code>01/12/2026</code>; nhóm tác giả chỉ cung cấp chỉ tiêu tóm tắt phục vụ đối chiếu học thuật và không cấp lại giấy phép CC-BY 4.0 cho dữ liệu thuộc sở hữu của bên thứ ba. (3) <em>Báo chí trong nước:</em> tuyệt đối không phân phối lại tiêu đề hay nội dung văn bản bài báo.",
+      cite_title: "4. Trích dẫn bộ dữ liệu (How to cite)",
+      cite_sub: "Tách biệt trích dẫn bộ dữ liệu mở lưu trữ trên Zenodo (v2.3.5) và tài liệu nghiên cứu phương pháp. Kho mã nguồn có sẵn tệp CITATION.cff và siêu dữ liệu Schema.org cho Google Dataset Search.",
+      btn_copy: "Sao chép trích dẫn",
+      cite_tab_press: "Ghi nguồn ngắn gọn",
+      led_sec_title: "5. Sổ cái 19 câu hỏi pháp lý tài sản số tại Việt Nam (2021–2026)",
+      led_sec_sub: "Mã hóa thủ công 19 câu hỏi pháp lý nguyên tử độc lập truyền thông qua 16 văn bản quy phạm pháp luật chính thức: 12 câu hỏi đã được quy định cụ thể và 7 câu hỏi thực thi đang mở tính đến ngày 29/11/2026.",
+      lf_all: "Tất cả (19)",
+      lf_open: "Đang mở — OPEN (7)",
+      lf_res: "Đã quy định — RESOLVED (12)",
+      l19_th_q: "Câu hỏi pháp lý nguyên tử & chủ thể chịu tác động",
+      l19_th_pil: "Nhóm chủ đề",
+      l19_th_open: "Mốc phát sinh",
+      l19_th_res: "Văn bản giải quyết / ghi chú phạm vi",
+      l19_th_st: "Trạng thái",
+      badge_ongoing_1: "Nghiên cứu đang thực hiện — bảng dữ liệu phụ trợ",
+      sim_title: "6.1. Dữ liệu doanh nghiệp niêm yết: minh họa giả định về quy mô vốn điều lệ quý 3/2024",
+      sim_sub: "Phép minh họa giả định dưới đây đối chiếu vốn điều lệ của công ty mẹ niêm yết trên báo cáo tài chính quý 3/2024 với mức vốn pháp định của pháp nhân vận hành sàn (lưu ý: các ngân hàng, công ty chứng khoán và doanh nghiệp công nghệ không tự động trở thành sàn giao dịch, mà phải thành lập pháp nhân độc lập đáp ứng cơ cấu cổ đông tổ chức theo Điều 8 Nghị quyết 05/2025/NQ-CP). Trong phép đối chiếu giả định này, 24/67 doanh nghiệp thuộc ba ngành ngân hàng, chứng khoán và công nghệ (35,8%) có vốn điều lệ từ 10.000 tỷ đồng trở lên, trong đó có 3/28 công ty chứng khoán (10,7%). Khác biệt thiết kế pháp lý cốt lõi nằm ở cơ chế tiếp cận: Việt Nam sàng lọc trước bằng mức vốn điều lệ tối thiểu cao và cơ cấu cổ đông định chế, trong khi EU (MiCA Điều 67, 70, 75) và Singapore kết hợp yêu cầu vốn theo quy mô chi phí hoạt động với cơ chế tách biệt tài sản khách hàng.",
+      btn_dl_85firms: "↓ Tải bảng 85 DN CSV",
+      firm_disclaimer_box: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.",
       sec_all: "Tất cả (85)",
       sec_bank: "Ngân hàng (27)",
       sec_brok: "Chứng khoán (28)",
       sec_tech: "Công nghệ (12)",
-      sec_ctrl: "Đối chứng (18)",
-      sim_search_ph: "Tìm mã CK hoặc tên định chế (VD: SSI, TCB, VPB, MBB, FPT, VIX...)",
-      f_th_ticker: "Mã CK (Sàn)",
+      sec_ctrl: "Nhóm đối chứng phi tài chính (18)",
+      sim_search_ph: "Tìm mã cổ phiếu hoặc tên đơn vị (ví dụ: SSI, TCB, VPB, MBB, VCI...)",
+      f_th_ticker: "Mã CK (sàn)",
       f_th_sector: "Nhóm ngành",
-      f_th_eq: "Vốn CSH 24Q3 (Tỷ)",
-      f_th_ch: "Vốn Điều lệ 24Q3 (Tỷ)",
-      f_th_prof: "LNST 4Q (Tỷ)",
-      f_th_dae: "Công bố Số <2025",
-      f_th_note: "Hồ sơ Liên minh Thí điểm / Ghi chú",
-      f_th_pass: "Trạng thái Ngưỡng Chọn",
-      led_sec_title: "Sổ Cái 19 Câu Hỏi Pháp Lý Nguyên Tử (VN-DARU) & Nhật Ký Cưỡng Chế Xác Thực Khu Vực (2021–2026)",
-      led_sec_sub: "Theo dõi trực tiếp 12 câu hỏi pháp lý đã được quy định cụ thể (Luật 71, Nghị quyết 05, Thông tư 15/32/41, Nghị định 284) và 7 vấn đề thực thi đang mở (cấp phép vận hành Q07, thi hành án dân sự Q03, Travel Rule Q10b, cơ chế sandbox Q11, sửa đổi Bộ luật Hình sự Q14b, hạn chuyển tiếp sàn ngoại Q14c).",
-      led_tab_19: "1. Sổ cái 19 Câu hỏi Pháp lý VN",
-      led_tab_enf: "2. Nhật ký Cưỡng chế & Án lệ ASEAN (11)",
-      lf_all: "Tất cả (19)",
-      lf_open: "Đang Mở — OPEN (7)",
-      lf_res: "Đã Giải Quyết — RESOLVED (12)",
-      l19_th_q: "Câu hỏi pháp lý nguyên tử & Chủ thể chịu tác động",
-      l19_th_pil: "Trụ cột",
-      l19_th_open: "Mốc mở vấn đề",
-      l19_th_res: "Văn bản giải quyết / Ghi chú",
-      l19_th_st: "Trạng thái",
-      ef_th_dt: "Ngày ban hành",
-      ef_th_cty: "Quốc gia / Nguồn",
-      ef_th_cat: "Loại chế tài / Phán quyết",
-      ef_th_sum: "Nội dung thực thi xác thực",
-      ef_th_lnk: "Nguồn gốc",
-      rep_title: "Báo Cáo Phân Tích Định Kỳ Hàng Tuần (Cập Nhật Tự Động 08:00 Thứ Hai)",
-      rep_btn_html: "Bản In Web Song Ngữ ↗",
-      rep_btn_pdf: "↓ Tải Báo Cáo Tuần PDF (2 Trang)",
-      rep_outlets_toggle: "Xem bảng phân rã hoạt động 10 đầu báo quốc gia trong tuần hoàn chỉnh gần nhất",
-      rep_th_outlet: "Đầu báo Quốc gia",
+      f_th_pub: "Ngày công bố BCTC 24Q3",
+      f_th_eq: "Vốn CSH 24Q3 (tỷ VND)",
+      f_th_ch: "Vốn điều lệ 24Q3 (tỷ VND)",
+      f_th_prof: "LNST 4 quý (tỷ VND)",
+      f_th_note: "Thông tin công bố công khai có dẫn nguồn & ngày (đến 29/11/2026)",
+      f_th_pass: "Đối chiếu giả định vốn 24Q3",
+      firm_source_foot: "Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (bản quyền dữ liệu gốc thuộc về các đơn vị cung cấp, không áp dụng giấy phép CC-BY 4.0 cho dữ liệu BCTC bên thứ ba).",
+      badge_ongoing_2: "Sổ cái pháp lý thí điểm — nhập liệu thủ công",
+      asean_sec_title: "6.2. Sổ cái pháp lý so sánh ASEAN và tham chiếu EU MiCA (thí điểm)",
+      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra lần cuối ngày 05/12/2026). Lưu ý: 6 quốc gia ASEAN ngoài Việt Nam hiện chỉ có sổ cái văn bản pháp lý và nhật ký vụ việc thực thi, chưa có chỉ số tin tức báo chí. Mức quy đổi USD mang tính tham khảo theo tỷ giá ngày 29/11/2026 (1 USD = 25.000 VND; 1 EUR = 1,08 USD; 1 SGD = 0,745 USD; 1 THB = 0,029 USD; 1 PHP = 0,0172 USD; 1 IDR = 0,000063 USD; 1 MYR = 0,226 USD); tại EU, Điều 67 MiCA quy định vốn tối thiểu lấy mức cao hơn giữa mức sàn cố định và 25% chi phí cố định của năm liền trước.",
+      btn_dl_asean_mat: "↓ Tải bảng so sánh 7 khu vực CSV",
+      btn_dl_asean_led: "↓ Tải sổ cái 36 mục CSV",
+      atab_comp: "1. Bảng đối chiếu quy định vốn, lưu ký, thuế & chế tài",
+      atab_enf: "2. Nhật ký 11 văn bản / vụ việc thực thi công khai",
+      atab_nodes: "3. Phạm vi & phương pháp cập nhật theo nước",
+      ac_th_jur: "Vùng tài phán & cơ quan quản lý",
+      ac_th_cap: "Quy định vốn tối thiểu & cơ cấu sở hữu",
+      ac_th_cust: "Cơ chế tách biệt tài sản khách hàng",
+      ac_th_tax: "Thuế, Travel Rule & chế tài",
+      ac_th_src: "Nguồn (điều, khoản, liên kết)",
+      ac_th_chk: "Trạng thái kiểm chứng & ngày kiểm tra",
+      ef_th_dt: "Ngày văn bản",
+      ef_th_cty: "Quốc gia & mã hồ sơ",
+      ef_th_cat: "Loại biện pháp",
+      ef_th_sum: "Tóm tắt nội dung",
+      ef_th_lnk: "Liên kết & trạng thái kiểm chứng (kiểm tra 05/12/2026)",
+      th_country: "Quốc gia / khu vực",
+      th_regime: "Văn bản pháp lý chính được mã hóa",
+      th_status: "Loại dữ liệu & phương thức cập nhật",
+      rep_title: "7. Báo cáo số liệu tuần tự động và tài liệu tóm tắt chính sách",
+      rep_btn_pb01: "Policy Brief số 01 (PDF đã rà soát) ↗",
+      rep_btn_html: "Bản HTML song ngữ ↗",
+      rep_btn_pdf: "↓ Báo cáo số liệu tuần (PDF)",
+      rep_disclosure_static: "<strong>Khai báo tự động hóa:</strong> Văn bản và bảng số liệu dưới đây được tạo tự động bằng quy tắc định sẵn từ tệp dữ liệu và bộ phân loại văn bản, chưa qua biên tập thủ công của nhóm tác giả. Do chuỗi theo tuần có độ thưa cao (152/308 tuần bằng 0), người đọc nên sử dụng trung bình 13 tuần hoặc số liệu gộp theo tháng, quý.",
+      rep_outlets_toggle: "Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần cuối",
+      rep_th_outlet: "Đầu báo quốc gia",
       rep_th_raw: "Tổng mục XML Sitemap",
-      rep_th_dara: "Số tin VN-DARA (Chú ý)",
-      rep_th_daru: "Số tin VN-DARU (Bất định)",
-      dl_title: "Trung Tâm Tải Dữ Liệu Mở (Open Data & SHA-256)",
-      dl_sub: "Định dạng CSV chuẩn UTF-8 (.gitattributes khóa byte LF), kiểm chứng mã băm SHA-256 tự động mỗi Thứ Hai.",
-      dl1_desc: "308 tuần ISO đầy đủ: chuỗi chính VN-DARU (Mean=100 & dải Jeffreys 95%), chuỗi một phía thời gian thực, VN-DARA, GDELT khớp miền & sổ cái 19 câu hỏi.",
-      dl2_desc: "Bảng cấp đầu báo (10 báo quốc gia × 308 tuần): tổng bài thô, mẫu số trung vị 13 tuần (hai phía & một phía), số tin VN-DARA & VN-DARU.",
-      dl3_desc: "38.089 URL ứng viên (38.089 × 26 cột) kèm phân tầng nội dung, xác suất hiệu chuẩn Platt & 0 cột văn bản báo chí bản quyền.",
-      dl5_desc: "Chuỗi tồn đọng pháp lý 308 tuần của 6 nước ASEAN (r = 0,894 với sổ cái VN-DARU) & bảng đối sánh vốn/rủi ro với EU MiCA.",
-      dl6_title: "5. Hồ Sơ 85 Định Chế & Ngưỡng Vốn VASP",
-      dl6_desc: "Dữ liệu BCTC VAS 2024Q3 point-in-time của 27 ngân hàng, 28 CTCK, 12 công nghệ, 18 đối chứng kèm ghi chú liên minh VASP.",
-      dl4_title: "6. VN-DARU Policy Brief (Số 01 — v2.3.5)",
-      dl4_desc: "Báo cáo 2 trang PDF song ngữ: Điểm gãy Bayes trên chuỗi quan sát, sổ cái 19 câu hỏi pháp lý & chênh lệch danh mục CTCK.",
-      dl_btn_csv: "↓ Tải CSV Chuỗi Tuần",
-      dl_btn_panel: "↓ Tải Bảng 10 Báo CSV",
-      dl_btn_man: "↓ Tải Manifest CSV",
-      dl_btn_asean: "↓ Tải ASEAN-DARU CSV",
-      dl_btn_firms: "↓ Tải Panel 85 DN CSV",
-      dl_btn_brief: "↓ Tải Policy Brief PDF",
-      q_title: "Bảng Theo Dõi Theo Quý (2025Q1–2026Q4*) & Mạng Lưới ASEAN-DARU",
-      q_sub: "Điểm trung bình quý của VN-DARU (chuẩn 100) và trạng thái kết nối 6 quốc gia ASEAN + chuẩn EU MiCA.",
-      th_q: "Quý",
-      th_lic: "Lic-Excl",
-      th_tax: "Thuế/KT*",
-      th_country: "Nút mạng ASEAN-DARU",
-      th_regime: "Khung pháp lý trọng tâm",
-      th_status: "Trạng thái",
-      cite_title: "Khung Trích Dẫn Chuẩn — \"How to Cite VN-DARU & ASEAN-DARU\"",
-      cite_sub: "Sử dụng thống nhất tên gọi VN-DARU / ASEAN-DARU để đồng bộ chỉ mục Google Scholar, SSRN và Zenodo.",
-      btn_copy: "Sao chép trích dẫn",
-      cite_tab_press: "Trích dẫn Báo chí & Policy Brief",
-      rad_title: "Theo Dõi Báo Chí Chính Sách & Tiến Trình Thể Chế Hóa (2023–2026)",
-      rad_sub: "Tổng hợp bài viết chính sách gần nhất từ 10 đầu báo quốc gia, 8 mốc ban hành văn bản trọng yếu (2023–2026) và 7 vấn đề pháp lý thực thi đang mở.",
-      rad_tab_sig: "1. Điểm báo Chính sách",
-      rad_tab_jrn: "2. Lộ trình 8 Mốc Thể chế",
-      rad_tab_opn: "3. Vấn đề Đang mở (7)",
-      footer_lic: "Dữ liệu phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).",
+      rep_th_dara: "Số bài VN-DARA (n)",
+      rep_th_daru: "Số bài VN-DARU (n)",
+      footer_disclaimer: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.",
+      footer_lic: "Bộ dữ liệu chỉ số chính và sổ cái pháp lý phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).",
     },
     en: {
-      site_title: "VN-DARU & ASEAN-DARU Open Data Observatory (v2.4.0)",
-      site_sub: "308-Week Observed Primary Series (Mean=100) • ASEAN-6 & EU MiCA Legal Matrix • 85-Firm Simulator",
-      nav_pbi: "Analytics Studio",
+      site_title: "Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
+      site_sub: "308 ISO weeks (2021-01-04 to 2026-11-29) • DOI: 10.5281/zenodo.24855725",
+      nav_method: "Methodology & limits",
       nav_chart: "Charts",
-      nav_asean: "ASEAN & MiCA",
-      nav_sim: "85-Firm Simulator",
-      nav_ledger: "19-Q Ledger",
-      nav_report: "Weekly Report",
-      nav_radar: "Press & Timeline",
-      nav_data: "Open CSVs",
-      nav_cite: "Cite",
-      cron_badge: "Auto Monday 08:00 ICT",
-      hero_eyebrow: "Open Academic & Macroprudential Data Infrastructure (CC-BY 4.0 • Observatory v2.4.0 / Dataset v2.3.5)",
-      hero_h1: "VN-DARU & ASEAN-DARU: Digital-Asset Regulatory Uncertainty, Statutory Capital Thresholds & Intermediary Adaptation",
-      hero_desc: "Standardized across <strong>308 complete ISO weeks</strong> (2021–2026) over <strong>3,573,983 XML sitemap entries</strong> from 10 national Vietnamese outlets and <strong>13,772,017 GDELT records</strong>: linking primary observed <code>VN-DARU</code> (<code>Mean = 100.00</code>), a <strong>7-jurisdiction ASEAN & EU MiCA comparative legal matrix</strong>, and an empirical <strong>85-firm balance-sheet simulator</strong> covering Resolution 05/2025/NQ-CP & Circular 15/2026/TT-BTC.",
-      btn_open_pbi: "Multi-Dimensional Studio",
-      btn_dl_csv: "↓ Download Weekly CSV (2021–2026+)",
-      btn_open_sim: "85-Firm Simulator",
-      btn_open_asean: "ASEAN & EU MiCA Matrix",
+      nav_data: "Download data",
+      nav_cite: "Citation",
+      nav_ledger: "19-question ledger",
+      nav_ongoing: "Ongoing research",
+      nav_report: "Statistical summary",
+      hero_h1: "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
+      doi_rel_lbl: "Release (v2.3.5) & concept DOI:",
+      doi_cov_lbl: "Frozen coverage: 308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
+      hero_desc: "VN-DARU is a weekly index of domestic news coverage of digital-asset regulatory uncertainty in Vietnam since January 2021. It is built from 3.57 million sitemap entries of ten national newspapers using a text classifier and normalised to a mean of 100. The site provides open data (CC-BY 4.0), a ledger of 19 legal questions, and data tables for ongoing research.",
+      btn_dl_csv: "↓ Download weekly CSV (v2.3.5)",
+      btn_open_dict: "Data dictionary (Markdown)",
       btn_dl_brief: "Policy Brief No. 01 (PDF)",
-      pbi_title: "Multi-Dimensional Analytics Studio — Select Any Period, Outlet, Pillar, or Row to Cross-Filter",
-      pbi_reset: "↺ Reset Filters",
-      pbi_sl_yr: "YEAR:",
-      pbi_sl_gran: "GRANULARITY:",
-      pbi_gr_q: "Quarterly",
-      pbi_gr_w: "Weekly",
-      pbi_sl_reg: "REGIME:",
-      pbi_v2_title: "2. Distribution Across 10 National Outlets (Click to Cross-Filter)",
-      pbi_v2_sub: "Select any newspaper bar to isolate its weekly stream and open outlet details.",
-      pbi_v3_title: "3. Statutory Pillar Composition (Click to Cross-Filter)",
-      pbi_v3_sub: "Select a pillar slice to update the trend chart and filter the statutory ledger.",
-      pbi_v4_title: "4. Detailed Reference Matrix (Select Any Row to Inspect)",
-      pbi_v4_sub: "Switch tabs to examine the 19-Question Ledger, 7-Jurisdiction Matrix, Institutional Panel, or Policy Press Digest.",
-      pbi_mt_led: "19-Q Ledger",
-      pbi_mt_jur: "7 Countries & MiCA",
-      pbi_mt_firms: "Institutions",
-      pbi_mt_news: "Policy Press",
-      auth_heading: "Founding Authors & Index Curators",
-      corr_badge: "Corresponding Author",
-      brand_note: "Open Data Ecosystem: <strong>VN-DARU v2.3.5</strong> (308-Week Macro Index) • <strong>85-Firm Institutional Panel</strong> (VAS Capital & Custody Suite) • <strong>ASEAN-DARU v1.0</strong> (6-Country Statutory & Enforcement Ledger + EU MiCA). CC-BY 4.0; zero copyrighted prose.",
-      kpi1_lbl: "Latest Complete ISO Week",
-      kpi2_lbl: "All-Time Peak (Resolution 05)",
-      kpi3_lbl: "Bayesian Change-Point (Observed NB)",
-      kpi_wall_lbl: "Statutory VASP Capital Ratio (VN vs. MiCA)",
-      kpi_wall_sub: "VND 10,000B ($400M) vs. €150k Class 3",
-      kpi4_lbl: "85-Firm Panel (Bayesian Mundlak, 25,479 obs)",
-      kpi4_sub: "P(β > 0) = 0.9992 • Cash Buffer +0.72 pp",
-      kpi5_lbl: "Matched GDELT & ASEAN Ledger",
-      kpi5_sub: "Monthly GDELT • 19Q vs 6Q Ledger r = 0.894",
-      chart_title: "Interactive Explorer: VN-DARU v2.3.5, 85-Firm Posteriors & ASEAN-6 Statutory Backlogs (2021–2026+)",
-      chart_sub: "Hover to examine weekly observed rates, Jeffreys 95% credible intervals, ±0.10 SD ROPE bounds, and statutory milestones (Law 71, Res. 05, Circulars 15 & 32).",
-      rng_pilot: "Transition (2025–2026)",
-      rng_all: "All 308 Weeks (2021–2026)",
+      btn_repo: "GitHub repository ↗",
+      auth_heading: "Dataset authors",
+      corr_badge: "Corresponding author",
+      hero_disclaimer_short: "The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice.",
+      kpi1_lbl: "Trailing 13-week mean (2026-08-31 to 2026-11-29)",
+      kpi2_lbl: "Historical peak in observed series (2021–2026)",
+      kpi3_lbl: "Open statutory questions (as of 2026-11-29)",
+      meth_title: "1. Methodology, measurement limits, and revision policy",
+      meth_sub: "Users should review variable definitions, classifier error rates, and weekly sparsity before interpreting charts or estimating econometric models.",
+      m_b1_h: "Index definitions and inline glossary",
+      m_b1_p: "<strong>VN-DARU</strong> measures the rate of domestic articles classified as reflecting digital-asset regulatory uncertainty over the 13-week centered rolling median denominator of 10 national newspapers, normalized so the 308-week sample mean equals <code>100.00</code>. <strong>VN-DARA</strong> tracks domestic regulatory-attention coverage regardless of uncertainty. The <strong>Jeffreys 95% interval</strong> is a Bayesian posterior interval under a <code>Gamma(Y + 0.5)</code> prior on observed counts. <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) is the licensing sub-index excluding articles naming any of the 85 sample firms. <strong>ROPE</strong> (region of practical equivalence, e.g. <code>±0.10 SD</code>) applies solely to regression slopes, never to index levels.",
+      m_b2_h: "AI disclosure and classifier error rates",
+      m_b2_p: "Weekly classification uses a local calibrated multi-task logistic regression over lexical features (zero cloud LLM calls during scheduled updates). The <code>N = 400</code> training set was labeled against our codebook using <em>Gemini 4</em>; the two-phase <code>N = 150</code> validation set was pre-filled using <em>ChatGPT</em> and independently reviewed and adjudicated by both co-authors. Against the reviewed <code>N = 150</code> sample, out-of-fold precision is <code>P = 0.56</code>, sensitivity <code>Se = 0.21</code> (95% posterior interval <code>[0.09, 0.43]</code>), and false-positive rate <code>g = 0.070</code> (against <code>N = 400</code>: <code>P = 0.61, Se = 0.41</code>). Consequently, VN-DARU measures <em>relative over-time variation</em> in classified coverage rather than absolute counts.",
+      m_b3_h: "Weekly sparsity, 2024 break model, and GDELT comparison",
+      m_b3_p: "<strong>High weekly sparsity:</strong> Exactly <code>152/308</code> weeks equal <code>0</code>; a single classified article yields an index reading around <code>50–70</code> with a wide posterior interval. Users should prefer 13-week, monthly, or quarterly averages.<br /><strong>2024 break model:</strong> On observed counts, the post-break classified article rate is <code>3.61</code> times the pre-break rate (95% posterior interval <code>[2.68, 4.89]</code>), with break date <code>15 July – 25 November 2024</code> (95% posterior interval). When the false-positive rate <code>g</code> is estimated freely from aggregate counts, the ratio becomes <code>0.91</code> (<code>[0.14, 7.08]</code>), leaving direction and magnitude uncertain.<br /><strong>GDELT comparison:</strong> Monthly correlation with non-10-outlet GDELT domains is <code>r = 0.885</code> (weekly <code>r = 0.702</code> across <code>301</code> non-missing weeks). Because the 47 GDELT domains are scored by the <em>same classifier</em>, this evaluates source coverage rather than independent classifier accuracy.",
+      m_b4_h: "Data revision and versioning policy",
+      m_b4_p: "We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered) and <strong>(2) Provisional weekly extensions</strong> (<code>is_provisional = 1</code>) appended every Monday at <code>08:00 ICT</code> into the backward-looking column <code>VN_DARU_Realtime_OneSided</code> so historical values never shift. Provisional weeks are consolidated into a new versioned Zenodo release on a quarterly schedule.",
+      rev_log_toggle: "View dataset version log and SHA-256 verification history",
+      rl_th_dt: "Log date",
+      rl_th_ver: "Dataset version",
+      rl_th_frz: "Frozen weeks",
+      rl_th_prv: "Provisional weeks",
+      rl_th_rng: "Latest week window",
+      rl_th_sha: "SHA-256 (VN_DARU_Weekly_Index.csv)",
+      chart_title: "2. Time-series chart of VN-DARU (2021–2026)",
+      chart_sub: "Hover over the chart to view weekly values, classified article counts, and Jeffreys 95% intervals. Vertical dashed lines denote official signing (or National Assembly passage) dates mapped to ISO weeks.",
+      rng_pilot: "2025–2026",
+      rng_all: "All 308 weeks (2021–2026)",
       btn_export_png: "↓ Export PNG",
-      tab_head: "1. VN-DARU & Jeffreys 95% Band",
-      tab_cmp: "2. VN-DARU vs. VN-DARA vs. GDELT",
-      tab_sub: "3. Exogenous Licensing & Sub-Indices",
-      tab_spill: "4. Portfolio & 85-Firm Posteriors",
-      tab_asean_bk: "5. ASEAN-6 Statutory Backlogs",
-      lbl_ma4: "4-Week Moving Average (4W-MA)",
-      asean_sec_title: "Cross-Border Prudential Architecture & Legal Risk Matrix: Vietnam – ASEAN-6 – EU MiCA",
-      asean_sec_sub: "Side-by-side comparison of minimum custodial VASP capital floors (log scale), off-balance-sheet custody segregation (Circular 15/2026/TT-BTC vs. MiCA Arts. 70 & 75), and 1–25 institutional risk scores with verified primary links.",
-      btn_dl_asean_mat: "↓ 7-Jurisdiction Matrix CSV",
-      btn_dl_asean_led: "↓ 36-Item ASEAN Ledger CSV",
-      capwall_heading: "Minimum Statutory Paid-In Capital for Custodial Crypto Exchanges (USD Equivalent — Log Scale)",
-      ac_th_jur: "Jurisdiction & Regulator",
-      ac_th_stat: "Verified Primary Statute",
-      ac_th_cap: "Min Capital (vs. MiCA)",
-      ac_th_cust: "Custody Segregation & Insolvency",
-      ac_th_tax: "Taxation & Travel Rule",
-      ac_th_risk: "Risk Score (1–25)",
-      sim_title: "Statutory Capital-Threshold Simulator & 85-Firm Listed Universe (2024Q3 Point-in-Time VAS)",
-      sim_sub: "Select any statutory capital rule below to evaluate pre-event 2024Q3 VAS balance sheets: 100% (67/67) of listed Vietnamese banks, brokerages, and ICT firms meet EU MiCA, Singapore, Thailand, and Philippines standalone floors — declining to 35.8% (3/28 brokerages) under Resolution 05's VND 10,000B charter requirement.",
-      btn_dl_85firms: "↓ Download 85-Firm Dossier CSV",
-      sec_all: "All Firms (85)",
-      sec_bank: "Banks (27)",
-      sec_brok: "Brokerages (28)",
-      sec_tech: "ICT / Tech (12)",
-      sec_ctrl: "Controls (18)",
-      sim_search_ph: "Search ticker or institution name (e.g., SSI, TCB, VPB, MBB, FPT, VIX...)",
-      f_th_ticker: "Ticker (Exch)",
-      f_th_sector: "Sector",
-      f_th_eq: "24Q3 Equity (Bn)",
-      f_th_ch: "24Q3 Charter (Bn)",
-      f_th_prof: "4Q Profit (Bn)",
-      f_th_dae: "Pre-25 DAE",
-      f_th_note: "Pilot Consortium Dossier / Notes",
-      f_th_pass: "Selected Threshold Status",
-      led_sec_title: "Atomic 19-Question Statutory Ledger (VN-DARU) & Verified ASEAN Enforcement Feed (2021–2026)",
-      led_sec_sub: "Examine all 12 codified statutory items (Law 71, Resolution 05, Circulars 15/32/41, Decree 284) and the 7 unresolved implementation questions (first VASP operating license Q07, civil execution Q03, Travel Rule Q10b, IFC sandbox Q11, Penal Code provisions Q14b, 6-month offshore transition Q14c).",
-      led_tab_19: "1. Vietnam 19-Question Statutory Ledger",
-      led_tab_enf: "2. Verified ASEAN Enforcement & Case Law (11)",
-      lf_all: "All Items (19)",
-      lf_open: "Unresolved — OPEN (7)",
-      lf_res: "Clarified — RESOLVED (12)",
-      l19_th_q: "Atomic Statutory Question & Primary Affected Actor",
-      l19_th_pil: "Pillar",
-      l19_th_open: "Opened By",
-      l19_th_res: "Resolving Instrument / Scope Note",
-      l19_th_st: "Status",
-      ef_th_dt: "Date",
-      ef_th_cty: "Jurisdiction / Source",
-      ef_th_cat: "Action Type",
-      ef_th_sum: "Verified Supervisory / Judicial Summary",
-      ef_th_lnk: "Source Link",
-      rep_title: "Automated Weekly Regulatory & Market Analysis (Every Monday at 08:00 ICT)",
-      rep_btn_html: "Printable Bilingual Web Report ↗",
-      rep_btn_pdf: "↓ Download Weekly Report PDF (2 Pages)",
-      rep_outlets_toggle: "View disaggregated 10-outlet sitemap & classification counts for the latest completed week",
-      rep_th_outlet: "National Newspaper",
-      rep_th_raw: "Raw Sitemap URLs",
-      rep_th_dara: "VN-DARA Stories (Attention)",
-      rep_th_daru: "VN-DARU Stories (Uncertainty)",
-      dl_title: "Open Data Download Center (UTF-8 CSV & SHA-256 Checksums)",
-      dl_sub: "Byte-locked LF UTF-8 CSV releases verified automatically every Monday via CI SHA-256 gates.",
-      dl1_desc: "308 complete ISO weeks: primary observed VN-DARU (Mean=100 & Jeffreys 95% bounds), real-time one-sided series, VN-DARA, matched GDELT & 19-question ledger.",
-      dl2_desc: "Outlet-level weekly panel (10 national outlets × 308 weeks): raw sitemap counts, centered & one-sided 13w medians, VN-DARA & VN-DARU counts.",
-      dl3_desc: "38,089 candidate URLs (38,089 × 26 cols) with content_tier flags, calibrated Platt probabilities & zero copyrighted newspaper prose.",
-      dl5_desc: "308-week harmonized statutory uncertainty backlogs across 6 ASEAN jurisdictions (r = 0.894 vs. VN 19-Q ledger) & EU MiCA risk comparison.",
-      dl6_title: "5. 85-Firm Balance-Sheet & Capital Threshold Suite",
-      dl6_desc: "Point-in-time 2024Q3 VAS balance sheets for 27 banks, 28 brokerages, 12 ICT firms & 18 controls with verified VASP consortium notes.",
-      dl4_title: "6. VN-DARU Policy Brief (Issue No. 01 — v2.3.5)",
-      dl4_desc: "2-page bilingual brief covering observed-count Bayesian break dating, the 19-question legal ledger, and brokerage–control spread evidence.",
-      dl_btn_csv: "↓ Download Weekly CSV",
-      dl_btn_panel: "↓ Download 10-Outlet Panel",
-      dl_btn_man: "↓ Download Manifest CSV",
-      dl_btn_asean: "↓ Download ASEAN-DARU CSV",
-      dl_btn_firms: "↓ Download 85-Firm CSV",
-      dl_btn_brief: "↓ Download Policy Brief PDF",
-      q_title: "Quarterly Monitor (2025Q1–2026Q4*) & ASEAN-DARU Network",
-      q_sub: "Quarterly means standardized to 2021–2026 Mean = 100 and live ASEAN-6 + EU MiCA node status.",
+      tab_head: "1. VN-DARU & Jeffreys 95% interval",
+      tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
+      tab_sub: "3. Four topic sub-indices",
+      tab_open_q: "4. Open legal questions (0–19)",
+      tab_spill: "5. Posterior regression slopes (observed series)",
+      lbl_ma13: "Show 13-week moving average (13W-MA)",
+      eq_table_toggle: "Equivalent quarterly data table (2025Q1–2026Q4*, for accessibility and quick lookup)",
       th_q: "Quarter",
       th_lic: "Lic-Excl",
       th_tax: "Tax/Acct*",
-      th_country: "ASEAN-DARU Node",
-      th_regime: "Core Regulatory Framework",
-      th_status: "Status",
-      cite_title: "How to Cite VN-DARU & ASEAN-DARU",
-      cite_sub: "Cite the open Zenodo dataset, GitHub replication suite, corporate-finance panel, and bilingual Policy Brief.",
-      btn_copy: "Copy Citation",
-      cite_tab_press: "Media & Policy Brief Citation",
-      rad_title: "Policy Media Monitor & Institutional Codification Timeline (2023–2026)",
-      rad_sub: "Synthesizes recent regulatory press coverage across 10 national outlets, 8 institutional milestones (2023–2026), and the 7 unresolved statutory questions.",
-      rad_tab_sig: "1. Policy Press Digest",
-      rad_tab_jrn: "2. 8 Institutional Milestones",
-      rad_tab_opn: "3. Open Statutory Issues (7)",
-      footer_lic: "Licensed under Creative Commons Attribution 4.0 International (CC-BY 4.0).",
+      dash_badge: "Interactive dashboard",
+      pbi_title: "Cross-filter article counts by year, legal period, 10 national newspapers, and 4 topic pillars",
+      pbi_reset: "↺ Reset filters",
+      pbi_sl_yr: "Year:",
+      pbi_sl_gran: "Aggregation:",
+      pbi_gr_q: "Quarterly",
+      pbi_gr_w: "Weekly",
+      pbi_sl_reg: "Period:",
+      pbi_v1_sub: "Select a bar to cross-filter the 10-newspaper breakdown and view period details.",
+      pbi_v2_title: "2. Classified article counts across 10 national newspapers",
+      pbi_v2_sub: "Select a newspaper bar to filter the chart to that outlet's stream.",
+      pbi_v3_title: "3. Relative composition of 4 topic sub-indices",
+      pbi_v3_sub: "Select a topic slice to filter the 19-question legal ledger on the right.",
+      pbi_v4_title: "4. Reference table (select any row for details)",
+      pbi_v4_sub: "Browse the 19-question legal ledger or recent candidate URLs.",
+      pbi_mt_led: "19-question ledger",
+      pbi_mt_news: "Recent candidate URLs",
+      dl_title: "3. Open data downloads and variable dictionary (v2.3.5)",
+      dl_sub: "UTF-8 LF CSV files with static SHA-256 checksums embedded in HTML and verified automatically via GitHub Actions.",
+      btn_full_dict: "Open full column dictionary (DATA_DICTIONARY.md) ↗",
+      dl1_desc: "308 complete ISO weeks (2021-01-04 to 2026-11-29): primary observed VN-DARU (Mean=100), Jeffreys 95% intervals, VN-DARA, sub-indices, GDELT, and 19-question ledger.",
+      dl2_desc: "Newspaper-level weekly counts (10 outlets × 308 weeks): raw sitemap counts, centered & one-sided 13-week medians, VN-DARA, and VN-DARU counts.",
+      dl3_desc: "38,089 candidate URLs (26 columns) with content-tier flags and calibrated probabilities; zero copyrighted newspaper titles or article text.",
+      dl4_led_desc: "Media-independent ledger of 19 atomic legal questions across 16 Vietnamese legal instruments (12 resolved, 7 open as of 2026-11-29).",
+      dl6_title: "5. Listed-firm data table (ongoing research)",
+      dl6_desc: "Summary 2024Q3 VAS balance-sheet items (via Vietcap IQ-Insight & Simplize, accessed 2026-12-01) and dated public disclosures; third-party financial data not relicensed under CC-BY.",
+      dl5_title: "6. Comparative ASEAN legal ledger (pilot)",
+      dl5_desc: "Descriptive statutory rules on capital, custody, tax, and sanctions across 6 ASEAN jurisdictions and EU MiCA (manually coded, last checked 2026-12-05).",
+      dl_btn_csv: "↓ Download weekly CSV",
+      dl_btn_panel: "↓ Download 10-outlet CSV",
+      dl_btn_man: "↓ Download Manifest CSV",
+      dl_btn_led19: "↓ Download 19-Q ledger CSV",
+      dl_btn_firms: "↓ Download 85-firm CSV",
+      dl_btn_asean: "↓ Download comparative CSV",
+      lbl_col_dict: "Column dictionary",
+      dict_inline_toggle: "Quick column dictionary for VN_DARU_Weekly_Index.csv and third-party data provenance",
+      third_party_note: "<strong>Third-party sources & licensing boundaries:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), queried from BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> for Vietnamese news domains covering <code>2021-01-04</code> to <code>2026-11-29</code> (last retrieved <code>2026-12-02</code>). (2) <em>85-firm 2024Q3 VAS summary items:</em> retrieved from public financial filings via <em>Vietcap IQ-Insight</em> and <em>Simplize</em> on <code>2026-12-01</code>; provided solely for academic replication and excluded from CC-BY 4.0 relicensing. (3) <em>Domestic newspapers:</em> zero article titles or body text are redistributed.",
+      cite_title: "4. How to cite",
+      cite_sub: "Separates the archived Zenodo dataset (v2.3.5) and the accompanying methodological working paper. Includes CITATION.cff and Schema.org Dataset metadata.",
+      btn_copy: "Copy citation",
+      cite_tab_press: "Short attribution",
+      led_sec_title: "5. Ledger of 19 digital-asset legal questions in Vietnam (2021–2026)",
+      led_sec_sub: "Manual coding of 19 media-independent legal questions across 16 official Vietnamese statutory instruments: 12 items codified and 7 implementation items open as of 2026-11-29.",
+      lf_all: "All (19)",
+      lf_open: "Open — OPEN (7)",
+      lf_res: "Codified — RESOLVED (12)",
+      l19_th_q: "Atomic legal question & affected actor",
+      l19_th_pil: "Topic pillar",
+      l19_th_open: "Opened by",
+      l19_th_res: "Resolving instrument / scope note",
+      l19_th_st: "Status",
+      badge_ongoing_1: "Ongoing research — auxiliary firm table",
+      sim_title: "6.1. Listed-firm data: hypothetical illustration of 2024Q3 charter capital scale",
+      sim_sub: "This hypothetical illustration compares parent-company charter capital reported in 2024Q3 VAS financial statements against statutory minimums for exchange operators (note: listed banks, brokerages, and tech firms do not automatically become exchanges; Article 8 of Resolution 05/2025/NQ-CP requires establishing a separate legal entity with ≥65% institutional ownership). In this hypothetical comparison, 24/67 firms across the banking, brokerage, and tech sectors (35.8%) reported charter capital of at least VND 10,000 billion, including 3/28 securities brokerages (10.7%). Substantively, the legal regimes differ in regulatory design: Vietnam screens entry ex ante through high paid-in charter capital and institutional shareholding rules, whereas the EU (MiCA Arts. 67, 70, 75) and Singapore rely on activity-scaled capital requirements (higher of permanent minimum floor or 25% of fixed overheads) paired with client-asset segregation.",
+      btn_dl_85firms: "↓ Download 85-firm CSV",
+      firm_disclaimer_box: "<strong>Disclaimer:</strong> The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice or a recommendation to buy or sell any security. Data and automated reports are provided as is and may contain errors. Company information is taken from public disclosures as of the dates shown.",
+      sec_all: "All (85)",
+      sec_bank: "Banks (27)",
+      sec_brok: "Brokerages (28)",
+      sec_tech: "Tech (12)",
+      sec_ctrl: "Non-financial controls (18)",
+      sim_search_ph: "Search ticker or company name (e.g., SSI, TCB, VPB, MBB, VCI...)",
+      f_th_ticker: "Ticker (exchange)",
+      f_th_sector: "Sector",
+      f_th_pub: "24Q3 filing date",
+      f_th_eq: "24Q3 equity (B VND)",
+      f_th_ch: "24Q3 charter (B VND)",
+      f_th_prof: "4Q net profit (B VND)",
+      f_th_note: "Publicly disclosed information with source & date (as of 2026-11-29)",
+      f_th_pass: "Hypothetical 24Q3 comparison",
+      firm_source_foot: "2024Q3 VAS financial summary source: public corporate filings retrieved via Vietcap IQ-Insight and Simplize on 2026-12-01 (underlying third-party financial data remain subject to original provider terms and are not relicensed under CC-BY 4.0).",
+      badge_ongoing_2: "Pilot legal ledger — manual coding",
+      asean_sec_title: "6.2. Comparative ASEAN legal ledger and EU MiCA reference (pilot)",
+      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (last checked 2026-12-05). Note: the six non-Vietnam ASEAN jurisdictions currently cover statutory instruments and public enforcement actions only (no news-based uncertainty index). USD figures use reference FX rates as of 2026-11-29 (1 USD = 25,000 VND; 1 EUR = 1.08 USD; 1 SGD = 0.745 USD; 1 THB = 0.029 USD; 1 PHP = 0.0172 USD; 1 IDR = 0.000063 USD; 1 MYR = 0.226 USD); under MiCA Article 67, CASPs must hold the higher of the permanent minimum capital floor or 25% of preceding-year fixed overheads.",
+      btn_dl_asean_mat: "↓ Download 7-jurisdiction CSV",
+      btn_dl_asean_led: "↓ Download 36-item ledger CSV",
+      atab_comp: "1. Statutory capital, custody, tax & sanctions table",
+      atab_enf: "2. Log of 11 public supervisory / judicial actions",
+      atab_nodes: "3. Coverage scope & update method by jurisdiction",
+      ac_th_jur: "Jurisdiction & regulator",
+      ac_th_cap: "Minimum capital & ownership rule",
+      ac_th_cust: "Client-asset segregation rule",
+      ac_th_tax: "Tax, Travel Rule & sanctions",
+      ac_th_src: "Source (articles, sections, link)",
+      ac_th_chk: "Verification status & check date",
+      ef_th_dt: "Instrument date",
+      ef_th_cty: "Jurisdiction & ID",
+      ef_th_cat: "Action type",
+      ef_th_sum: "Summary",
+      ef_th_lnk: "Link & verification status (checked 2026-12-05)",
+      th_country: "Jurisdiction",
+      th_regime: "Core statutory instruments coded",
+      th_status: "Data type & update method",
+      rep_title: "7. Automated weekly statistical summary and policy brief",
+      rep_btn_pb01: "Policy Brief No. 01 (reviewed PDF) ↗",
+      rep_btn_html: "Bilingual HTML summary ↗",
+      rep_btn_pdf: "↓ Weekly statistical summary (PDF)",
+      rep_disclosure_static: "<strong>Automation disclosure:</strong> The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.",
+      rep_outlets_toggle: "View 10-newspaper article counts for the final week",
+      rep_th_outlet: "National newspaper",
+      rep_th_raw: "Raw sitemap URLs",
+      rep_th_dara: "VN-DARA count (n)",
+      rep_th_daru: "VN-DARU count (n)",
+      footer_disclaimer: "<strong>Disclaimer:</strong> The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice or a recommendation to buy or sell any security. Data and automated reports are provided as is and may contain errors. Company information is taken from public disclosures as of the dates shown.",
+      footer_lic: "Primary index series and statutory ledgers are licensed under Creative Commons Attribution 4.0 International (CC-BY 4.0).",
     },
   };
 
   const CITATIONS = {
     bibtex: `@dataset{HuynhTran2026_VNDARU_Dataset,
   author       = {Huynh, Tan Toi and Tran, Thi My Huong},
-  title        = {{VN-DARU} and {VN-DARA}: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021--2026 (Release v2.3.5)},
+  title        = {{VN-DARU} and {VN-DARA}: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021--2026},
   year         = {2026},
   publisher    = {Zenodo},
-  version      = {v2.3.5},
+  version      = {2.3.5},
   doi          = {10.5281/zenodo.24855725},
   url          = {https://doi.org/10.5281/zenodo.24855725}
 }
 
-@article{HuynhTran2026_Intermediary_Micro,
+@techreport{HuynhTran2026_VNDARU_Paper,
   author       = {Huynh, Tan Toi and Tran, Thi My Huong},
-  title        = {Regulatory Uncertainty, Pilot Entry Capacity, and Financial-Intermediary Adaptation: Firm-Level Bayesian Evidence from Vietnam's Crypto-Asset Pilot},
+  title        = {Measuring Digital-Asset Regulatory Uncertainty in an Emerging Market: Media Indices, Statutory Ledgers, and Classifier Error Bounds for Vietnam},
   year         = {2026},
-  note         = {VN-DARU / ASEAN-DARU Research Suite (85-Firm VAS & OHLCV Panel, 2021--2026)},
-  url          = {https://github.com/VHM43564H/VN-DARU-2}
+  note         = {Working paper accompanying VN-DARU Dataset v2.3.5},
+  url          = {https://vhm43564h.github.io/VN-DARU-2/}
 }`,
-    apa: `1. Open Dataset on Zenodo (Release v2.3.5):
-Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (v2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
+    apa: `1. Dataset on Zenodo (v2.3.5):
+Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Version 2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
 
-2. Corporate-Finance & Cross-Border Prudential Architecture (85-Firm Institutional Panel & ASEAN-DARU v1.0):
-Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capacity, and financial-intermediary adaptation: Firm-level Bayesian evidence from Vietnam's crypto-asset pilot. https://vhm43564h.github.io/VN-DARU-2/`,
-    policy: `[VN] Nguồn dữ liệu: Đài Quan sát Dữ liệu Mở Chỉ số Bất định Pháp lý Tài sản số Việt Nam & Đông Nam Á (VN-DARU v2.3.5 / ASEAN-DARU Observatory v2.4.0), xây dựng bởi Huỳnh Tấn Tới (Agribank) & Trần Thị Mỹ Hướng* (Trường Đại học Ngân hàng TP.HCM), truy cập tại https://vhm43564h.github.io/VN-DARU-2/ (DOI: https://doi.org/10.5281/zenodo.24855725).
+2. Accompanying Methodological Working Paper:
+Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncertainty in an emerging market: Media indices, statutory ledgers, and classifier error bounds for Vietnam [Working paper]. https://vhm43564h.github.io/VN-DARU-2/`,
+    policy: `[VI] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU, phiên bản 2.3.5), Huỳnh Tấn Tới & Trần Thị Mỹ Hướng (2026), DOI: https://doi.org/10.5281/zenodo.24855725.
 
-[EN] Source: Vietnam & ASEAN Digital-Asset Regulatory Uncertainty Open Data Observatory (VN-DARU v2.3.5 / Observatory v2.4.0), developed by Huynh Tan Toi (Agribank) & Tran Thi My Huong (Banking University of Ho Chi Minh City), available at https://vhm43564h.github.io/VN-DARU-2/ (DOI: https://doi.org/10.5281/zenodo.24855725).`,
+[EN] Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU, v2.3.5), Huynh Tan Toi & Tran Thi My Huong (2026), DOI: https://doi.org/10.5281/zenodo.24855725.`,
   };
 
   function escHtml(s) {
@@ -411,8 +434,8 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
   window.setLang = function (lang) {
     STATE.lang = lang;
     document.documentElement.lang = lang;
-    document.getElementById("btnVi").classList.toggle("active", lang === "vi");
-    document.getElementById("btnEn").classList.toggle("active", lang === "en");
+    document.getElementById("btnVi")?.classList.toggle("active", lang === "vi");
+    document.getElementById("btnEn")?.classList.toggle("active", lang === "en");
     const dict = I18N[lang];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
@@ -420,6 +443,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     });
     const srch = document.getElementById("simSearchInput");
     if (srch && dict.sim_search_ph) srch.placeholder = dict.sim_search_ph;
+    document.title = lang === "vi"
+      ? "VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở"
+      : "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data";
     populateMetaAndTables();
     renderPbiStudio();
     renderAseanSection();
@@ -434,8 +460,8 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     STATE.hoverIdx = null;
     document.querySelectorAll("#explorer .controls-row .tab-btn").forEach((b) => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
-    document.getElementById("maToggleWrap").style.visibility =
-      mode === "spillover" || mode === "asean_backlog" ? "hidden" : "visible";
+    const maWrap = document.getElementById("maToggleWrap");
+    if (maWrap) maWrap.style.visibility = mode === "spillover" || mode === "open_ledger" ? "hidden" : "visible";
     renderChart();
   };
 
@@ -451,15 +477,17 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     STATE.citeFmt = fmt;
     document.querySelectorAll(".cite-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
-    document.getElementById("citeBox").textContent = CITATIONS[fmt];
+    const cb = document.getElementById("citeBox");
+    if (cb) cb.textContent = CITATIONS[fmt];
   };
 
   window.copyCitation = function () {
     const txt = CITATIONS[STATE.citeFmt];
     navigator.clipboard.writeText(txt).then(() => {
       const b = document.getElementById("btnCopyCite");
+      if (!b) return;
       const orig = b.innerHTML;
-      b.innerHTML = STATE.lang === "vi" ? "✓ Đã sao chép!" : "✓ Copied!";
+      b.innerHTML = STATE.lang === "vi" ? "✓ Đã sao chép" : "✓ Copied";
       setTimeout(() => { b.innerHTML = orig; }, 1600);
     });
   };
@@ -470,9 +498,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const out = document.createElement("canvas");
     const padTop = 58;
     const padBot = 32;
-    out.width = srcCanvas.width;
-    out.height = srcCanvas.height + (padTop + padBot) * (window.devicePixelRatio || 1);
     const dpr = window.devicePixelRatio || 1;
+    out.width = srcCanvas.width;
+    out.height = srcCanvas.height + (padTop + padBot) * dpr;
     const octx = out.getContext("2d");
     const isDark = STATE.theme === "dark";
     octx.fillStyle = isDark ? "#0f172a" : "#ffffff";
@@ -480,21 +508,20 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
 
     octx.save();
     octx.scale(dpr, dpr);
-    const wCss = out.width / dpr;
     const hCss = out.height / dpr;
     octx.fillStyle = isDark ? "#f1f5f9" : "#0b2545";
-    octx.font = "bold 15px sans-serif";
+    octx.font = "bold 14.5px sans-serif";
     const modeNames = {
-      headline: "VN-DARU v2.3.5 Weekly Regulatory Uncertainty Index & Jeffreys 95% Credible Band",
-      compare: "VN-DARU vs. VN-DARA Regulatory Attention vs. Domain-Matched GDELT",
-      subindices: "VN-DARU Firm-Excluded Licensing & Statutory Pillar Sub-Indices",
-      spillover: "VN-DARU Bayesian Portfolio & 85-Firm Mundlak Posterior Estimates (±0.10 SD ROPE)",
-      asean_backlog: "ASEAN-DARU v1.0 Harmonized 6-Country Statutory Uncertainty Backlogs (2021–2026)",
+      headline: "VN-DARU (v2.3.5): Observed Weekly Index, 13-Week Mean & Jeffreys 95% Interval",
+      compare: "VN-DARU vs. VN-DARA Regulatory Attention vs. Same-Classifier GDELT",
+      subindices: "VN-DARU Topic Sub-Indices (Lic-Excl, AML/FATF, Tax/Accounting, Property/Payment)",
+      open_ledger: "Vietnam 19-Question Statutory Ledger: Count of Open Legal Questions (2021–2026)",
+      spillover: "Observed-Series Bayesian Posterior Slopes & 95% Posterior Intervals (±0.10 SD ROPE)",
     };
-    octx.fillText(modeNames[STATE.mode] || "VN-DARU Observatory", 18, 26);
+    octx.fillText(modeNames[STATE.mode] || "VN-DARU Dataset v2.3.5", 18, 26);
     octx.fillStyle = isDark ? "#94a3b8" : "#64748b";
     octx.font = "12px sans-serif";
-    octx.fillText("Huynh Tan Toi & Tran Thi My Huong (2026) • https://vhm43564h.github.io/VN-DARU-2/ • CC-BY 4.0", 18, 45);
+    octx.fillText("Huynh Tan Toi & Tran Thi My Huong (2026) • DOI: 10.5281/zenodo.24855725 • CC-BY 4.0", 18, 45);
     octx.restore();
 
     octx.drawImage(srcCanvas, 0, padTop * dpr);
@@ -503,11 +530,11 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     octx.scale(dpr, dpr);
     octx.fillStyle = isDark ? "#64748b" : "#94a3b8";
     octx.font = "11px sans-serif";
-    octx.fillText("DOI: 10.5281/zenodo.24855725 • Exported from VN-DARU / ASEAN-DARU Open Data Observatory", 18, hCss - 11);
+    octx.fillText("https://vhm43564h.github.io/VN-DARU-2/ • Views are the authors' own; not investment or legal advice.", 18, hCss - 11);
     octx.restore();
 
     const a = document.createElement("a");
-    a.download = `VN_DARU_${STATE.mode}_${STATE.range}.png`;
+    a.download = `VN_DARU_v235_${STATE.mode}_${STATE.range}.png`;
     a.href = out.toDataURL("image/png");
     a.click();
   };
@@ -516,131 +543,152 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const d = STATE.data;
     if (!d) return;
     const m = d.meta;
-    document.getElementById("kpiLatest").textContent = m.latest_bbd.toFixed(1);
-    document.getElementById("kpiLatestSub").textContent =
-      STATE.lang === "vi"
-        ? `Tuần ${m.period_end} • 4W-MA: ${m.latest_bbd_4w_ma.toFixed(1)}`
-        : `Week ${m.period_end} • 4W-MA: ${m.latest_bbd_4w_ma.toFixed(1)}`;
-    document.getElementById("kpiPeak").textContent = m.peak_bbd.toFixed(1);
-    document.getElementById("kpiPeakSub").textContent =
-      STATE.lang === "vi" ? `Tuần ${m.peak_week} (Nghị quyết 05)` : `Week ${m.peak_week} (Resolution 05)`;
-    document.getElementById("kpiShiftSub").textContent =
-      STATE.lang === "vi" ? `95% CI: 15/07 đến 25/11/2024` : `95% CI: 15 Jul to 25 Nov 2024`;
+    const isVi = STATE.lang === "vi";
 
-    if (m.sha256_checksums) {
-      const setH = (id, fn) => {
-        const el = document.getElementById(id);
-        if (el && m.sha256_checksums[fn]) {
-          el.textContent = "SHA-256: " + m.sha256_checksums[fn].slice(0, 26) + "...";
-        }
-      };
-      setH("hashWeekly", "VN_DARU_Weekly_Index.csv");
-      setH("hashPanel", "VN_DARU_10Papers_Panel.csv");
-      setH("hashManifest", "VN_DARU_Article_Manifest_Public.csv");
-      setH("hashAsean", "asean_daru_weekly_backlog_308w.csv");
-      setH("hashFirms", "tab_b3_v22_firm_consortium_dossiers_85.csv");
+    // 3 Core KPI Cards (13-week primary mean + historical Directive 05 peak + open statutory questions)
+    const el13 = document.getElementById("kpi13wMean");
+    const sub13 = document.getElementById("kpi13wSub");
+    if (el13 && m.latest_13w_mean !== undefined) {
+      el13.textContent = m.latest_13w_mean.toFixed(2);
+      sub13.textContent = isVi
+        ? `Tổng n = ${m.latest_13w_n_daru} bài bất định (13 tuần) • Khoảng Jeffreys 95% gộp: [${m.latest_13w_ci_lo.toFixed(2)}; ${m.latest_13w_ci_hi.toFixed(2)}] • Phụ — tuần cuối ${m.period_end_monday} – ${m.period_end_sunday}: ${m.latest_bbd.toFixed(2)} (n = ${m.latest_n_daru}; [${m.latest_ci_lo.toFixed(2)}; ${m.latest_ci_hi.toFixed(2)}])`
+        : `Total n = ${m.latest_13w_n_daru} uncertainty articles (13w) • Pooled Jeffreys 95% interval: [${m.latest_13w_ci_lo.toFixed(2)}, ${m.latest_13w_ci_hi.toFixed(2)}] • Secondary — final week ${m.period_end_monday} to ${m.period_end_sunday}: ${m.latest_bbd.toFixed(2)} (n = ${m.latest_n_daru}; [${m.latest_ci_lo.toFixed(2)}, ${m.latest_ci_hi.toFixed(2)}])`;
+    }
+
+    const elPk = document.getElementById("kpiPeak");
+    const subPk = document.getElementById("kpiPeakSub");
+    if (elPk && m.peak_bbd !== undefined) {
+      elPk.textContent = m.peak_bbd.toFixed(2);
+      subPk.textContent = isVi
+        ? `Tuần bắt đầu ${m.peak_week} (Chỉ thị 05/CT-TTg ký ngày 01/03/2025) • n = ${m.peak_n_daru} bài • Khoảng Jeffreys 95%: [${m.peak_ci_lo.toFixed(2)}; ${m.peak_ci_hi.toFixed(2)}]`
+        : `Week starting ${m.peak_week} (Directive 05/CT-TTg signed 2025-03-01) • n = ${m.peak_n_daru} articles • Jeffreys 95% interval: [${m.peak_ci_lo.toFixed(2)}, ${m.peak_ci_hi.toFixed(2)}]`;
+    }
+
+    const elOq = document.getElementById("kpiOpenQ");
+    const subOq = document.getElementById("kpiOpenQSub");
+    if (elOq && m.open_questions_now !== undefined) {
+      elOq.textContent = `${m.open_questions_now} / 19`;
+      subOq.textContent = isVi
+        ? `${m.resolved_questions_now}/19 câu hỏi đã quy định tại Luật 71/2025/QH15, Nghị quyết 05/2025/NQ-CP, Thông tư 15, 32, 41/2026/TT-BTC và Nghị định 284/2026/NĐ-CP`
+        : `${m.resolved_questions_now}/19 items codified across Law 71/2025/QH15, Resolution 05/2025/NQ-CP, Circulars 15, 32, 41/2026/TT-BTC, and Decree 284/2026/ND-CP`;
     }
 
     const qBody = document.querySelector("#quarterlyTable tbody");
-    const qRows = d.quarterly.filter((r) => r.yq >= "2025Q1");
-    qBody.innerHTML = qRows
-      .map(
-        (r) => `<tr>
-          <td><strong>${r.yq}${r.yq === "2026Q4" ? "*" : ""}</strong></td>
-          <td class="num"><strong>${r.bbd.toFixed(1)}</strong></td>
-          <td class="num">${r.sub_lic.toFixed(1)}</td>
-          <td class="num">${r.sub_tax.toFixed(1)}</td>
-          <td class="num">${r.sub_aml.toFixed(1)}</td>
-        </tr>`
-      )
-      .join("");
+    if (qBody && Array.isArray(d.quarterly)) {
+      const qRows = d.quarterly.filter((r) => r.yq >= "2025Q1");
+      qBody.innerHTML = qRows
+        .map(
+          (r) => `<tr>
+            <td><strong>${escHtml(r.yq)}${r.yq === "2026Q4" ? "*" : ""}</strong></td>
+            <td class="num"><strong>${Number(r.bbd).toFixed(1)}</strong></td>
+            <td class="num">${Number(r.dara).toFixed(1)}</td>
+            <td class="num">${Number(r.sub_lic).toFixed(1)}</td>
+            <td class="num">${Number(r.sub_tax).toFixed(1)}</td>
+            <td class="num">${Number(r.sub_aml).toFixed(1)}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    const revBody = document.querySelector("#revisionLogTable tbody");
+    if (revBody && Array.isArray(d.revision_log)) {
+      revBody.innerHTML = d.revision_log
+        .map(
+          (r) => `<tr>
+            <td>${escHtml(r.run_date)}</td>
+            <td><strong>v${escHtml(r.dataset_version)}</strong></td>
+            <td class="num">${r.n_frozen_weeks}</td>
+            <td class="num">${r.n_provisional_weeks}</td>
+            <td>${escHtml(r.latest_week_range)}</td>
+            <td><code>${escHtml(r.weekly_csv_sha256)}</code></td>
+          </tr>`
+        )
+        .join("");
+    }
 
     const aBody = document.querySelector("#aseanTable tbody");
-    aBody.innerHTML = (d.asean_daru || [])
-      .map((a) => {
-        const nm = STATE.lang === "vi" ? a.name_vi : a.name_en;
-        const cls = a.iso === "VN" ? "badge-live" : "badge-phase";
-        return `<tr>
-          <td><strong>${escHtml(nm)}</strong></td>
-          <td>${escHtml(a.regime)}</td>
-          <td><span class="${cls}">${escHtml(a.status)}</span></td>
-        </tr>`;
-      })
-      .join("");
-
-    document.getElementById("citeBox").textContent = CITATIONS[STATE.citeFmt];
-    renderWeeklyReport();
-    renderPolicyRadar();
-  }
-
-  /* --- Section 2: ASEAN-6 & EU MiCA Cross-Border Capital Bars & Legal Risk Matrix --- */
-  function renderAseanSection() {
-    const d = STATE.data;
-    if (!d || !Array.isArray(d.asean_capital_7)) return;
-    const rows = d.asean_capital_7.slice();
-
-    // 1. Visual Log-Scale Bars (sorted descending by USD capital)
-    const sorted = rows.slice().sort((a, b) => Number(b.min_capital_usd_m) - Number(a.min_capital_usd_m));
-    const logMin = Math.log10(0.08);
-    const logMax = Math.log10(450);
-    const barWrap = document.getElementById("capWallBars");
-    if (barWrap) {
-      barWrap.innerHTML = sorted
-        .map((r) => {
-          const usd = Number(r.min_capital_usd_m);
-          const pct = Math.max(4, Math.min(100, ((Math.log10(usd) - logMin) / (logMax - logMin)) * 100));
-          const col = r.jurisdiction_code === "VN" ? "#b91c1c" : r.jurisdiction_code === "EU" ? "#2563eb" : "#475569";
-          const usdLbl = usd >= 1 ? `$${usd.toFixed(1)}M` : `$${(usd * 1000).toFixed(0)}k`;
-          const mult = Number(r.multiple_vs_eu_mica_class3);
-          const multLbl = mult >= 10 ? `${mult.toFixed(0)}x MiCA` : `${mult.toFixed(2)}x MiCA`;
-          return `<div class="cw-row">
-            <div class="cw-label">${escHtml(r.jurisdiction_code)} — ${escHtml(r.jurisdiction_name.split(" (")[0])}</div>
-            <div class="cw-track"><div class="cw-fill" style="width:${pct.toFixed(1)}%;background:${col};"></div></div>
-            <div class="cw-val" style="${r.jurisdiction_code === "VN" ? "color:var(--crimson);" : ""}">${usdLbl} (${multLbl})</div>
-          </div>`;
+    if (aBody && Array.isArray(d.asean_daru)) {
+      aBody.innerHTML = d.asean_daru
+        .map((a) => {
+          const nm = isVi ? a.name_vi : a.name_en;
+          return `<tr>
+            <td><strong>${escHtml(nm)}</strong></td>
+            <td>${escHtml(a.regime)}</td>
+            <td><span class="badge-neutral">${escHtml(a.status)}</span></td>
+          </tr>`;
         })
         .join("");
     }
 
-    // 2. 7-Jurisdiction Table
-    const tbody = document.querySelector("#aseanCompareTable tbody");
-    if (!tbody) return;
-    tbody.innerHTML = rows
-      .map((r) => {
-        const usd = Number(r.min_capital_usd_m);
-        const usdLbl = usd >= 1 ? `$${usd.toFixed(2)}M` : `$${(usd * 1000).toFixed(0)}k`;
-        const mult = Number(r.multiple_vs_eu_mica_class3);
-        const multStr = mult >= 10 ? `${mult.toLocaleString()}x` : `${mult.toFixed(2)}x`;
-        const statCell = r.flagship_url
-          ? `<a href="${escHtml(r.flagship_url)}" target="_blank" rel="noopener">${escHtml(r.flagship_statute)} ↗</a> <span class="badge-neutral">${escHtml(r.verification_tag)}</span>`
-          : `${escHtml(r.flagship_statute)} <span class="badge-neutral">${escHtml(r.verification_tag)}</span>`;
-        const custCell = r.custody_url
-          ? `${escHtml(r.client_custody_segregation)} (<a href="${escHtml(r.custody_url)}" target="_blank" rel="noopener">Source ↗</a>)`
-          : escHtml(r.client_custody_segregation);
-        const score = Number(r.risk_score_1_25);
-        const rCls = score >= 16 ? "badge-red" : score >= 10 ? "badge-orange" : "badge-yellow";
-        return `<tr class="pbi-click-row" onclick="openJurDrawer('${escHtml(r.jurisdiction_code)}')">
-          <td><strong>${escHtml(r.jurisdiction_name)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.primary_regulator)}</span></td>
-          <td>${statCell}</td>
-          <td class="num"><strong>${usdLbl}</strong><br/><span style="font-size:11.5px;color:var(--crimson);font-weight:700;">${multStr} MiCA</span></td>
-          <td>${custCell}</td>
-          <td>${escHtml(r.tax_regime)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">AML: ${escHtml(r.travel_rule_and_aml)}</span></td>
-          <td class="num"><span class="${rCls}">${score}/25 • ${escHtml(r.risk_level.split(" ")[0])}</span><br/><span style="font-size:11px;color:var(--ink-muted);">S=${r.risk_severity_1_5} × L=${r.risk_likelihood_1_5}</span></td>
-        </tr>`;
-      })
-      .join("");
+    const cb = document.getElementById("citeBox");
+    if (cb) cb.textContent = CITATIONS[STATE.citeFmt];
+    renderWeeklyReport();
   }
 
-  /* --- Section 3: Interactive 85-Firm Capital-Wall Simulator --- */
-  function firmPassesRegime(firm, reg) {
+  /* --- Section 6.2: Pilot Comparative ASEAN Legal Ledger (Descriptive Only, Zero Risk Scores) --- */
+  window.setAseanTab = function (tab, btn) {
+    STATE.aseanTab = tab;
+    ["Comp", "Enf", "Nodes"].forEach((k) => {
+      const m = { Comp: "comp", Enf: "enf", Nodes: "nodes" }[k];
+      document.getElementById("btnAsean" + k)?.classList.toggle("active", m === tab);
+      const pane = document.getElementById("asean" + k + "Pane");
+      if (pane) pane.style.display = m === tab ? "block" : "none";
+    });
+  };
+
+  function renderAseanSection() {
+    const d = STATE.data;
+    if (!d) return;
+
+    const tbody = document.querySelector("#aseanCompareTable tbody");
+    if (tbody && Array.isArray(d.asean_capital_7)) {
+      tbody.innerHTML = d.asean_capital_7
+        .map((r) => {
+          const lnkMain = r.primary_source_url
+            ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Văn bản chính ↗</a>`
+            : `<span>Chưa có liên kết trực tiếp</span>`;
+          const lnkCust = r.custody_source_url
+            ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">Lưu ký/Án lệ ↗</a>`
+            : "";
+          return `<tr class="pbi-click-row" onclick="openJurDrawer('${escHtml(r.jurisdiction_code)}')">
+            <td><strong>${escHtml(r.jurisdiction_name)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.primary_regulator)}</span></td>
+            <td><strong>${escHtml(r.min_capital_rule)}</strong><br/><span style="font-size:11.5px;color:var(--ink-secondary);">${escHtml(r.ownership_and_prudential_rule)}</span></td>
+            <td>${escHtml(r.client_custody_segregation)}</td>
+            <td>${escHtml(r.tax_and_travel_rule)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">Chế tài: ${escHtml(r.unlicensed_sanctions)}</span></td>
+            <td>${escHtml(r.source_clause_citation)}<br/><span style="font-size:11.5px;">${lnkMain}${lnkCust}</span></td>
+            <td><span style="font-size:11.5px;">${escHtml(r.verification_status)}</span><br/><span class="badge-neutral">Kiểm tra: ${escHtml(r.last_checked_date)}</span></td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    const tbEnf = document.querySelector("#enfEventsTable tbody");
+    if (tbEnf && Array.isArray(d.asean_enforcement)) {
+      const enfSorted = d.asean_enforcement.slice().sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
+      tbEnf.innerHTML = enfSorted
+        .map((e) => {
+          const lnk = e.verified_url
+            ? `<a href="${escHtml(e.verified_url)}" target="_blank" rel="noopener">Liên kết nguồn ↗</a><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(e.source_verification_status)}</span>`
+            : `<span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(e.source_verification_status || "Chưa kiểm chứng liên kết trực tiếp")}</span>`;
+          return `<tr>
+            <td><strong>${escHtml(e.event_date)}</strong></td>
+            <td><strong>${escHtml(e.country)}</strong> • <code>${escHtml(e.source_id)}</code></td>
+            <td><span class="badge-phase">${escHtml(e.action_category)}</span></td>
+            <td>${escHtml(e.summary)}</td>
+            <td>${lnk}</td>
+          </tr>`;
+        })
+        .join("");
+    }
+  }
+
+  /* --- Section 6.1: Ongoing Research — Hypothetical 2024Q3 Firm Capital Comparison --- */
+  function firmMeetsHypotheticalRule(firm, reg) {
     const isFinTech = firm.sector_group === "BANK" || firm.sector_group === "BROKERAGE" || firm.sector_group === "TECH";
     if (!isFinTech) return false;
     const ch = Number(firm.charter_2024q3_bn) || 0;
     const eq = Number(firm.eq_2024q3_bn) || 0;
     const prof = Number(firm.trailing_profit_2024q3_bn) || 0;
-    if (reg.code === "VN_EXP") {
-      return Number(firm.Expected_Exposure) === 1;
-    }
     if (reg.vnRule) {
       return ch >= reg.vndBn && prof > 0;
     }
@@ -652,7 +700,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     if (!wrap) return;
     wrap.innerHTML = SIM_REGIMES.map((r, idx) => {
       const lbl = STATE.lang === "vi" ? r.vi : r.en;
-      const cls = `sim-pill ${r.vnRule ? "vn-wall" : ""} ${idx === STATE.simRegimeIdx ? "active" : ""}`;
+      const cls = `sim-pill ${idx === STATE.simRegimeIdx ? "active" : ""}`;
       return `<button class="${cls}" onclick="setSimRegime(${idx})">${escHtml(lbl)}</button>`;
     }).join("");
   }
@@ -673,13 +721,13 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
   window.renderFirmSimulator = function () {
     const d = STATE.data;
     if (!d || !Array.isArray(d.firms_85)) return;
-    const reg = SIM_REGIMES[STATE.simRegimeIdx] || SIM_REGIMES[8];
+    const reg = SIM_REGIMES[STATE.simRegimeIdx] || SIM_REGIMES[5];
     const allFirms = d.firms_85;
     const isVi = STATE.lang === "vi";
 
     let passBank = 0, passBrok = 0, passTech = 0;
     allFirms.forEach((f) => {
-      if (firmPassesRegime(f, reg)) {
+      if (firmMeetsHypotheticalRule(f, reg)) {
         if (f.sector_group === "BANK") passBank++;
         else if (f.sector_group === "BROKERAGE") passBrok++;
         else if (f.sector_group === "TECH") passTech++;
@@ -691,20 +739,20 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     if (statsEl) {
       statsEl.innerHTML = `
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Ngân hàng Thương mại Đạt chuẩn" : "Eligible Commercial Banks"}</div>
-          <div class="sim-stat-val">${passBank}/27 <span style="font-size:13px;color:var(--teal);">(${((100 * passBank) / 27).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Ngân hàng trong mẫu (trên 27)" : "Sample commercial banks (of 27)"}</div>
+          <div class="sim-stat-val">${passBank}/27 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passBank) / 27).toFixed(1)}%)</span></div>
         </div>
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Công ty Chứng khoán Đạt chuẩn" : "Eligible Securities Brokerages"}</div>
-          <div class="sim-stat-val" style="color:${passBrok <= 7 ? "var(--crimson)" : "var(--ink)"};">${passBrok}/28 <span style="font-size:13px;">(${((100 * passBrok) / 28).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Công ty chứng khoán trong mẫu (trên 28)" : "Sample securities brokerages (of 28)"}</div>
+          <div class="sim-stat-val">${passBrok}/28 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passBrok) / 28).toFixed(1)}%)</span></div>
         </div>
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Doanh nghiệp Công nghệ / ICT" : "Eligible ICT / Tech Firms"}</div>
-          <div class="sim-stat-val">${passTech}/12 <span style="font-size:13px;color:var(--teal);">(${((100 * passTech) / 12).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Doanh nghiệp công nghệ trong mẫu (trên 12)" : "Sample tech firms (of 12)"}</div>
+          <div class="sim-stat-val">${passTech}/12 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passTech) / 12).toFixed(1)}%)</span></div>
         </div>
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Tổng Định chế Đủ Điều kiện (Trên 67)" : "Total Eligible Intermediaries (of 67)"}</div>
-          <div class="sim-stat-val" style="color:var(--primary);">${passTot}/67 <span style="font-size:13px;">(${((100 * passTot) / 67).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Tổng ba ngành ngân hàng, chứng khoán, công nghệ (trên 67)" : "Combined three sectors (of 67 firms)"}</div>
+          <div class="sim-stat-val">${passTot}/67 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passTot) / 67).toFixed(1)}%)</span></div>
         </div>`;
     }
 
@@ -712,36 +760,35 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const filtered = allFirms
       .filter((f) => STATE.simSector === "ALL" || f.sector_group === STATE.simSector)
       .filter((f) => !q || String(f.ticker).toLowerCase().includes(q) || String(f.name_en).toLowerCase().includes(q) || String(f.verified_pilot_consortium_note || "").toLowerCase().includes(q))
-      .sort((a, b) => Number(b.eq_2024q3_bn) - Number(a.eq_2024q3_bn));
+      .sort((a, b) => Number(b.charter_2024q3_bn) - Number(a.charter_2024q3_bn));
 
     const tbody = document.querySelector("#firms85Table tbody");
     if (!tbody) return;
     tbody.innerHTML = filtered
       .map((f) => {
         const isControl = f.sector_group === "CONTROL";
-        const ok = firmPassesRegime(f, reg);
+        const ok = firmMeetsHypotheticalRule(f, reg);
         let statusHtml = "";
         if (isControl) {
-          statusHtml = `<span class="badge-neutral">${isVi ? "Nhóm Đối chứng" : "Control Group"}</span>`;
+          statusHtml = `<span class="badge-neutral">${isVi ? "Nhóm đối chứng" : "Control group"}</span>`;
         } else if (ok) {
-          statusHtml = `<span class="badge-pass">${isVi ? "✓ ĐẠT NGƯỠNG" : "✓ PASSES FLOOR"}</span>`;
+          statusHtml = `<span class="badge-neutral">${isVi ? "Trên mức minh họa" : "Above illustrative level"}</span>`;
         } else {
-          statusHtml = `<span class="badge-fail">${isVi ? "✗ CHƯA ĐẠT" : "✗ BELOW FLOOR"}</span>`;
+          statusHtml = `<span class="badge-neutral">${isVi ? "Dưới mức minh họa" : "Below illustrative level"}</span>`;
         }
         const eq = Number(f.eq_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
         const ch = Number(f.charter_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
         const pf = Number(f.trailing_profit_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
-        const dae = Number(f.raw_dae_pre2025_strict) || 0;
         const note = f.verified_pilot_consortium_note
-          ? `<strong style="color:var(--teal);">${escHtml(f.verified_pilot_consortium_note)}</strong>`
-          : `<span style="color:var(--ink-muted);">${escHtml(f.name_en)}</span>`;
+          ? `<span>${escHtml(f.verified_pilot_consortium_note)}</span>`
+          : `<span style="color:var(--ink-muted);">${isVi ? "Không ghi nhận công bố dự án sàn riêng đến 29/11/2026" : "No separate exchange filing recorded through 2026-11-29"}</span>`;
         return `<tr class="pbi-click-row" onclick="openFirmDrawer('${escHtml(f.ticker)}')">
-          <td><strong>${escHtml(f.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted);">(${escHtml(f.exchange)})</span></td>
+          <td><strong>${escHtml(f.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted);">(${escHtml(f.exchange)})</span><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(f.name_en)}</span></td>
           <td><span class="badge-phase">${escHtml(f.sector_group)}</span></td>
-          <td class="num"><strong>${eq}</strong></td>
-          <td class="num">${ch}</td>
-          <td class="num" style="color:${Number(f.trailing_profit_2024q3_bn) < 0 ? "var(--crimson)" : "inherit"};">${pf}</td>
-          <td class="num">${dae > 0 ? `<strong>${dae}</strong>` : "0"}</td>
+          <td>${escHtml(f.public_date_2024q3 || "")}</td>
+          <td class="num">${eq}</td>
+          <td class="num"><strong>${ch}</strong></td>
+          <td class="num">${pf}</td>
           <td>${note}</td>
           <td class="num">${statusHtml}</td>
         </tr>`;
@@ -749,15 +796,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       .join("");
   };
 
-  /* --- Section 4: 19-Question Statutory Ledger & Verified ASEAN Enforcement --- */
-  window.setLedgerView = function (view, btn) {
-    STATE.ledView = view;
-    document.getElementById("btnLedView19").classList.toggle("active", view === "vn19");
-    document.getElementById("btnLedViewEnf").classList.toggle("active", view === "enf");
-    document.getElementById("ledger19Pane").style.display = view === "vn19" ? "block" : "none";
-    document.getElementById("ledgerEnfPane").style.display = view === "enf" ? "block" : "none";
-  };
-
+  /* --- Section 5: 19-Question Statutory Ledger --- */
   window.setLedFilter = function (flt, btn) {
     STATE.ledFilter = flt;
     document.querySelectorAll("#ledFilterTabs .tab-btn").forEach((b) => b.classList.remove("active"));
@@ -779,15 +818,13 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       tb19.innerHTML = l19
         .map((r) => {
           const isOpen = r.adjudicated_status === "OPEN";
-          const stBadge = isOpen
-            ? `<span class="badge-red">OPEN</span>`
-            : `<span class="badge-pass">RESOLVED</span>`;
+          const stBadge = isOpen ? `<span class="badge-orange">OPEN</span>` : `<span class="badge-pass">RESOLVED</span>`;
           const resInfo = r.resolved_doc_clause
             ? `<strong>${escHtml(r.resolved_doc_clause)}</strong> (${escHtml(r.resolved_date)})<br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.scope_note)}</span>`
             : `<span style="color:var(--ink-muted);">${escHtml(r.scope_note)}</span>`;
           return `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
             <td><strong>${escHtml(r.question_id)}</strong></td>
-            <td><strong>${escHtml(r.sub_question)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">Actor: ${escHtml(r.affected_actor)}</span></td>
+            <td><strong>${escHtml(r.sub_question)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">Chủ thể: ${escHtml(r.affected_actor)}</span></td>
             <td><span class="badge-phase">${escHtml(r.pillar)}</span></td>
             <td>${escHtml(r.open_date)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.open_source)}</span></td>
             <td>${resInfo}</td>
@@ -796,31 +833,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
         })
         .join("");
     }
-
-    const tbEnf = document.querySelector("#enfEventsTable tbody");
-    if (tbEnf && Array.isArray(d.asean_enforcement)) {
-      const enfSorted = d.asean_enforcement.slice().sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
-      tbEnf.innerHTML = enfSorted
-        .map((e) => {
-          const lnk = e.verified_url
-            ? `<a href="${escHtml(e.verified_url)}" target="_blank" rel="noopener">${escHtml(e.verification_tag)} ↗</a>`
-            : `<span class="badge-neutral">${escHtml(e.verification_tag)}</span>`;
-          return `<tr>
-            <td><strong>${escHtml(e.event_date)}</strong></td>
-            <td><strong>${escHtml(e.country)}</strong> • <code>${escHtml(e.ldh_source)}</code></td>
-            <td><span class="badge-orange">${escHtml(e.action_category)}</span></td>
-            <td>${escHtml(e.summary)} <span style="font-size:11px;color:var(--ink-muted);">[${escHtml(e.source_id)}]</span></td>
-            <td class="num">${lnk}</td>
-          </tr>`;
-        })
-        .join("");
-    }
   }
 
-  function fmtBoldHtml(s) {
-    return escHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  }
-
+  /* --- Section 7: Automated Descriptive Weekly Statistical Summary --- */
   function renderWeeklyReport() {
     const rep = STATE.report;
     const grid = document.getElementById("repNarrativeGrid");
@@ -831,28 +846,28 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const subEl = document.getElementById("repSubtitle");
     if (subEl) {
       subEl.textContent = isVi
-        ? `Kỳ báo cáo: Tuần ISO ${rep.week_start} đến ${rep.week_end} (N = ${rep.n_total_weeks} tuần) • Phát hành tự động: ${rep.generated_at_ict} • Tổng hợp định kỳ từ 10 đầu báo quốc gia & Sổ cái pháp lý`
-        : `Reporting window: ISO Week ${rep.week_start} to ${rep.week_end} (N = ${rep.n_total_weeks} weeks) • Published: ${rep.generated_at_ict} • Synthesized across 10 national outlets & statutory ledger`;
+        ? `Tuần dữ liệu cuối: ${rep.week_start} đến ${rep.week_end} (tổng N = ${rep.n_total_weeks} tuần ISO) • Thời điểm tạo tệp: ${rep.generated_at_ict} (${rep.run_origin}) • Lịch chạy tự động: 08:00 Thứ Hai hàng tuần`
+        : `Latest ISO week: ${rep.week_start} to ${rep.week_end} (total N = ${rep.n_total_weeks} ISO weeks) • File built: ${rep.generated_at_ict} (${rep.run_origin}) • Scheduled cron: Mondays 08:00 ICT`;
     }
     const hlEl = document.getElementById("repHeadline");
     if (hlEl) hlEl.textContent = nar.headline;
 
     const cards = isVi
       ? [
-          { tag: "1. Diễn biến chỉ số & tiêu điểm chính sách trong tuần", body: nar.p1_exec },
-          { tag: "2. Phân rã theo trụ cột pháp lý & thích ứng định chế", body: nar.p2_sub_and_ledger },
-          { tag: "3. Liên thông chính sách quốc tế & đối sánh khu vực", body: nar.p3_regime_context },
-          { tag: "4. Triển vọng thực thi & các vấn đề pháp lý đang mở", body: nar.p4_method_guard },
+          { tag: "1. Số liệu chỉ số chính & kiểm tra ngưỡng nhận định", body: nar.p1_exec },
+          { tag: "2. Số liệu các chỉ số thành phần (tham khảo)", body: nar.p2_sub_and_ledger },
+          { tag: "3. Số đếm bài quốc tế & trạng thái sổ cái 19 câu hỏi", body: nar.p3_regime_context },
+          { tag: "4. Giới hạn sai số phân loại & trạng thái phiên bản", body: nar.p4_method_guard },
         ]
       : [
-          { tag: "1. Weekly Index Dynamics & Domestic Policy Developments", body: nar.p1_exec },
-          { tag: "2. Statutory Pillar Disaggregation & Institutional Implications", body: nar.p2_sub_and_ledger },
-          { tag: "3. International Regulatory Spillovers & Comparative Context", body: nar.p3_regime_context },
-          { tag: "4. Implementation Outlook & Unresolved Statutory Questions", body: nar.p4_method_guard },
+          { tag: "1. Primary index readout & threshold check", body: nar.p1_exec },
+          { tag: "2. Component sub-index readings", body: nar.p2_sub_and_ledger },
+          { tag: "3. Foreign article counts & 19-question ledger", body: nar.p3_regime_context },
+          { tag: "4. Classifier error bounds & version status", body: nar.p4_method_guard },
         ];
 
     grid.innerHTML = cards
-      .map((c) => `<div class="rep-card"><div class="rep-card-tag">${escHtml(c.tag)}</div><p>${fmtBoldHtml(c.body)}</p></div>`)
+      .map((c) => `<div class="rep-card"><div class="rep-card-tag">${escHtml(c.tag)}</div><p>${escHtml(c.body)}</p></div>`)
       .join("");
 
     const sigBox = document.getElementById("repSignalsBox");
@@ -862,22 +877,21 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
         sigBox.style.display = "block";
         sigBox.innerHTML = `
           <div class="rep-sig-head">
-            <span>${isVi ? `Danh mục bài viết chính sách tiêu biểu ghi nhận trong tuần (${rep.week_start} – ${rep.week_end})` : `Representative Policy Articles Recorded During the Week (${rep.week_start} – ${rep.week_end})`}</span>
-            <span style="font-weight:600;color:var(--ink-muted);">${isVi ? "Liên kết trực tiếp tới đầu báo xuất bản gốc" : "Direct links to original national publishers"}</span>
+            <span>${isVi ? `Danh mục URL ứng viên trong tuần (${rep.week_start} – ${rep.week_end})` : `Recorded candidate URLs during week (${rep.week_start} – ${rep.week_end})`}</span>
+            <span style="font-weight:600;color:var(--ink-muted);">${isVi ? "Tóm tắt chủ đề do hệ thống sinh tự động từ URL — không phải tiêu đề nguyên văn của báo" : "Automated topic summary from URL slug — not verbatim newspaper headline"}</span>
           </div>
           <div class="rep-sig-grid">
             ${wkSigs
               .map((s) => {
                 const catTxt = isVi ? s.category_vi : s.category_en;
-                const hlTxt = isVi ? s.headline_vi : s.theme_en.charAt(0).toUpperCase() + s.theme_en.slice(1);
+                const sumTxt = isVi ? `Tóm tắt: ${s.headline_vi}` : `Summary: ${s.theme_en}`;
                 const outTxt = isVi ? s.outlet_vi : s.outlet_en;
-                const bCls = s.is_daru ? "badge-red" : s.is_vn_reg ? "badge-phase" : "badge-orange";
                 return `<div class="rep-sig-pill">
                   <div class="rep-sig-meta">
                     <span><strong>${escHtml(outTxt)}</strong> • ${escHtml(s.pub_date)}</span>
-                    <span class="${bCls}">${escHtml(catTxt)}</span>
+                    <span class="badge-neutral">${escHtml(catTxt)}</span>
                   </div>
-                  <a class="rep-sig-link" href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(hlTxt)} ↗</a>
+                  <a class="rep-sig-link" href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(sumTxt)} ↗</a>
                 </div>`;
               })
               .join("")}
@@ -892,17 +906,17 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       outBody.innerHTML = rep.outlets
         .map(
           (o) => `<tr>
-            <td><strong>${isVi ? o.name_vi : o.name_en}</strong> <span style="color:var(--ink-muted);font-size:12px;">(${o.code})</span></td>
+            <td><strong>${escHtml(isVi ? o.name_vi : o.name_en)}</strong> <span style="color:var(--ink-muted);font-size:12px;">(${escHtml(o.code)})</span></td>
             <td class="num">${o.tot_raw.toLocaleString()}</td>
             <td class="num">${o.dara}</td>
-            <td class="num" style="font-weight:700;color:${o.daru > 0 ? "var(--crimson)" : "var(--ink-muted)"}">${o.daru}</td>
+            <td class="num"><strong>${o.daru}</strong></td>
           </tr>`
         )
         .join("");
     }
   }
 
-  /* --- Interactive 5-Mode Canvas Chart Engine (Light/Dark + Crosshair + Mode 5 ASEAN) --- */
+  /* --- Main Time-Series & Posterior Regression Canvas Engine --- */
   let CHART_GEOM = null;
 
   window.renderChart = function () {
@@ -925,7 +939,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const axisTxtCol = isDark ? "#94a3b8" : "#64748b";
 
     if (STATE.mode === "spillover") {
-      renderSpilloverBars(ctx, W, H, d.spillovers, isDark);
+      renderSpilloverBars(ctx, W, H, d.spillovers || [], isDark);
       return;
     }
 
@@ -938,12 +952,12 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     }
 
     const weeks = wk.week.slice(startIdx);
-    const useMA = document.getElementById("chkMA").checked;
-    const win = useMA ? 4 : 1;
+    const useMA = document.getElementById("chkMA")?.checked;
+    const win = useMA ? 13 : 1;
 
     let series = [];
     let bandLo = null, bandHi = null;
-    let isAseanMode = STATE.mode === "asean_backlog";
+    const isLedgerMode = STATE.mode === "open_ledger";
     const activeDaru = wk.active_daru || wk.bbd;
     const hasRealtimeTail = Array.isArray(wk.realtime_onesided) && wk.bbd.some((v, idx) => v === null && wk.realtime_onesided[idx] !== null);
 
@@ -952,22 +966,22 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       bandHi = rollingMeanNullable(wk.ci_hi, win).slice(startIdx);
       series = [
         {
-          label: STATE.lang === "vi" ? "VN-DARU Hàng tuần (Quan sát)" : "Weekly Observed VN-DARU",
+          label: STATE.lang === "vi" ? "VN-DARU từng tuần (quan sát)" : "Weekly observed VN-DARU",
           color: isDark ? "#64748b" : "#94a3b8",
-          width: 1.05,
+          width: 1.0,
           values: activeDaru.slice(startIdx),
         },
         {
-          label: STATE.lang === "vi" ? "VN-DARU (Trung bình trượt 4 tuần)" : "VN-DARU (4-Week Moving Avg)",
+          label: STATE.lang === "vi" ? "VN-DARU (trung bình trượt 13 tuần)" : "VN-DARU (13-week moving mean)",
           color: isDark ? "#38bdf8" : "#0b2545",
           width: 2.35,
-          values: rollingMeanNullable(activeDaru, 4).slice(startIdx),
+          values: rollingMeanNullable(activeDaru, 13).slice(startIdx),
         },
       ];
       if (hasRealtimeTail) {
         const rtOnly = wk.bbd.map((v, idx) => (v === null ? wk.realtime_onesided[idx] : null));
         series.push({
-          label: STATE.lang === "vi" ? "Nối tiếp Một phía Thứ Hai (Realtime)" : "Monday One-Sided Extension (Realtime)",
+          label: STATE.lang === "vi" ? "Dòng nối tiếp tạm tính (một phía)" : "Provisional one-sided extension",
           color: "#14b8a6",
           width: 2.1,
           values: rollingMeanNullable(rtOnly, win).slice(startIdx),
@@ -975,28 +989,25 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       }
     } else if (STATE.mode === "compare") {
       series = [
-        { label: "Observed VN-DARU (10 Outlets)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx) },
-        { label: "VN-DARA Regulatory Attention", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx) },
-        { label: "Domain-Matched Non-10-Outlet GDELT", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx) },
+        { label: "VN-DARU (10 báo quốc gia)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx) },
+        { label: "VN-DARA (chú ý pháp lý nội địa)", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx) },
+        { label: "GDELT 47 miền (cùng bộ phân loại)", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx) },
       ];
     } else if (STATE.mode === "subindices") {
       series = [
-        { label: STATE.lang === "vi" ? "Cấp phép Ngoại sinh (Exo-Lic)" : "Exogenous Licensing (Exo-Lic)", color: "#3b82f6", width: 2.2, values: rollingMeanNullable(wk.sub_lic, win).slice(startIdx) },
-        { label: "AML / FATF & Supervision", color: "#a78bfa", width: 1.85, values: rollingMeanNullable(wk.sub_aml, win).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "Thuế & Kế toán*" : "Tax & Accounting*", color: "#f59e0b", width: 1.55, values: rollingMeanNullable(wk.sub_tax, win).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "Tài sản & Thanh toán*" : "Property & Payment*", color: "#14b8a6", width: 1.55, values: rollingMeanNullable(wk.sub_prop, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "Cấp phép loại trừ tên DN (Lic-Excl)" : "Firm-excluded licensing (Lic-Excl)", color: "#3b82f6", width: 2.2, values: rollingMeanNullable(wk.sub_lic, win).slice(startIdx) },
+        { label: "AML / FATF", color: "#a78bfa", width: 1.85, values: rollingMeanNullable(wk.sub_aml, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "Thuế & kế toán*" : "Tax & accounting*", color: "#f59e0b", width: 1.55, values: rollingMeanNullable(wk.sub_tax, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "Tài sản & thanh toán*" : "Property & payment*", color: "#14b8a6", width: 1.55, values: rollingMeanNullable(wk.sub_prop, win).slice(startIdx) },
       ];
-    } else if (isAseanMode && wk.asean_backlog) {
-      const ab = wk.asean_backlog;
-      const sgThMy = (ab.open_q_SG || []).map((v, i) => {
-        if (v === null || v === undefined) return null;
-        return +(((v + (ab.open_q_TH[i] || 0) + (ab.open_q_MY[i] || 0)) / 3).toFixed(2));
-      });
+    } else if (isLedgerMode) {
       series = [
-        { label: STATE.lang === "vi" ? "Việt Nam (VN — Sổ cái 6 trụ cột)" : "Vietnam (VN — 6-Pillar Backlog)", color: "#ef4444", width: 2.5, values: (ab.open_q_VN || []).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "Philippines (PH — Đóng băng VASP)" : "Philippines (PH — BSP Moratorium)", color: "#f59e0b", width: 1.9, values: (ab.open_q_PH || []).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "Indonesia (ID — Bappebti sang OJK)" : "Indonesia (ID — Bappebti to OJK)", color: "#14b8a6", width: 1.9, values: (ab.open_q_ID || []).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "Trung bình SG / TH / MY (Đã cấp phép)" : "SG / TH / MY Mean (Licensed DAXs)", color: "#3b82f6", width: 2.0, values: sgThMy.slice(startIdx) },
+        {
+          label: STATE.lang === "vi" ? "Số câu hỏi pháp lý còn mở (trên tổng 19 mục)" : "Open statutory questions (out of 19 items)",
+          color: "#dc2626",
+          width: 2.5,
+          values: (wk.open_q || []).slice(startIdx),
+        },
       ];
     }
 
@@ -1004,8 +1015,8 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
-    let yMin = 0, yMax = isAseanMode ? 6.3 : 120;
-    if (!isAseanMode) {
+    let yMin = 0, yMax = isLedgerMode ? 19.5 : 120;
+    if (!isLedgerMode) {
       series.forEach((s) => {
         s.values.forEach((v) => {
           if (v !== null && v > yMax) yMax = v;
@@ -1027,9 +1038,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     ctx.fillStyle = axisTxtCol;
     ctx.font = "11px sans-serif";
     ctx.textAlign = "right";
-    const nTicks = isAseanMode ? 6 : 5;
+    const nTicks = 5;
     for (let g = 0; g <= nTicks; g++) {
-      const val = isAseanMode ? g : yMin + (g / nTicks) * (yMax - yMin);
+      const val = yMin + (g / nTicks) * (yMax - yMin);
       const yy = yOf(val);
       ctx.beginPath();
       ctx.moveTo(pad.l, yy);
@@ -1048,11 +1059,11 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
         ctx.lineTo(xOf(i), yOf(bandLo[i] || 0));
       }
       ctx.closePath();
-      ctx.fillStyle = isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(147, 197, 253, 0.35)";
+      ctx.fillStyle = isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(147, 197, 253, 0.32)";
       ctx.fill();
     }
 
-    if (!isAseanMode) {
+    if (!isLedgerMode) {
       const y100 = yOf(100);
       ctx.save();
       ctx.setLineDash([4, 4]);
@@ -1065,7 +1076,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     }
 
     const evMap = {};
-    d.events.forEach((ev) => {
+    (d.events || []).forEach((ev) => {
       const idx = weeks.indexOf(ev.week);
       if (idx >= 0) {
         evMap[idx] = ev;
@@ -1105,7 +1116,6 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       ctx.stroke();
     });
 
-    // Interactive Hover Crosshair & Highlight Dots
     if (STATE.hoverIdx !== null && STATE.hoverIdx >= 0 && STATE.hoverIdx < weeks.length) {
       const hx = xOf(STATE.hoverIdx);
       ctx.save();
@@ -1142,25 +1152,31 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
 
     let legHtml = "";
     if (bandLo) {
-      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>${STATE.lang === "vi" ? "Dải tin cậy Jeffreys 95%" : "Jeffreys 95% Credible Band"}</span>`;
+      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>${STATE.lang === "vi" ? "Khoảng Jeffreys 95%" : "Jeffreys 95% interval"}</span>`;
     }
     legHtml += series
       .map((s) => `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${escHtml(s.label)}</span>`)
       .join("");
     document.getElementById("chartLegend").innerHTML = legHtml;
 
-    CHART_GEOM = { pad, pw, ph, weeks, series, evMap, openQ: wk.open_q.slice(startIdx), isAseanMode };
+    CHART_GEOM = {
+      pad, pw, ph, weeks, series, evMap,
+      openQ: wk.open_q.slice(startIdx),
+      ciLo: wk.ci_lo.slice(startIdx),
+      ciHi: wk.ci_hi.slice(startIdx),
+      isLedgerMode,
+    };
   };
 
   function renderSpilloverBars(ctx, W, H, rows, isDark) {
-    const pad = { l: 290, r: 125, t: 28, b: 36 };
+    if (!rows.length) return;
+    const pad = { l: 335, r: 150, t: 28, b: 36 };
     const pw = Math.max(120, W - pad.l - pad.r);
     const ph = H - pad.t - pad.b;
-    const xMin = -0.20, xMax = 0.50;
+    const xMin = -0.25, xMax = 0.65;
     const xOf = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
     const rowH = ph / rows.length;
 
-    // Shaded ±0.10 SD ROPE Band
     const rx0 = xOf(-0.10);
     const rx1 = xOf(0.10);
     ctx.fillStyle = isDark ? "rgba(20, 184, 166, 0.14)" : "rgba(16, 185, 129, 0.11)";
@@ -1173,7 +1189,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     ctx.strokeStyle = isDark ? "#1e293b" : "#e2e8f0";
     ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
     ctx.font = "11px sans-serif";
-    [-0.1, 0, 0.1, 0.2, 0.3, 0.4].forEach((v) => {
+    [-0.2, 0, 0.2, 0.4, 0.6].forEach((v) => {
       const xx = xOf(v);
       ctx.beginPath();
       ctx.moveTo(xx, pad.t);
@@ -1193,22 +1209,22 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       const cy = pad.t + idx * rowH + rowH * 0.5;
       const lbl = STATE.lang === "vi" ? r.tier_vi : r.tier_en;
       const pDir = r.p_dir !== undefined ? r.p_dir : 0.5;
-      const pRope = r.p_rope !== undefined ? r.p_rope : 0.5;
       ctx.fillStyle = isDark ? "#f1f5f9" : "#0f172a";
-      ctx.font = pDir >= 0.975 ? "bold 11.3px sans-serif" : "11.3px sans-serif";
+      ctx.font = "11.1px sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(lbl, pad.l - 12, cy + 4);
 
-      const col = pDir >= 0.975 ? "#ef4444" : pDir >= 0.90 ? "#3b82f6" : "#64748b";
+      const col = pDir >= 0.975 ? "#1d4ed8" : "#64748b";
       const x0 = xOf(0);
       const x1 = xOf(r.beta);
       ctx.fillStyle = col;
-      ctx.globalAlpha = 0.86;
-      ctx.fillRect(Math.min(x0, x1), cy - 8, Math.max(2, Math.abs(x1 - x0)), 16);
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(Math.min(x0, x1), cy - 7, Math.max(2, Math.abs(x1 - x0)), 14);
       ctx.globalAlpha = 1;
 
-      const ciL = xOf(r.beta - 1.96 * r.se);
-      const ciR = xOf(r.beta + 1.96 * r.se);
+      const psd = r.posterior_sd || 0;
+      const ciL = xOf(r.eti_lo !== undefined ? r.eti_lo : r.beta - 1.96 * psd);
+      const ciR = xOf(r.eti_hi !== undefined ? r.eti_hi : r.beta + 1.96 * psd);
       ctx.strokeStyle = isDark ? "#e2e8f0" : "#0f172a";
       ctx.lineWidth = 1.3;
       ctx.beginPath();
@@ -1217,15 +1233,17 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       ctx.stroke();
 
       ctx.fillStyle = col;
-      ctx.font = "bold 10.8px sans-serif";
+      ctx.font = "bold 10.6px sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`Med=${r.beta.toFixed(3)} (P>0:${pDir.toFixed(2)}, ROPE:${pRope.toFixed(2)})`, Math.max(ciR, x1) + 6, cy + 4);
+      const loS = (r.eti_lo !== undefined ? r.eti_lo : r.beta - 1.96 * psd).toFixed(3);
+      const hiS = (r.eti_hi !== undefined ? r.eti_hi : r.beta + 1.96 * psd).toFixed(3);
+      ctx.fillText(`${r.beta.toFixed(3)} [${loS}, ${hiS}]`, Math.max(ciR, x1) + 6, cy + 4);
     });
 
     document.getElementById("chartLegend").innerHTML =
       STATE.lang === "vi"
-        ? `<span><strong>Ghi chú (v2.3.5 Bayes):</strong> Dải nền xanh lá biểu thị vùng tương đương thực tiễn ROPE ±0,10 SD; thanh đỏ biểu thị bằng chứng định hướng mạnh P(β > 0) ≥ 0,975.</span>`
-        : `<span><strong>Note (v2.3.5 Bayes):</strong> Shaded teal band marks the pre-committed ±0.10 SD ROPE; red bars denote strong directional evidence P(β > 0) ≥ 0.975.</span>`;
+        ? `<span><strong>Ghi chú:</strong> Thanh ngang biểu thị trung vị hậu nghiệm và khoảng hậu nghiệm 95% trên thang độ lệch chuẩn (SD); vùng màu xanh là vùng tương đương thực tiễn ROPE ±0,10 SD cho tham số hồi quy.</span>`
+        : `<span><strong>Note:</strong> Bars and whiskers display posterior medians and 95% posterior intervals in SD units; the shaded band marks the ±0.10 SD ROPE for regression slopes.</span>`;
     CHART_GEOM = null;
   }
 
@@ -1241,7 +1259,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       const rect = canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
-      const { pad, pw, weeks, series, evMap, openQ, isAseanMode } = CHART_GEOM;
+      const { pad, pw, weeks, series, evMap, openQ, ciLo, ciHi, isLedgerMode } = CHART_GEOM;
       if (mx < pad.l || mx > pad.l + pw) {
         STATE.hoverIdx = null;
         tip.style.display = "none";
@@ -1254,24 +1272,27 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
         STATE.hoverIdx = idx;
         renderChart();
       }
-      let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">ISO Week: ${weeks[idx]}</div>`;
+      let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">Tuần ISO bắt đầu: ${weeks[idx]}</div>`;
       series.forEach((s) => {
         const val = s.values[idx];
-        const vStr = val === null || val === undefined ? "NaN" : isAseanMode ? `${val} / 6` : val.toFixed(2);
+        const vStr = val === null || val === undefined ? "NaN" : isLedgerMode ? `${val} / 19` : val.toFixed(2);
         html += `<div>${escHtml(s.label)}: <strong>${vStr}</strong></div>`;
       });
-      if (!isAseanMode && openQ && openQ[idx] !== undefined) {
-        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">VN Open Statutory Questions: <strong>${openQ[idx]}/19</strong></div>`;
+      if (!isLedgerMode && ciLo && ciLo[idx] !== null) {
+        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">Khoảng Jeffreys 95% tuần: <strong>[${ciLo[idx].toFixed(2)}; ${ciHi[idx].toFixed(2)}]</strong></div>`;
+      }
+      if (!isLedgerMode && openQ && openQ[idx] !== undefined) {
+        html += `<div style="color:#cbd5e1;font-size:11px;">Câu hỏi pháp lý còn mở: <strong>${openQ[idx]} / 19</strong></div>`;
       }
       if (evMap[idx]) {
         const evTxt = STATE.lang === "vi" ? evMap[idx].vi : evMap[idx].en;
-        html += `<div style="margin-top:5px;padding-top:4px;border-top:1px solid #334155;color:#fde68a;">★ ${escHtml(evTxt)}</div>`;
+        html += `<div style="margin-top:5px;padding-top:4px;border-top:1px solid #334155;color:#fde68a;">${escHtml(evTxt)}</div>`;
       }
       tip.innerHTML = html;
       tip.style.display = "block";
-      const leftPos = mx + 18 + 275 > rect.width ? mx - 280 : mx + 16;
+      const leftPos = mx + 18 + 285 > rect.width ? mx - 290 : mx + 16;
       tip.style.left = Math.max(8, leftPos) + "px";
-      tip.style.top = Math.max(8, Math.min(rect.height - 130, my - 20)) + "px";
+      tip.style.top = Math.max(8, Math.min(rect.height - 140, my - 20)) + "px";
     });
     canvas.addEventListener("mouseleave", () => {
       STATE.hoverIdx = null;
@@ -1282,7 +1303,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
   }
 
   /* =========================================================================
-     POWER BI INTERACTIVE STUDIO & SLIDE-OVER DRILL-THROUGH ENGINE
+     INTERACTIVE CROSS-FILTERING DASHBOARD (NEUTRAL ACADEMIC TERMINOLOGY)
      ========================================================================= */
   const OUTLET_NAMES = {
     BaoChinhPhu: { vi: "Báo Chính phủ", en: "Bao Chinh phu", col: "#ef4444" },
@@ -1298,18 +1319,18 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
   };
 
   const PILLAR_SPECS = [
-    { key: "Licensing_Sandbox", wkCol: "sub_lic", vi: "Cấp phép & Sandbox", en: "Licensing & Sandbox", col: "#2563eb" },
-    { key: "AML_FATF", wkCol: "sub_aml", vi: "AML / FATF & Giám sát", en: "AML / FATF & Supervision", col: "#7c3aed" },
-    { key: "Tax_Accounting", wkCol: "sub_tax", vi: "Thuế & Kế toán", en: "Tax & Accounting", col: "#f59e0b" },
-    { key: "Property_Payment", wkCol: "sub_prop", vi: "Tài sản & Thanh toán", en: "Property & Payment", col: "#14b8a6" },
+    { key: "Licensing_Sandbox", wkCol: "sub_lic", vi: "Cấp phép (Lic-Excl)", en: "Licensing (Lic-Excl)", col: "#2563eb" },
+    { key: "AML_FATF", wkCol: "sub_aml", vi: "AML / FATF", en: "AML / FATF", col: "#7c3aed" },
+    { key: "Tax_Accounting", wkCol: "sub_tax", vi: "Thuế & kế toán", en: "Tax & accounting", col: "#f59e0b" },
+    { key: "Property_Payment", wkCol: "sub_prop", vi: "Tài sản & thanh toán", en: "Property & payment", col: "#14b8a6" },
   ];
 
   const PBI_REGIMES = [
     { code: "ALL", vi: "Tất cả", en: "All", fn: () => true },
-    { code: "PRE24", vi: "Tiền Luật (21–23)", en: "Pre-Draft (21–23)", fn: (w) => w < "2024-01-01" },
-    { code: "DRAFT24", vi: "Khởi thảo (2024)", en: "Drafting (2024)", fn: (w) => w >= "2024-01-01" && w < "2025-01-01" },
-    { code: "PILOT25", vi: "Thí điểm NQ05 (2025)", en: "Pilot Launch (2025)", fn: (w) => w >= "2025-01-01" && w < "2026-01-01" },
-    { code: "CLAR26", vi: "Thông tư 15/32 (2026)", en: "2026 Circulars", fn: (w) => w >= "2026-01-01" },
+    { code: "PRE24", vi: "2021–2023", en: "2021–2023", fn: (w) => w < "2024-01-01" },
+    { code: "DRAFT24", vi: "2024", en: "2024", fn: (w) => w >= "2024-01-01" && w < "2025-01-01" },
+    { code: "PILOT25", vi: "2025", en: "2025", fn: (w) => w >= "2025-01-01" && w < "2026-01-01" },
+    { code: "CLAR26", vi: "2026", en: "2026", fn: (w) => w >= "2026-01-01" },
   ];
 
   let PBI_TREND_GEOM = null;
@@ -1392,15 +1413,12 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     STATE.pbi.pillar = STATE.pbi.pillar === pkey ? null : pkey;
     if (STATE.pbi.pillar) STATE.pbi.matTab = "ledger";
     renderPbiStudio();
-    if (STATE.pbi.pillar) openPillarDrawer(pkey);
   };
 
   window.setPbiMatrixTab = function (tab) {
     STATE.pbi.matTab = tab;
-    ["Led", "Jur", "Firms", "News"].forEach((s) => {
-      const m = { Led: "ledger", Jur: "jur", Firms: "firms", News: "news" }[s];
-      document.getElementById("pbiMatTab" + s)?.classList.toggle("active", m === tab);
-    });
+    document.getElementById("pbiMatTabLed")?.classList.toggle("active", tab === "ledger");
+    document.getElementById("pbiMatTabNews")?.classList.toggle("active", tab === "news");
     renderPbiMatrix();
   };
 
@@ -1418,7 +1436,6 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     if (!d) return;
     const isVi = STATE.lang === "vi";
 
-    // 1. Slicers
     const yrEl = document.getElementById("pbiYearSlicers");
     if (yrEl) {
       const yrs = ["ALL", "2021", "2022", "2023", "2024", "2025", "2026"];
@@ -1436,26 +1453,21 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       ).join("");
     }
 
-    // 2. Active Breadcrumb Chips
     const chips = [];
     if (STATE.pbi.year !== "ALL") chips.push(`<span class="pbi-chip" onclick="clearPbiDim('year')">${isVi ? "Năm" : "Year"}: ${STATE.pbi.year} ✕</span>`);
-    if (STATE.pbi.regime !== "ALL") {
-      const ro = PBI_REGIMES.find((x) => x.code === STATE.pbi.regime);
-      chips.push(`<span class="pbi-chip" onclick="clearPbiDim('regime')">${ro ? (isVi ? ro.vi : ro.en) : STATE.pbi.regime} ✕</span>`);
-    }
-    if (STATE.pbi.lockedPeriod) chips.push(`<span class="pbi-chip" onclick="clearPbiDim('period')">${isVi ? "Kỳ khóa" : "Locked"}: ${STATE.pbi.lockedPeriod} ✕</span>`);
+    if (STATE.pbi.regime !== "ALL") chips.push(`<span class="pbi-chip" onclick="clearPbiDim('regime')">${STATE.pbi.regime} ✕</span>`);
+    if (STATE.pbi.lockedPeriod) chips.push(`<span class="pbi-chip" onclick="clearPbiDim('period')">${STATE.pbi.lockedPeriod} ✕</span>`);
     if (STATE.pbi.outlet) {
       const onm = OUTLET_NAMES[STATE.pbi.outlet]?.[isVi ? "vi" : "en"] || STATE.pbi.outlet;
-      chips.push(`<span class="pbi-chip" onclick="clearPbiDim('outlet')">${isVi ? "Báo" : "Outlet"}: ${onm} ✕</span>`);
+      chips.push(`<span class="pbi-chip" onclick="clearPbiDim('outlet')">${escHtml(onm)} ✕</span>`);
     }
     if (STATE.pbi.pillar) {
       const po = PILLAR_SPECS.find((x) => x.key === STATE.pbi.pillar);
-      chips.push(`<span class="pbi-chip" onclick="clearPbiDim('pillar')">${po ? (isVi ? po.vi : po.en) : STATE.pbi.pillar} ✕</span>`);
+      chips.push(`<span class="pbi-chip" onclick="clearPbiDim('pillar')">${escHtml(po ? (isVi ? po.vi : po.en) : STATE.pbi.pillar)} ✕</span>`);
     }
     const chipWrap = document.getElementById("pbiActiveChips");
     if (chipWrap) chipWrap.innerHTML = chips.join("");
 
-    // 3. Compute Cross-Filtered Metrics
     const idxs = getFilteredWeekIndices();
     const wk = d.weekly;
     const cube = d.outlets_10_cube || {};
@@ -1463,7 +1475,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       ? wk[PILLAR_SPECS.find((p) => p.key === STATE.pbi.pillar).wkCol]
       : wk.active_daru || wk.bbd;
 
-    let sumVal = 0, cntVal = 0, peakVal = -1, peakWk = "--";
+    let sumVal = 0, cntVal = 0, peakVal = -1, peakWk = "--", nZero = 0;
     let sumDaruStories = 0, sumDaraStories = 0, sumRawUrls = 0;
 
     idxs.forEach((i) => {
@@ -1476,6 +1488,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       if (v !== null && v !== undefined) {
         sumVal += v;
         cntVal++;
+        if (v === 0) nZero++;
         if (v > peakVal) {
           peakVal = v;
           peakWk = wk.week[i];
@@ -1495,44 +1508,41 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     });
 
     const meanVal = cntVal > 0 ? sumVal / cntVal : 0;
-    const condShare = sumDaraStories > 0 ? (100 * sumDaruStories) / sumDaraStories : 0;
     const ledPool = (d.ledger_19 || []).filter((r) => !STATE.pbi.pillar || r.pillar === STATE.pbi.pillar);
     const nOpen = ledPool.filter((r) => r.adjudicated_status === "OPEN").length;
     const nRes = ledPool.length - nOpen;
 
     const kpiRow = document.getElementById("pbiKpiRow");
     if (kpiRow) {
-      const diff100 = meanVal - 100;
-      const sign = diff100 >= 0 ? "+" : "";
       kpiRow.innerHTML = `
-        <div class="pbi-kpi-tile" onclick="openSummaryKpiDrawer()">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Chỉ số Trung bình (Kỳ lọc)" : "Filtered Mean Index"}</div>
+        <div class="pbi-kpi-tile">
+          <div class="pbi-kpi-t-lbl">${isVi ? "Trung bình kỳ đang lọc" : "Filtered period mean"}</div>
           <div class="pbi-kpi-t-val">${meanVal.toFixed(1)}</div>
-          <div class="pbi-kpi-t-sub">${sign}${diff100.toFixed(1)} ${isVi ? "so với chuẩn 100" : "vs. Base 100"} (${idxs.length}w)</div>
+          <div class="pbi-kpi-t-sub">${idxs.length} ${isVi ? "tuần ISO" : "ISO weeks"} (${nZero} ${isVi ? "tuần = 0" : "zero weeks"})</div>
         </div>
-        <div class="pbi-kpi-tile" style="border-left-color:#ef4444;" onclick="openSummaryKpiDrawer()">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Số Tin Bất Định (VN-DARU)" : "Classified DARU Stories"}</div>
+        <div class="pbi-kpi-tile" style="border-left-color:#dc2626;">
+          <div class="pbi-kpi-t-lbl">${isVi ? "Tổng bài VN-DARU (n)" : "Classified DARU count (n)"}</div>
           <div class="pbi-kpi-t-val">${sumDaruStories.toLocaleString()}</div>
-          <div class="pbi-kpi-t-sub">${isVi ? "Tỷ trọng" : "Share"} π = ${condShare.toFixed(1)}% ${isVi ? "trên" : "of"} ${sumDaraStories.toLocaleString()} DARA</div>
+          <div class="pbi-kpi-t-sub">${isVi ? "Trên tổng" : "Out of"} ${sumDaraStories.toLocaleString()} ${isVi ? "bài VN-DARA" : "DARA stories"}</div>
         </div>
         <div class="pbi-kpi-tile" style="border-left-color:#f59e0b;" onclick="openWeekDrawer('${peakWk}')">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Đỉnh Trong Vùng Đang Lọc" : "Peak in Active Slice"}</div>
+          <div class="pbi-kpi-t-lbl">${isVi ? "Tuần cao nhất trong bộ lọc" : "Highest week in slice"}</div>
           <div class="pbi-kpi-t-val">${peakVal >= 0 ? peakVal.toFixed(1) : "--"}</div>
-          <div class="pbi-kpi-t-sub">${isVi ? "Tuần" : "ISO Week"} ${peakWk} (${isVi ? "Click xem" : "Click to inspect"})</div>
+          <div class="pbi-kpi-t-sub">${isVi ? "Tuần bắt đầu" : "Week of"} ${peakWk}</div>
         </div>
         <div class="pbi-kpi-tile" style="border-left-color:#14b8a6;" onclick="setPbiMatrixTab('ledger')">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Sổ Cái Pháp Lý (Trụ cột lọc)" : "Statutory Ledger Status"}</div>
+          <div class="pbi-kpi-t-lbl">${isVi ? "Sổ cái câu hỏi pháp lý" : "Statutory ledger items"}</div>
           <div class="pbi-kpi-t-val">${nOpen} Open / ${nRes} Res</div>
-          <div class="pbi-kpi-t-sub">${sumRawUrls.toLocaleString()} ${isVi ? "URL Sitemap đã quét" : "Sitemap URLs scanned"}</div>
+          <div class="pbi-kpi-t-sub">${isVi ? "Trên nhóm chủ đề đang chọn" : "Within active pillar filter"}</div>
         </div>
-        <div class="pbi-kpi-tile" style="border-left-color:#7c3aed;" onclick="setPbiMatrixTab('news')">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Danh Mục Báo Chí Chính Sách" : "Policy Press Digest"}</div>
-          <div class="pbi-kpi-t-val">${(STATE.report?.recent_signals || []).length || 18} ${isVi ? "bài" : "items"}</div>
-          <div class="pbi-kpi-t-sub">${isVi ? "Tra cứu danh mục bài viết ↗" : "Examine press digest ↗"}</div>
+        <div class="pbi-kpi-tile" style="border-left-color:#475569;">
+          <div class="pbi-kpi-t-lbl">${isVi ? "Tổng mục XML Sitemap" : "Total sitemap entries"}</div>
+          <div class="pbi-kpi-t-val">${(sumRawUrls / 1000).toFixed(0)}k</div>
+          <div class="pbi-kpi-t-sub">${sumRawUrls.toLocaleString()} URLs</div>
         </div>`;
     }
 
-    renderPbiTrendVisual(idxs);
+    renderPbiTrendVisual();
     renderPbiOutletVisual(idxs);
     renderPbiDonutVisual(idxs);
     renderPbiMatrix();
@@ -1565,10 +1575,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const tTitle = document.getElementById("pbiVis1Title");
     if (tTitle) {
       let suffix = "";
-      if (outObj) suffix += ` • [${outObj[isVi ? "vi" : "en"]}]`;
-      if (pilObj) suffix += ` • [${pilObj[isVi ? "vi" : "en"]}]`;
-      tTitle.textContent =
-        (isVi ? "1. Xu Hướng Bất Định & Chú Ý Pháp Lý" : "1. Regulatory Uncertainty & Attention Trend") + suffix;
+      if (outObj) suffix += ` • ${outObj[isVi ? "vi" : "en"]}`;
+      if (pilObj) suffix += ` • ${pilObj[isVi ? "vi" : "en"]}`;
+      tTitle.textContent = (isVi ? "1. Trung bình chỉ số theo kỳ đang lọc" : "1. Period mean index") + suffix;
     }
 
     let buckets = [];
@@ -1658,7 +1667,6 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       ctx.globalAlpha = 1.0;
     });
 
-    // Secondary Attention Line
     ctx.beginPath();
     buckets.forEach((b, idx) => {
       const cx = pad.l + idx * slotW + slotW * 0.5;
@@ -1667,10 +1675,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       else ctx.lineTo(cx, yy);
     });
     ctx.strokeStyle = "#f59e0b";
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // Baseline 100
     if (100 < yMax) {
       ctx.save();
       ctx.setLineDash([4, 4]);
@@ -1714,11 +1721,11 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       const isVi = STATE.lang === "vi";
       tip.innerHTML = `
         <div style="font-weight:700;color:#fde047;">${escHtml(b.key)}</div>
-        <div>${isVi ? "Chỉ số Cột" : "Primary Bar"}: <strong>${b.val.toFixed(1)}</strong></div>
-        <div>${isVi ? "Đường Chú ý (DARA)" : "Attention Line"}: <strong>${b.line.toFixed(1)}</strong></div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${isVi ? "Chọn cột để lọc chéo & mở hồ sơ chi tiết" : "Select bar to cross-filter & inspect"}</div>`;
+        <div>VN-DARU: <strong>${b.val.toFixed(1)}</strong></div>
+        <div>VN-DARA: <strong>${b.line.toFixed(1)}</strong></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${isVi ? "Chọn cột để lọc chéo" : "Click bar to filter"}</div>`;
       tip.style.display = "block";
-      tip.style.left = Math.max(8, Math.min(rect.width - 220, mx + 12)) + "px";
+      tip.style.left = Math.max(8, Math.min(rect.width - 210, mx + 12)) + "px";
       tip.style.top = Math.max(8, my - 30) + "px";
     });
 
@@ -1766,7 +1773,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
         return `<div class="pbi-ob-row ${cls}" onclick="togglePbiOutlet('${it.code}')">
           <div class="pbi-ob-name" title="${escHtml(it.name)}">${escHtml(it.name)}</div>
           <div class="pbi-ob-track"><div class="pbi-ob-fill" style="width:${pct.toFixed(1)}%;background:${it.col};"></div></div>
-          <div class="pbi-ob-num">${it.u} DARU <span style="color:var(--ink-muted);font-weight:400;">/${it.a}</span></div>
+          <div class="pbi-ob-num">${it.u} DARU <span style="color:var(--ink-muted);font-weight:400;">/ ${it.a}</span></div>
         </div>`;
       })
       .join("");
@@ -1812,14 +1819,10 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       })
       .join("");
 
-    const centerLbl = STATE.pbi.pillar
-      ? PILLAR_SPECS.find((x) => x.key === STATE.pbi.pillar)?.[isVi ? "vi" : "en"].split(" ")[0]
-      : isVi ? "4 Trụ cột" : "4 Pillars";
-
-    svgWrap.innerHTML = `<svg viewBox="0 0 180 180">
+    const centerLbl = isVi ? "4 chỉ số con" : "4 sub-indices";
+    svgWrap.innerHTML = `<svg viewBox="0 0 180 180" role="img" aria-label="Cơ cấu tương đối 4 chỉ số thành phần">
       ${paths}
-      <text x="90" y="86" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="800">${escHtml(centerLbl)}</text>
-      <text x="90" y="103" text-anchor="middle" fill="var(--ink-muted)" font-size="10">${isVi ? "Click lát cắt" : "Click slice"}</text>
+      <text x="90" y="92" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${escHtml(centerLbl)}</text>
     </svg>`;
 
     legWrap.innerHTML = vals
@@ -1831,7 +1834,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
             <span style="width:10px;height:10px;border-radius:50%;background:${v.col};display:inline-block;"></span>
             ${escHtml(isVi ? v.vi : v.en)}
           </span>
-          <span style="font-variant-numeric:tabular-nums;font-weight:800;">${v.avg.toFixed(1)} <span style="color:var(--ink-muted);font-weight:500;">(${share}%)</span></span>
+          <span style="font-variant-numeric:tabular-nums;font-weight:700;">${v.avg.toFixed(1)} <span style="color:var(--ink-muted);font-weight:400;">(${share}%)</span></span>
         </div>`;
       })
       .join("");
@@ -1847,47 +1850,14 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     if (tab === "ledger") {
       const rows = (d.ledger_19 || []).filter((r) => !STATE.pbi.pillar || r.pillar === STATE.pbi.pillar);
       box.innerHTML = `<table class="data-table">
-        <thead><tr><th>ID</th><th>${isVi ? "Câu hỏi pháp lý (Click mở chi tiết)" : "Statutory Question (Click to inspect)"}</th><th>${isVi ? "Trụ cột" : "Pillar"}</th><th class="num">${isVi ? "Trạng thái" : "Status"}</th></tr></thead>
+        <thead><tr><th>Mã</th><th>${isVi ? "Câu hỏi pháp lý" : "Legal question"}</th><th>${isVi ? "Nhóm" : "Pillar"}</th><th class="num">${isVi ? "Trạng thái" : "Status"}</th></tr></thead>
         <tbody>${rows
           .map(
             (r) => `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
             <td><strong>${escHtml(r.question_id)}</strong></td>
             <td>${escHtml(r.sub_question)}</td>
             <td><span class="badge-phase">${escHtml(r.pillar)}</span></td>
-            <td class="num"><span class="${r.adjudicated_status === "OPEN" ? "badge-red" : "badge-pass"}">${escHtml(r.adjudicated_status)}</span></td>
-          </tr>`
-          )
-          .join("")}</tbody></table>`;
-    } else if (tab === "jur") {
-      box.innerHTML = `<table class="data-table">
-        <thead><tr><th>${isVi ? "Vùng tài phán (Click xem)" : "Jurisdiction"}</th><th class="num">${isVi ? "Vốn sàn" : "Min Capital"}</th><th class="num">vs. MiCA</th><th class="num">${isVi ? "Rủi ro" : "Risk"}</th></tr></thead>
-        <tbody>${(d.asean_capital_7 || [])
-          .map((r) => {
-            const sc = Number(r.risk_score_1_25);
-            const cls = sc >= 16 ? "badge-red" : sc >= 10 ? "badge-orange" : "badge-yellow";
-            const usd = Number(r.min_capital_usd_m);
-            return `<tr class="pbi-click-row" onclick="openJurDrawer('${escHtml(r.jurisdiction_code)}')">
-              <td><strong>${escHtml(r.jurisdiction_name)}</strong></td>
-              <td class="num"><strong>${usd >= 1 ? "$" + usd.toFixed(1) + "M" : "$" + (usd * 1000).toFixed(0) + "k"}</strong></td>
-              <td class="num">${Number(r.multiple_vs_eu_mica_class3).toLocaleString()}x</td>
-              <td class="num"><span class="${cls}">${sc}/25</span></td>
-            </tr>`;
-          })
-          .join("")}</tbody></table>`;
-    } else if (tab === "firms") {
-      const topFirms = (d.firms_85 || [])
-        .filter((f) => f.verified_pilot_consortium_note || Number(f.Expected_Exposure) === 1)
-        .sort((a, b) => Number(b.eq_2024q3_bn) - Number(a.eq_2024q3_bn))
-        .slice(0, 18);
-      box.innerHTML = `<table class="data-table">
-        <thead><tr><th>Ticker</th><th>Sector</th><th class="num">${isVi ? "Vốn CSH 24Q3" : "24Q3 Equity"}</th><th>${isVi ? "Liên minh VASP" : "Consortium Note"}</th></tr></thead>
-        <tbody>${topFirms
-          .map(
-            (f) => `<tr class="pbi-click-row" onclick="openFirmDrawer('${escHtml(f.ticker)}')">
-            <td><strong>${escHtml(f.ticker)}</strong></td>
-            <td><span class="badge-phase">${escHtml(f.sector_group)}</span></td>
-            <td class="num">${Number(f.eq_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 0 })} tỷ</td>
-            <td>${escHtml(f.verified_pilot_consortium_note || f.name_en)}</td>
+            <td class="num"><span class="${r.adjudicated_status === "OPEN" ? "badge-orange" : "badge-pass"}">${escHtml(r.adjudicated_status)}</span></td>
           </tr>`
           )
           .join("")}</tbody></table>`;
@@ -1896,20 +1866,19 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
         (s) => !STATE.pbi.outlet || s.outlet_code === STATE.pbi.outlet
       );
       if (!sigPool.length) {
-        box.innerHTML = `<div style="padding:14px;color:var(--ink-muted);">${isVi ? "Chưa có tín hiệu báo chí khớp bộ lọc đầu báo đang chọn." : "No recent media signals match the active outlet filter."}</div>`;
+        box.innerHTML = `<div style="padding:14px;color:var(--ink-muted);">${isVi ? "Không có URL ứng viên khớp bộ lọc." : "No candidate URLs match the current filter."}</div>`;
       } else {
         box.innerHTML = `<table class="data-table">
-          <thead><tr><th>${isVi ? "Ngày" : "Date"}</th><th>${isVi ? "Đầu báo" : "Outlet"}</th><th>${isVi ? "Chủ đề chính sách ghi nhận (Click xem)" : "Policy Signal Digest (Click to inspect)"}</th><th class="num">${isVi ? "Nguồn" : "Link"}</th></tr></thead>
+          <thead><tr><th>${isVi ? "Ngày" : "Date"}</th><th>${isVi ? "Đầu báo" : "Newspaper"}</th><th>${isVi ? "Tóm tắt chủ đề tự động từ URL (không phải tiêu đề nguyên văn)" : "Automated topic summary from URL (not verbatim headline)"}</th><th class="num">URL</th></tr></thead>
           <tbody>${sigPool
-            .map((s, idx) => {
-              const hl = isVi ? s.headline_vi : s.theme_en.charAt(0).toUpperCase() + s.theme_en.slice(1);
+            .map((s) => {
+              const hl = isVi ? `Tóm tắt: ${s.headline_vi}` : `Summary: ${s.theme_en}`;
               const outNm = isVi ? s.outlet_vi : s.outlet_en;
-              const bCls = s.is_daru ? "badge-red" : s.is_vn_reg ? "badge-phase" : "badge-orange";
-              return `<tr class="pbi-click-row" onclick="openSignalDrawer(${idx})">
-                <td style="white-space:nowrap;"><strong>${escHtml(s.pub_date)}</strong></td>
-                <td><span class="${bCls}">${escHtml(outNm)}</span></td>
+              return `<tr>
+                <td style="white-space:nowrap;">${escHtml(s.pub_date)}</td>
+                <td><strong>${escHtml(outNm)}</strong></td>
                 <td>${escHtml(hl)}</td>
-                <td class="num"><a href="${escHtml(s.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a></td>
+                <td class="num"><a href="${escHtml(s.url)}" target="_blank" rel="noopener">↗</a></td>
               </tr>`;
             })
             .join("")}</tbody></table>`;
@@ -1917,7 +1886,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     }
   }
 
-  /* --- Slide-Over Power BI Drill-Through Drawer Openers --- */
+  /* --- Detail Drawer Openers (Neutral Terminology) --- */
   function openDrawer(eyebrow, title, bodyHtml) {
     document.getElementById("pbiDrawerEyebrow").textContent = eyebrow;
     document.getElementById("pbiDrawerTitle").textContent = title;
@@ -1941,7 +1910,6 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const valU = (wk.active_daru || wk.bbd)[idx];
     const valA = wk.dara[idx];
     const cube = d.outlets_10_cube || {};
-    const ev = d.events.find((e) => e.week === wkStr);
 
     const outRows = Object.keys(OUTLET_NAMES)
       .map((c) => ({
@@ -1953,24 +1921,16 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
       .sort((a, b) => b.daru - a.daru || b.dara - a.dara);
 
     openDrawer(
-      isVi ? "PHÂN RÃ KỲ THỜI GIAN (TIME DRILL-THROUGH)" : "TIME-SLICE DRILL-THROUGH",
-      `${periodLbl ? periodLbl + " • " : ""}${isVi ? "Tuần đại diện" : "Representative ISO Week"} ${wkStr}`,
+      isVi ? "Chi tiết tuần dữ liệu" : "Weekly record details",
+      `${periodLbl ? periodLbl + " • " : ""}${isVi ? "Tuần bắt đầu" : "ISO week starting"} ${wkStr}`,
       `<div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>Observed VN-DARU</span><strong>${valU !== null ? valU.toFixed(2) : "NaN"}</strong></div>
-        <div class="pbi-d-box"><span>Jeffreys 95% CI</span><strong>[${(wk.ci_lo[idx] || 0).toFixed(1)}, ${(wk.ci_hi[idx] || 0).toFixed(1)}]</strong></div>
-        <div class="pbi-d-box"><span>VN-DARA Attention</span><strong>${(valA || 0).toFixed(2)}</strong></div>
-        <div class="pbi-d-box"><span>Open Statutory Questions</span><strong>${wk.open_q[idx]}/19</strong></div>
+        <div class="pbi-d-box"><span>VN-DARU</span><strong>${valU !== null ? valU.toFixed(2) : "NaN"}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Khoảng Jeffreys 95%" : "Jeffreys 95% interval"}</span><strong>[${(wk.ci_lo[idx] || 0).toFixed(1)}, ${(wk.ci_hi[idx] || 0).toFixed(1)}]</strong></div>
+        <div class="pbi-d-box"><span>VN-DARA</span><strong>${(valA || 0).toFixed(2)}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Câu hỏi pháp lý mở" : "Open legal questions"}</span><strong>${wk.open_q[idx]} / 19</strong></div>
       </div>
-      ${ev ? `<div style="background:var(--primary-soft);border-left:4px solid var(--primary);padding:9px 12px;border-radius:6px;margin-bottom:12px;"><strong>★ ${escHtml(ev.code)}:</strong> ${escHtml(isVi ? ev.vi : ev.en)}</div>` : ""}
-      <div class="pbi-d-sec">${isVi ? "Chỉ Số Con 4 Trụ Cột Trong Tuần" : "Statutory Pillar Sub-Indices"}</div>
-      <div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>Exogenous Licensing</span><strong>${(wk.sub_lic[idx] || 0).toFixed(1)}</strong></div>
-        <div class="pbi-d-box"><span>AML / FATF</span><strong>${(wk.sub_aml[idx] || 0).toFixed(1)}</strong></div>
-        <div class="pbi-d-box"><span>Tax & Accounting</span><strong>${(wk.sub_tax[idx] || 0).toFixed(1)}</strong></div>
-        <div class="pbi-d-box"><span>Property & Payment</span><strong>${(wk.sub_prop[idx] || 0).toFixed(1)}</strong></div>
-      </div>
-      <div class="pbi-d-sec">${isVi ? "Hoạt Động 10 Đầu Báo Quốc Gia Tuần " + wkStr : "10-Outlet Activity in Week " + wkStr}</div>
-      <table class="data-table"><thead><tr><th>Outlet</th><th class="num">Sitemap</th><th class="num">DARA</th><th class="num">DARU</th></tr></thead>
+      <div class="pbi-d-sec">${isVi ? "Số đếm trên 10 đầu báo quốc gia" : "Counts across 10 national newspapers"}</div>
+      <table class="data-table"><thead><tr><th>Newspaper</th><th class="num">Sitemap</th><th class="num">DARA (n)</th><th class="num">DARU (n)</th></tr></thead>
       <tbody>${outRows.map((o) => `<tr><td><strong>${escHtml(o.name)}</strong></td><td class="num">${o.tot.toLocaleString()}</td><td class="num">${o.dara}</td><td class="num"><strong>${o.daru}</strong></td></tr>`).join("")}</tbody></table>`
     );
   };
@@ -1984,30 +1944,14 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const totA = c.dara.reduce((a, b) => a + b, 0);
     const totRaw = c.tot.reduce((a, b) => a + b, 0);
     openDrawer(
-      isVi ? "HỒ SƠ ĐẦU BÁO QUỐC GIA (OUTLET DRILL-THROUGH)" : "NATIONAL OUTLET DRILL-THROUGH",
+      isVi ? "Thống kê theo đầu báo" : "Newspaper summary",
       `${OUTLET_NAMES[code][isVi ? "vi" : "en"]} (${code})`,
       `<div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>${isVi ? "Tổng URL Sitemap (308w)" : "Total Sitemap URLs"}</span><strong>${totRaw.toLocaleString()}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Tổng tin VN-DARA" : "Total VN-DARA Stories"}</span><strong>${totA.toLocaleString()}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Tổng tin VN-DARU" : "Total VN-DARU Stories"}</span><strong>${totU.toLocaleString()}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Tỷ trọng DARU / DARA" : "Conditional Share π"}</span><strong>${totA > 0 ? ((100 * totU) / totA).toFixed(1) : "0.0"}%</strong></div>
-      </div>
-      <p style="color:var(--ink-secondary);">${isVi ? "Toàn bộ biểu đồ Power BI Studio phía sau đã được lọc chéo sang riêng luồng tin của đầu báo này. Bấm lại thanh đầu báo hoặc nút 'Xóa bộ lọc' để quay về tổng hợp 10 báo." : "All Power BI Studio visuals are now cross-filtered to this newspaper's 308-week stream. Click the bar again or 'Reset Filters' to restore the 10-outlet aggregate."}</p>`
-    );
-  };
-
-  window.openPillarDrawer = function (pkey) {
-    const d = STATE.data;
-    if (!d) return;
-    const isVi = STATE.lang === "vi";
-    const p = PILLAR_SPECS.find((x) => x.key === pkey);
-    const qs = (d.ledger_19 || []).filter((r) => r.pillar === pkey);
-    openDrawer(
-      isVi ? "PHÂN RÃ TRỤ CỘT PHÁP LÝ (PILLAR DRILL-THROUGH)" : "STATUTORY PILLAR DRILL-THROUGH",
-      p ? (isVi ? p.vi : p.en) : pkey,
-      `<p style="margin-bottom:12px;color:var(--ink-secondary);">${isVi ? "Biểu đồ xu hướng đã chuyển sang chuỗi chỉ số con của trụ cột này. Dưới đây là các câu hỏi pháp lý nguyên tử thuộc trụ cột:" : "Trend visual switched to this statutory sub-index. Atomic statutory questions in this pillar:"}</p>
-      <table class="data-table"><thead><tr><th>ID</th><th>Question</th><th class="num">Status</th></tr></thead>
-      <tbody>${qs.map((q) => `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(q.question_id)}')"><td><strong>${escHtml(q.question_id)}</strong></td><td>${escHtml(q.sub_question)}</td><td class="num"><span class="${q.adjudicated_status === "OPEN" ? "badge-red" : "badge-pass"}">${q.adjudicated_status}</span></td></tr>`).join("")}</tbody></table>`
+        <div class="pbi-d-box"><span>${isVi ? "Tổng URL Sitemap (308w)" : "Total sitemap URLs"}</span><strong>${totRaw.toLocaleString()}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Tổng bài VN-DARA (n)" : "Total VN-DARA (n)"}</span><strong>${totA.toLocaleString()}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Tổng bài VN-DARU (n)" : "Total VN-DARU (n)"}</span><strong>${totU.toLocaleString()}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Tỷ lệ DARU / DARA" : "Conditional share"}</span><strong>${totA > 0 ? ((100 * totU) / totA).toFixed(1) : "0.0"}%</strong></div>
+      </div>`
     );
   };
 
@@ -2016,16 +1960,16 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const r = (d?.ledger_19 || []).find((x) => x.question_id === qid);
     if (!r) return;
     openDrawer(
-      "ATOMIC STATUTORY QUESTION INSPECTOR",
+      STATE.lang === "vi" ? "Chi tiết câu hỏi pháp lý" : "Statutory question details",
       `${r.question_id} — ${r.adjudicated_status}`,
       `<div style="font-weight:700;font-size:14.5px;margin-bottom:10px;">${escHtml(r.sub_question)}</div>
       <div class="pbi-d-kv">
         <div class="pbi-d-box"><span>Pillar</span><strong>${escHtml(r.pillar)}</strong></div>
-        <div class="pbi-d-box"><span>Affected Actor</span><strong style="font-size:13px;">${escHtml(r.affected_actor)}</strong></div>
+        <div class="pbi-d-box"><span>Affected actor</span><strong style="font-size:13px;">${escHtml(r.affected_actor)}</strong></div>
         <div class="pbi-d-box"><span>Opened</span><strong style="font-size:13px;">${escHtml(r.open_date)} (${escHtml(r.open_source)})</strong></div>
-        <div class="pbi-d-box"><span>Resolved</span><strong style="font-size:13px;">${r.resolved_date ? escHtml(r.resolved_date + " • " + r.resolved_doc_clause) : "UNRESOLVED (OPEN)"}</strong></div>
+        <div class="pbi-d-box"><span>Resolved</span><strong style="font-size:13px;">${r.resolved_date ? escHtml(r.resolved_date + " • " + r.resolved_doc_clause) : "OPEN"}</strong></div>
       </div>
-      <div class="pbi-d-sec">Implementation &amp; Scope Note</div>
+      <div class="pbi-d-sec">Scope &amp; implementation note</div>
       <p>${escHtml(r.scope_note)}</p>`
     );
   };
@@ -2035,20 +1979,19 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const r = (d?.asean_capital_7 || []).find((x) => x.jurisdiction_code === jcode);
     if (!r) return;
     openDrawer(
-      "CROSS-BORDER LEGAL & PRUDENTIAL INSPECTOR",
-      `${r.jurisdiction_name} — Risk ${r.risk_score_1_25}/25 (${r.risk_level})`,
-      `<div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>Min Paid-In Capital</span><strong style="font-size:13.5px;">${escHtml(r.min_capital_local)}</strong></div>
-        <div class="pbi-d-box"><span>USD &amp; Multiple vs. MiCA</span><strong>$${Number(r.min_capital_usd_m).toFixed(2)}M (${r.multiple_vs_eu_mica_class3}x)</strong></div>
-      </div>
-      <div class="pbi-d-sec">Primary Regulator &amp; Verified Statute</div>
-      <p><strong>${escHtml(r.primary_regulator)}</strong><br/>${r.flagship_url ? `<a href="${escHtml(r.flagship_url)}" target="_blank" rel="noopener">${escHtml(r.flagship_statute)} ↗</a>` : escHtml(r.flagship_statute)} <code>${escHtml(r.verification_tag)}</code></p>
-      <div class="pbi-d-sec">Ownership &amp; Consortium Constraint</div>
-      <p>${escHtml(r.consortium_ownership_constraint)}</p>
-      <div class="pbi-d-sec">Client Custody Segregation &amp; Insolvency</div>
-      <p>${escHtml(r.client_custody_segregation)} ${r.custody_url ? `(<a href="${escHtml(r.custody_url)}" target="_blank" rel="noopener">Verified Source ↗</a>)` : ""}</p>
-      <div class="pbi-d-sec">Taxation, Travel Rule &amp; Enforcement Risk</div>
-      <p><strong>Tax:</strong> ${escHtml(r.tax_regime)}<br/><strong>AML:</strong> ${escHtml(r.travel_rule_and_aml)}<br/><strong>Sanctions:</strong> ${escHtml(r.unlicensed_sanctions)}<br/><strong>Risk Rationale:</strong> ${escHtml(r.risk_rationale)}</p>`
+      STATE.lang === "vi" ? "Sổ cái pháp lý so sánh (thí điểm)" : "Comparative legal ledger (pilot)",
+      `${r.jurisdiction_name}`,
+      `<div class="pbi-d-sec">Primary regulator &amp; source clauses</div>
+      <p><strong>${escHtml(r.primary_regulator)}</strong><br/>${escHtml(r.source_clause_citation)}<br/>
+      ${r.primary_source_url ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Direct source link ↗</a>` : "Direct clause link unverified"}</p>
+      <div class="pbi-d-sec">Minimum capital &amp; ownership rules</div>
+      <p><strong>${escHtml(r.min_capital_rule)}</strong><br/>${escHtml(r.ownership_and_prudential_rule)}</p>
+      <div class="pbi-d-sec">Client-asset segregation</div>
+      <p>${escHtml(r.client_custody_segregation)}</p>
+      <div class="pbi-d-sec">Tax, Travel Rule &amp; sanctions</div>
+      <p>${escHtml(r.tax_and_travel_rule)}<br/><strong>Sanctions:</strong> ${escHtml(r.unlicensed_sanctions)}</p>
+      <div class="pbi-d-sec">Provenance &amp; FX note</div>
+      <p style="font-size:12px;color:var(--ink-muted);">${escHtml(r.verification_status)} • Last checked: ${escHtml(r.last_checked_date)} (${escHtml(r.compiled_by)})<br/>${escHtml(r.fx_reference)}</p>`
     );
   };
 
@@ -2056,241 +1999,21 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
     const d = STATE.data;
     const f = (d?.firms_85 || []).find((x) => x.ticker === ticker);
     if (!f) return;
-    const passSummary = SIM_REGIMES.map((rg) => {
-      const ok = firmPassesRegime(f, rg);
-      return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>${escHtml(STATE.lang === "vi" ? rg.vi : rg.en)}</span><span class="${f.sector_group === "CONTROL" ? "badge-neutral" : ok ? "badge-pass" : "badge-fail"}">${f.sector_group === "CONTROL" ? "CTRL" : ok ? "PASS" : "BELOW"}</span></div>`;
-    }).join("");
-
     openDrawer(
-      "INSTITUTIONAL BALANCE-SHEET DOSSIER (2024Q3 PIT VAS)",
+      STATE.lang === "vi" ? "Tóm tắt BCTC 2024Q3 công khai (đang nghiên cứu)" : "Public 2024Q3 VAS summary (ongoing research)",
       `${f.ticker} (${f.exchange}) — ${f.name_en}`,
-      `<div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>2024Q3 Owner's Equity</span><strong>${Number(f.eq_2024q3_bn).toLocaleString()} Bn VND</strong></div>
-        <div class="pbi-d-box"><span>2024Q3 Charter Capital</span><strong>${Number(f.charter_2024q3_bn).toLocaleString()} Bn VND</strong></div>
-        <div class="pbi-d-box"><span>Total Assets (2024Q3)</span><strong>${Number(f.assets_2024q3_bn).toLocaleString()} Bn VND</strong></div>
-        <div class="pbi-d-box"><span>Trailing 4Q Net Profit</span><strong>${Number(f.trailing_profit_2024q3_bn).toLocaleString()} Bn VND</strong></div>
+      `<div style="background:var(--surface-alt);border-left:3px solid #dc2626;padding:8px 11px;font-size:12px;margin-bottom:12px;">
+        ${STATE.lang === "vi" ? "Không phải tư vấn đầu tư hay khuyến nghị cổ phiếu. Số liệu từ BCTC quý 3/2024 công bố ngày " + escHtml(f.public_date_2024q3) + "." : "Not investment advice or security recommendation. Summary from public 2024Q3 filing dated " + escHtml(f.public_date_2024q3) + "."}
       </div>
-      ${f.verified_pilot_consortium_note ? `<div style="background:var(--teal-soft);border-left:4px solid var(--teal);padding:9px 12px;border-radius:6px;margin-bottom:12px;"><strong>Consortium Dossier:</strong> ${escHtml(f.verified_pilot_consortium_note)}</div>` : ""}
-      <div class="pbi-d-sec">Cross-Border Statutory Capital Simulation</div>
-      <div>${passSummary}</div>`
-    );
-  };
-
-  /* --- Section 7: Policy Press Digest & 8-Milestone Institutional Codification Timeline --- */
-  const POLICY_SHOCKWAVES_8 = [
-    {
-      date: "2023-06-23",
-      week: "2023-06-19",
-      badge_vi: "Cam kết Đa phương FATF",
-      badge_en: "FATF Multilateral Mandate",
-      cls: "intl-sig",
-      title_vi: "1. Việt Nam vào Danh sách Giám sát Tăng cường của FATF",
-      title_en: "1. FATF Enhanced-Monitoring Placement Establishes VASP & AML Mandate",
-      impact_vi: "Đặt ra yêu cầu nội luật hóa quy định quản lý tổ chức cung ứng dịch vụ tài sản ảo (VASP), định danh khách hàng và chuẩn trao đổi thông tin Travel Rule.",
-      impact_en: "Established formal commitments to regulate Virtual Asset Service Providers (VASPs), customer due diligence, and Travel Rule compliance.",
-    },
-    {
-      date: "2024-11-18",
-      week: "2024-11-18",
-      badge_vi: "Chuyển dịch Cấu trúc (3,61x)",
-      badge_en: "Structural Shift (3.61x)",
-      cls: "daru-hot",
-      title_vi: "2. Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số",
-      title_en: "2. 8th Session of the 15th National Assembly Debates Draft Digital Tech Law",
-      impact_vi: "Ghi nhận bước chuyển cấu trúc trên báo chí quốc gia: tần suất bài viết phản ánh bất định pháp lý tài sản số tăng gấp 3,61 lần so với giai đoạn 2021–giữa 2024.",
-      impact_en: "Marked a structural regime shift in national press coverage (3.61x higher weekly uncertainty rate relative to 2021–mid-2024).",
-    },
-    {
-      date: "2025-03-01",
-      week: "2025-03-03",
-      badge_vi: "Chỉ đạo Điều hành",
-      badge_en: "Executive Directive",
-      cls: "daru-hot",
-      title_vi: "3. Chỉ thị 05/CT-TTg: Giao Bộ Tài chính và NHNN trình khung pháp lý thí điểm",
-      title_en: "3. PM Directive 05/CT-TTg Mandates Inter-Ministerial Pilot Framework",
-      impact_vi: "Chuyển trọng tâm chính sách sang giai đoạn xây dựng văn bản quy phạm liên ngành giữa Bộ Tài chính, UBCKNN và Ngân hàng Nhà nước.",
-      impact_en: "Transitioned policy formulation into formal inter-ministerial drafting led by the Ministry of Finance, SSC, and State Bank of Vietnam.",
-    },
-    {
-      date: "2025-06-14",
-      week: "2025-06-09",
-      badge_vi: "Nội luật hóa Dân sự",
-      badge_en: "Statutory Recognition",
-      cls: "resolved-ms",
-      title_vi: "4. Quốc hội thông qua Luật Công nghiệp Công nghệ số 71/2025/QH15",
-      title_en: "4. Law No. 71/2025/QH15 Codifies Digital & Crypto Assets as Civil Property",
-      impact_vi: "Khắc phục khoảng trống pháp lý dân sự khi chính thức công nhận tài sản số và tài sản mã hóa là tài sản được pháp luật bảo hộ.",
-      impact_en: "Resolved long-standing civil-law ambiguity by recognizing digital and crypto assets as statutorily protected property rights.",
-    },
-    {
-      date: "2025-09-09",
-      week: "2025-09-08",
-      badge_vi: "Đỉnh Chuỗi Chỉ số (1.448,1)",
-      badge_en: "Series Peak (1,448.1)",
-      cls: "daru-hot",
-      title_vi: "5. Nghị quyết 05/2025/NQ-CP: Cơ chế thí điểm 5 năm & ngưỡng vốn 10.000 tỷ VND",
-      title_en: "5. Resolution 05/2025/NQ-CP Establishes 5-Year Pilot & VND 10,000B Capital Floor",
-      impact_vi: "Quy định vốn điều lệ tối thiểu 10.000 tỷ VND (gấp 2.469 lần chuẩn Class 3 của EU MiCA) và tỷ lệ góp vốn định chế tối thiểu 65%, định hình mô hình liên danh Ngân hàng – Công ty Chứng khoán.",
-      impact_en: "Set a USD 400M paid-in capital requirement (2,469x EU MiCA Class 3) and ≥65% institutional equity rule, structuring participation around bank-brokerage consortia.",
-    },
-    {
-      date: "2026-03-27",
-      week: "2026-03-23",
-      badge_vi: "Hướng dẫn Kế toán & Thuế",
-      badge_en: "Tax & Custody Rules",
-      cls: "resolved-ms",
-      title_vi: "6. Thông tư 15, 32 & 41/2026/TT-BTC: Hạch toán lưu ký ngoại bảng & thuế 0,1%",
-      title_en: "6. Circulars 15, 32 & 41/2026 Codify Custody Segregation & 0.1% Transfer Tax",
-      impact_vi: "Quy định tách biệt tài sản khách hàng ngoại bảng khỏi tài sản tự doanh của tổ chức cung ứng dịch vụ, miễn thuế GTGT và áp mức thuế chuyển nhượng 0,1%.",
-      impact_en: "Mandated off-balance-sheet client asset segregation, VAT exemption, and a 0.1% gross transfer withholding tax.",
-    },
-    {
-      date: "2026-07-16",
-      week: "2026-07-13",
-      badge_vi: "Chế tài Hành chính",
-      badge_en: "Administrative Sanctions",
-      cls: "resolved-ms",
-      title_vi: "7. Nghị định 284/2026/NĐ-CP: Khung xử phạt vi phạm hành chính tài sản mã hóa",
-      title_en: "7. Decree 284/2026/ND-CP Promulgates Administrative Sanctions Schedule",
-      impact_vi: "Thiết lập hệ thống chế tài hành chính đối với hành vi cung cấp dịch vụ không phép, vi phạm nghĩa vụ công bố thông tin và an toàn hệ thống lưu ký.",
-      impact_en: "Established administrative penalties governing unlicensed service provision, disclosure violations, and custody operational breaches.",
-    },
-    {
-      date: "2026-Q4+",
-      week: "2026-11-23",
-      badge_vi: "Đang mở (Mã Q07)",
-      badge_en: "Pending (Item Q07)",
-      cls: "daru-hot",
-      title_vi: "8. Cấp giấy phép vận hành sàn thí điểm đầu tiên & thời hạn chuyển tiếp 6 tháng",
-      title_en: "8. First Pilot Exchange Operating License & 6-Month Offshore Transition Window",
-      impact_vi: "Quyết định cấp phép tổ chức vận hành sàn giao dịch đầu tiên sẽ chính thức kích hoạt thời hạn chuyển tiếp 6 tháng đối với giao dịch qua nền tảng nước ngoài.",
-      impact_en: "Grant of the first domestic exchange license legally initiates the 6-month retail transition period away from unlicensed offshore platforms.",
-    },
-  ];
-
-  window.setRadarTab = function (tab, btn) {
-    STATE.radarTab = tab;
-    document.querySelectorAll("#radarTabs .tab-btn").forEach((b) => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    renderPolicyRadar();
-  };
-
-  window.jumpToChartWeek = function (wkStr) {
-    const d = STATE.data;
-    if (!d) return;
-    STATE.range = "all";
-    document.querySelectorAll(".range-btn").forEach((b) => b.classList.remove("active"));
-    const allBtn = document.querySelector(".range-btn:last-child");
-    if (allBtn) allBtn.classList.add("active");
-    const idx = d.weekly.week.indexOf(wkStr);
-    if (idx >= 0) {
-      STATE.hoverIdx = idx;
-      renderChart();
-      document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      openWeekDrawer(wkStr);
-    }
-  };
-
-  window.openSignalDrawer = function (idx) {
-    const sigPool = (STATE.report?.recent_signals || []).filter(
-      (s) => !STATE.pbi.outlet || s.outlet_code === STATE.pbi.outlet
-    );
-    const s = sigPool[idx] || (STATE.report?.recent_signals || [])[idx];
-    if (!s) return;
-    const isVi = STATE.lang === "vi";
-    const hl = isVi ? s.headline_vi : s.theme_en.charAt(0).toUpperCase() + s.theme_en.slice(1);
-    openDrawer(
-      isVi ? "CHI TIẾT TÍN HIỆU BÁO CHÍ QUỐC GIA" : "NATIONAL MEDIA SIGNAL INSPECTOR",
-      `${isVi ? s.outlet_vi : s.outlet_en} (${s.pub_date})`,
-      `<div style="font-weight:700;font-size:15px;margin-bottom:12px;line-height:1.42;">${escHtml(hl)}</div>
       <div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>${isVi ? "Nhóm chủ đề" : "Policy Category"}</span><strong style="font-size:13px;">${escHtml(isVi ? s.category_vi : s.category_en)}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Tuần ISO" : "ISO Week"}</span><strong>${escHtml(s.week)}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Phân loại VN-DARU" : "Strict Uncertainty"}</span><strong>${s.is_daru ? (isVi ? "Có (Bất định mở)" : "Yes (Active DARU)") : (isVi ? "Tin Chú ý / Quốc tế" : "Policy Attention")}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Điểm xác suất bất định" : "Calibrated P(DARU)"}</span><strong>${(Number(s.prob_u || 0) * 100).toFixed(0)}%</strong></div>
+        <div class="pbi-d-box"><span>2024Q3 Equity</span><strong>${Number(f.eq_2024q3_bn).toLocaleString()} B VND</strong></div>
+        <div class="pbi-d-box"><span>2024Q3 Charter capital</span><strong>${Number(f.charter_2024q3_bn).toLocaleString()} B VND</strong></div>
+        <div class="pbi-d-box"><span>2024Q3 Total assets</span><strong>${Number(f.assets_2024q3_bn).toLocaleString()} B VND</strong></div>
+        <div class="pbi-d-box"><span>Trailing 4Q net profit</span><strong>${Number(f.trailing_profit_2024q3_bn).toLocaleString()} B VND</strong></div>
       </div>
-      <p style="margin-bottom:14px;color:var(--ink-secondary);">${isVi ? "Hệ thống chỉ trích xuất siêu dữ liệu chủ đề và liên kết gốc để tuân thủ 100% bản quyền báo chí. Bấm nút bên dưới để đọc toàn văn trên trang báo gốc:" : "Metadata synthesized from prose-free public manifest in strict copyright compliance. Read the full article directly at the publisher:"}</p>
-      <a href="${escHtml(s.url)}" target="_blank" rel="noopener" class="btn btn-primary" style="display:inline-block;">${isVi ? "Mở bài viết gốc trên " + s.outlet_vi + " ↗" : "Open Original Article at " + s.outlet_en + " ↗"}</a>`
-    );
-  };
-
-  function renderPolicyRadar() {
-    const wrap = document.getElementById("policyRadarBody");
-    if (!wrap) return;
-    const isVi = STATE.lang === "vi";
-    const tab = STATE.radarTab || "signals";
-
-    if (tab === "signals") {
-      const sigs = (STATE.report?.recent_signals || []).slice(0, 12);
-      if (!sigs.length) {
-        wrap.innerHTML = `<div style="padding:14px;color:var(--ink-muted);">${isVi ? "Đang tải danh mục bài viết chính sách..." : "Loading policy press digest..."}</div>`;
-        return;
-      }
-      wrap.innerHTML = sigs
-        .map((s, idx) => {
-          const outNm = isVi ? s.outlet_vi : s.outlet_en;
-          const catNm = isVi ? s.category_vi : s.category_en;
-          const hl = isVi ? s.headline_vi : s.theme_en.charAt(0).toUpperCase() + s.theme_en.slice(1);
-          const pPct = Math.min(100, Math.max(6, Math.round((Number(s.prob_u) || 0.08) * 100)));
-          const cCls = s.is_daru ? "daru-hot" : s.is_vn_reg ? "" : "intl-sig";
-          const bCls = s.is_daru ? "badge-red" : s.is_vn_reg ? "badge-phase" : "badge-orange";
-          const barCol = s.is_daru ? "#ef4444" : s.is_vn_reg ? "#2563eb" : "#f59e0b";
-          return `<div class="rad-card ${cCls}" onclick="openSignalDrawer(${idx})">
-            <div class="rad-top">
-              <span><strong>${escHtml(outNm)}</strong> • <span style="color:var(--ink-muted);">${escHtml(s.pub_date)}</span></span>
-              <span class="${bCls}">${escHtml(catNm)}</span>
-            </div>
-            <div class="rad-title">${escHtml(hl)}</div>
-            <div class="rad-foot">
-              <span class="rad-meter-wrap">
-                <span>${isVi ? "Xác suất P(DARU)" : "Calibrated P(DARU)"}: <strong>${(Number(s.prob_u || 0) * 100).toFixed(0)}%</strong></span>
-                <span class="rad-meter"><span style="width:${pPct}%;background:${barCol};"></span></span>
-              </span>
-              <a href="${escHtml(s.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--primary);font-weight:700;text-decoration:none;">${isVi ? "Nguồn gốc ↗" : "Source ↗"}</a>
-            </div>
-          </div>`;
-        })
-        .join("");
-    } else if (tab === "journey") {
-      wrap.innerHTML = POLICY_SHOCKWAVES_8.map((m) => {
-        const bCls = m.cls === "daru-hot" ? "badge-red" : m.cls === "resolved-ms" ? "badge-pass" : "badge-orange";
-        return `<div class="rad-card ${m.cls}" onclick="jumpToChartWeek('${m.week}')">
-          <div class="rad-top">
-            <span><strong>${escHtml(m.date)}</strong></span>
-            <span class="${bCls}">${escHtml(isVi ? m.badge_vi : m.badge_en)}</span>
-          </div>
-          <div class="rad-title">${escHtml(isVi ? m.title_vi : m.title_en)}</div>
-          <div class="rad-sub">${escHtml(isVi ? m.impact_vi : m.impact_en)}</div>
-        </div>`;
-      }).join("");
-    } else {
-      const open7 = (STATE.data?.ledger_19 || []).filter((r) => r.adjudicated_status === "OPEN");
-      wrap.innerHTML = open7
-        .map(
-          (r) => `<div class="rad-card daru-hot" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
-          <div class="rad-top">
-            <span><strong>${escHtml(r.question_id)}</strong> • <span style="color:var(--ink-muted);">${escHtml(r.affected_actor)}</span></span>
-            <span class="badge-red">${escHtml(r.pillar)}</span>
-          </div>
-          <div class="rad-title">${escHtml(r.sub_question)}</div>
-          <div class="rad-sub">${escHtml(r.scope_note)}</div>
-        </div>`
-        )
-        .join("");
-    }
-  }
-
-  window.openSummaryKpiDrawer = function () {
-    const d = STATE.data;
-    const isVi = STATE.lang === "vi";
-    if (!d) return;
-    openDrawer(
-      isVi ? "TỔNG QUAN PHƯƠNG PHÁP ĐO LƯỜNG & VẬN HÀNH TỰ ĐỘNG" : "INDEX METHODOLOGY & AUTOMATED MONDAY PIPELINE",
-      isVi ? "Cấu Trúc Chỉ Số VN-DARU & Quy Trình Cập Nhật Thứ Hai" : "VN-DARU Index Architecture & Monday Pipeline",
-      `<div class="pbi-d-sec">1. Chuẩn Hóa Chuỗi Quan Sát (2021–2026, Mean = 100)</div>
-      <p>Chỉ số <code>VN-DARU</code> đo lường tỷ suất bài báo phản ánh bất định pháp lý tài sản số nội địa trên 10 đầu báo quốc gia (chuẩn hóa bằng mẫu số trung vị trượt 13 tuần và dải tin cậy đều Jeffreys 95%), đối chứng chéo độc lập với 13,77 triệu bản ghi GDELT (<code>r = 0,885</code> theo tháng) và Sổ cái 19 câu hỏi pháp lý.</p>
-      <div class="pbi-d-sec">2. Tự Động Hóa 08:00 Sáng Thứ Hai Hàng Tuần</div>
-      <p>Mỗi sáng Thứ Hai (<code>08:00 ICT</code>), GitHub Actions tự động quét XML Sitemap của 10 báo quốc gia, trích ngày xuất bản thực từ siêu dữ liệu bài viết (<code>article:published_time</code>), phân loại đa nhiệm cục bộ theo 4 trụ cột pháp lý, nối tiếp chuỗi thời gian thực một phía và xuất bản tin phân tích song ngữ VI–EN (Web &amp; PDF 2 trang).</p>`
+      <div class="pbi-d-sec">Dated public disclosures (through 2026-11-29)</div>
+      <p>${escHtml(f.verified_pilot_consortium_note || "No separate exchange filing recorded through 2026-11-29.")}</p>
+      <p style="font-size:11.5px;color:var(--ink-muted);margin-top:10px;">${escHtml(f.financial_data_source || "")}</p>`
     );
   };
 
@@ -2319,7 +2042,6 @@ Huynh, T. T., & Tran, T. M. H. (2026). Regulatory uncertainty, pilot entry capac
           if (rep) {
             STATE.report = rep;
             renderWeeklyReport();
-            renderPolicyRadar();
             renderPbiStudio();
           }
         })

@@ -1,0 +1,73 @@
+# VN-DARU v2.3.5 — Từ điển dữ liệu & Nguồn dữ liệu bên thứ ba / Column Data Dictionary & Provenance
+
+- **Tên bộ dữ liệu / Dataset Title:** *VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026*
+- **Phiên bản phát hành đóng băng / Frozen Release Version:** `2.3.5` (`308` tuần ISO đầy đủ, tuần đầu bắt đầu `2021-01-04`, tuần cuối `2026-11-23` đến `2026-11-29`)
+- **DOI phát hành / Release DOI:** `https://doi.org/10.5281/zenodo.24855725`
+- **Tác giả / Authors:** Huỳnh Tấn Tới (ORCID: `0009-0008-2542-6645`) & Trần Thị Mỹ Hướng (ORCID: `0009-0000-8579-680X`)
+
+---
+
+## 1. `VN_DARU_Weekly_Index.csv` (Bản sao định danh: `VN_DARU_v23_Weekly_308wks.csv`)
+Chuỗi chỉ số theo tuần ISO (Thứ Hai đến Chủ Nhật), gồm `308` tuần đóng băng và các dòng nối tiếp tạm tính (nếu có). Giá trị thiếu được ký hiệu là `NaN` (chuỗi rỗng trong CSV).
+
+| Tên cột / Column | Đơn vị / Unit | Định nghĩa & Cách tính / Definition & Formula | Giá trị thiếu / Missing |
+|---|---|---|---|
+| `week` | `YYYY-MM-DD` | Ngày Thứ Hai đầu tuần ISO (ví dụ `2026-11-23` tương ứng tuần `23–29/11/2026`). | Không |
+| `VN_DARU` | Chỉ số (`Mean = 100`) | **Chuỗi chính (quan sát):** Tỷ lệ bài được phân loại bất định pháp lý nội địa (`n_daru_stories / tot_10papers_stab`), chuẩn hóa để trung bình 308 tuần đóng băng bằng `100,00`. | `NaN` ở các tuần nối tiếp sau tuần thứ 308 |
+| `VN_DARU_ci95_lo`, `VN_DARU_ci95_hi` | Chỉ số (`Mean = 100`) | Cận dưới và cận trên của **khoảng hậu nghiệm Jeffreys 95%** với prior `Gamma(Y + 0,5)` tính trên số đếm quan sát từng tuần. | `NaN` ở tuần nối tiếp |
+| `VN_DARU_Realtime_OneSided` | Chỉ số (`Mean = 100` lịch sử) | Chuỗi quan sát tính trên mẫu số trung vị trượt 13 tuần một phía (`tot_10papers_onesided`), dùng cho các tuần cập nhật tự động tạm tính sáng Thứ Hai. | Không |
+| `VN_DARA` | Chỉ số (`Mean = 100`) | Chỉ số chú ý pháp lý tài sản số nội địa (tỷ lệ bài báo thảo luận chính sách/pháp lý nội địa `n_dara_stories`, bất kể có bất định hay không, chuẩn hóa `Mean = 100,00`). | `NaN` ở tuần nối tiếp |
+| `n_daru_stories` | Số bài (`n`) | Số câu chuyện báo chí đã khử trùng lặp trong tuần trên 10 báo quốc gia được bộ phân loại gán nhãn bất định pháp lý nội địa (`DARU`). | Không |
+| `n_dara_stories` | Số bài (`n`) | Số câu chuyện báo chí đã khử trùng lặp trong tuần trên 10 báo quốc gia được bộ phân loại gán nhãn chú ý pháp lý nội địa (`DARA`). | Không |
+| `n_foreign_stories` | Số bài (`n`) | Số bài viết đề cập pháp lý/thị trường tài sản số nước ngoài trên 10 báo quốc gia (đã tách khỏi `VN_DARU`). | Không |
+| `tot_10papers_stab` | Số bài | Mẫu số chuẩn hóa hai phía: tổng của trung vị trượt 13 tuần hai phía (`±6` tuần) của tổng mục sitemap trên 10 đầu báo. | `NaN` ở tuần nối tiếp |
+| `tot_10papers_onesided` | Số bài | Mẫu số chuẩn hóa một phía: tổng trung vị trượt 13 tuần về phía trước của 10 đầu báo. | Không |
+| `SUB_licensing_Exo` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về cấp phép & cơ chế thử nghiệm (`Lic-Excl`), đã loại trừ các bài có nêu tên 85 doanh nghiệp niêm yết trong mẫu nghiên cứu. | Không |
+| `SUB_aml_fatf` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về phòng chống rửa tiền (AML/FATF) và giám sát thực thi. | Không |
+| `SUB_tax_accounting` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về chính sách thuế và kế toán tài sản số (khuyến nghị gộp theo tháng/quý do số đếm tuần thưa). | Không |
+| `SUB_property_payment` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về địa vị pháp lý tài sản dân sự và quy định thanh toán (khuyến nghị gộp theo tháng/quý). | Không |
+| `GDELT_Excl10_DARU` | Chỉ số (`Mean = 100`) | Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 đầu báo chính, chấm bằng **cùng bộ phân loại văn bản** (không phải kiểm định độc lập về bộ phân loại). | `NaN` ở 7 tuần GDELT thiếu dữ liệu |
+| `open_questions_total` | Số câu hỏi (`0–19`) | Tổng số câu hỏi pháp lý đang ở trạng thái mở (`OPEN`) trong tuần theo Sổ cái 19 câu hỏi (`tab_licensing_open_questions_ledger.csv`). | Không |
+| `VN_DARU_ME_experimental` | Chỉ số | Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của tỷ lệ dương tính giả `g`; **không dùng làm chuỗi chính**). | `NaN` ở tuần nối tiếp |
+| `is_provisional` | Cờ `0/1` | `0` = tuần thuộc bản phát hành đóng băng `v2.3.5` (308 tuần); `1` = tuần nối tiếp tạm tính qua tác vụ tự động Thứ Hai. | Không |
+
+---
+
+## 2. `VN_DARU_10Papers_Panel.csv`
+Bảng số đếm cấp đầu báo (`308` tuần × `10` đầu báo quốc gia: `BaoChinhPhu`, `NhanDan`, `CafeF`, `VnEconomy`, `TinNhanhCK`, `TuoiTre`, `ThanhNien`, `DanTri`, `VietNamNet`, `VTV`):
+- `tot_raw_<Code>`: Tổng số URL bài viết trong XML Sitemap của đầu báo trong tuần ISO.
+- `dara_<Code>`: Số bài được phân loại là tin chú ý pháp lý nội địa (`VN-DARA`).
+- `daru_<Code>`: Số bài được phân loại là tin bất định pháp lý nội địa (`VN-DARU`).
+
+---
+
+## 3. `VN_DARU_Article_Manifest_Public.csv`
+Danh mục `38.089` URL ứng viên (`26` cột), **không chứa bất kỳ cột văn bản bài báo có bản quyền nào** (`title`, `lead`, `body` bị loại bỏ hoàn toàn):
+- `pub_date`, `week`, `in_sitemap_10`, `sitemap_paper`, `domain`, `url`, `content_tier` (`full_body` hoặc `title_lead`), `is_unique_paper_story_week`, `mentions_sample_firm`.
+- `prob_1_is_reg` .. `pred_6_crime_only`: Xác suất hiệu chuẩn Platt (`0–1`) và nhãn nhị phân (`0/1`) của 10 đầu ra phân loại.
+
+---
+
+## 4. `tab_licensing_open_questions_ledger.csv`
+Sổ cái `19` câu hỏi pháp lý nguyên tử độc lập truyền thông qua `16` văn bản quy phạm pháp luật Việt Nam (2021–2026):
+- `question_id`, `sub_question`, `pillar`, `affected_actor`, `open_date`, `open_source`, `resolved_date`, `resolved_doc_clause`, `effective_date`, `scope_note`, `adjudicated_status` (`RESOLVED` = 12 mục; `OPEN` = 7 mục tính đến ngày `29/11/2026`).
+
+---
+
+## 5. Các bảng phục vụ nghiên cứu đang thực hiện (Không thuộc chỉ số `VN-DARU` cốt lõi)
+1. **`tab_b3_v22_firm_consortium_dossiers_85.csv`** (Dữ liệu doanh nghiệp niêm yết — nghiên cứu đang thực hiện):
+   - Chứa chỉ tiêu tóm tắt báo cáo tài chính quý 3/2024 chuẩn VAS (`eq_2024q3_bn`, `charter_2024q3_bn`, `assets_2024q3_bn`, `trailing_profit_2024q3_bn`, đơn vị: tỷ VND; kèm ngày công bố `public_date_2024q3`) và ghi chú công bố công khai có dẫn nguồn, ngày (`verified_pilot_consortium_note`).
+   - **Nguồn & Điều khoản bản quyền dữ liệu bên thứ ba:** Số liệu tài chính tóm tắt quý 3/2024 được truy xuất từ báo cáo tài chính công bố công khai của 85 doanh nghiệp niêm yết thông qua giao diện dữ liệu công khai của *Vietcap IQ-Insight* và *Simplize* vào ngày `01/12/2026`. Nhóm tác giả chỉ tổng hợp các chỉ tiêu tóm tắt phục vụ tái lập nghiên cứu học thuật và **không cấp giấy phép CC-BY 4.0** đối với dữ liệu tài chính gốc thuộc quyền sở hữu của bên thứ ba.
+2. **`tab_asean_eu_capital_and_custody_comparison.csv`, `tab_asean_daru_harmonized_ledger_36.csv`, `tab_asean_verified_enforcement_events.csv`, `asean_daru_weekly_backlog_308w.csv`** (Sổ cái pháp lý so sánh ASEAN — thí điểm):
+   - Nhập liệu thủ công bởi Huỳnh Tấn Tới & Trần Thị Mỹ Hướng từ văn bản pháp luật và phán quyết công khai của 6 nước ASEAN và EU MiCA; kiểm tra lần cuối ngày `05/12/2026`. Đây là sổ cái văn bản pháp lý, **không phải** chỉ số tin tức báo chí.
+
+---
+
+## 6. Trích dẫn nguồn GDELT Project
+Các biến đối chiếu GDELT (`GDELT_Excl10_DARU`) sử dụng siêu dữ liệu URL từ **The GDELT Project** (*Global Knowledge Graph*, bảng BigQuery `gdelt-bq.gdeltv2.gkg_partitioned`, truy vấn các miền báo chí Việt Nam từ `2021-01-04` đến `2026-11-29`, ngày truy xuất cuối `02/12/2026`):
+> Leetaru, K., & Schrodt, P. A. (2013). GDELT: Global data on events, location, and tone, 1979–2012. *ISA Annual Convention*, 2(4), 1–49. https://www.gdeltproject.org/
+
+---
+
+## 7. Miễn trừ trách nhiệm / Disclaimer
+Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.

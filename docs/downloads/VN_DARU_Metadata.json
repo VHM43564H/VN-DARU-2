@@ -1,8 +1,7 @@
 {
-  "index_family": "VN-DARU / ASEAN-DARU",
+  "index_family": "VN-DARU",
   "canonical_title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
   "version": "2.3.5",
-  "method_version": "v2.3.5-obs-primary",
   "authors": [
     {
       "name": "Huynh Tan Toi",
@@ -18,13 +17,19 @@
       "corresponding": true
     }
   ],
-  "license": "CC-BY-4.0",
+  "license": "CC-BY-4.0 (primary index, manifest & statutory ledgers; third-party VAS financial summaries excluded from CC-BY relicensing)",
+  "doi": "10.5281/zenodo.24855725",
   "portal_url": "https://vhm43564h.github.io/VN-DARU-2/",
   "repo_url": "https://github.com/VHM43564H/VN-DARU-2",
-  "pre_analysis_plan": "ANALYSIS_PLAN_v23_Bayes.md",
-  "period_start": "2021-01-04",
-  "period_end": "2026-11-23",
+  "period_start_monday": "2021-01-04",
+  "period_end_monday": "2026-11-23",
+  "period_end_sunday": "2026-11-29",
+  "period_human_vi": "308 tuần ISO, tuần đầu bắt đầu 04/01/2021, tuần cuối 23–29/11/2026",
+  "period_human_en": "308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
   "n_weeks": 308,
+  "n_frozen_weeks": 308,
+  "n_provisional_weeks": 4,
+  "n_zero_daru_weeks": 152,
   "baseline_308wk_10outlet_sitemap_items": 3573983,
   "baseline_308wk_bq_vn_articles": 13772017,
   "selected_panel_note": "Selected panel of 10 national Vietnamese outlets (BaoChinhPhu, NhanDan, CafeF, VnEconomy, TinNhanhCK, TuoiTre, ThanhNien, DanTri, VietNamNet, VTV)",
@@ -55,10 +60,11 @@
     "stream10_g_per_dara": 0.07
   },
   "sha256_checksums": {
+    "DATA_DICTIONARY.md": "384ecdfda390b1414f338a70b6bdc08c668796b456cbff21727407ca7dd2f44a",
     "VN_DARU_10Papers_Panel.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
-    "VN_DARU_2_Policy_Brief_Latest.pdf": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8",
+    "VN_DARU_2_Policy_Brief_Latest.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
-    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8",
+    "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Weekly_Index.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
@@ -67,10 +73,10 @@
     "asean_daru_weekly_backlog_308w.csv": "07d43f50c914a35d7145004caa3706cd931e54aa027dc1d60d5c21174edae436",
     "completed_human_150_adjudicated.csv": "b15ec3b88686deb25147467dad13e91dd9fe0c552cab9d54d29498a918fd9e9e",
     "prefilled_150_ai_suggestions.csv": "c5d7e5f32e33be678eb8d1bc990db20d63ba4d1c88663d9d0cfb0fe70dcca107",
-    "tab_asean_daru_harmonized_ledger_36.csv": "cbb8dbb3f0e0b9f49fdd3b6f4d2a261dc5da2af34b18444db7614f13cc8cd807",
-    "tab_asean_eu_capital_and_custody_comparison.csv": "e7068998911891c1f9878dac4b41960607b110807931d4a3b520fe27f5594b1a",
-    "tab_asean_verified_enforcement_events.csv": "c2cfe6ba3ebf1885d442090dedb19607b09b428d887bc091c5ced286383b5c70",
-    "tab_b3_v22_firm_consortium_dossiers_85.csv": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1",
+    "tab_asean_daru_harmonized_ledger_36.csv": "c8e2000821d6d98122d01d355f1b1b6a5cf4999b275914dad3e7a8614aeda3bb",
+    "tab_asean_eu_capital_and_custody_comparison.csv": "d51cb84007af4712c5c5ea20de089497baba19d9027fcc14d1d57e24dfc6a0ba",
+    "tab_asean_verified_enforcement_events.csv": "eddfcfe3658c491d3d1ad6971f40364ea1a3fa1d64b890c6eb5aeb1289d4f261",
+    "tab_b3_v22_firm_consortium_dossiers_85.csv": "3624a47eefa91ee6d3f3838d8a48e6261b23db952665e8927074d96d4518512c",
     "tab_b3_v23_crossborder_capacity_thresholds.csv": "1815ff53abcf9ab64268e7192d32f8952332fbc64e495ea3320614df431a12e8",
     "tab_licensing_open_questions_ledger.csv": "2606f74205654e5d5afb61365682afb80ba9dd15b7583dc33b65bc36e191ef88",
     "tab_statutory_calendar_official.csv": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5",
@@ -91,14 +97,19 @@
   },
   "files": [
     {
+      "file": "DATA_DICTIONARY.md",
+      "bytes": 9683,
+      "sha256": "384ecdfda390b1414f338a70b6bdc08c668796b456cbff21727407ca7dd2f44a"
+    },
+    {
       "file": "VN_DARU_10Papers_Panel.csv",
       "bytes": 77990,
       "sha256": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918"
     },
     {
       "file": "VN_DARU_2_Policy_Brief_Latest.pdf",
-      "bytes": 425377,
-      "sha256": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8"
+      "bytes": 426139,
+      "sha256": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173"
     },
     {
       "file": "VN_DARU_Article_Manifest_Public.csv",
@@ -107,8 +118,8 @@
     },
     {
       "file": "VN_DARU_Policy_Brief_Issue01_2026H2.pdf",
-      "bytes": 425377,
-      "sha256": "e9fcf40926c5a18889d03a56ea25d785fda4e7173e7894e7cfa203db4667cef8"
+      "bytes": 426139,
+      "sha256": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173"
     },
     {
       "file": "VN_DARU_Weekly_Index.csv",
@@ -152,23 +163,23 @@
     },
     {
       "file": "tab_asean_daru_harmonized_ledger_36.csv",
-      "bytes": 9036,
-      "sha256": "cbb8dbb3f0e0b9f49fdd3b6f4d2a261dc5da2af34b18444db7614f13cc8cd807"
+      "bytes": 12383,
+      "sha256": "c8e2000821d6d98122d01d355f1b1b6a5cf4999b275914dad3e7a8614aeda3bb"
     },
     {
       "file": "tab_asean_eu_capital_and_custody_comparison.csv",
-      "bytes": 9534,
-      "sha256": "e7068998911891c1f9878dac4b41960607b110807931d4a3b520fe27f5594b1a"
+      "bytes": 10831,
+      "sha256": "d51cb84007af4712c5c5ea20de089497baba19d9027fcc14d1d57e24dfc6a0ba"
     },
     {
       "file": "tab_asean_verified_enforcement_events.csv",
-      "bytes": 2772,
-      "sha256": "c2cfe6ba3ebf1885d442090dedb19607b09b428d887bc091c5ced286383b5c70"
+      "bytes": 3788,
+      "sha256": "eddfcfe3658c491d3d1ad6971f40364ea1a3fa1d64b890c6eb5aeb1289d4f261"
     },
     {
       "file": "tab_b3_v22_firm_consortium_dossiers_85.csv",
-      "bytes": 12986,
-      "sha256": "3deca87fbf0f5a11cb959b4a6fd1c49d335ba8c79a135fe211d698e7d8add1f1"
+      "bytes": 22803,
+      "sha256": "3624a47eefa91ee6d3f3838d8a48e6261b23db952665e8927074d96d4518512c"
     },
     {
       "file": "tab_b3_v23_crossborder_capacity_thresholds.csv",

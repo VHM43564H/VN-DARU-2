@@ -3,130 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VN-DARU Weekly Policy Intelligence — 2026-11-23 to 2026-11-29</title>
+  <title>VN-DARU — Báo cáo số liệu tuần tự động (2026-11-23 – 2026-11-29)</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:#f1f5f9; color:#0f172a; margin:0; padding:24px; line-height:1.58; }
-    .sheet { max-width:980px; margin:0 auto; background:#ffffff; border-radius:10px; box-shadow:0 4px 18px rgba(15,23,42,0.08); overflow:hidden; border:1px solid #cbd5e1; }
-    .banner { background:#0b2545; color:#ffffff; padding:20px 26px; border-bottom:4px solid #38bdf8; }
-    .eyebrow { color:#7dd3fc; font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }
-    .banner h1 { font-size:20px; margin:6px 0 4px; line-height:1.3; }
-    .banner .sub { color:#cbd5e1; font-size:13.5px; margin-bottom:8px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:24px; line-height:1.58; }
+    .sheet { max-width:960px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1; }
+    .banner { background:#0f172a; color:#ffffff; padding:18px 24px; border-bottom:3px solid #1d4ed8; }
+    .banner h1 { font-size:19px; margin:0 0 4px; line-height:1.35; }
+    .banner .sub { color:#cbd5e1; font-size:13px; margin-bottom:8px; }
     .banner .meta { font-size:12px; color:#e2e8f0; border-top:1px solid rgba(255,255,255,0.16); padding-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-    .toolbar { background:#f8fafc; padding:10px 26px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
-    .btn { display:inline-block; padding:6px 13px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#0f172a; }
+    .toolbar { background:#f1f5f9; padding:10px 24px; border-bottom:1px solid #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#334155; }
+    .btn { display:inline-block; padding:5px 12px; border-radius:5px; font-size:12px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#0f172a; }
     .btn-primary { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
-    .content { padding:22px 26px; }
-    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
-    @media (max-width:760px) { .kpis { grid-template-columns:repeat(2,1fr); } }
-    .kpi { background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid #0b2545; border-radius:8px; padding:12px 14px; }
-    .kpi .lbl { font-size:11px; font-weight:700; text-transform:uppercase; color:#64748b; }
-    .kpi .val { font-size:22px; font-weight:800; color:#0b2545; margin:3px 0; }
+    .content { padding:20px 24px; }
+    .disclosure { background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; padding:10px 14px; border-radius:6px; font-size:12.5px; color:#78350f; margin-bottom:16px; }
+    .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+    @media (max-width:760px) { .kpis { grid-template-columns:1fr; } }
+    .kpi { background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid #0f172a; border-radius:6px; padding:11px 14px; }
+    .kpi .lbl { font-size:11.5px; font-weight:700; color:#475569; }
+    .kpi .val { font-size:21px; font-weight:800; color:#0f172a; margin:3px 0; }
     .kpi .sub { font-size:11.5px; color:#475569; }
-    .sec-head { background:#0b2545; color:#fff; padding:7px 12px; border-radius:5px; font-size:13px; font-weight:700; margin:18px 0 10px; display:flex; justify-content:space-between; }
-    .bilingual { display:grid; grid-template-columns:1fr 1fr; gap:18px; font-size:13.5px; }
+    .sec-head { background:#f1f5f9; color:#0f172a; border-left:4px solid #0f172a; padding:7px 12px; font-size:13px; font-weight:700; margin:18px 0 10px; display:flex; justify-content:space-between; }
+    .bilingual { display:grid; grid-template-columns:1fr 1fr; gap:18px; font-size:13.2px; }
     @media (max-width:800px) { .bilingual { grid-template-columns:1fr; } }
-    .bilingual p { margin:0 0 10px; text-align:justify; }
-    .sig-box { background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #f59e0b; border-radius:7px; padding:12px 16px; margin-top:14px; font-size:13px; }
+    .bilingual p { margin:0 0 10px; text-align:left; }
+    .sig-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; margin-top:14px; font-size:12.8px; }
     .sig-box ul { margin:6px 0 0 18px; padding:0; }
     .sig-box li { margin-bottom:5px; }
-    table { width:100%; border-collapse:collapse; font-size:12.8px; margin-top:8px; }
+    table { width:100%; border-collapse:collapse; font-size:12.6px; margin-top:8px; }
     th, td { border-bottom:1px solid #e2e8f0; padding:7px 9px; text-align:left; }
     th { background:#f1f5f9; font-weight:700; color:#334155; }
-    @media print { body { background:#fff; padding:0; } .toolbar { display:none; } .sheet { box-shadow:none; border:none; } }
+    .disclaimer { margin-top:20px; padding-top:12px; border-top:1px solid #cbd5e1; font-size:11.8px; color:#64748b; }
+    @media print { body { background:#fff; padding:0; } .toolbar { display:none; } .sheet { border:none; } }
   </style>
 </head>
 <body>
   <div class="sheet">
     <div class="banner">
-      <div class="eyebrow">VN-DARU / ASEAN-DARU OPEN DATA OBSERVATORY • WEEKLY POLICY INTELLIGENCE</div>
-      <h1>Bản Tin Giám Sát Chính Sách &amp; Thị Trường Tài Sản Số Việt Nam: Tuần 2026-11-23 – 2026-11-29</h1>
-      <div class="sub">Vietnam Digital-Asset Regulatory Uncertainty &amp; Institutional Intelligence Brief</div>
+      <h1>VN-DARU: Báo cáo số liệu tuần tự động (2026-11-23 – 2026-11-29)</h1>
+      <div class="sub">Automated Weekly Statistical Summary — Dataset v2.3.5 (DOI: 10.5281/zenodo.24855725)</div>
       <div class="meta">
-        <span><strong>Authors:</strong> Huynh Tan Toi (<em>Agribank</em> • 0009-0008-2542-6645) &amp; Tran Thi My Huong* (<em>Banking University of HCMC</em> • 0009-0000-8579-680X)</span>
-        <span><strong>DOI:</strong> 10.5281/zenodo.24855725 • <strong>Published:</strong> 2026-12-05 21:59 ICT</span>
+        <span><strong>Tác giả / Authors:</strong> Huynh Tan Toi (0009-0008-2542-6645) &amp; Tran Thi My Huong (0009-0000-8579-680X)</span>
+        <span><strong>Thời điểm tạo tệp / Built:</strong> 2026-12-05 22:49 ICT (Repository build from current CSV release)</span>
       </div>
     </div>
     <div class="toolbar">
-      <div style="font-size:12.5px;color:#475569;"><strong>Cập nhật tự động 08:00 Thứ Hai</strong> • Phân tích thời sự trực tiếp từ 10 đầu báo quốc gia &amp; Sổ cái pháp lý</div>
+      <div>Lịch cập nhật tự động định kỳ: 08:00 Thứ Hai hàng tuần (ICT)</div>
       <div>
-        <a class="btn" href="../index.html">← Quay lại Đài Quan Sát</a>
-        <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest.pdf" download>↓ Tải PDF (2 Trang)</a>
+        <a class="btn" href="../index.html">← Quay lại trang dữ liệu</a>
+        <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest.pdf" download>↓ Tải PDF (2 trang)</a>
         <button class="btn" onclick="window.print()">In / Lưu PDF</button>
       </div>
     </div>
     <div class="content">
+      <div class="disclosure">
+        <strong>Khai báo tự động hóa: Văn bản và bảng số liệu dưới đây được tạo tự động bằng quy tắc định sẵn từ tệp dữ liệu và bộ phân loại văn bản, chưa qua biên tập thủ công của nhóm tác giả. Do chuỗi theo tuần có độ thưa cao (152/308 tuần bằng 0), người đọc nên sử dụng trung bình 13 tuần hoặc số liệu gộp theo tháng, quý.</strong><br />
+        <span style="font-size:12px;">Automation disclosure: The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.</span>
+      </div>
+
       <div class="kpis">
         <div class="kpi">
-          <div class="lbl">Chỉ số VN-DARU (2026-11-23)</div>
-          <div class="val">59.66</div>
-          <div class="sub">95% CI: [6.44, 278.89] (+59.66 WoW)</div>
+          <div class="lbl">Trung bình 13 tuần gần nhất (VN-DARU)</div>
+          <div class="val">68.42</div>
+          <div class="sub">n = 14 bài (13 tuần) • Khoảng Jeffreys 95%: [37.04; 105.54]</div>
         </div>
         <div class="kpi" style="border-top-color:#1d4ed8;">
-          <div class="lbl">Xu hướng 4 Tuần / 13 Tuần</div>
-          <div class="val" style="color:#1d4ed8;">43.26</div>
-          <div class="sub">13W Avg: 68.42 • Chuẩn lịch sử = 100.00</div>
+          <div class="lbl">Tuần đơn lẻ (2026-11-23 – 2026-11-29)</div>
+          <div class="val" style="color:#1d4ed8;">59.66</div>
+          <div class="sub">n = 1 bài bất định / 4 bài DARA • Jeffreys 95%: [6.44; 278.89]</div>
         </div>
         <div class="kpi" style="border-top-color:#0f766e;">
-          <div class="lbl">Chú ý Chính sách (VN-DARA)</div>
-          <div class="val" style="color:#0f766e;">37.66</div>
-          <div class="sub">1 tin bất định / 4 tin nội địa (25.0%)</div>
-        </div>
-        <div class="kpi" style="border-top-color:#b91c1c;">
-          <div class="lbl">Sổ cái 19 Câu hỏi Pháp lý</div>
-          <div class="val" style="color:#b91c1c;">7 / 19 Đang mở</div>
-          <div class="sub">12 nội dung đã ban hành văn bản</div>
+          <div class="lbl">Sổ cái câu hỏi pháp lý còn mở</div>
+          <div class="val" style="color:#0f766e;">7 / 19</div>
+          <div class="sub">12 câu hỏi đã được quy định tại văn bản hiện hành</div>
         </div>
       </div>
 
       <div class="sec-head">
-        <span>1. DIỄN BIẾN CHỈ SỐ &amp; PHÂN RÃ TRỤ CỘT PHÁP LÝ (VI)</span>
-        <span>1. INDEX DYNAMICS &amp; STATUTORY PILLARS (EN)</span>
+        <span>1. TỔNG HỢP SỐ LIỆU CHỈ SỐ &amp; CHỈ SỐ CON (VI)</span>
+        <span>1. PRIMARY INDEX &amp; SUB-INDEX READOUT (EN)</span>
       </div>
       <div class="bilingual">
         <div>
-          <p>Trong tuần ISO hoàn chỉnh từ 2026-11-23 đến 2026-11-29, chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU) ghi nhận mức thấp hơn trung bình lịch sử (59.66 điểm so với mốc chuẩn 100,00; phân vị thứ 51% toàn chuỗi), với khoảng tin cậy đều Jeffreys 95% đạt [6.44; 278.89] (+59.66 điểm so với tuần liền trước 0.00; trung bình trượt 4 tuần đạt 43.26; trung bình 13 tuần đạt 68.42). Trên mẫu 13,452 bài báo chuẩn hóa từ 10 đầu báo quốc gia, hệ thống xác định 4 câu chuyện chú ý chính sách nội địa đã khử trùng lặp (VN-DARA = 37.66) và 1 bài phản ánh bất định pháp lý nội địa (VTV News (1 bài)). Trọng tâm thảo luận chính sách nội địa trong tuần tập trung vào các nội dung: “Thảo luận về tiến độ thẩm định hồ sơ và khả năng vận hành thị trường thí điểm tài sản mã hóa vào cuối năm” (VnEconomy, 2026-11-27); “Đề xuất phạt tiền tới 20 tỷ đồng đối với pháp nhân thương mại vi phạm quy định về tài sản mã hóa” (VnEconomy, 2026-11-26); “Đề xuất bổ sung các tội danh chuyên biệt về tài sản mã hóa trong dự thảo Bộ luật Hình sự sửa đổi” (Tuổi Trẻ, 2026-11-23).</p>
-          <p>Xét theo cấu trúc trụ cột pháp lý, nhóm <strong>Cấp phép & Vận hành sàn thí điểm</strong> ghi nhận mức đóng góp cao nhất trong tuần với 96.33 điểm (trung bình trượt 4 tuần: 94.04), trong khi các trụ cột còn lại giữ mức ổn định (AML/FATF: 0.00; Thuế & Kế toán: 0.00; Tài sản & Thanh toán: 0.00). Việc chỉ số con về thuế và kế toán duy trì ở mức thấp phản ánh hiệu ứng làm rõ quy định từ các Thông tư 15, 32 và 41/2026/TT-BTC (miễn thuế GTGT, áp mức thuế chuyển nhượng 0,1% và quy định hạch toán ngoại bảng tài sản lưu ký của khách hàng), qua đó chuyển trọng tâm chuẩn bị của khối ngân hàng thương mại và công ty chứng khoán sang hồ sơ cấp phép liên danh vận hành sàn giao dịch.</p>
+          <p>Trong tuần ISO từ 2026-11-23 đến 2026-11-29, trung bình 13 tuần gần nhất của chỉ số VN-DARU đạt 68.42 (tổng n = 14 bài được phân loại bất định trên 13 tuần; khoảng Jeffreys 95% gộp 13 tuần: [37.04; 105.54], chuẩn lịch sử 2021–2026 = 100,00). Riêng tuần 2026-11-23 – 2026-11-29 ghi nhận giá trị 59.66 với n = 1 bài bất định (khoảng Jeffreys 95% của tuần: [6.44; 278.89]; đầu báo ghi nhận: VTV News (n = 1)) trên mẫu số chuẩn hóa 13,452 bài của 10 đầu báo quốc gia; số bài chú ý pháp lý nội địa VN-DARA là n = 4 bài (chỉ số tuần = 37.66; trung bình 13 tuần = 102.62, n = 139 bài). Mức đưa tin trong tuần thấp (n = 1 bài bất định; tổng 4 tuần n = 3 bài) và trung bình 4 tuần (43.26) nằm trong khoảng Jeffreys 95% gộp 13 tuần ([37.04; 105.54], trung bình 13 tuần đạt 68.42 trên n = 14 bài); không đủ dữ liệu để nhận định thay đổi xu hướng. Các URL ứng viên nội địa trong tuần gồm: VnEconomy (2026-11-27) — Tóm tắt chủ đề: bài viết thảo luận về tiến độ chuẩn bị và thời điểm vận hành thị trường thí điểm tài sản mã hóa; VnEconomy (2026-11-26) — Tóm tắt chủ đề: bài viết về đề xuất mức phạt tiền đối với pháp nhân thương mại vi phạm quy định tài sản mã hóa; Tuổi Trẻ (2026-11-23) — Tóm tắt chủ đề: bài viết về đề xuất bổ sung tội danh liên quan đến tài sản mã hóa trong dự thảo sửa đổi bộ luật hình sự.</p>
+          <p>Giá trị tuần đơn lẻ của 4 chỉ số con theo nhóm chủ đề (chỉ dùng tham khảo, khuyến nghị gộp theo quý): Cấp phép loại trừ bài nêu tên 85 doanh nghiệp mẫu (SUB_licensing_Exo) = 96.33 (trung bình 13 tuần: 90.74); Phòng chống rửa tiền & giám sát (SUB_aml_fatf) = 0.00 (trung bình 13 tuần: 131.71); Thuế & kế toán (SUB_tax_accounting) = 0.00 (trung bình 13 tuần: 35.25); Quy chế tài sản & thanh toán (SUB_property_payment) = 0.00 (trung bình 13 tuần: 43.28).</p>
         </div>
         <div>
-          <p>For the completed ISO week from 2026-11-23 to 2026-11-29, Vietnam's digital-asset regulatory uncertainty index (VN-DARU) registered a below-baseline level (59.66 vs. Mean = 100.00; 51th historical percentile), with a 95% credible band of [6.44, 278.89] (+59.66 points vs. prior week 0.00; 4-week moving average 43.26 vs. 13-week average 68.42). Across 13,452 standardized articles from 10 flagship national outlets, the pipeline detected 4 domestic policy-attention stories (VN-DARA = 37.66) and 1 unresolved regulatory-uncertainty item(s) (VTV News (1)). Domestic policy coverage during the week centered on concrete legislative and operational developments, notably market assessment of whether Vietnam's pilot crypto-asset trading venue will launch before year-end (VnEconomy, 2026-11-27); proposals imposing corporate criminal fines up to 20 billion VND for digital-asset offenses (VnEconomy, 2026-11-26); draft Penal Code amendments introducing dedicated criminal offenses for crypto-asset violations (Tuoi Tre, 2026-11-23).</p>
-          <p>Disaggregated by statutory pillar, <strong>Pilot Exchange Licensing & Sandbox</strong> accounted for the primary component reading at 96.33 (4-week moving average: 94.04), whereas adjacent pillars remained stable (AML/FATF: 0.00; Tax & Accounting: 0.00; Property & Payment: 0.00). Sustained stability in tax and accounting reflects regulatory clarification following Circulars No. 15, 32, and 41/2026/TT-BTC (0.1% transfer withholding, VAT exemption, and mandatory off-balance-sheet client asset accounting), shifting institutional preparation among commercial banks and securities brokerages toward joint-venture licensing dossiers.</p>
+          <p>For the ISO week 2026-11-23 to 2026-11-29, the trailing 13-week mean of VN-DARU stands at 68.42 (total n = 14 classified uncertainty articles over 13 weeks; 13-week pooled Jeffreys 95% interval: [37.04, 105.54], 2021–2026 baseline = 100.00). The single-week reading for 2026-11-23 – 2026-11-29 is 59.66 based on n = 1 classified uncertainty article(s) (single-week Jeffreys 95% interval: [6.44, 278.89]; outlet(s): VTV News (n = 1)) across 13,452 standardized articles from 10 national newspapers; domestic regulatory-attention stories total n = 4 (weekly VN-DARA = 37.66; 13-week mean = 102.62, n = 139). Weekly coverage volume is low (n = 1 uncertainty article(s); 4-week total n = 3) and the 4-week average (43.26) lies within the 13-week pooled Jeffreys 95% interval ([37.04, 105.54], 13-week mean 68.42 across n = 14 articles); data are insufficient to infer a trend change. Recorded domestic candidate URLs during the week include: VnEconomy (2026-11-27) — Topic summary: article discussing preparation timelines for launching the domestic pilot crypto-asset market; VnEconomy (2026-11-26) — Topic summary: article on proposed monetary fines for corporate entities violating crypto-asset rules; Tuoi Tre (2026-11-23) — Topic summary: article on proposals adding crypto-related offenses to the draft amended Penal Code.</p>
+          <p>Single-week sub-index readings by topic (reported for completeness; quarterly aggregation is recommended): Firm-excluded licensing (SUB_licensing_Exo) = 96.33 (13-week mean: 90.74); AML/FATF & supervision (SUB_aml_fatf) = 0.00 (13-week mean: 131.71); Tax & accounting (SUB_tax_accounting) = 0.00 (13-week mean: 35.25); Civil property & payment (SUB_property_payment) = 0.00 (13-week mean: 43.28).</p>
         </div>
       </div>
 
-      <div class='sig-box'><strong>Danh mục bài viết chính sách tiêu biểu ghi nhận trong tuần (2026-11-23 – 2026-11-29):</strong><ul><li><span style='color:#64748b;font-size:12px;'>[2026-11-27 • VnEconomy]</span> <strong>Tiến độ Vận hành Sàn Thí điểm:</strong> <a href='https://vneconomy.vn/thi-truong-thi-diem-tai-san-ma-hoa-co-kip-khoi-dong-trong-thang-cuoi-nam.htm' target='_blank' rel='noopener' style='color:#1d4ed8;text-decoration:none;'>Thảo luận về tiến độ thẩm định hồ sơ và khả năng vận hành thị trường thí điểm tài sản mã hóa vào cuối năm ↗</a></li><li><span style='color:#64748b;font-size:12px;'>[2026-11-26 • VnEconomy]</span> <strong>Dự thảo Hình sự hóa & Chế tài Pháp nhân:</strong> <a href='https://vneconomy.vn/vi-pham-ve-tai-san-ma-hoa-phap-nhan-thuong-mai-co-the-bi-phat-toi-20-ty-dong.htm' target='_blank' rel='noopener' style='color:#1d4ed8;text-decoration:none;'>Đề xuất phạt tiền tới 20 tỷ đồng đối với pháp nhân thương mại vi phạm quy định về tài sản mã hóa ↗</a></li><li><span style='color:#64748b;font-size:12px;'>[2026-11-26 • VnEconomy]</span> <strong>Diễn biến Thị trường Tài sản Số Toàn cầu:</strong> <a href='https://vneconomy.vn/cha-de-dogecoin-ly-giai-nguyen-nhan-kho-du-doan-chinh-xac-gia-tien-ma-hoa.htm' target='_blank' rel='noopener' style='color:#1d4ed8;text-decoration:none;'>Biến động giá, dòng vốn quốc tế và tâm lý thận trọng trên thị trường tài sản mã hóa toàn cầu ↗</a></li><li><span style='color:#64748b;font-size:12px;'>[2026-11-24 • Dân Trí]</span> <strong>Diễn biến Thị trường Tài sản Số Toàn cầu:</strong> <a href='https://dantri.com.vn/kinh-doanh/bitcoin-hut-hoi-sau-cu-hich-tu-nvidia-ap-luc-len-thi-truong-tien-so-20261124121329803.htm' target='_blank' rel='noopener' style='color:#1d4ed8;text-decoration:none;'>Biến động giá, dòng vốn quốc tế và tâm lý thận trọng trên thị trường tài sản mã hóa toàn cầu ↗</a></li><li><span style='color:#64748b;font-size:12px;'>[2026-11-23 • VTV News]</span> <strong>Pháp lý Quốc tế (Hàn Quốc):</strong> <a href='https://vtv.vn/han-quoc-lap-khuon-kho-phap-ly-cho-tai-san-ma-hoa-100261123160817852.htm' target='_blank' rel='noopener' style='color:#1d4ed8;text-decoration:none;'>Hàn Quốc thiết lập và hoàn thiện khuôn khổ pháp lý quản lý thị trường tài sản mã hóa ↗</a></li><li><span style='color:#64748b;font-size:12px;'>[2026-11-23 • Tuổi Trẻ]</span> <strong>Sửa đổi Bộ luật Hình sự về Tài sản Mã hóa:</strong> <a href='https://tuoitre.vn/tang-an-phat-tu-voi-toi-lam-nhuc-nguoi-khac-bo-sung-toi-danh-ve-tai-san-ma-hoa-100261123100458652.htm' target='_blank' rel='noopener' style='color:#1d4ed8;text-decoration:none;'>Đề xuất bổ sung các tội danh chuyên biệt về tài sản mã hóa trong dự thảo Bộ luật Hình sự sửa đổi ↗</a></li></ul></div>
+      <div class='sig-box'><strong>Danh mục URL ứng viên trong tuần (2026-11-23 – 2026-11-29, tóm tắt chủ đề tự động — không phải tiêu đề nguyên văn):</strong><ul><li><span style='color:#64748b;font-size:12px;'>[2026-11-27 • VnEconomy]</span> <strong>Tiến độ thí điểm (Nội địa)</strong> — Tóm tắt chủ đề (tự động từ URL): bài viết thảo luận về tiến độ chuẩn bị và thời điểm vận hành thị trường thí điểm tài sản mã hóa (<a href='https://vneconomy.vn/thi-truong-thi-diem-tai-san-ma-hoa-co-kip-khoi-dong-trong-thang-cuoi-nam.htm' target='_blank' rel='noopener' style='color:#1d4ed8;'>Mở bài gốc ↗</a>)</li><li><span style='color:#64748b;font-size:12px;'>[2026-11-26 • VnEconomy]</span> <strong>Dự thảo chế tài pháp nhân (Nội địa)</strong> — Tóm tắt chủ đề (tự động từ URL): bài viết về đề xuất mức phạt tiền đối với pháp nhân thương mại vi phạm quy định tài sản mã hóa (<a href='https://vneconomy.vn/vi-pham-ve-tai-san-ma-hoa-phap-nhan-thuong-mai-co-the-bi-phat-toi-20-ty-dong.htm' target='_blank' rel='noopener' style='color:#1d4ed8;'>Mở bài gốc ↗</a>)</li><li><span style='color:#64748b;font-size:12px;'>[2026-11-26 • VnEconomy]</span> <strong>Tin quốc tế</strong> — Tóm tắt chủ đề (tự động từ URL): bài viết đề cập diễn biến pháp lý hoặc thị trường tài sản mã hóa ở nước ngoài (<a href='https://vneconomy.vn/cha-de-dogecoin-ly-giai-nguyen-nhan-kho-du-doan-chinh-xac-gia-tien-ma-hoa.htm' target='_blank' rel='noopener' style='color:#1d4ed8;'>Mở bài gốc ↗</a>)</li><li><span style='color:#64748b;font-size:12px;'>[2026-11-24 • Dân Trí]</span> <strong>Tin quốc tế</strong> — Tóm tắt chủ đề (tự động từ URL): bài viết đề cập diễn biến pháp lý hoặc thị trường tài sản mã hóa ở nước ngoài (<a href='https://dantri.com.vn/kinh-doanh/bitcoin-hut-hoi-sau-cu-hich-tu-nvidia-ap-luc-len-thi-truong-tien-so-20261124121329803.htm' target='_blank' rel='noopener' style='color:#1d4ed8;'>Mở bài gốc ↗</a>)</li><li><span style='color:#64748b;font-size:12px;'>[2026-11-23 • VTV News]</span> <strong>Tin quốc tế (Hàn Quốc)</strong> — Tóm tắt chủ đề (tự động từ URL): bài viết về tiến trình xây dựng khung pháp lý tài sản mã hóa tại hàn quốc (<a href='https://vtv.vn/han-quoc-lap-khuon-kho-phap-ly-cho-tai-san-ma-hoa-100261123160817852.htm' target='_blank' rel='noopener' style='color:#1d4ed8;'>Mở bài gốc ↗</a>)</li><li><span style='color:#64748b;font-size:12px;'>[2026-11-23 • Tuổi Trẻ]</span> <strong>Dự thảo Bộ luật Hình sự (Nội địa)</strong> — Tóm tắt chủ đề (tự động từ URL): bài viết về đề xuất bổ sung tội danh liên quan đến tài sản mã hóa trong dự thảo sửa đổi bộ luật hình sự (<a href='https://tuoitre.vn/tang-an-phat-tu-voi-toi-lam-nhuc-nguoi-khac-bo-sung-toi-danh-ve-tai-san-ma-hoa-100261123100458652.htm' target='_blank' rel='noopener' style='color:#1d4ed8;'>Mở bài gốc ↗</a>)</li></ul></div>
 
       <div class="sec-head">
-        <span>2. ĐỐI SÁNH QUỐC TẾ &amp; CÁC VẤN ĐỀ PHÁP LÝ ĐANG MỞ (VI)</span>
-        <span>2. COMPARATIVE CONTEXT &amp; UNRESOLVED ISSUES (EN)</span>
+        <span>2. SỐ ĐẾM BÀI QUỐC TẾ, SỔ CÁI 19 CÂU HỎI &amp; GIỚI HẠN ĐO LƯỜNG (VI)</span>
+        <span>2. FOREIGN COUNTS, 19-ITEM LEDGER &amp; MEASUREMENT LIMITS (EN)</span>
       </div>
       <div class="bilingual">
         <div>
-          <p>Hệ thống ghi nhận 4 bài viết đề cập chính sách và thị trường tài sản số quốc tế trong tuần (tỷ suất 2.97/10.000 bài, thấp hơn mức trung bình 13 tuần là 3.67). Các nội dung quốc tế đáng chú ý được báo chí trong nước phản ánh gồm: “Biến động giá, dòng vốn quốc tế và tâm lý thận trọng trên thị trường tài sản mã hóa toàn cầu” (VnEconomy, Dân Trí, 2026-11-26); “Hàn Quốc thiết lập và hoàn thiện khuôn khổ pháp lý quản lý thị trường tài sản mã hóa” (VTV News, 2026-11-23). Đặt trong tương quan pháp lý so sánh với ASEAN và Liên minh Châu Âu (MiCA), trong khi EU và Singapore áp dụng ngưỡng vốn pháp định độc lập thấp (€150.000 – S$250.000) kết hợp cơ chế tín thác lưu ký tách biệt tài sản khách hàng, Việt Nam thiết lập cơ chế sàng lọc qua ngưỡng vốn điều lệ tối thiểu cao (10.000 tỷ VND theo Điều 8 Nghị quyết 05/2025/NQ-CP, gấp 2.469 lần chuẩn Class 3 của MiCA) nhằm định hướng hoạt động thí điểm vào các định chế tài chính có năng lực vốn và quản trị rủi ro lớn.</p>
-          <p>Trên Sổ cái 19 câu hỏi pháp lý, 12/19 nội dung đã được quy định cụ thể qua hệ thống văn bản hiện hành, còn lại <strong>7 vấn đề pháp lý thực thi đang mở</strong> cần tiếp tục theo dõi trong giai đoạn tới: (i) Quyết định cấp phép vận hành sàn giao dịch thí điểm đầu tiên của Bộ Tài chính – UBCKNN (mã Q07), văn bản có hiệu lực kích hoạt thời hạn chuyển tiếp 6 tháng đối với hoạt động giao dịch cá nhân qua nền tảng nước ngoài (mã Q14c); (ii) Quy định về các tội danh chuyên biệt liên quan đến tài sản mã hóa và trách nhiệm hình sự của pháp nhân thương mại trong dự thảo Bộ luật Hình sự sửa đổi (mã Q14b); và (iii) Nghị định hướng dẫn cơ chế thử nghiệm (sandbox) tại Trung tâm Tài chính Quốc tế TP.HCM – Đà Nẵng (mã Q11) cùng tiêu chuẩn kỹ thuật Travel Rule (mã Q10b).</p>
+          <p>Số bài viết đề cập pháp lý hoặc thị trường tài sản số nước ngoài trên 10 đầu báo quốc gia trong tuần là n = 4 bài (tỷ suất 2.97 trên 10.000 bài; trung bình 13 tuần: 3.67 trên 10.000 bài; các bài này đã được loại trừ khỏi VN-DARU). Trên Sổ cái 19 câu hỏi pháp lý theo dõi qua 16 văn bản quy phạm tính đến ngày 2026-11-29, 12/19 câu hỏi ở trạng thái đã quy định (RESOLVED) và 7/19 câu hỏi ở trạng thái đang mở (OPEN: mã Q03, Q07, Q10b, Q11, Q14b, Q14c, Q16).</p>
+          <p>Giới hạn đo lường & trạng thái phiên bản: Tuần 2026-11-23 – 2026-11-29 thuộc bản phát hành đóng băng v2.3.5 (is_provisional = 0). Trên tập kiểm định độc lập N = 150 bài do hai đồng tác giả rà soát, bộ phân loại đạt độ chính xác P = 0,56 và độ nhạy Se = 0,21 (khoảng hậu nghiệm 95% [0,09; 0,43]; trên tập huấn luyện N = 400 bài: P = 0,61 và Se = 0,41). Do đó, VN-DARU chỉ đo biến động tương đối theo thời gian của lượng bài được phân loại, không đo số lượng tuyệt đối ngoài tổng thể.</p>
         </div>
         <div>
-          <p>National outlets published 4 foreign digital-asset regulatory and market articles this week (2.97 per 10,000 articles, below the 13-week average of 3.67). Notable international developments covered by domestic outlets included global crypto-asset price volatility, capital flows, and shifting investor sentiment (VnEconomy, Dan Tri, 2026-11-26); South Korea advancing its institutional regulatory framework for digital assets (VTV News, 2026-11-23). From a comparative legal perspective across ASEAN and EU MiCA, whereas the EU and Singapore pair low standalone capital floors (EUR 150k – SGD 250k) with statutory trust and custody segregation rules, Vietnam relies on a high ex-ante paid-in capital threshold (VND 10,000 billion under Article 8 of Resolution 05/2025/NQ-CP — 2,469x EU MiCA Class 3) channeling pilot participation into large domestic banks and brokerages.</p>
-          <p>Across the 19-question statutory ledger, 12/19 items are now codified in enacted instruments, leaving <strong>7 unresolved implementation questions</strong> shaping the regulatory outlook: (i) Issuance of the first pilot exchange operating license by the Ministry of Finance and SSC (item Q07), which legally initiates the 6-month transition period for retail trading on offshore platforms (item Q14c); (ii) Dedicated Penal Code provisions governing crypto-asset offenses and corporate criminal liability (item Q14b); and (iii) Implementing decrees for the HCMC and Da Nang International Financial Center sandboxes (item Q11) alongside technical Travel Rule interoperability standards (item Q10b).</p>
+          <p>Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled n = 4 this week (2.97 per 10,000 articles; 13-week mean: 3.67 per 10,000 articles; excluded by construction from VN-DARU). In the 19-question statutory ledger tracked across 16 legal instruments through 2026-11-29, 12/19 items are coded RESOLVED and 7/19 items remain OPEN (codes Q03, Q07, Q10b, Q11, Q14b, Q14c, Q16).</p>
+          <p>Measurement limits & version status: Week 2026-11-23 – 2026-11-29 belongs to the frozen release v2.3.5 (is_provisional = 0). Against the N = 150 co-author-reviewed validation sample, classifier precision is P = 0.56 and sensitivity is Se = 0.21 (95% posterior interval [0.09, 0.43]; against N = 400 training labels: P = 0.61 and Se = 0.41). Accordingly, VN-DARU measures relative over-time variation in classified press coverage rather than absolute population counts.</p>
         </div>
       </div>
 
       <div class="sec-head">
-        <span>3. THỐNG KÊ HOẠT ĐỘNG 10 ĐẦU BÁO QUỐC GIA (2026-11-23 – 2026-11-29)</span>
-        <span>3. 10-OUTLET MONITORING BREAKDOWN</span>
+        <span>3. BẢNG SỐ ĐẾM TRÊN 10 ĐẦU BÁO QUỐC GIA (2026-11-23 – 2026-11-29)</span>
+        <span>3. 10-NEWSPAPER WEEKLY ARTICLE COUNTS</span>
       </div>
       <table>
         <thead>
           <tr>
-            <th>Đầu báo Quốc gia / National Outlet</th>
-            <th style="text-align:right">Tổng URL Sitemap</th>
-            <th style="text-align:right">Tin Chú ý Chính sách (VN-DARA)</th>
-            <th style="text-align:right">Tin Bất định Pháp lý (VN-DARU)</th>
+            <th>Đầu báo quốc gia / Newspaper</th>
+            <th style="text-align:right">Tổng mục XML Sitemap</th>
+            <th style="text-align:right">Số bài VN-DARA (n)</th>
+            <th style="text-align:right">Số bài VN-DARU (n)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td><strong>Báo Chính phủ</strong> <span style='color:#64748b;font-size:12px;'>(Bao Chinh phu)</span></td><td style='text-align:right'>370</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>Nhân Dân</strong> <span style='color:#64748b;font-size:12px;'>(Nhan Dan)</span></td><td style='text-align:right'>1,563</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>CafeF</strong> <span style='color:#64748b;font-size:12px;'>(CafeF)</span></td><td style='text-align:right'>2,842</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>VnEconomy</strong> <span style='color:#64748b;font-size:12px;'>(VnEconomy)</span></td><td style='text-align:right'>418</td><td style='text-align:right'>2</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>Tin Nhanh Chứng Khoán</strong> <span style='color:#64748b;font-size:12px;'>(Tin Nhanh Chung Khoan)</span></td><td style='text-align:right'>344</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>Tuổi Trẻ</strong> <span style='color:#64748b;font-size:12px;'>(Tuoi Tre)</span></td><td style='text-align:right'>1,715</td><td style='text-align:right'>1</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>Thanh Niên</strong> <span style='color:#64748b;font-size:12px;'>(Thanh Nien)</span></td><td style='text-align:right'>1,869</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>Dân Trí</strong> <span style='color:#64748b;font-size:12px;'>(Dan Tri)</span></td><td style='text-align:right'>1,721</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>VietNamNet</strong> <span style='color:#64748b;font-size:12px;'>(VietNamNet)</span></td><td style='text-align:right'>1,673</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;color:#475569'>0</td></tr><tr><td><strong>VTV News</strong> <span style='color:#64748b;font-size:12px;'>(VTV News)</span></td><td style='text-align:right'>937</td><td style='text-align:right'>1</td><td style='text-align:right;font-weight:700;color:#b91c1c'>1</td></tr>
+          <tr><td><strong>Báo Chính phủ</strong> <span style='color:#64748b;font-size:12px;'>(Bao Chinh phu)</span></td><td style='text-align:right'>370</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>Nhân Dân</strong> <span style='color:#64748b;font-size:12px;'>(Nhan Dan)</span></td><td style='text-align:right'>1,563</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>CafeF</strong> <span style='color:#64748b;font-size:12px;'>(CafeF)</span></td><td style='text-align:right'>2,842</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>VnEconomy</strong> <span style='color:#64748b;font-size:12px;'>(VnEconomy)</span></td><td style='text-align:right'>418</td><td style='text-align:right'>2</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>Tin Nhanh Chứng Khoán</strong> <span style='color:#64748b;font-size:12px;'>(Tin Nhanh Chung Khoan)</span></td><td style='text-align:right'>344</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>Tuổi Trẻ</strong> <span style='color:#64748b;font-size:12px;'>(Tuoi Tre)</span></td><td style='text-align:right'>1,715</td><td style='text-align:right'>1</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>Thanh Niên</strong> <span style='color:#64748b;font-size:12px;'>(Thanh Nien)</span></td><td style='text-align:right'>1,869</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>Dân Trí</strong> <span style='color:#64748b;font-size:12px;'>(Dan Tri)</span></td><td style='text-align:right'>1,721</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>VietNamNet</strong> <span style='color:#64748b;font-size:12px;'>(VietNamNet)</span></td><td style='text-align:right'>1,673</td><td style='text-align:right'>0</td><td style='text-align:right;font-weight:700;'>0</td></tr><tr><td><strong>VTV News</strong> <span style='color:#64748b;font-size:12px;'>(VTV News)</span></td><td style='text-align:right'>937</td><td style='text-align:right'>1</td><td style='text-align:right;font-weight:700;'>1</td></tr>
         </tbody>
       </table>
+
+      <div class="disclaimer">
+        <p style="margin:0 0 4px;">Miễn trừ trách nhiệm: Quan điểm thuộc về các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót.</p>
+        <p style="margin:0;">Disclaimer: Views expressed are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing herein constitutes investment or legal advice. Data and automated summaries are provided as is and may contain errors.</p>
+      </div>
     </div>
   </div>
 </body>

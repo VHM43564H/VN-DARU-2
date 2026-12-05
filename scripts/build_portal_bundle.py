@@ -26,79 +26,82 @@ from scipy.stats import gamma as sp_gamma
 
 
 def _load_portal_spillovers(up_d2: str, up_b3: str) -> list[dict]:
-    """Reads exact v2.3 Bayesian posterior medians, SDs, P(direction), and P(|beta|<ROPE)."""
+    """Reads exact Observed-series posterior medians, 95% posterior intervals, posterior_sd, P(direction), and P(|beta|<ROPE)."""
+    p_h2 = os.path.join(up_d2, "outputs", "tables", "tab_v23_h2_bitcoin_bayes.csv")
     p_h3 = os.path.join(up_d2, "outputs", "tables", "tab_v23_h3_portfolio_bayes.csv")
     p_pa = os.path.join(up_b3, "outputs", "tables", "tab_b3_v23_panelA_bayes.csv")
-    if os.path.isfile(p_h3) and os.path.isfile(p_pa):
+    if os.path.isfile(p_h2) and os.path.isfile(p_h3):
+        dh2 = pd.read_csv(p_h2)
         dh3 = pd.read_csv(p_h3)
-        dpa = pd.read_csv(p_pa)
 
-        def _sd_from_eti(eti_s: str) -> float:
+        def _parse_eti(eti_s: str) -> tuple[float, float, float]:
             nums = [float(x.strip(" []%+p")) for x in str(eti_s).replace("[", "").replace("]", "").split(",")]
-            return round((nums[1] - nums[0]) / 3.92, 4)
+            lo_v, hi_v = round(nums[0], 4), round(nums[1], 4)
+            psd = round((hi_v - lo_v) / 3.92, 4)
+            return lo_v, hi_v, psd
 
+        r_h2_dom = dh2.iloc[0]   # Domestic Pre-2025 BTC Slope: +0.010 [-0.058, +0.082]
+        r_h2_fgn = dh2.iloc[3]   # Excluded Foreign Pre-2025 BTC Slope: +0.467 [+0.360, +0.576]
+        r_h2_chg = dh2.iloc[2]   # Domestic Slope Change post-Mar 2025: +0.172 [-0.102, +0.466]
         r_vni = dh3[dh3["Model_Specification"].str.contains("Observed Firm-Excluded", regex=False)].iloc[0]
         r_sp = dh3[dh3["Model_Specification"].str.contains("Spread on Observed Firm-Excluded", regex=False)].iloc[0]
         r_sp_drop = dh3[dh3["Model_Specification"].str.contains("Observed Lic (Excl.", regex=False)].iloc[0]
-        r_pa_exp = dpa.iloc[0]
-        r_pa_cont = dpa.iloc[1]
-        r_pa_pl = dpa.iloc[5]
-        return [
-            {
-                "tier_vi": f"1. Thị trường chung VN-Index (ROPE ±0,10 SD={r_vni['P_in_ROPE_010']:.2f}; ±0,20={r_vni['P_in_ROPE_020']:.2f})",
-                "tier_en": f"1. Aggregate VN-Index (ROPE ±0.10 SD={r_vni['P_in_ROPE_010']:.2f}; ±0.20={r_vni['P_in_ROPE_020']:.2f})",
-                "beta": float(r_vni["Posterior_Median_SD"]),
-                "se": _sd_from_eti(r_vni["ETI95_SD"]),
-                "p_dir": float(r_vni["P_Beta_gt_0"]),
-                "p_rope": float(r_vni["P_in_ROPE_010"]),
-                "group": "macro",
-            },
-            {
-                "tier_vi": f"2. Giả dược Phi tài chính Beta cao (P(|β|<0.10 SD)={r_pa_pl['P_in_ROPE_010']:.2f})",
-                "tier_en": f"2. High-Beta Non-Financial Placebo (P(|β|<0.10 SD)={r_pa_pl['P_in_ROPE_010']:.2f})",
-                "beta": float(r_pa_pl["Posterior_Median_SD"]),
-                "se": _sd_from_eti(r_pa_pl["ETI95_SD"]),
-                "p_dir": float(r_pa_pl["P_Beta_gt_0"]),
-                "p_rope": float(r_pa_pl["P_in_ROPE_010"]),
-                "group": "panel",
-            },
-            {
-                "tier_vi": f"3. Panel 85 DN: Cấp phép (ME) × Vượt ngưỡng Vốn (P(>0)={r_pa_exp['P_Beta_gt_0']:.3f})",
-                "tier_en": f"3. 85-Firm Panel: ME Lic × Capacity Threshold (P(>0)={r_pa_exp['P_Beta_gt_0']:.3f})",
-                "beta": float(r_pa_exp["Posterior_Median_SD"]),
-                "se": _sd_from_eti(r_pa_exp["ETI95_SD"]),
-                "p_dir": float(r_pa_exp["P_Beta_gt_0"]),
-                "p_rope": float(r_pa_exp["P_in_ROPE_010"]),
-                "group": "panel",
-            },
-            {
-                "tier_vi": f"4. Panel 85 DN: Quy mô Vốn Liên tục ln(Equity) (P(|β|<0.10)={r_pa_cont['P_in_ROPE_010']:.2f})",
-                "tier_en": f"4. 85-Firm Panel: Continuous ln(Equity) Gradient (P(|β|<0.10)={r_pa_cont['P_in_ROPE_010']:.2f})",
-                "beta": float(r_pa_cont["Posterior_Median_SD"]),
-                "se": _sd_from_eti(r_pa_cont["ETI95_SD"]),
-                "p_dir": float(r_pa_cont["P_Beta_gt_0"]),
-                "p_rope": float(r_pa_cont["P_in_ROPE_010"]),
-                "group": "panel",
-            },
-            {
-                "tier_vi": f"5. Chênh lệch Danh mục CTCK - ĐC (95 tuần Obs Lic, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
-                "tier_en": f"5. Brokerage-Control Spread (95w Obs Lic, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
-                "beta": float(r_sp["Posterior_Median_SD"]),
-                "se": _sd_from_eti(r_sp["ETI95_SD"]),
-                "p_dir": float(r_sp["P_Beta_gt_0"]),
-                "p_rope": float(r_sp["P_in_ROPE_010"]),
-                "group": "spread",
-            },
-            {
-                "tier_vi": f"6. Chênh lệch Danh mục (Bỏ tuần NQ 05 2025-09-08, P(>0)={r_sp_drop['P_Beta_gt_0']:.2f})",
-                "tier_en": f"6. Brokerage-Control Spread (Excl. 2025-09-08, P(>0)={r_sp_drop['P_Beta_gt_0']:.2f})",
-                "beta": float(r_sp_drop["Posterior_Median_SD"]),
-                "se": _sd_from_eti(r_sp_drop["ETI95_SD"]),
-                "p_dir": float(r_sp_drop["P_Beta_gt_0"]),
-                "p_rope": float(r_sp_drop["P_in_ROPE_010"]),
-                "group": "spread",
-            },
+
+        out_rows = []
+        specs = [
+            (
+                f"1. VN-DARU nội địa theo biến động BTC trước 03/2025 (P(|β|<0,10)={r_h2_dom['P_in_ROPE_010']:.2f})",
+                f"1. Domestic VN-DARU on BTC volatility pre-Mar 2025 (P(|β|<0.10)={r_h2_dom['P_in_ROPE_010']:.2f})",
+                float(r_h2_dom["Posterior_Median"]), r_h2_dom["ETI95"], float(r_h2_dom["P_Direction"]), float(r_h2_dom["P_in_ROPE_010"]),
+            ),
+            (
+                f"2. Tin pháp lý nước ngoài theo biến động BTC trước 03/2025 (P(>0)={r_h2_fgn['P_Direction']:.2f})",
+                f"2. Excluded foreign reg. news on BTC volatility pre-Mar 2025 (P(>0)={r_h2_fgn['P_Direction']:.2f})",
+                float(r_h2_fgn["Posterior_Median"]), r_h2_fgn["ETI95"], float(r_h2_fgn["P_Direction"]), float(r_h2_fgn["P_in_ROPE_010"]),
+            ),
+            (
+                f"3. Thay đổi hệ số nội địa sau 03/2025 (chưa kết luận, P(>0)={r_h2_chg['P_Direction']:.2f})",
+                f"3. Post-Mar 2025 domestic BTC slope change (inconclusive, P(>0)={r_h2_chg['P_Direction']:.2f})",
+                float(r_h2_chg["Posterior_Median"]), r_h2_chg["ETI95"], float(r_h2_chg["P_Direction"]), float(r_h2_chg["P_in_ROPE_010"]),
+            ),
+            (
+                f"4. Biến động VN-Index chung trên Lic-Excl quan sát (ROPE ±0,10={r_vni['P_in_ROPE_010']:.2f})",
+                f"4. Aggregate VN-Index volatility on observed Lic-Excl (ROPE ±0.10={r_vni['P_in_ROPE_010']:.2f})",
+                float(r_vni["Posterior_Median_SD"]), r_vni["ETI95_SD"], float(r_vni["P_Beta_gt_0"]), float(r_vni["P_in_ROPE_010"]),
+            ),
+            (
+                f"5. Chênh lệch danh mục CTCK – đối chứng (95 tuần Lic-Excl, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
+                f"5. Brokerage–control spread (95w observed Lic-Excl, P(>0)={r_sp['P_Beta_gt_0']:.3f})",
+                float(r_sp["Posterior_Median_SD"]), r_sp["ETI95_SD"], float(r_sp["P_Beta_gt_0"]), float(r_sp["P_in_ROPE_010"]),
+            ),
+            (
+                f"6. Chênh lệch danh mục CTCK – đối chứng (bỏ tuần 08/09/2025, P(>0)={r_sp_drop['P_Beta_gt_0']:.2f})",
+                f"6. Brokerage–control spread (omitting 2025-09-08 week, P(>0)={r_sp_drop['P_Beta_gt_0']:.2f})",
+                float(r_sp_drop["Posterior_Median_SD"]), r_sp_drop["ETI95_SD"], float(r_sp_drop["P_Beta_gt_0"]), float(r_sp_drop["P_in_ROPE_010"]),
+            ),
         ]
+        if os.path.isfile(p_pa):
+            dpa = pd.read_csv(p_pa)
+            r_pl = dpa[dpa["Model_Specification"].str.contains("Placebo: High-Beta Non-Financial", regex=False)].iloc[0]
+            specs.append((
+                f"7. Đối chứng giả dược phi tài chính beta cao [đang nghiên cứu] (P(>0)={r_pl['P_Beta_gt_0']:.3f})",
+                f"7. High-beta non-financial placebo [ongoing study] (P(>0)={r_pl['P_Beta_gt_0']:.3f})",
+                float(r_pl["Posterior_Median_SD"]), r_pl["ETI95_SD"], float(r_pl["P_Beta_gt_0"]), float(r_pl["P_in_ROPE_010"]),
+            ))
+
+        for t_vi, t_en, med_v, eti_raw, p_d, p_r in specs:
+            lo_v, hi_v, psd = _parse_eti(eti_raw)
+            out_rows.append({
+                "tier_vi": t_vi,
+                "tier_en": t_en,
+                "beta": med_v,
+                "eti_lo": lo_v,
+                "eti_hi": hi_v,
+                "posterior_sd": psd,
+                "p_dir": p_d,
+                "p_rope": p_r,
+            })
+        return out_rows
     old_bundle = os.path.join(os.path.dirname(__file__), "..", "docs", "data", "vndaru_portal_data.json")
     if os.path.isfile(old_bundle):
         try:
@@ -248,6 +251,9 @@ def main():
             os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"),
             os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv"),
         )
+        cur_script = os.path.join(repo_root, "scripts", "curate_comparative_and_firm_tables.py")
+        if os.path.isfile(cur_script):
+            subprocess.check_call([sys.executable, cur_script])
 
     if not args.verify_only_source and os.path.isdir(up_d2):
         corp_v22 = os.path.join(up_d2, "data", "processed", "corpus_v22_calibrated.csv")
@@ -315,7 +321,6 @@ def main():
             (os.path.join(up_d2, "outputs", "tables", "tab_v23_pre_analysis_deviations.csv"), os.path.join(dl_dir, "tab_v23_pre_analysis_deviations.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_licensing_open_questions_ledger.csv"), os.path.join(dl_dir, "tab_licensing_open_questions_ledger.csv")),
             (os.path.join(up_d2, "outputs", "tables", "tab_statutory_calendar_official.csv"), os.path.join(dl_dir, "tab_statutory_calendar_official.csv")),
-            (os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"), os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")),
             (os.path.join(up_d2, "prompts", "CODEBOOK_VN_DARU_v2_2.md"), os.path.join(prompts_dir, "CODEBOOK_VN_DARU_v2_2.md")),
             (os.path.join(up_d2, "data", "processed", "v22_multitask_models.pkl"), os.path.join(models_dir, "v22_multitask_models.pkl")),
             (os.path.join(up_d2, "data", "processed", "v22_scaling_constants.json"), os.path.join(models_dir, "v22_scaling_constants.json")),
@@ -375,21 +380,26 @@ def main():
         files_arr.append({"file": fn, "bytes": bz, "sha256": sh})
 
     meta_out = {
-        "index_family": "VN-DARU / ASEAN-DARU",
+        "index_family": "VN-DARU",
         "canonical_title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
         "version": "2.3.5",
-        "method_version": "v2.3.5-obs-primary",
         "authors": [
             {"name": "Huynh Tan Toi", "affiliation": "Agribank, Ho Chi Minh City, Vietnam", "email": "Huynhtantoi.law@gmail.com", "orcid": "0009-0008-2542-6645"},
             {"name": "Tran Thi My Huong", "affiliation": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam", "email": "Huongttm@hub.edu.vn", "orcid": "0009-0000-8579-680X", "corresponding": True},
         ],
-        "license": "CC-BY-4.0",
+        "license": "CC-BY-4.0 (primary index, manifest & statutory ledgers; third-party VAS financial summaries excluded from CC-BY relicensing)",
+        "doi": "10.5281/zenodo.24855725",
         "portal_url": "https://vhm43564h.github.io/VN-DARU-2/",
         "repo_url": "https://github.com/VHM43564H/VN-DARU-2",
-        "pre_analysis_plan": "ANALYSIS_PLAN_v23_Bayes.md",
-        "period_start": str(wk["week"].iloc[0]),
-        "period_end": str(wk["week"].iloc[-1]),
+        "period_start_monday": str(wk["week"].iloc[0]),
+        "period_end_monday": str(wk["week"].iloc[-1]),
+        "period_end_sunday": (dt.date.fromisoformat(str(wk["week"].iloc[-1])) + dt.timedelta(days=6)).isoformat(),
+        "period_human_vi": "308 tuần ISO, tuần đầu bắt đầu 04/01/2021, tuần cuối 23–29/11/2026",
+        "period_human_en": "308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
         "n_weeks": int(len(wk)),
+        "n_frozen_weeks": 308,
+        "n_provisional_weeks": int((wk["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else max(0, int(len(wk)) - 308),
+        "n_zero_daru_weeks": int((wk["VN_DARU"].fillna(0) == 0).sum()),
         "baseline_308wk_10outlet_sitemap_items": 3573983,
         "baseline_308wk_bq_vn_articles": 13772017,
         "selected_panel_note": "Selected panel of 10 national Vietnamese outlets (BaoChinhPhu, NhanDan, CafeF, VnEconomy, TinNhanhCK, TuoiTre, ThanhNien, DanTri, VietNamNet, VTV)",
@@ -527,6 +537,7 @@ def main():
             "ticker", "sector_group", "exchange", "name_en", "public_date_2024q3",
             "eq_2024q3_bn", "charter_2024q3_bn", "assets_2024q3_bn", "trailing_profit_2024q3_bn",
             "Expected_Exposure", "Charter_10T_Direct", "raw_dae_pre2025_strict", "verified_pilot_consortium_note",
+            "financial_data_source",
         ],
     )
     ledger_19_records = _read_dl_records(
@@ -554,14 +565,61 @@ def main():
                 "daru": [int(x) if pd.notna(x) else 0 for x in df_p10_m.get(f"daru_{p_code}", pd.Series([0]*len(wk)))],
             }
 
+    w13_slice = wk.iloc[-13:]
+    n_daru_13w = int(w13_slice["n_daru_stories"].sum())
+    denom_13w = float(w13_slice["tot_10papers_stab"].fillna(w13_slice["tot_10papers_onesided"]).sum())
+    mult_13w = 100.0 * (10000.0 / max(denom_13w, 1.0)) / max(mu_u_cfg, 1e-6)
+    ci13_lo = round((0.0 if n_daru_13w == 0 else float(sp_gamma.ppf(0.025, n_daru_13w + 0.5, scale=1.0))) * mult_13w, 2)
+    ci13_hi = round(float(sp_gamma.ppf(0.975, n_daru_13w + 0.5, scale=1.0)) * mult_13w, 2)
+
+    pk_idx = int(active_bbd.idxmax())
+    pk_row = wk.loc[pk_idx]
+    last_row = wk.iloc[-1]
+
+    # Maintain persistent Monday / build revision log
+    run_log_path = os.path.join(data_dir, "monday_run_log.json")
+    existing_runs = []
+    if os.path.isfile(run_log_path):
+        try:
+            existing_runs = json.load(open(run_log_path, "r", encoding="utf-8"))
+        except Exception:
+            existing_runs = []
+    today_iso = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y-%m-%d")
+    wk_sha = checksums.get("VN_DARU_Weekly_Index.csv", "")
+    new_entry = {
+        "run_date": today_iso,
+        "dataset_version": "2.3.5",
+        "n_frozen_weeks": 308,
+        "n_provisional_weeks": int(meta_out["n_provisional_weeks"]),
+        "latest_week_range": f"{meta_out['period_end_monday']} to {meta_out['period_end_sunday']}",
+        "weekly_csv_sha256": wk_sha,
+    }
+    if not existing_runs or existing_runs[0].get("weekly_csv_sha256") != wk_sha or existing_runs[0].get("run_date") != today_iso:
+        existing_runs.insert(0, new_entry)
+        existing_runs = existing_runs[:24]
+    with open(run_log_path, "w", encoding="utf-8", newline="\n") as f_rl:
+        json.dump(existing_runs, f_rl, indent=2, ensure_ascii=False)
+
     portal_bundle = {
         "meta": {
             **meta_out,
             "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "latest_13w_mean": round(float(active_bbd.tail(13).mean()), 2),
+            "latest_13w_n_daru": n_daru_13w,
+            "latest_13w_ci_lo": ci13_lo,
+            "latest_13w_ci_hi": ci13_hi,
             "latest_bbd": round(float(active_bbd.iloc[-1]), 2),
+            "latest_n_daru": int(last_row.get("n_daru_stories", 0)),
+            "latest_ci_lo": act_ci_lo[-1],
+            "latest_ci_hi": act_ci_hi[-1],
             "latest_bbd_4w_ma": round(float(active_bbd.tail(4).mean()), 2),
-            "peak_week": str(wk.loc[active_bbd.idxmax(), "week"]),
+            "peak_week": str(pk_row["week"]),
             "peak_bbd": round(float(active_bbd.max()), 2),
+            "peak_n_daru": int(pk_row.get("n_daru_stories", 14)),
+            "peak_ci_lo": round(float(pk_row.get("VN_DARU_ci95_lo", 544.73)), 2),
+            "peak_ci_hi": round(float(pk_row.get("VN_DARU_ci95_hi", 1552.07)), 2),
+            "open_questions_now": sum(1 for r in ledger_19_records if r.get("adjudicated_status") == "OPEN"),
+            "resolved_questions_now": sum(1 for r in ledger_19_records if r.get("adjudicated_status") == "RESOLVED"),
             "post_law71_mean": round(float(wk[wk["week"] >= "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
             "pre_law71_mean": round(float(wk[wk["week"] < "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
         },
@@ -587,14 +645,14 @@ def main():
         },
         "quarterly": q_grp.to_dict(orient="records"),
         "events": [
-            {"week": "2024-08-19", "code": "HT Thuế", "vi": "Tọa đàm Cổng TTĐT Chính phủ (21/08/2024): Thuế tài sản số & rà soát Dự thảo Luật CNCNS", "en": "Gov. Web Portal Symposium (21 Aug 2024): Digital-asset taxation & pre-plenary DTI review"},
-            {"week": "2024-11-18", "code": "Dự thảo", "vi": "Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "8th NA Session plenary debate on Draft Law on Digital Technology Industry"},
-            {"week": "2025-03-03", "code": "CT 05", "vi": "Chỉ thị 05/CT-TTg (01/03/2025): Giao BTC & NHNN đề xuất khung pháp lý tài sản số", "en": "PM Directive 05/CT-TTg mandates MoF & SBV digital-asset legal framework"},
-            {"week": "2025-06-09", "code": "Luật 71", "vi": "Quốc hội thông qua Luật Công nghiệp Công nghệ số 71/2025/QH15 (14/06/2025)", "en": "Law No. 71/2025/QH15 enacted recognizing digital/crypto assets as civil property"},
-            {"week": "2025-09-08", "code": "NQ 05", "vi": "Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa (Điều 8: vốn VASP >=10.000 tỷ)", "en": "Resolution 05/2025/NQ-CP launches 5-year crypto pilot (Art. 8: >=10,000B VND VASP capital)"},
-            {"week": "2026-03-02", "code": "TT 15", "vi": "Thông tư 15/2026/TT-BTC (04/03/2026) bắt buộc tách biệt ngoại bảng tài sản lưu ký khách hàng khỏi VASP", "en": "Circular 15/2026/TT-BTC mandates off-balance-sheet segregation of client custody assets"},
-            {"week": "2026-03-23", "code": "TT 32", "vi": "Thông tư 32/2026/TT-BTC (27/03/2026) ấn định thuế TNCN 0,1% & TNDN 20% (DARA cao, DARU hạ nhiệt)", "en": "Circular 32/2026/TT-BTC clarifies 0.1% PIT & 20% CIT on crypto transfers"},
-            {"week": "2026-07-13", "code": "NĐ 284", "vi": "Nghị định 284/2026/NĐ-CP (16/07/2026) quy định chế tài xử phạt vi phạm hành chính tài sản mã hóa", "en": "Decree 284/2026/ND-CP establishes administrative sanctions for crypto violations"},
+            {"week": "2024-08-19", "code": "Tọa đàm 08/24", "vi": "Ngày tổ chức 21/08/2024: Tọa đàm Cổng TTĐT Chính phủ về thuế tài sản số & Dự thảo Luật CNCNS", "en": "Event date 2024-08-21: Gov. Portal symposium on digital-asset taxation & Draft DTI Law"},
+            {"week": "2024-11-18", "code": "QH 11/24", "vi": "Ngày thảo luận 18–25/11/2024: Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "Session dates 2024-11-18 to 11-25: 8th NA Session plenary debate on Draft DTI Law"},
+            {"week": "2025-03-03", "code": "CT 05", "vi": "Ngày ký ban hành 01/03/2025 (tuần ISO 03/03/2025): Chỉ thị 05/CT-TTg giao BTC & NHNN trình khung pháp lý tài sản số", "en": "Signing date 2025-03-01 (ISO week 2025-03-03): PM Directive 05/CT-TTg"},
+            {"week": "2025-06-09", "code": "Luật 71", "vi": "Ngày Quốc hội thông qua 14/06/2025 (hiệu lực 01/01/2026): Luật Công nghiệp Công nghệ số 71/2025/QH15", "en": "Passage date 2025-06-14 (effective 2026-01-01): Law No. 71/2025/QH15"},
+            {"week": "2025-09-08", "code": "NQ 05", "vi": "Ngày ký ban hành & hiệu lực 09/09/2025: Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa", "en": "Signing & effective date 2025-09-09: Resolution 05/2025/NQ-CP"},
+            {"week": "2026-03-02", "code": "TT 15", "vi": "Ngày ký ban hành 04/03/2026: Thông tư 15/2026/TT-BTC hướng dẫn chế độ kế toán tách biệt tài sản lưu ký", "en": "Signing date 2026-03-04: Circular 15/2026/TT-BTC on custody accounting"},
+            {"week": "2026-03-23", "code": "TT 32", "vi": "Ngày ký ban hành 27/03/2026: Thông tư 32/2026/TT-BTC hướng dẫn thuế đối với giao dịch tài sản mã hóa", "en": "Signing date 2026-03-27: Circular 32/2026/TT-BTC on crypto tax rules"},
+            {"week": "2026-07-13", "code": "NĐ 284", "vi": "Ngày ký ban hành 16/07/2026 (hiệu lực 01/09/2026): Nghị định 284/2026/NĐ-CP quy định xử phạt vi phạm hành chính", "en": "Signing date 2026-07-16 (effective 2026-09-01): Decree 284/2026/ND-CP"},
         ],
         "spillovers": _load_portal_spillovers(up_d2, up_b3),
         "firms_85": firms_85_records,
@@ -604,14 +662,15 @@ def main():
         "asean_enforcement": asean_enf_records,
         "capacity_thresholds": cap_thresh_records,
         "outlets_10_cube": outlets_10_cube,
+        "revision_log": existing_runs,
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Law 71/2025, Res 05/2025 (10,000B VND) & TT 15/32/41", "status": "LIVE v2.3.5 (308w + 19-Q Ledger)"},
-            {"iso": "SG", "name_vi": "Singapore (SG-DARU)", "name_en": "Singapore (SG-DARU)", "regime": "PSA 2019 (SGD 250k MPI), Trust Custody & [2023] SGHC 199", "status": "LIVE Statutory & Risk Ledger v1.0"},
-            {"iso": "TH", "name_vi": "Thái Lan (TH-DARU)", "name_en": "Thailand (TH-DARU)", "regime": "Emergency Decree B.E. 2561 (THB 100M) & TH/SEC Enforcement", "status": "LIVE Statutory & Enforcement v1.0"},
-            {"iso": "PH", "name_vi": "Philippines (PH-DARU)", "name_en": "Philippines (PH-DARU)", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 Moratorium", "status": "LIVE Statutory & Enforcement v1.0"},
-            {"iso": "ID", "name_vi": "Indonesia (ID-DARU)", "name_en": "Indonesia (ID-DARU)", "regime": "UU P2SK Law 4/2023 (Bappebti->OJK, IDR 100B, CFX)", "status": "LIVE Statutory & Risk Ledger v1.0"},
-            {"iso": "MY", "name_vi": "Malaysia (MY-DARU)", "name_en": "Malaysia (MY-DARU)", "regime": "SC RMO-DAX (MYR 15M May 2026 Rev.) & Trust Custody", "status": "LIVE Statutory & Risk Ledger v1.0"},
-            {"iso": "EU", "name_vi": "EU MiCA (Chuẩn đối sánh)", "name_en": "EU MiCA (Global Benchmark)", "regime": "Reg. (EU) 2023/1114 (EUR 150k Class 3, Art. 75 Custody)", "status": "LIVE Benchmark (1x Capital Baseline)"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Luật 71/2025, NQ 05/2025, TT 15/32/41 & NĐ 284/2026", "status": "Chỉ số tin tức 308 tuần + Sổ cái 19 câu hỏi"},
+            {"iso": "SG", "name_vi": "Singapore", "name_en": "Singapore", "regime": "PSA 2019 (SGD 250k MPI), tín thác lưu ký & [2023] SGHC 199", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
+            {"iso": "TH", "name_vi": "Thái Lan", "name_en": "Thailand", "regime": "Sắc lệnh B.E. 2561 (THB 100M DAX) & SEC Notifications", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
+            {"iso": "PH", "name_vi": "Philippines", "name_en": "Philippines", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 tạm dừng cấp mới", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
+            {"iso": "ID", "name_vi": "Indonesia", "name_en": "Indonesia", "regime": "Luật 4/2023 UU P2SK (chuyển sang OJK, IDR 100B, CFX)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
+            {"iso": "MY", "name_vi": "Malaysia", "name_en": "Malaysia", "regime": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
+            {"iso": "EU", "name_vi": "Liên minh Châu Âu (MiCA)", "name_en": "European Union (MiCA)", "regime": "Reg. (EU) 2023/1114 (Điều 67, 70, 75 & Phụ lục IV)", "status": "Khung tham chiếu pháp lý (cập nhật thủ công 05/12/2026)"},
         ],
         "changelog": [
             {
@@ -636,6 +695,28 @@ def main():
     rep_script = os.path.join(repo_root, "scripts", "generate_weekly_report.py")
     if os.path.isfile(rep_script):
         subprocess.check_call([sys.executable, rep_script])
+
+    # Inject static SHA-256 hashes & KPI values into docs/index.html so crawlers / no-JS clients never see placeholders
+    idx_html_p = os.path.join(repo_root, "docs", "index.html")
+    if os.path.isfile(idx_html_p):
+        import re as _re
+        html_txt = open(idx_html_p, "r", encoding="utf-8").read()
+        for hid, fn_k in [
+            ("hashWeekly", "VN_DARU_Weekly_Index.csv"),
+            ("hashPanel", "VN_DARU_10Papers_Panel.csv"),
+            ("hashManifest", "VN_DARU_Article_Manifest_Public.csv"),
+            ("hashLedger19", "tab_licensing_open_questions_ledger.csv"),
+            ("hashFirms", "tab_b3_v22_firm_consortium_dossiers_85.csv"),
+            ("hashAsean", "tab_asean_eu_capital_and_custody_comparison.csv"),
+        ]:
+            if fn_k in checksums:
+                full_h = checksums[fn_k]
+                html_txt = _re.sub(
+                    rf'(<div class="hash-tag" id="{hid}">)(.*?)(</div>)',
+                    rf'\g<1>SHA-256: {full_h}\g<3>',
+                    html_txt,
+                )
+        open(idx_html_p, "w", encoding="utf-8", newline="\n").write(html_txt)
 
     verify_downloads_integrity(dl_dir)
     print(f"[OK] Portal v2.3.5 bundle & weekly report built & verified: {bundle_path} ({len(dl_files)} checksummed files).")
