@@ -22,7 +22,7 @@ import subprocess
 import sys
 import numpy as np
 import pandas as pd
-from scipy.stats import gamma as sp_gamma
+from vndaru_stats import compute_13w_summary, jeffreys_bounds_scaled
 
 
 def _load_portal_spillovers(up_d2: str, up_b3: str) -> list[dict]:
@@ -389,6 +389,7 @@ def main():
         ],
         "license": "CC-BY-4.0 (primary index, manifest & statutory ledgers; third-party VAS financial summaries excluded from CC-BY relicensing)",
         "doi": "10.5281/zenodo.24855725",
+        "concept_doi": "10.5281/zenodo.24855724",
         "portal_url": "https://vhm43564h.github.io/VN-DARU-2/",
         "repo_url": "https://github.com/VHM43564H/VN-DARU-2",
         "period_start_monday": str(wk["week"].iloc[0]),
@@ -398,6 +399,8 @@ def main():
         "period_human_en": "308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
         "n_weeks": int(len(wk)),
         "n_frozen_weeks": 308,
+        "n_right_edge_provisional_weeks": int((wk.iloc[:308]["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else 4,
+        "n_appended_realtime_weeks": max(0, int(len(wk)) - 308),
         "n_provisional_weeks": int((wk["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else max(0, int(len(wk)) - 308),
         "n_zero_daru_weeks": int((wk["VN_DARU"].fillna(0) == 0).sum()),
         "baseline_308wk_10outlet_sitemap_items": 3573983,
@@ -502,11 +505,9 @@ def main():
         else:
             y_v = max(0.0, float(r_w.get("n_daru_stories", 0.0) or 0.0))
             dm_v = float(r_w.get("tot_10papers_onesided", 10000.0) or 10000.0)
-            mult = 100.0 * (10000.0 / max(dm_v, 1.0)) / max(mu_u_cfg, 1e-6)
-            lo_q = 0.0 if y_v == 0.0 else float(sp_gamma.ppf(0.025, y_v + 0.5, scale=1.0))
-            hi_q = float(sp_gamma.ppf(0.975, y_v + 0.5, scale=1.0))
-            act_ci_lo.append(round(lo_q * mult, 2))
-            act_ci_hi.append(round(hi_q * mult, 2))
+            lo_q, hi_q = jeffreys_bounds_scaled(y_v, dm_v, mu_u_cfg)
+            act_ci_lo.append(lo_q)
+            act_ci_hi.append(hi_q)
 
     active_bbd = wk_q["active_daru"].dropna()
     valid_bbd = wk["VN_DARU"].dropna()
@@ -565,12 +566,10 @@ def main():
                 "daru": [int(x) if pd.notna(x) else 0 for x in df_p10_m.get(f"daru_{p_code}", pd.Series([0]*len(wk)))],
             }
 
-    w13_slice = wk.iloc[-13:]
-    n_daru_13w = int(w13_slice["n_daru_stories"].sum())
-    denom_13w = float(w13_slice["tot_10papers_stab"].fillna(w13_slice["tot_10papers_onesided"]).sum())
-    mult_13w = 100.0 * (10000.0 / max(denom_13w, 1.0)) / max(mu_u_cfg, 1e-6)
-    ci13_lo = round((0.0 if n_daru_13w == 0 else float(sp_gamma.ppf(0.025, n_daru_13w + 0.5, scale=1.0))) * mult_13w, 2)
-    ci13_hi = round(float(sp_gamma.ppf(0.975, n_daru_13w + 0.5, scale=1.0)) * mult_13w, 2)
+    s13 = compute_13w_summary(wk, mu_u_cfg)
+    n_daru_13w = s13["n_daru_13w"]
+    ci13_lo = s13["ci13_lo"]
+    ci13_hi = s13["ci13_hi"]
 
     pk_idx = int(active_bbd.idxmax())
     pk_row = wk.loc[pk_idx]
@@ -591,10 +590,15 @@ def main():
         "dataset_version": "2.3.5",
         "n_frozen_weeks": 308,
         "n_provisional_weeks": int(meta_out["n_provisional_weeks"]),
+        "n_appended_weeks": int(meta_out["n_appended_realtime_weeks"]),
         "latest_week_range": f"{meta_out['period_end_monday']} to {meta_out['period_end_sunday']}",
         "weekly_csv_sha256": wk_sha,
     }
-    if not existing_runs or existing_runs[0].get("weekly_csv_sha256") != wk_sha or existing_runs[0].get("run_date") != today_iso:
+    if not existing_runs:
+        existing_runs = [new_entry]
+    elif existing_runs[0].get("run_date") == today_iso:
+        existing_runs[0] = new_entry
+    elif existing_runs[0].get("weekly_csv_sha256") != wk_sha:
         existing_runs.insert(0, new_entry)
         existing_runs = existing_runs[:24]
     with open(run_log_path, "w", encoding="utf-8", newline="\n") as f_rl:
@@ -604,7 +608,7 @@ def main():
         "meta": {
             **meta_out,
             "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "latest_13w_mean": round(float(active_bbd.tail(13).mean()), 2),
+            "latest_13w_mean": s13["ma13_daru"],
             "latest_13w_n_daru": n_daru_13w,
             "latest_13w_ci_lo": ci13_lo,
             "latest_13w_ci_hi": ci13_hi,
@@ -674,13 +678,21 @@ def main():
         ],
         "changelog": [
             {
-                "version": "v2.4.0-observatory",
+                "version": "v2.4.1-portal",
                 "date": "2026-12-05",
-                "title_vi": "Nâng Cấp Đài Quan Sát v2.4.0: Khung Đối Sánh ASEAN-DARU & EU MiCA, Bộ Mô Phỏng Ngưỡng Vốn 85 Doanh Nghiệp & Radar Thời Sự Trực Tuyến",
-                "title_en": "Observatory Upgrade v2.4.0: ASEAN-DARU & EU MiCA Cross-Border Matrix, 85-Firm Capital Wall Simulator & Live Policy Signal Radar",
-                "details_vi": "Tích hợp trực tiếp bảng đối sánh vốn tối thiểu, tách biệt lưu ký ngoại bảng (Thông tư 15/2026/TT-BTC vs. MiCA Điều 70 & 75), ma trận rủi ro 7 vùng tài phán, bộ mô phỏng 85 doanh nghiệp niêm yết và Radar Tín hiệu Báo chí tự động mỗi sáng Thứ Hai.",
-                "details_en": "Integrates the 7-jurisdiction capital and custody risk matrix, 308-week ASEAN-6 statutory backlogs, interactive 85-firm VAS balance-sheet simulator, and automated Monday media signal intelligence.",
-            }
+                "title_vi": "Đính chính & chuẩn hóa học thuật cổng dữ liệu (v2.4.1)",
+                "title_en": "Portal methodological & factual corrections (v2.4.1)",
+                "details_vi": "Công khai hiệu đính: (1) Đổi ô KPI chính sang trung bình 13 tuần (68,42; n = 14) và dùng chung một hàm tính khoảng Jeffreys 95% gộp 13 tuần [37,04; 105,54] cho cả trang chính và báo cáo tuần; (2) Sửa nhãn đỉnh lịch sử 950,48 về đúng tuần 03/03/2025 (Chỉ thị 05/CT-TTg); (3) Sửa số liệu dòng đối chứng giả dược phi tài chính về đúng hàng 6 (-0,0083 [-0,0221; +0,0060], P(>0) = 0,1273) và đổi tên trường sang posterior_sd; (4) Loại bỏ thang điểm rủi ro chủ quan 1–25, tỷ số vốn 2.469x và các nhãn chưa giải thích; đổi sang sổ cái pháp lý so sánh ASEAN thí điểm nhập thủ công kèm tỷ giá quy ước minh họa; (5) Làm rõ thông tin đăng ký doanh nghiệp của LPEX đổi tên thành Sacom (SCEX) ngày 28/04/2026 và ghi rõ LPB, STB chưa có công bố góp vốn sở hữu trực tiếp tính đến 29/11/2026; (6) Bổ sung DOI khái niệm 10.5281/zenodo.24855724, khớp đúng tiêu đề bản thảo bài 1A, thêm CITATION.cff, Schema.org Dataset, khai báo AI, miễn trừ trách nhiệm và quy tắc mô tả thuần túy cho báo cáo số liệu tự động.",
+                "details_en": "Public errata and updates: (1) Switched primary KPI to the 13-week mean (68.42; n = 14) with a unified 13-week pooled Jeffreys 95% interval [37.04, 105.54] across portal and weekly summary; (2) Corrected historical peak label (950.48) to week 2025-03-03 (Directive 05/CT-TTg); (3) Fixed high-beta non-financial placebo row to exact row-6 posterior (-0.0083 [-0.0221, +0.0060], P(>0) = 0.1273) and renamed field to posterior_sd; (4) Removed subjective 1–25 legal risk scores, the 2,469x ratio, and opaque tags in favor of a descriptive manually coded ASEAN pilot ledger with illustrative conventional FX rates; (5) Clarified corporate-registry records showing LPEX renamed to Sacom (SCEX) on 2026-04-28 with no direct equity stake disclosed by listed LPB or STB through 2026-11-29; (6) Added Concept DOI 10.5281/zenodo.24855724, matched the submitted working-paper title, added CITATION.cff, Schema.org metadata, AI disclosure, disclaimers, and strictly descriptive automated-summary templates.",
+            },
+            {
+                "version": "v2.3.5-dataset",
+                "date": "2026-12-04",
+                "title_vi": "Phát hành bộ dữ liệu đóng băng VN-DARU v2.3.5 trên Zenodo",
+                "title_en": "Frozen dataset release VN-DARU v2.3.5 on Zenodo",
+                "details_vi": "Công bố 308 tuần ISO (04/01/2021 – 29/11/2026; DOI 10.5281/zenodo.24855725) với chuỗi tỷ lệ bài quan sát làm chuỗi chính (Mean = 100,00), hoàn tất rà soát độc lập N = 150 bài của hai đồng tác giả, sổ cái 19 câu hỏi pháp lý qua 16 văn bản quy phạm và 34 tệp kiểm chứng mã băm SHA-256.",
+                "details_en": "Archived 308 ISO weeks (2021-01-04 to 2026-11-29; DOI 10.5281/zenodo.24855725) with observed article rates as primary series (Mean = 100.00), co-author-adjudicated N = 150 validation sheets, 19-question legal ledger across 16 instruments, and 34 SHA-256-verified files.",
+            },
         ],
     }
 
@@ -696,11 +708,12 @@ def main():
     if os.path.isfile(rep_script):
         subprocess.check_call([sys.executable, rep_script])
 
-    # Inject static SHA-256 hashes & KPI values into docs/index.html so crawlers / no-JS clients never see placeholders
+    # Programmatically synchronize ALL static KPIs, SHA-256 hashes, revision log, and changelog in docs/index.html
     idx_html_p = os.path.join(repo_root, "docs", "index.html")
     if os.path.isfile(idx_html_p):
         import re as _re
         html_txt = open(idx_html_p, "r", encoding="utf-8").read()
+        pm = portal_bundle["meta"]
         for hid, fn_k in [
             ("hashWeekly", "VN_DARU_Weekly_Index.csv"),
             ("hashPanel", "VN_DARU_10Papers_Panel.csv"),
@@ -716,6 +729,53 @@ def main():
                     rf'\g<1>SHA-256: {full_h}\g<3>',
                     html_txt,
                 )
+
+        def _fmt_vi(x: float) -> str:
+            return f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+        kpi1_val_s = _fmt_vi(pm["latest_13w_mean"])
+        kpi1_sub_s = (
+            f"Tổng n = {pm['latest_13w_n_daru']} bài bất định (13 tuần) • "
+            f"Khoảng Jeffreys 95% gộp: [{_fmt_vi(pm['latest_13w_ci_lo'])}; {_fmt_vi(pm['latest_13w_ci_hi'])}] • "
+            f"Phụ — tuần cuối {pm['period_end_monday']} – {pm['period_end_sunday']}: {_fmt_vi(pm['latest_bbd'])} "
+            f"(n = {pm['latest_n_daru']}; [{_fmt_vi(pm['latest_ci_lo'])}; {_fmt_vi(pm['latest_ci_hi'])}])"
+        )
+        rep_hl_s = (
+            f"Tổng hợp số liệu tuần {pm['period_end_monday']} – {pm['period_end_sunday']}: "
+            f"Trung bình 13 tuần đạt {_fmt_vi(pm['latest_13w_mean'])} (n = {pm['latest_13w_n_daru']} bài, "
+            f"khoảng Jeffreys 95%: [{_fmt_vi(pm['latest_13w_ci_lo'])}; {_fmt_vi(pm['latest_13w_ci_hi'])}]) • "
+            f"Tuần đơn lẻ: {_fmt_vi(pm['latest_bbd'])} (n = {pm['latest_n_daru']} bài, "
+            f"[{_fmt_vi(pm['latest_ci_lo'])}; {_fmt_vi(pm['latest_ci_hi'])}])"
+        )
+        html_txt = _re.sub(r'(<div class="kpi-val" id="kpi13wMean">)(.*?)(</div>)', rf'\g<1>{kpi1_val_s}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<div class="kpi-sub" id="kpi13wSub"[^>]*>)(.*?)(</div>)', rf'\g<1>{kpi1_sub_s}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<div class="rep-headline" id="repHeadline">)(.*?)(</div>)', rf'\g<1>{rep_hl_s}\g<3>', html_txt)
+
+        rev_rows_html = "\n".join(
+            f"              <tr><td>{r['run_date']}</td><td><strong>v{r['dataset_version']}</strong></td>"
+            f"<td class=\"num\">{r['n_frozen_weeks']}</td><td class=\"num\">{r['n_provisional_weeks']}</td>"
+            f"<td class=\"num\">{r.get('n_appended_weeks', 0)}</td><td>{r['latest_week_range']}</td>"
+            f"<td><code>{r['weekly_csv_sha256']}</code></td></tr>"
+            for r in existing_runs
+        )
+        html_txt = _re.sub(
+            r'(<table class="data-table" id="revisionLogTable">.*?<tbody>)(.*?)(</tbody>)',
+            rf'\g<1>\n{rev_rows_html}\n            \g<3>',
+            html_txt,
+            flags=_re.S,
+        )
+
+        cl_items_html = "\n".join(
+            f"          <div class=\"cl-item\"><div class=\"cl-head\">{c['version']} — {c['title_vi']} "
+            f"<span class=\"cl-date\">({c['date']})</span></div><div class=\"cl-body\">{c['details_vi']}</div></div>"
+            for c in portal_bundle["changelog"]
+        )
+        html_txt = _re.sub(
+            r'(<div id="portalChangelogList">)(.*?)(</div>\s*</details>)',
+            rf'\g<1>\n{cl_items_html}\n        \g<3>',
+            html_txt,
+            flags=_re.S,
+        )
         open(idx_html_p, "w", encoding="utf-8", newline="\n").write(html_txt)
 
     verify_downloads_integrity(dl_dir)

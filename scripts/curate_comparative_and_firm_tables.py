@@ -8,8 +8,9 @@ import os
 import pandas as pd
 
 FX_REF_NOTE = (
-    "Reference FX as of 2026-11-29: 1 USD = 25,000 VND; 1 EUR = 1.08 USD; 1 SGD = 0.745 USD; "
-    "1 THB = 0.029 USD; 1 PHP = 0.0172 USD; 1 IDR = 0.000063 USD; 1 MYR = 0.226 USD"
+    "Illustrative conventional FX rates (not official market rates): 1 USD = 25,000 VND; "
+    "1 EUR = 1.08 USD; 1 SGD = 0.745 USD; 1 THB = 0.029 USD; 1 PHP = 0.0172 USD; "
+    "1 IDR = 0.000063 USD; 1 MYR = 0.226 USD"
 )
 
 COMPARATIVE_ROWS = [
@@ -139,7 +140,8 @@ DATED_FIRM_DISCLOSURES = {
     "VIX": "Theo thông tin công bố ngày 28/08/2025 (CafeF) và 19/03/2026 (VnEconomy): Góp vốn thành lập CTCP Sàn giao dịch Tài sản mã hóa VIX (VIXEX, vốn điều lệ ban đầu 1.000 tỷ đồng); nộp hồ sơ giai đoạn Q1/2026.",
     "VPB": "Theo thông tin công bố ngày 23/02/2026 (TinNhanhCK) và 17/03/2026 (CafeF): Hệ sinh thái VPBankS tham gia thành lập CTCP Sàn giao dịch Tài sản mã hóa Thịnh Vượng (CAEX); nộp hồ sơ giai đoạn Q1/2026.",
     "TCB": "Theo thông tin công bố ngày 04/05/2026 (TinNhanhCK) và 09/11/2026 (VnEconomy): Hệ sinh thái TCBS tham gia thành lập CTCP Sàn giao dịch Tài sản mã hóa Techcom (TCEX); nộp hồ sơ giai đoạn Q1/2026.",
-    "LPB": "Theo thông tin công bố ngày 19/03/2026 (VTC News) và 12/10/2026 (VnEconomy): Nhóm cổ đông liên quan thành lập pháp nhân sàn tài sản mã hóa LPEX/SCEX; nộp hồ sơ giai đoạn Q1/2026.",
+    "LPB": "Theo thông tin đăng ký doanh nghiệp trên CafeF (23/04/2026 & 04/05/2026): CTCP Sàn Giao dịch Tài sản mã hóa Lộc Phát Việt Nam (LPEX, thành lập 30/09/2025 bởi các cổ đông cá nhân, đổi tên thành CTCP Sàn Giao dịch Tài sản mã hóa Sacom – SCEX ngày 28/04/2026) không ghi nhận vốn góp trực tiếp của Ngân hàng TMCP Lộc Phát Việt Nam (LPB) tính đến 29/11/2026.",
+    "STB": "Theo thông tin báo chí ngày 04/05/2026, 07/06/2026 và 14/10/2026 (CafeF): CTCP Sàn Giao dịch Tài sản mã hóa Sacom (SCEX, đổi tên từ LPEX ngày 28/04/2026, nâng vốn điều lệ lên 10.000 tỷ đồng tháng 10/2026 từ nguồn vốn tư nhân trong nước) có nhân sự lãnh đạo kiêm nhiệm tại Sacombank; tính đến 29/11/2026 chưa ghi nhận công bố vốn góp sở hữu trực tiếp của STB (ngày 04/12/2026 hai bên ký thỏa thuận hợp tác kết nối thanh toán).",
     "SSI": "Theo thông tin công bố ngày 05/11/2025 (CafeF) và 19/03/2026 (VnEconomy): Nâng vốn đăng ký CTCP Công nghệ số SSI (SSID) lên 1.000 tỷ đồng; nộp hồ sơ xin phép giai đoạn Q1/2026.",
     "MBB": "Theo thông tin công bố tháng 08/2025 (CafeF, VTV News): Ký biên bản ghi nhớ hợp tác kỹ thuật (MOU) với Dunamu (Hàn Quốc); chưa công bố hồ sơ pháp nhân sàn độc lập tính đến 29/11/2026.",
     "HDB": "Theo thông tin báo chí ngày 17/03/2026 (CafeF): Ghi nhận thông tin chuẩn bị dự án sàn tài sản số (HDEX); chưa nằm trong nhóm 5 hồ sơ thẩm định bước 1 công bố tháng 03/2026.",

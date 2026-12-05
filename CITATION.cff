@@ -3,6 +3,13 @@ message: "If you use this dataset, please cite it as below."
 title: "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026"
 version: 2.3.5
 doi: 10.5281/zenodo.24855725
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24855725
+    description: "Release v2.3.5 DOI"
+  - type: doi
+    value: 10.5281/zenodo.24855724
+    description: "Concept DOI (always resolves to latest version)"
 license: CC-BY-4.0
 url: "https://vhm43564h.github.io/VN-DARU-2/"
 authors:

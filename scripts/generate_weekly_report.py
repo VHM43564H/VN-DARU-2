@@ -26,7 +26,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import numpy as np
 import pandas as pd
-from scipy.stats import gamma as sp_gamma
+from vndaru_stats import active_series_vec, compute_13w_summary, jeffreys_bounds_scaled
 
 OUTLET_META = [
     ("BaoChinhPhu", "Bao Chinh phu", "Báo Chính phủ"),
@@ -148,20 +148,6 @@ def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
     )
 
 
-def _jeffreys_bounds_scaled(y_cnt: float, denom: float, mu_per10k: float) -> tuple[float, float]:
-    y = max(0.0, float(y_cnt))
-    lo_c = 0.0 if y == 0.0 else float(sp_gamma.ppf(0.025, y + 0.5, scale=1.0))
-    hi_c = float(sp_gamma.ppf(0.975, y + 0.5, scale=1.0))
-    mult = 100.0 * (10000.0 / max(float(denom), 1.0)) / max(float(mu_per10k), 1e-6)
-    return round(lo_c * mult, 2), round(hi_c * mult, 2)
-
-
-def _active_series_vec(wk: pd.DataFrame) -> np.ndarray:
-    obs = wk["VN_DARU"].values.astype(float)
-    rt = wk["VN_DARU_Realtime_OneSided"].values.astype(float) if "VN_DARU_Realtime_OneSided" in wk.columns else obs
-    return np.where(np.isnan(obs), rt, obs)
-
-
 def extract_recent_media_signals(dl_dir: str, target_week: str, recent_weeks: list[str]) -> tuple[list[dict], list[dict]]:
     man_p = os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv")
     if not os.path.isfile(man_p):
@@ -222,7 +208,7 @@ def build_report_payload(repo_root: str) -> dict:
     sc_cfg = json.load(open(cfg_path, "r", encoding="utf-8"))
     mu_u = float(sc_cfg["mu_rate_daru_per10k"])
 
-    u_vec = _active_series_vec(wk)
+    u_vec = active_series_vec(wk)
     dara_vec = wk["VN_DARA"].astype(float).values
     idx_last = len(wk) - 1
     row_last = wk.iloc[idx_last]
@@ -233,9 +219,15 @@ def build_report_payload(repo_root: str) -> dict:
     is_realtime_row = bool(pd.isna(row_last.get("VN_DARU", np.nan)))
     mode_tag = "provisional_onesided" if is_realtime_row else "frozen_v235_centered"
 
+    s13 = compute_13w_summary(wk, mu_u)
     val_u = round(float(u_vec[idx_last]), 2)
     ma4_u = round(float(np.nanmean(u_vec[max(0, idx_last - 3):idx_last + 1])), 2)
-    ma13_u = round(float(np.nanmean(u_vec[max(0, idx_last - 12):idx_last + 1])), 2)
+    ma13_u = s13["ma13_daru"]
+    ma13_dara = s13["ma13_dara"]
+    n_daru_13w = s13["n_daru_13w"]
+    n_dara_13w = s13["n_dara_13w"]
+    ci13_lo = s13["ci13_lo"]
+    ci13_hi = s13["ci13_hi"]
 
     n_daru = int(round(float(row_last.get("n_daru_stories", 0))))
     n_dara = int(round(float(row_last.get("n_dara_stories", 0))))
@@ -246,12 +238,6 @@ def build_report_payload(repo_root: str) -> dict:
     w4_slice = wk.iloc[max(0, idx_last - 3):idx_last + 1]
     w13_slice = wk.iloc[max(0, idx_last - 12):idx_last + 1]
     n_daru_4w = int(w4_slice["n_daru_stories"].sum())
-    n_daru_13w = int(w13_slice["n_daru_stories"].sum())
-    n_dara_13w = int(w13_slice["n_dara_stories"].sum())
-    denom_13w_sum = float(
-        w13_slice["tot_10papers_stab"].fillna(w13_slice["tot_10papers_onesided"]).sum()
-    )
-    ci13_lo, ci13_hi = _jeffreys_bounds_scaled(n_daru_13w, denom_13w_sum, mu_u)
 
     denom_used = (
         float(row_last["tot_10papers_stab"])
@@ -263,11 +249,10 @@ def build_report_payload(repo_root: str) -> dict:
         ci_lo = round(float(row_last["VN_DARU_ci95_lo"]), 2)
         ci_hi = round(float(row_last["VN_DARU_ci95_hi"]), 2)
     else:
-        ci_lo, ci_hi = _jeffreys_bounds_scaled(n_daru, denom_used, mu_u)
+        ci_lo, ci_hi = jeffreys_bounds_scaled(n_daru, denom_used, mu_u)
 
     val_dara = round(float(dara_vec[idx_last]), 2)
     ma4_dara = round(float(np.nanmean(dara_vec[max(0, idx_last - 3):idx_last + 1])), 2)
-    ma13_dara = round(float(np.nanmean(dara_vec[max(0, idx_last - 12):idx_last + 1])), 2)
 
     sub_lic_exo = round(float(row_last.get("SUB_licensing_Exo", 0.0)), 2)
     sub_aml = round(float(row_last.get("SUB_aml_fatf", 0.0)), 2)
@@ -436,7 +421,7 @@ def build_report_payload(repo_root: str) -> dict:
             hi_tail.append(round(float(r_t["VN_DARU_ci95_hi"]), 2))
         else:
             dm_t = float(r_t["tot_10papers_stab"]) if pd.notna(r_t.get("tot_10papers_stab", np.nan)) else float(r_t["tot_10papers_onesided"])
-            l_i, h_i = _jeffreys_bounds_scaled(float(r_t.get("n_daru_stories", 0)), dm_t, mu_u)
+            l_i, h_i = jeffreys_bounds_scaled(float(r_t.get("n_daru_stories", 0)), dm_t, mu_u)
             lo_tail.append(l_i)
             hi_tail.append(h_i)
 
@@ -525,7 +510,7 @@ def write_markdown_report(payload: dict, out_md: str):
 - **Tuần dữ liệu cuối / Latest ISO Week:** `{payload['week_start']}` đến `{payload['week_end']}` (Tổng `N = {payload['n_total_weeks']}` tuần ISO; tuần đầu bắt đầu `2021-01-04`)
 - **Thời điểm tạo tệp / File Build Timestamp:** `{payload['generated_at_ict']}` (`{payload['run_origin']}` • `{payload['schedule_note']}`)
 - **Tác giả bộ dữ liệu / Dataset Authors:** Huynh Tan Toi (`0009-0008-2542-6645`) & Tran Thi My Huong (`0009-0000-8579-680X`)
-- **DOI bộ dữ liệu (`v2.3.5`):** `https://doi.org/10.5281/zenodo.24855725` | **URL:** `https://vhm43564h.github.io/VN-DARU-2/`
+- **DOI bộ dữ liệu (`v2.3.5`):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **URL:** `https://vhm43564h.github.io/VN-DARU-2/`
 
 ---
 

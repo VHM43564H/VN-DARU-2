@@ -1432,3 +1432,24 @@ html[data-theme="dark"] .disclosure-banner {
   gap: 16px;
   flex-wrap: wrap;
 }
+.cl-item {
+  border-left: 3px solid var(--primary);
+  padding: 6px 0 6px 12px;
+  margin-bottom: 10px;
+}
+.cl-head {
+  font-weight: 700;
+  font-size: 13.2px;
+  color: var(--ink);
+}
+.cl-date {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.cl-body {
+  font-size: 12.6px;
+  color: var(--ink-secondary);
+  line-height: 1.54;
+  margin-top: 3px;
+}

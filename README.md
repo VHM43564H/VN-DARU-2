@@ -32,6 +32,8 @@
 
 ## How to Cite the Open Dataset
 
-> Huynh, T. T., & Tran, T. M. H. (2026). *VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5)* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
+> Huynh, T. T., & Tran, T. M. H. (2026). *VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5)* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725 (Concept DOI resolving to latest release: https://doi.org/10.5281/zenodo.24855724)
+
+> **Working Paper (Paper 1A):** Huynh, T. T., & Tran, T. M. H. (2026). *Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error* (Working Paper; SSRN link forthcoming upon posting).
 
 *Lineage:* Release `v2.3.5` supersedes the initial July 2026 GDELT-only prototype archive (`v1.0.1`), preserved on Zenodo at [`https://doi.org/10.5281/zenodo.21359642`](https://doi.org/10.5281/zenodo.21359642) (concept DOI: [`https://doi.org/10.5281/zenodo.21359334`](https://doi.org/10.5281/zenodo.21359334)).

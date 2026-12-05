@@ -2,7 +2,8 @@
 
 - **Tên bộ dữ liệu / Dataset Title:** *VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026*
 - **Phiên bản phát hành đóng băng / Frozen Release Version:** `2.3.5` (`308` tuần ISO đầy đủ, tuần đầu bắt đầu `2021-01-04`, tuần cuối `2026-11-23` đến `2026-11-29`)
-- **DOI phát hành / Release DOI:** `https://doi.org/10.5281/zenodo.24855725`
+- **DOI bản phát hành (`v2.3.5`) / Version DOI:** `https://doi.org/10.5281/zenodo.24855725`
+- **DOI khái niệm (luôn trỏ bản mới nhất) / Concept DOI:** `https://doi.org/10.5281/zenodo.24855724`
 - **Tác giả / Authors:** Huỳnh Tấn Tới (ORCID: `0009-0008-2542-6645`) & Trần Thị Mỹ Hướng (ORCID: `0009-0000-8579-680X`)
 
 ---
@@ -29,7 +30,7 @@ Chuỗi chỉ số theo tuần ISO (Thứ Hai đến Chủ Nhật), gồm `308` 
 | `GDELT_Excl10_DARU` | Chỉ số (`Mean = 100`) | Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 đầu báo chính, chấm bằng **cùng bộ phân loại văn bản** (không phải kiểm định độc lập về bộ phân loại). | `NaN` ở 7 tuần GDELT thiếu dữ liệu |
 | `open_questions_total` | Số câu hỏi (`0–19`) | Tổng số câu hỏi pháp lý đang ở trạng thái mở (`OPEN`) trong tuần theo Sổ cái 19 câu hỏi (`tab_licensing_open_questions_ledger.csv`). | Không |
 | `VN_DARU_ME_experimental` | Chỉ số | Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của tỷ lệ dương tính giả `g`; **không dùng làm chuỗi chính**). | `NaN` ở tuần nối tiếp |
-| `is_provisional` | Cờ `0/1` | `0` = tuần thuộc bản phát hành đóng băng `v2.3.5` (308 tuần); `1` = tuần nối tiếp tạm tính qua tác vụ tự động Thứ Hai. | Không |
+| `is_provisional` | Cờ `0/1` | `0` = tuần có đủ cửa sổ mẫu số trung vị hai phía `±6` tuần (`304` tuần từ `2021-01-04` đến `2026-10-26`); `1` = tuần biên phải của mẫu 308 tuần (`4` tuần tháng 11/2026) hoặc tuần nối tiếp tạm tính sáng Thứ Hai. | Không |
 
 ---
 

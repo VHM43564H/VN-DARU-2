@@ -4,6 +4,14 @@ All notable data releases, methodological audits, and automated weekly updates t
 
 ---
 
+## [v2.4.1-portal] — 2026-12-05 (Open Data Portal Peer-Review Audit & Public Errata)
+- **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
+- **Data-Table Alignment & Public Corrections (Portal Layer Only; Archived `v2.3.5` CSVs Unchanged Except Curated Disclosure Notes):**
+  - Corrected historical peak label from Resolution `05/2025/NQ-CP` to **Directive `05/CT-TTg` (`2025-03-03`, `VN_DARU = 950.48`)**; aligned the non-financial high-beta placebo row in the secondary 85-firm chart strictly with row 6 of `tab_v23_paper3_panel_bayes.csv` (`-0.0083`, `95% ETI [-0.0221, +0.0060]`, `P(β > 0) = 0.1273`); separated denominator statements in the 85-firm paid-in capital filter (`24/67 = 35.8%` across 3 sectors, including `3/28 = 10.7%` securities brokerages).
+  - Verified primary corporate registration and media disclosures for `LPEX` and `SCEX`: *CTCP Sàn Giao dịch Tài sản mã hóa Lộc Phát Việt Nam (`LPEX`)* changed its registered name to *CTCP Sàn Giao dịch Tài sản mã hóa Sacom (`SCEX`)* on `2026-04-28`; clarified `LPB` and `STB` rows in `tab_b3_v22_firm_consortium_dossiers_85.csv` so neither listed bank is attributed direct parent/subsidiary equity ownership in `LPEX`/`SCEX` through `2026-11-29`.
+  - Unified the 13-week pooled Jeffreys 95% credible interval (`[37.04, 105.54]` for `13W Mean = 68.42`, `n = 14`) via shared `scripts/vndaru_stats.py` across `build_portal_bundle.py`, `generate_weekly_report.py`, and static `docs/index.html`; synchronized static HTML `#revisionLogTable` (`4` right-edge centered-denominator weeks `is_provisional = 1`, `0` post-release appended weeks, exact SHA-256 `965a992b...`).
+  - Added Zenodo Concept DOI (`10.5281/zenodo.24855724`) alongside Release `v2.3.5` DOI (`10.5281/zenodo.24855725`), aligned `@techreport`/APA citations with the submitted Paper 1A title (*"Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error"*), labeled USD parity conversions as illustrative conventional FX rates, removed legacy subjective ASEAN `1–25` risk scores / `2,469x` MiCA multiples, and added `CITATION.cff`, `DATA_DICTIONARY.md`, AI disclosure, and institutional disclaimers.
+
 ## [v2.3.5] — 2026-12-04 (Observed-Primary Series, Uniform Jeffreys 95% Bounds, AI-Assisted Review Provenance & Deviations Log)
 - **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
 - **Observed-Primary `VN_DARU` (`Mean = 100.00`) & Uniform Jeffreys `Gamma(Y + 0.5)` 95% Credible Bounds:**

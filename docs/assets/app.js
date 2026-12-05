@@ -46,8 +46,9 @@
       nav_ongoing: "Nghiên cứu đang thực hiện",
       nav_report: "Báo cáo số liệu",
       hero_h1: "VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở",
-      doi_rel_lbl: "DOI bản phát hành (v2.3.5) & DOI khái niệm:",
-      doi_cov_lbl: "Phạm vi đóng băng: 308 tuần ISO, tuần đầu bắt đầu 04/01/2021, tuần cuối 23–29/11/2026",
+      doi_rel_lbl: "DOI bản phát hành (v2.3.5):",
+      doi_con_lbl: "DOI khái niệm (bản mới nhất):",
+      doi_cov_lbl: "308 tuần ISO, tuần đầu bắt đầu 04/01/2021, tuần cuối 23–29/11/2026",
       hero_desc: "VN-DARU là chỉ số theo tuần về mức độ báo chí trong nước đưa tin về bất định pháp lý đối với tài sản số ở Việt Nam, từ tháng 1/2021. Chỉ số được xây dựng từ 3,57 triệu mục sitemap của 10 báo quốc gia bằng một bộ phân loại văn bản, chuẩn hóa trung bình = 100. Trang cung cấp dữ liệu mở (CC-BY 4.0), sổ cái 19 câu hỏi pháp lý và các bảng dữ liệu phục vụ nghiên cứu đang thực hiện.",
       btn_dl_csv: "↓ Tải chuỗi tuần CSV (v2.3.5)",
       btn_open_dict: "Từ điển dữ liệu (Markdown)",
@@ -68,12 +69,13 @@
       m_b3_h: "Độ thưa theo tuần, điểm gãy năm 2024 và đối chiếu GDELT",
       m_b3_p: "<strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rất rộng. Người đọc nên dùng trung bình 13 tuần, tháng hoặc quý.<br /><strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ lệ bài được phân loại sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>); ngày gãy nằm trong khoảng <code>15/07–25/11/2024</code> (khoảng hậu nghiệm 95%). Tuy nhiên, khi ước lượng tự do tỷ lệ dương tính giả <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>), chiều hướng và độ lớn trở nên bất định.<br /><strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với chuỗi GDELT ngoài 10 báo đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần có dữ liệu). Do 47 miền báo chí GDELT được chấm bằng <em>cùng bộ phân loại</em>, đây là kiểm tra độ phủ nguồn tin chứ không phải kiểm định độc lập về sai số phân loại.",
       m_b4_h: "Chính sách sửa đổi dữ liệu và quản lý phiên bản",
-      m_b4_p: "Dữ liệu được tách thành hai lớp rõ ràng: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo DOI <code>10.5281/zenodo.24855725</code>, dùng mẫu số hai phía cố định — không bao giờ chỉnh sửa lùi) và <strong>(2) Các dòng cập nhật nối tiếp tạm tính</strong> (<code>is_provisional = 1</code>) chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code> để không làm thay đổi các tuần lịch sử đã công bố. Các tuần tạm tính chỉ được chuyển sang bản đóng băng chính thức trong kỳ phát hành phiên bản mới định kỳ hàng quý trên Zenodo.",
-      rev_log_toggle: "Xem nhật ký phiên bản dữ liệu và kiểm tra mã băm tự động",
+      m_b4_p: "Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi; trong đó <code>304</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>4</code> tuần biên phải cuối tháng 11/2026 mang cờ <code>is_provisional = 1</code>) và <strong>(2) Các dòng nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code> để không làm dịch chuyển các tuần lịch sử. Bản mới đóng băng được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>.",
+      rev_log_toggle: "Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật (v2.4.1)",
       rl_th_dt: "Ngày ghi nhận",
       rl_th_ver: "Phiên bản dữ liệu",
-      rl_th_frz: "Số tuần đóng băng",
-      rl_th_prv: "Số tuần tạm tính",
+      rl_th_frz: "Tổng tuần v2.3.5",
+      rl_th_prv: "Tuần biên phải (is_provisional=1)",
+      rl_th_app: "Tuần nối tiếp mới",
       rl_th_rng: "Tuần cuối cùng",
       rl_th_sha: "Mã băm SHA-256 (VN_DARU_Weekly_Index.csv)",
       chart_title: "2. Biểu đồ chuỗi thời gian chỉ số VN-DARU (2021–2026)",
@@ -164,7 +166,7 @@
       firm_source_foot: "Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (bản quyền dữ liệu gốc thuộc về các đơn vị cung cấp, không áp dụng giấy phép CC-BY 4.0 cho dữ liệu BCTC bên thứ ba).",
       badge_ongoing_2: "Sổ cái pháp lý thí điểm — nhập liệu thủ công",
       asean_sec_title: "6.2. Sổ cái pháp lý so sánh ASEAN và tham chiếu EU MiCA (thí điểm)",
-      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra lần cuối ngày 05/12/2026). Lưu ý: 6 quốc gia ASEAN ngoài Việt Nam hiện chỉ có sổ cái văn bản pháp lý và nhật ký vụ việc thực thi, chưa có chỉ số tin tức báo chí. Mức quy đổi USD mang tính tham khảo theo tỷ giá ngày 29/11/2026 (1 USD = 25.000 VND; 1 EUR = 1,08 USD; 1 SGD = 0,745 USD; 1 THB = 0,029 USD; 1 PHP = 0,0172 USD; 1 IDR = 0,000063 USD; 1 MYR = 0,226 USD); tại EU, Điều 67 MiCA quy định vốn tối thiểu lấy mức cao hơn giữa mức sàn cố định và 25% chi phí cố định của năm liền trước.",
+      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra lần cuối ngày 05/12/2026). Lưu ý: 6 quốc gia ASEAN ngoài Việt Nam hiện chỉ có sổ cái văn bản pháp lý và nhật ký vụ việc thực thi, chưa có chỉ số tin tức báo chí. Các số quy đổi USD dưới đây dùng tỷ giá quy ước để minh họa (không phải tỷ giá chính thức của thị trường: 1 USD = 25.000 VND; 1 EUR = 1,08 USD; 1 SGD = 0,745 USD; 1 THB = 0,029 USD; 1 PHP = 0,0172 USD; 1 IDR = 0,000063 USD; 1 MYR = 0,226 USD); tại EU, Điều 67 MiCA quy định vốn tối thiểu lấy mức cao hơn giữa mức sàn cố định và 25% chi phí cố định của năm liền trước.",
       btn_dl_asean_mat: "↓ Tải bảng so sánh 7 khu vực CSV",
       btn_dl_asean_led: "↓ Tải sổ cái 36 mục CSV",
       atab_comp: "1. Bảng đối chiếu quy định vốn, lưu ký, thuế & chế tài",
@@ -208,8 +210,9 @@
       nav_ongoing: "Ongoing research",
       nav_report: "Statistical summary",
       hero_h1: "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
-      doi_rel_lbl: "Release (v2.3.5) & concept DOI:",
-      doi_cov_lbl: "Frozen coverage: 308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
+      doi_rel_lbl: "Release DOI (v2.3.5):",
+      doi_con_lbl: "Concept DOI (latest):",
+      doi_cov_lbl: "308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
       hero_desc: "VN-DARU is a weekly index of domestic news coverage of digital-asset regulatory uncertainty in Vietnam since January 2021. It is built from 3.57 million sitemap entries of ten national newspapers using a text classifier and normalised to a mean of 100. The site provides open data (CC-BY 4.0), a ledger of 19 legal questions, and data tables for ongoing research.",
       btn_dl_csv: "↓ Download weekly CSV (v2.3.5)",
       btn_open_dict: "Data dictionary (Markdown)",
@@ -230,12 +233,13 @@
       m_b3_h: "Weekly sparsity, 2024 break model, and GDELT comparison",
       m_b3_p: "<strong>High weekly sparsity:</strong> Exactly <code>152/308</code> weeks equal <code>0</code>; a single classified article yields an index reading around <code>50–70</code> with a wide posterior interval. Users should prefer 13-week, monthly, or quarterly averages.<br /><strong>2024 break model:</strong> On observed counts, the post-break classified article rate is <code>3.61</code> times the pre-break rate (95% posterior interval <code>[2.68, 4.89]</code>), with break date <code>15 July – 25 November 2024</code> (95% posterior interval). When the false-positive rate <code>g</code> is estimated freely from aggregate counts, the ratio becomes <code>0.91</code> (<code>[0.14, 7.08]</code>), leaving direction and magnitude uncertain.<br /><strong>GDELT comparison:</strong> Monthly correlation with non-10-outlet GDELT domains is <code>r = 0.885</code> (weekly <code>r = 0.702</code> across <code>301</code> non-missing weeks). Because the 47 GDELT domains are scored by the <em>same classifier</em>, this evaluates source coverage rather than independent classifier accuracy.",
       m_b4_h: "Data revision and versioning policy",
-      m_b4_p: "We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered) and <strong>(2) Provisional weekly extensions</strong> (<code>is_provisional = 1</code>) appended every Monday at <code>08:00 ICT</code> into the backward-looking column <code>VN_DARU_Realtime_OneSided</code> so historical values never shift. Provisional weeks are consolidated into a new versioned Zenodo release on a quarterly schedule.",
-      rev_log_toggle: "View dataset version log and SHA-256 verification history",
+      m_b4_p: "We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo at DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered; <code>304</code> weeks have full symmetric <code>±6</code>-week centered denominators and the final <code>4</code> right-edge weeks of November 2026 carry <code>is_provisional = 1</code>) and <strong>(2) Post-<code>2026-11-29</code> weekly extensions</strong> appended every Monday at <code>08:00 ICT</code> into the backward-looking column <code>VN_DARU_Realtime_OneSided</code> so historical weeks never shift. Quarterly consolidated releases resolve via Concept DOI <code>10.5281/zenodo.24855724</code>.",
+      rev_log_toggle: "View SHA-256 verification history and public errata / changelog (v2.4.1)",
       rl_th_dt: "Log date",
       rl_th_ver: "Dataset version",
-      rl_th_frz: "Frozen weeks",
-      rl_th_prv: "Provisional weeks",
+      rl_th_frz: "Total v2.3.5 weeks",
+      rl_th_prv: "Right-edge weeks (is_provisional=1)",
+      rl_th_app: "Appended new weeks",
       rl_th_rng: "Latest week window",
       rl_th_sha: "SHA-256 (VN_DARU_Weekly_Index.csv)",
       chart_title: "2. Time-series chart of VN-DARU (2021–2026)",
@@ -326,7 +330,7 @@
       firm_source_foot: "2024Q3 VAS financial summary source: public corporate filings retrieved via Vietcap IQ-Insight and Simplize on 2026-12-01 (underlying third-party financial data remain subject to original provider terms and are not relicensed under CC-BY 4.0).",
       badge_ongoing_2: "Pilot legal ledger — manual coding",
       asean_sec_title: "6.2. Comparative ASEAN legal ledger and EU MiCA reference (pilot)",
-      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (last checked 2026-12-05). Note: the six non-Vietnam ASEAN jurisdictions currently cover statutory instruments and public enforcement actions only (no news-based uncertainty index). USD figures use reference FX rates as of 2026-11-29 (1 USD = 25,000 VND; 1 EUR = 1.08 USD; 1 SGD = 0.745 USD; 1 THB = 0.029 USD; 1 PHP = 0.0172 USD; 1 IDR = 0.000063 USD; 1 MYR = 0.226 USD); under MiCA Article 67, CASPs must hold the higher of the permanent minimum capital floor or 25% of preceding-year fixed overheads.",
+      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (last checked 2026-12-05). Note: the six non-Vietnam ASEAN jurisdictions currently cover statutory instruments and public enforcement actions only (no news-based uncertainty index). USD equivalents use illustrative conventional FX rates (not official market spot rates: 1 USD = 25,000 VND; 1 EUR = 1.08 USD; 1 SGD = 0.745 USD; 1 THB = 0.029 USD; 1 PHP = 0.0172 USD; 1 IDR = 0.000063 USD; 1 MYR = 0.226 USD); under MiCA Article 67, CASPs must hold the higher of the permanent minimum capital floor or 25% of preceding-year fixed overheads.",
       btn_dl_asean_mat: "↓ Download 7-jurisdiction CSV",
       btn_dl_asean_led: "↓ Download 36-item ledger CSV",
       atab_comp: "1. Statutory capital, custody, tax & sanctions table",
@@ -369,24 +373,25 @@
   publisher    = {Zenodo},
   version      = {2.3.5},
   doi          = {10.5281/zenodo.24855725},
+  note         = {Concept DOI (latest version): 10.5281/zenodo.24855724},
   url          = {https://doi.org/10.5281/zenodo.24855725}
 }
 
 @techreport{HuynhTran2026_VNDARU_Paper,
   author       = {Huynh, Tan Toi and Tran, Thi My Huong},
-  title        = {Measuring Digital-Asset Regulatory Uncertainty in an Emerging Market: Media Indices, Statutory Ledgers, and Classifier Error Bounds for Vietnam},
+  title        = {Measuring Digital-Asset Regulatory Uncertainty in Vietnam ({VN-DARU}): A News-Based Index and Evidence on Measurement Error},
   year         = {2026},
-  note         = {Working paper accompanying VN-DARU Dataset v2.3.5},
+  note         = {Working paper accompanying VN-DARU Dataset v2.3.5 (SSRN link to be added upon posting)},
   url          = {https://vhm43564h.github.io/VN-DARU-2/}
 }`,
     apa: `1. Dataset on Zenodo (v2.3.5):
-Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Version 2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
+Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Version 2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724)
 
-2. Accompanying Methodological Working Paper:
-Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncertainty in an emerging market: Media indices, statutory ledgers, and classifier error bounds for Vietnam [Working paper]. https://vhm43564h.github.io/VN-DARU-2/`,
-    policy: `[VI] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU, phiên bản 2.3.5), Huỳnh Tấn Tới & Trần Thị Mỹ Hướng (2026), DOI: https://doi.org/10.5281/zenodo.24855725.
+2. Accompanying Working Paper:
+Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncertainty in Vietnam (VN-DARU): A news-based index and evidence on measurement error [Working paper; SSRN link to be added upon posting]. https://vhm43564h.github.io/VN-DARU-2/`,
+    policy: `[VI] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU, phiên bản 2.3.5), Huỳnh Tấn Tới & Trần Thị Mỹ Hướng (2026), DOI bản phát hành: https://doi.org/10.5281/zenodo.24855725 (DOI khái niệm: https://doi.org/10.5281/zenodo.24855724).
 
-[EN] Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU, v2.3.5), Huynh Tan Toi & Tran Thi My Huong (2026), DOI: https://doi.org/10.5281/zenodo.24855725.`,
+[EN] Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU, v2.3.5), Huynh Tan Toi & Tran Thi My Huong (2026), Release DOI: https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724).`,
   };
 
   function escHtml(s) {
@@ -599,10 +604,25 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
             <td><strong>v${escHtml(r.dataset_version)}</strong></td>
             <td class="num">${r.n_frozen_weeks}</td>
             <td class="num">${r.n_provisional_weeks}</td>
+            <td class="num">${r.n_appended_weeks || 0}</td>
             <td>${escHtml(r.latest_week_range)}</td>
             <td><code>${escHtml(r.weekly_csv_sha256)}</code></td>
           </tr>`
         )
+        .join("");
+    }
+
+    const clBox = document.getElementById("portalChangelogList");
+    if (clBox && Array.isArray(d.changelog)) {
+      clBox.innerHTML = d.changelog
+        .map((c) => {
+          const t = isVi ? c.title_vi : c.title_en;
+          const b = isVi ? c.details_vi : c.details_en;
+          return `<div class="cl-item">
+            <div class="cl-head">${escHtml(c.version)} — ${escHtml(t)} <span class="cl-date">(${escHtml(c.date)})</span></div>
+            <div class="cl-body">${escHtml(b)}</div>
+          </div>`;
+        })
         .join("");
     }
 
