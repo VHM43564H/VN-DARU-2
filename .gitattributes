@@ -9,6 +9,8 @@
 *.css text eol=lf
 *.yml text eol=lf
 *.cff text eol=lf
+*.bib text eol=lf
+*.ris text eol=lf
 *.pdf binary
 *.png binary
 *.nc binary
