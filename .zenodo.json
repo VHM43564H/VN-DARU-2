@@ -28,5 +28,12 @@
     "text-as-data",
     "Bayesian count models"
   ],
-  "notes": "Corresponding author (*): Tran Thi My Huong (Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam; Email: Huongttm@hub.edu.vn; ORCID: 0009-0000-8579-680X). Co-author: Huynh Tan Toi (Agribank, Ho Chi Minh City, Vietnam; Email: Huynhtantoi.law@gmail.com; ORCID: 0009-0008-2542-6645). Live interactive observatory: https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2)."
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.21359642",
+      "relation": "continues",
+      "resource_type": "software"
+    }
+  ],
+  "notes": "Corresponding author (*): Tran Thi My Huong (Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam; Email: Huongttm@hub.edu.vn; ORCID: 0009-0000-8579-680X). Co-author: Huynh Tan Toi (Agribank, Ho Chi Minh City, Vietnam; Email: Huynhtantoi.law@gmail.com; ORCID: 0009-0008-2542-6645). Supersedes initial July 2026 GDELT-only replication archive v1.0.1 (https://doi.org/10.5281/zenodo.21359642; concept DOI: https://doi.org/10.5281/zenodo.21359334). Live interactive observatory: https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2)."
 }
