@@ -1,0 +1,3 @@
+Audit_Scope,Sample_N,Missed_85Firm_or_SPV_Mentions_k,Prior,Posterior,Posterior_Median_Pct,ETI95_Pct
+"Random Stratified Audit of Kept v2.3.5 Licensing Stories (N = 150, seed 20261205)",150,11,"Beta(1, 1)","Beta(12, 140)",7.71,"[4.17%, 12.66%]"
+Complete Full-Text Census of All Kept v2.3.5 Licensing Stories (N = 590),590,39,"Beta(1, 1)","Beta(40, 552)",6.71,"[4.88%, 8.91%]"

@@ -1,0 +1,11 @@
+Model_ID,NetCDF_File,Formula_Summary,Chains_x_Draws,Max_Rhat,Min_ESS_Bulk,Min_ESS_Tail,Divergences,Passes_Gate
+p3_c1_cash_pooled,outputs/posteriors/p3_c1_cash_pooled.nc,Pooled Cash/Assets ~ z_lic_clean85*Cap + Mundlak + (1|firm) + (1|yq),4 x 2000,1.0,1185,2506,0,1
+p3_c1_cash_sector_hier,outputs/posteriors/p3_c1_cash_sector_hier.nc,Sector-hierarchical Cash/Assets with (1|sector:yq) RE + (1+z_q|firm),4 x 2000,1.0,1843,2546,0,1
+p3_c1_cash_lead_lag,outputs/posteriors/p3_c1_cash_lead_lag.nc,"Cash Lead/Lag timing check (t-1, t, t+1) with (1|sector:yq)",4 x 2000,1.0,1476,2812,0,1
+p3_charter_allcap85,outputs/posteriors/p3_charter_allcap85.nc,Charter Capital Event-Time (2021-2026) x All 28 High-Capacity Firms + (1+t|firm),4 x 2000,1.01,875,1563,0,1
+p3_charter_firm_trends,outputs/posteriors/p3_charter_firm_trends.nc,"Charter Capital Event-Time (2021-2026) x High-Capacity Brokerages (85-firm panel, 4x2,000)",4 x 2000,1.01,869,1225,0,1
+p3_charter_brok28,outputs/posteriors/p3_charter_brok28.nc,"Within-28-Brokerage Charter Capital Event-Time + Margin & Turnover (4x2,000)",4 x 2000,1.0,2387,3497,0,1
+p3_investment_flows,outputs/posteriors/p3_investment_flows.nc,QoQ Intangible Asset Change ~ z_lic_clean85*Cap + Mundlak,4 x 2000,1.0,2672,3535,0,1
+p3_c3_intang_yoy,outputs/posteriors/p3_c3_intang_yoy.nc,YoY Intangible Asset Change (Delta_4 ln Intang) ~ z_lic_clean85*Cap + Mundlak,4 x 2000,1.0,2083,2432,0,1
+p3_c3_capex,outputs/posteriors/p3_c3_capex.nc,Cash-Flow CapEx / Assets (bps) ~ z_lic_clean85*Cap + Mundlak,4 x 2000,1.0,1715,1558,0,1
+p3_banking_27_hier,outputs/posteriors/p3_banking_27_hier.nc,"Exploratory 27-Bank: 1. Loan-Loss Reserve Ratio (LLR / Gross Loans, + Lagged Loan Growth & Lagged LLR)",4 x 2000,1.0,1224,1205,0,1

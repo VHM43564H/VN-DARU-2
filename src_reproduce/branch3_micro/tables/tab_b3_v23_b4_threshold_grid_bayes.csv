@@ -1,0 +1,12 @@
+Row,Specification,Firms_HighCap,N_Obs,Median_SD,ETI95_SD,Physical_Median,Physical_ETI95,P_gt_0,P_gt_0_Display,P_lt_0,P_ROPE_005,P_ROPE_010,P_ROPE_020,Estimation,N_Qualifying_Firms,ETI95_Lo_SD,ETI95_Hi_SD
+Grid,Bank>=10T / Brok-Tech>=3T Eq.,85 (35),25479,0.0291,"[+0.0201, +0.0383]",+0.036 pp,"[+0.025, +0.047] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,35,0.0198,0.0384
+Grid,Bank>=10T / Brok-Tech>=5T Eq.,85 (30),25479,0.0347,"[+0.0247, +0.0446]",+0.043 pp,"[+0.030, +0.055] pp",1.0,>0.999,0.0,0.999,1.0,1.0,Student-t Mundlak Laplace,30,0.025,0.0442
+Grid,Bank>=10T / Brok-Tech>=10T Eq.,85 (28),25479,0.0352,"[+0.0250, +0.0450]",+0.043 pp,"[+0.031, +0.055] pp",1.0,>0.999,0.0,0.9988,1.0,1.0,Student-t Mundlak Laplace,28,0.0253,0.0448
+Grid,Bank>=15T / Brok-Tech>=3T Eq.,85 (33),25479,0.0241,"[+0.0149, +0.0336]",+0.030 pp,"[+0.018, +0.041] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,33,0.0146,0.0334
+Grid,Bank>=15T / Brok-Tech>=5T Eq.,85 (28),25479,0.0295,"[+0.0197, +0.0391]",+0.036 pp,"[+0.024, +0.048] pp",1.0,>0.999,0.0,0.9998,1.0,1.0,Student-t Mundlak Laplace,28,0.0198,0.0392
+Grid,Bank>=15T / Brok-Tech>=10T Eq.,85 (26),25479,0.03,"[+0.0203, +0.0401]",+0.037 pp,"[+0.025, +0.049] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,26,0.0199,0.0398
+Grid,Bank>=20T / Brok-Tech>=3T Eq.,85 (32),25479,0.0256,"[+0.0163, +0.0353]",+0.031 pp,"[+0.020, +0.043] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,32,0.0162,0.0351
+Grid,Bank>=20T / Brok-Tech>=5T Eq.,85 (27),25479,0.0314,"[+0.0218, +0.0414]",+0.038 pp,"[+0.027, +0.051] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,27,0.0216,0.0412
+Grid,Bank>=20T / Brok-Tech>=10T Eq.,85 (25),25479,0.032,"[+0.0220, +0.0418]",+0.039 pp,"[+0.027, +0.051] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,25,0.0219,0.042
+Grid,"Statutory Floor: Charter >= 10,000B & Profitable",85 (24),25479,0.0296,"[+0.0197, +0.0395]",+0.036 pp,"[+0.024, +0.048] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,24,0.0195,0.0397
+Grid,"Illustrative Co-Anchor: Charter >= 1,750B & Profitable",85 (45),25479,0.0269,"[+0.0178, +0.0361]",+0.033 pp,"[+0.022, +0.044] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Student-t Mundlak Laplace,45,0.0177,0.0362

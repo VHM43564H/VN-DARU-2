@@ -1,0 +1,10 @@
+Regime_Code,Jurisdiction_Threshold,Floor_USD_Millions,Floor_VND_Billions,Banks_Pass_of_27,Brokerages_Pass_of_28,Tech_Pass_of_12,Eligible_Intermediaries_of_67,n_bank,n_brok,n_tech,n_fintech_67
+EU_MiCA_Class3_EUR150k,EU MiCA Class 3 (EUR 150k),0.162,4.05,27/27 (100.0%),28/28 (100.0%),12/12 (100.0%),67/67 (100.0%),27,28,12,67
+SG_PSA_MPI_SGD250k,Singapore PSA MPI (SGD 250k),0.186,4.65,27/27 (100.0%),28/28 (100.0%),12/12 (100.0%),67/67 (100.0%),27,28,12,67
+PH_BSP_Custody_PHP50M,Philippines BSP Custodial VASP (PHP 50M),0.86,21.5,27/27 (100.0%),28/28 (100.0%),12/12 (100.0%),67/67 (100.0%),27,28,12,67
+TH_SEC_Custody_THB100M,Thailand SEC Custodial DAX (THB 100M),2.9,72.5,27/27 (100.0%),28/28 (100.0%),12/12 (100.0%),67/67 (100.0%),27,28,12,67
+MY_SC_DAX_MYR15M,"Malaysia SC RMO-DAX (MYR 15M, May 2026)",3.4,85.0,27/27 (100.0%),28/28 (100.0%),11/12 (91.7%),66/67 (98.5%),27,28,11,66
+ID_OJK_PAKD_IDR100B,Indonesia OJK PAKD (IDR 100B),6.3,157.5,27/27 (100.0%),28/28 (100.0%),11/12 (91.7%),66/67 (98.5%),27,28,11,66
+VN_Res05_JV_CoAnchor_1750B,"Vietnam Res. 05 Co-Anchor Tranche (>=1,750B Charter & Profitable)",70.0,1750.0,26/27 (96.3%),14/28 (50.0%),5/12 (41.7%),45/67 (67.2%),26,14,5,45
+VN_Res05_Expected_Exposure,Vietnam Pre-Event Expected_Exposure (15T Bank / 5T Brok-Tech Eq.),200.0,"15,000B/5,000B Eq",18/27 (66.7%),7/28 (25.0%),3/12 (25.0%),28/67 (41.8%),18,7,3,28
+VN_Res05_Standalone_10000B,"Vietnam Res. 05 Standalone Floor (10,000B VND Charter & Profitable)",400.0,10000.0,19/27 (70.4%),3/28 (10.7%),2/12 (16.7%),24/67 (35.8%),19,3,2,24

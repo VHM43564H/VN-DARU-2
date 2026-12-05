@@ -1,0 +1,4 @@
+Exploratory_Banking_Model_27_Banks,N_Obs,Posterior_Median_SD,ETI95_SD,Physical_Median,Physical_ETI95,P_Beta_lt_0,P_Beta_lt_0_Display,P_in_ROPE_010,Direction_Rule,Magnitude_Rule
+"1. Loan-Loss Reserve Ratio (LLR / Gross Loans, + Lagged Loan Growth & Lagged LLR)",621,-0.0127,"[-0.0320, +0.0062]",-0.006 pp,"[-0.016, +0.003] pp",0.908,0.908,1.0,Moderate negative direction,Practically negligible (inside +/-0.10 SD ROPE)
+2. Rank-Transformed Loan-Loss Reserve Ratio (Functional-Form Check),621,-0.0498,"[-0.0934, -0.0071]",-0.050 rank SD,"[-0.093, -0.007] rank SD",0.9888,0.989,0.9884,Strong negative direction,Practically negligible (inside +/-0.10 SD ROPE)
+"3. Quarterly Credit Provisioning Cost (Credit Prov / Gross Loans, + Loan Growth)",621,-0.053,"[-0.0941, -0.0115]",-1.374 bps,"[-2.438, -0.299] bps",0.9935,0.994,0.9878,Strong negative direction,Practically negligible (inside +/-0.10 SD ROPE)

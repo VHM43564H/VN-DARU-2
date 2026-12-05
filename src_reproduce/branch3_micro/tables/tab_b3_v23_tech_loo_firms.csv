@@ -1,0 +1,6 @@
+Row,Specification,Firms_HighCap,N_Obs,Median_SD,ETI95_SD,Physical_Median,Physical_ETI95,P_gt_0,P_gt_0_Display,P_lt_0,P_ROPE_005,P_ROPE_010,P_ROPE_020,Estimation
+Tech-Full,"All 12 Technology Firms (FPT, FOX, VGI High-Capacity; Sector-Hierarchical)",12 (3),3621,0.0557,"[+0.0120, +0.1109]",+0.068 pp,"[+0.015, +0.136] pp",0.9951,0.995,0.0049,0.4104,0.9463,1.0,"NUTS (4x1,750)"
+Tech-Sub-All,"Technology-Only Subsample (All 12 Tech Firms, + Firm Random Slopes)",12 (3),3621,0.0469,"[-0.0077, +0.1021]",+0.057 pp,"[-0.009, +0.125] pp",0.9592,0.959,0.0408,0.5493,0.971,1.0,"NUTS (4x1,500)"
+Drop-FPT,"Technology Subsample Omitting FPT (Remaining High-Cap: FOX, VGI)",11 (2),3319,0.0488,"[-0.0219, +0.1257]",+0.060 pp,"[-0.027, +0.154] pp",0.9168,0.917,0.0832,0.5085,0.908,0.9995,"NUTS (4x1,500)"
+Drop-FOX,"Technology Subsample Omitting FOX (Remaining High-Cap: FPT, VGI)",11 (2),3319,0.0387,"[-0.0244, +0.0979]",+0.047 pp,"[-0.030, +0.120] pp",0.9002,0.900,0.0998,0.6468,0.9783,1.0,"NUTS (4x1,500)"
+Drop-VGI,"Technology Subsample Omitting VGI (Remaining High-Cap: FPT, FOX)",11 (2),3319,0.0737,"[+0.0037, +0.1465]",+0.090 pp,"[+0.005, +0.180] pp",0.9802,0.980,0.0198,0.2437,0.77,0.9992,"NUTS (4x1,500)"

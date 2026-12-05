@@ -1,0 +1,6 @@
+Investment_or_Cash_Model,N_Obs,Posterior_Median_SD,ETI95_SD,Physical_Median,Physical_ETI95,P_Beta_gt_0,P_Beta_lt_0,P_Direction_Display,P_in_ROPE_005,P_in_ROPE_010,P_in_ROPE_020
+"1. QoQ Change in Gross Intangible Assets (Delta ln Intangibles; 0/1,949 net-intangible fallbacks)",1949,-0.0051,"[-0.0216, +0.0118]",-0.04 % QoQ,"[-0.16, +0.08] % QoQ",0.274,0.726,P(<0)=0.726,1.0,1.0,1.0
+2. YoY Change in Gross Intangible Assets (Delta_4 ln Intangibles),1949,-0.0332,"[-0.0565, -0.0106]",-0.74 % YoY,"[-1.26, -0.24] % YoY",0.0011,0.9989,P(<0)=0.999,0.9231,1.0,1.0
+3. Quarterly Cash-Flow Capital Expenditure (CapEx / Assets),1949,-0.0014,"[-0.0076, +0.0048]",-0.10 bps,"[-0.57, +0.36] bps",0.3234,0.6766,P(<0)=0.677,1.0,1.0,1.0
+"4. Parent Liquid Cash Holdings (Cash / Assets, Pooled Baseline)",1949,0.0765,"[+0.0391, +0.1176]",+0.66 pp,"[+0.34, +1.02] pp",1.0,0.0,P(>0)=>0.999,0.0851,0.8695,1.0
+"5. Parent Liquid Cash Holdings (Sector-Hierarchical Hyper-Mean mu_beta, Sector x Quarter RE)",1949,0.0335,"[-0.2063, +0.2522]",+0.29 pp,"[-1.78, +2.18] pp",0.6505,0.3495,P(>0)=0.650,0.395,0.6879,0.9217

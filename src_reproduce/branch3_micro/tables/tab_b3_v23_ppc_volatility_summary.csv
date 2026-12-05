@@ -1,0 +1,6 @@
+Statistic,Observed,PPC_Median,PPC_ETI95
+"Interquartile Range (P75 - P25, SD)",1.196,1.187,"[1.169, 1.203]"
+"Right Tail 95th Percentile (P95, SD)",2.008,1.739,"[1.706, 1.771]"
+"Extreme Right Tail 99th Percentile (P99, SD)",3.701,2.852,"[2.774, 2.923]"
+Sample Skewness,1.346,0.616,"[-0.505, 3.595]"
+"Excess Kurtosis (Student-t heavy tails, median nu = 2.93)",1.972,8.283,"[3.168, 140.087]"

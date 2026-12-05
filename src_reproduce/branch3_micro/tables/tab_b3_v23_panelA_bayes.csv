@@ -1,0 +1,11 @@
+Model_Specification,N_Obs,Posterior_Median_SD,ETI95_SD,Physical_Median,Physical_ETI95,P_Beta_gt_0,P_in_ROPE_005,P_in_ROPE_010,P_in_ROPE_020
+1a. Primary Simultaneous: ME Licensing x Expected_Exposure (Binary Capacity),25479,0.0242,"[+0.0094, +0.0394]",+0.030 pp,"[+0.012, +0.048] pp",0.9992,0.9998,1.0,1.0
+1b. Primary Simultaneous: ME Licensing x Continuous ln(Equity_2024Q3) Within Sector,25479,0.0064,"[-0.0014, +0.0139]",+0.008 pp,"[-0.002, +0.017] pp",0.9505,1.0,1.0,1.0
+2. Standalone Continuous: ME Licensing x Uncentered ln(Equity_2024Q3) x Sector,25479,0.0072,"[+0.0028, +0.0118]",+0.009 pp,"[+0.003, +0.014] pp",0.9988,1.0,1.0,1.0
+3. Headline Strict VN-DARU (ME) x Expected_Exposure,25479,0.0322,"[+0.0226, +0.0421]",+0.040 pp,"[+0.028, +0.052] pp",1.0,1.0,1.0,1.0
+4. Observed (Unadjusted) Firm-Excluded Licensing x Expected_Exposure,25479,0.0295,"[+0.0198, +0.0391]",+0.036 pp,"[+0.024, +0.048] pp",1.0,1.0,1.0,1.0
+5. Pre-2025 Textual Exposure (`Firm_DAE_Pre2025_Strict`) x ME Licensing,25479,0.0048,"[+0.0002, +0.0093]",+0.006 pp,"[+0.000, +0.011] pp",0.9788,1.0,1.0,1.0
+6. Placebo: High-Beta Non-Financial Controls x ME Licensing,25479,-0.0083,"[-0.0221, +0.0060]",-0.010 pp,"[-0.027, +0.007] pp",0.1273,1.0,1.0,1.0
+7. Exclude Resolution 05 Week (2025-09-08): ME Licensing x Expected_Exposure,25394,0.0463,"[+0.0333, +0.0588]",+0.057 pp,"[+0.041, +0.072] pp",1.0,0.724,1.0,1.0
+8. 2025–2026 Transition: ME Licensing x Exposed Brokerages,8232,0.0272,"[+0.0088, +0.0473]",+0.033 pp,"[+0.011, +0.058] pp",0.9968,0.9875,1.0,1.0
+9. Log Weekly Share Volume: ME Licensing x Expected_Exposure,25479,0.0062,"[+0.0006, +0.0115]",+1.41% vol,"[+0.14%, +2.61%]",0.9872,1.0,1.0,1.0

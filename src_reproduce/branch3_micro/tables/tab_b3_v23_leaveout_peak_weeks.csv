@@ -1,0 +1,7 @@
+Row,Specification,Firms_HighCap,N_Obs,Median_SD,ETI95_SD,Physical_Median,Physical_ETI95,P_gt_0,P_gt_0_Display,P_lt_0,P_ROPE_005,P_ROPE_010,P_ROPE_020,Estimation
+Drop 2025-09-08,Omit Peak Week 2025-09-08 (45 articles),85 (28),25394,0.0305,"[+0.0208, +0.0401]",+0.037 pp,"[+0.026, +0.049] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Laplace
+Drop 2025-09-29,Omit Peak Week 2025-09-29 (23 articles),85 (28),25394,0.0302,"[+0.0207, +0.0400]",+0.037 pp,"[+0.025, +0.049] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Laplace
+Drop 2025-10-06,Omit Peak Week 2025-10-06 (21 articles),85 (28),25394,0.0268,"[+0.0175, +0.0364]",+0.033 pp,"[+0.021, +0.045] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Laplace
+Drop 2025-03-03,Omit Peak Week 2025-03-03 (21 articles),85 (28),25394,0.0288,"[+0.0194, +0.0387]",+0.035 pp,"[+0.024, +0.047] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Laplace
+Drop 2025-03-24,Omit Peak Week 2025-03-24 (14 articles),85 (28),25394,0.0299,"[+0.0201, +0.0397]",+0.037 pp,"[+0.025, +0.049] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Laplace
+Drop All 5 Peak Weeks,Omit All 5 Peak Weeks (124 articles),85 (28),25054,0.0304,"[+0.0188, +0.0427]",+0.037 pp,"[+0.023, +0.052] pp",1.0,>0.999,0.0,0.9992,1.0,1.0,"NUTS (4x1,000)"

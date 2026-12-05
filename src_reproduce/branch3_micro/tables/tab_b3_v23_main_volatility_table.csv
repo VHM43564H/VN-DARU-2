@@ -1,0 +1,18 @@
+Row,Specification,Firms_HighCap,N_Obs,Median_SD,ETI95_SD,Physical_Median,Physical_ETI95,P_gt_0,P_gt_0_Display,P_lt_0,P_ROPE_005,P_ROPE_010,P_ROPE_020,Estimation
+1,"Pooled Sample, Observed Licensing Coverage (Repaired Clean85)",85 (28),25479,0.0295,"[+0.0179, +0.0418]",+0.036 pp,"[+0.022, +0.051] pp",1.0,>0.999,0.0,0.9995,1.0,1.0,NUTS
+1R,"Pooled Sample, Release v2.3.5 Licensing Coverage (SUB_licensing_Exo)",85 (28),25479,0.0298,"[+0.0180, +0.0419]",+0.037 pp,"[+0.022, +0.051] pp",1.0,>0.999,0.0,0.9998,1.0,1.0,NUTS
+2,Sector-Hierarchical Hyper-Mean: mu_beta (+ Sector & Firm Slopes),85 (28),25479,0.036,"[-0.0885, +0.1536]",+0.044 pp,"[-0.109, +0.188] pp",0.8574,0.857,0.1426,0.6411,0.9026,0.9823,NUTS
+3,  Sector Capacity Differential: beta_bank,27 (18),8108,0.005,"[-0.0231, +0.0342]",+0.006 pp,"[-0.028, +0.042] pp",0.6441,0.644,0.3559,0.999,1.0,1.0,NUTS
+4,  Sector Capacity Differential: beta_brokerage,28 (7),8314,0.0475,"[+0.0196, +0.0771]",+0.058 pp,"[+0.024, +0.095] pp",0.9991,>0.999,0.0009,0.5716,0.9996,1.0,NUTS
+5,  Sector Capacity Differential: beta_tech,12 (3),3621,0.0557,"[+0.0120, +0.1109]",+0.068 pp,"[+0.015, +0.136] pp",0.9951,0.995,0.0049,0.4104,0.9463,1.0,NUTS
+5b,Direct H1 Contrast: beta_brokerage - beta_bank (Sector-Hierarchical),55 (25),16422,0.0422,"[+0.0014, +0.0827]",+0.052 pp,"[+0.002, +0.101] pp",0.9794,0.979,0.0206,0.6417,0.9964,1.0,"NUTS (4x1,750)"
+6,"Exclude Technology Sector (Pooled Specification, N=73)",73 (25),21858,0.0269,"[+0.0155, +0.0391]",+0.033 pp,"[+0.019, +0.048] pp",1.0,>0.999,0.0,0.9998,1.0,1.0,NUTS
+6b,"Exclude Technology Sector (+ Sector & Firm Random Slopes, N=73)",73 (25),21858,0.0258,"[+0.0044, +0.0477]",+0.032 pp,"[+0.005, +0.058] pp",0.9923,0.992,0.0077,0.9858,1.0,1.0,NUTS
+7,Pooled + Firm Random Slopes (1 + Z_t | firm),85 (28),25479,0.0305,"[+0.0157, +0.0456]",+0.037 pp,"[+0.019, +0.056] pp",1.0,>0.999,0.0,0.9917,1.0,1.0,NUTS
+8a,Pooled + Firm-Level AR(1) Residuals (rho = 0.48),85 (28),25479,0.0186,"[+0.0049, +0.0319]",+0.023 pp,"[+0.006, +0.039] pp",0.9955,0.996,0.0045,1.0,1.0,1.0,NUTS
+8b,Pooled + 4-Week Block Bayesian Bootstrap (Rubin 1981),85 (28),25479,0.0305,"[+0.0176, +0.0532]",+0.037 pp,"[+0.022, +0.065] pp",1.0,>0.999,0.0,0.957,1.0,1.0,"Dirichlet Laplace x 1,000"
+9,Measurement-Error-Adjusted Licensing Series (Sensitivity),85 (28),25479,0.0297,"[+0.0178, +0.0419]",+0.036 pp,"[+0.022, +0.051] pp",1.0,>0.999,0.0,1.0,1.0,1.0,NUTS
+10,Exclude Top 5 Peak Licensing Weeks,85 (28),25054,0.0304,"[+0.0188, +0.0427]",+0.037 pp,"[+0.023, +0.052] pp",1.0,>0.999,0.0,0.9992,1.0,1.0,NUTS
+11,Exclude Non-Calendar Fiscal Filers CMG & ITD (N=83),83 (28),24875,0.0283,"[+0.0184, +0.0381]",+0.035 pp,"[+0.023, +0.047] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Laplace
+12,Strict Licensing Uncertainty Subset (SUB_licensing_U_Exo_Clean85),85 (28),25479,0.0157,"[+0.0062, +0.0251]",+0.019 pp,"[+0.008, +0.031] pp",1.0,>0.999,0.0,1.0,1.0,1.0,Laplace
+13,Log Weekly Share Trading Volume (Observed Clean85),85 (28),25479,0.008,"[+0.0040, +0.0120]",+1.81%,"[+0.91%, +2.72%]",1.0,>0.999,0.0,1.0,1.0,1.0,NUTS

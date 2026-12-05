@@ -1,0 +1,14 @@
+Ticker,Sector,High_Capacity_2024Q3,Charter_2021Q1_Bn,Charter_2024Q3_Bn,Charter_2026Q3_Bn,Pct_Change_2021Q1_to_2024Q3,Pct_Change_2024Q3_to_2026Q3,Gross_Charter_Add_24Q4_26Q3_Bn,Est_Cash_Backed_Bn,Est_StockDiv_Bonus_Bn,Disclosed_Instrument_and_Purpose
+SSI,BROKERAGE,1,6498.1,18129.5,30032.9,179.0,65.7,11903.4,6701.4,5202.0,"5:1 cash rights issue (>VND 6,200B: ~50% margin lending, ~50% CDs/fixed income) + bonus/ESOP shares (Tin Nhanh CK, 2026)"
+VND,BROKERAGE,1,2204.3,15223.0,15223.0,590.6,0.0,0.0,0.0,0.0,No new charter issuance in 2024Q4-2026Q3 following 2024 rights/dividend round
+VIX,BROKERAGE,1,1277.2,14585.1,25727.9,1042.0,76.4,11142.8,9188.6,1954.2,"Cash rights issue (VND 11,026B: ~45.5% margin, ~45.5% FVTPL prop, 9.1% / 1,000B VIXEX) + 5% stock dividend Sep 2026 (CafeF, 2026)"
+VCI,BROKERAGE,1,1656.0,5744.7,11522.3,246.9,100.6,5777.6,2711.3,3066.3,"35% bonus-share issuance from equity + private placement expanding 2x margin cap; withdrew from VASP pilot Nov 2025 (Vietcap, 2026)"
+HCM,BROKERAGE,1,3058.8,7048.1,10808.0,130.4,53.3,3759.9,3759.7,0.2,2:1 cash rights issue allocated 70% to margin lending and 30% to proprietary trading (HSC AGM Res. / Tin Nhanh CK)
+MBS,BROKERAGE,1,1643.3,5470.8,10009.6,232.9,83.0,4538.8,4299.2,239.7,"2:1 cash rights issue (~VND 3,330B: ~70% margin lending, ~30% prop trading) + ESOP per Dec 2025 EGM (CafeF, 2026)"
+SHS,BROKERAGE,1,2072.7,8131.6,8994.6,292.3,10.6,863.1,50.0,813.1,Modest ESOP / stock-dividend adjustment; margin book funded from existing equity
+ORS,BROKERAGE,0,1000.0,3360.0,6239.3,236.0,85.7,2879.3,2879.3,0.0,Cash private/rights placement to bolster core brokerage & restructuring capital
+TCB,BANK,1,35049.1,70450.2,70862.4,101.0,0.6,412.2,151.5,260.7,Minimal ESOP (+0.6%); VASP participation routed via subsidiary TCBS (11% TCEX stake)
+VPB,BANK,1,25299.7,79339.2,79339.2,213.6,0.0,0.0,0.0,0.0,Unchanged parent charter (0.0%); VASP participation routed via subsidiary VPBankS (CAEX)
+LPB,BANK,1,10746.4,25576.2,29872.8,138.0,16.8,4296.7,0.0,4296.7,Stock dividend capitalization of retained profit (+16.8%); zero direct LPB stake in SCEX
+MBB,BANK,1,27987.6,52870.8,100687.5,88.9,90.4,47816.7,192.4,47624.3,"Primarily stock dividends from retained earnings (+90.4%) for Basel Tier-1 capital, not VASP cash"
+HDB,BANK,1,16088.5,29076.3,50052.8,80.7,72.1,20976.4,4637.4,16339.0,Primarily stock dividends / convertible bond conversion (+72.1%) for banking capital adequacy

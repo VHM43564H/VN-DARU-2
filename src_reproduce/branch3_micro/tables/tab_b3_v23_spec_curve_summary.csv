@@ -1,0 +1,3 @@
+Exposure_Family,Total_Specs,Median_of_Medians_SD,Min_Median_SD,Max_Median_SD,Count_Strong_Evidence_Pos_ge_0975,Count_Moderate_Evidence_Pos_090_0975,Count_Inside_ROPE010_ge_095
+Broad_AllSector_Exposure,24,0.0259,0.0119,0.0458,24,0,24
+Exposed_Brokerages,24,0.0045,-0.0055,0.0347,6,2,24

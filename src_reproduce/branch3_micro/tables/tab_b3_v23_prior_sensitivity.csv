@@ -1,0 +1,13 @@
+Model_Family,Prior_Variant,Posterior_Median,ETI95,P_Direction,P_in_ROPE
+Weekly Volatility ~ Licensing Coverage x High Capacity (SD),"Skeptical Normal(0, 0.25^2)",+0.0296,"[+0.0184, +0.0414]",>0.999,1.0000
+Weekly Volatility ~ Licensing Coverage x High Capacity (SD),"Baseline Normal(0, 0.50^2)",+0.0295,"[+0.0179, +0.0418]",>0.999,1.0000
+Weekly Volatility ~ Licensing Coverage x High Capacity (SD),"Diffuse Normal(0, 1.00^2)",+0.0298,"[+0.0177, +0.0412]",>0.999,1.0000
+Weekly Volatility ~ Licensing Coverage x High Capacity (SD),"Nearly Flat Normal(0, 10^2)",+0.0297,"[+0.0174, +0.0416]",>0.999,1.0000
+Parent Cash / Assets (Pooled SD),"Skeptical Normal(0, 0.25^2)",+0.0780,"[+0.0382, +0.1154]",>0.999,0.8706
+Charter Capital Post-2025 Contrast Delta (%),"Skeptical Normal(0, 0.25^2)",+3.04%,"[-6.88, +13.32]%",0.722,0.5834
+Parent Cash / Assets (Pooled SD),"Baseline Normal(0, 0.50^2)",+0.0765,"[+0.0391, +0.1176]",>0.999,0.8695
+Charter Capital Post-2025 Contrast Delta (%),"Baseline Normal(0, 0.50^2)",+3.54%,"[-6.84, +14.86]%",0.746,0.5387
+Parent Cash / Assets (Pooled SD),"Diffuse Normal(0, 1.00^2)",+0.0776,"[+0.0379, +0.1156]",>0.999,0.8669
+Charter Capital Post-2025 Contrast Delta (%),"Diffuse Normal(0, 1.00^2)",+3.96%,"[-6.06, +14.72]%",0.768,0.5305
+Parent Cash / Assets (Pooled SD),"Nearly Flat Normal(0, 10^2)",+0.0768,"[+0.0380, +0.1161]",>0.999,0.8788
+Charter Capital Post-2025 Contrast Delta (%),"Nearly Flat Normal(0, 10^2)",+3.65%,"[-6.63, +15.36]%",0.750,0.5451

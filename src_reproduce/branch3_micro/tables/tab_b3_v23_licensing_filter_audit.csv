@@ -1,0 +1,4 @@
+Series_Version,Kept_Articles,Dropped_Articles,Articles_Changed_vs_v235,Weeks_Changed_of_308,Weeks_With_Positive_News,Top5_Peak_Weeks_Articles,Pearson_r_vs_v235
+"1. Release v2.3.5 Dictionary Filter (`SUB_licensing_Exo`, 2,200-char snippet + bare `\bhcm\b`)",590,181,0,0,137,126/590 (21.4%),1.0
+"2. Minimal `TP.HCM` City/HOSE Disambiguation Only (`SUB_licensing_Exo_HCMFix`, 2,200-char snippet)",632,139,42,31,140,133/632 (21.0%),0.9951
+"3. Repaired Full-Text 85-Firm + VASP-SPV Dictionary (`SUB_licensing_Exo_Clean85`, full body + `TP.HCM` fix)",588,183,76,43,138,124/588 (21.1%),0.9906

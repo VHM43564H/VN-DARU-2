@@ -1,0 +1,28 @@
+Model_ID,NetCDF_File,Formula_Summary,Chains_x_Draws,Max_Rhat,Min_ESS_Bulk,Min_ESS_Tail,Divergences,Passes_Gate
+p3_b1_obs_clean85,outputs/posteriors/p3_b1_obs_clean85.nc,"y_rv_z ~ z(SUB_licensing_Exo_Clean85)*Cap + Mundlak_Ctrls + (1|firm) + (1|week), Student-t",4 x 1000,1.01,484,861,0,1
+p3_b1_obs_v235,outputs/posteriors/p3_b1_obs_v235.nc,"y_rv_z ~ z(SUB_licensing_Exo_v235)*Cap + Mundlak_Ctrls + (1|firm) + (1|week), Student-t",4 x 1000,1.0,494,1021,0,1
+p3_b2_sector_hier,outputs/posteriors/p3_b2_sector_hier.nc,Sector-hierarchical P197 (Clean85): y ~ gamma_s*z + beta_s*(z*Cap) + (1+z|firm) + (1|week) + Mundlak,4 x 1750,1.0,1659,1110,0,1
+p3_b2_no_tech,outputs/posteriors/p3_b2_no_tech.nc,"Exclude Tech (73 firms, 25 high-cap): y_rv_z ~ z_clean85*Cap + Mundlak + (1|firm) + (1|week)",4 x 1000,1.0,3940,3125,0,1
+p3_b2_banks_only,outputs/posteriors/p3_b2_banks_only.nc,Single-sector BANK subsample: y ~ beta_cap*(z*Cap) + (1+z|firm) + (1|week) + Mundlak,4 x 1500,1.01,993,1967,0,1
+p3_b2_brok_only,outputs/posteriors/p3_b2_brok_only.nc,Single-sector BROKERAGE subsample: y ~ beta_cap*(z*Cap) + (1+z|firm) + (1|week) + Mundlak,4 x 1500,1.0,1178,2063,0,1
+p3_b2_tech_only,outputs/posteriors/p3_b2_tech_only.nc,Single-sector TECH subsample: y ~ beta_cap*(z*Cap) + (1+z|firm) + (1|week) + Mundlak,4 x 1500,1.01,576,492,0,1
+p3_b2_sector_week_re,outputs/posteriors/p3_b2_sector_week_re.nc,Sector-hierarchical with (1|sector:week) RE + (1+z|firm),4 x 1750,1.0,1921,2968,0,1
+p3_b3_firm_rslope,outputs/posteriors/p3_b3_firm_rslope.nc,Pooled + Firm Random Slopes: y ~ beta_cap*(z*Cap) + (1+z|firm) + (1|week) + Mundlak,4 x 1500,1.0,1375,1398,0,1
+p3_b3_ar1,outputs/posteriors/p3_b3_ar1.nc,"Firm-level AR(1) Student-t panel: eps_it = rho*eps_{i,t-1} + eta_it",4 x 1000,1.0,2737,2987,0,1
+p3_b1_me_exp,outputs/posteriors/p3_b1_me_exp.nc,Sensitivity: y_rv_z ~ z(SUB_licensing_Exo_ME_experimental)*Cap + Mundlak + (1|firm) + (1|week),4 x 1000,1.0,4091,2709,0,1
+p3_b3_drop_top5_weeks,outputs/posteriors/p3_b3_drop_top5_weeks.nc,"Drop all 5 peak licensing weeks (2025-09-08, 2025-09-29, 2025-10-06, 2025-03-03, 2025-03-24): Student-t Mundlak",4 x 1000,1.0,4266,2783,0,1
+p3_b1_volume,outputs/posteriors/p3_b1_volume.nc,Log Weekly Share Volume: y_vol_z ~ z_clean85*Cap + Mundlak_Vol_Ctrls + (1|firm) + (1|week),4 x 1000,1.0,1817,2438,0,1
+p3_b4_cont_only,outputs/posteriors/p3_b4_cont_only.nc,B4 Continuous Only: y_rv_z ~ z_clean85*cont_lnEq_elig + Mundlak + (1|firm) + (1|week),4 x 1000,1.0,5322,2764,0,1
+p3_b4_both_joint,outputs/posteriors/p3_b4_both_joint.nc,B4 Joint Binary + Continuous: y_rv_z ~ z_clean85*Cap + z_clean85*cont_lnEq_elig + Mundlak,4 x 1000,1.0,2897,2975,0,1
+p3_daily_har_hier,outputs/posteriors/p3_daily_har_hier.nc,Daily HAR-RV-X 16 statutory milestones (All High-Capacity vs Others),4 x 1250,1.0,1340,1331,0,1
+p3_daily_har_brok,outputs/posteriors/p3_daily_har_brok.nc,Daily HAR-RV-X 16 statutory milestones (High-Capacity Brokerages vs Others),4 x 1250,1.0,1843,1466,0,1
+p3_c1_cash_pooled,outputs/posteriors/p3_c1_cash_pooled.nc,Pooled Cash/Assets ~ z_lic_clean85*Cap + Mundlak + (1|firm) + (1|yq),4 x 2000,1.0,1185,2506,0,1
+p3_c1_cash_sector_hier,outputs/posteriors/p3_c1_cash_sector_hier.nc,Sector-hierarchical Cash/Assets with (1|sector:yq) RE + (1+z_q|firm),4 x 2000,1.0,1843,2546,0,1
+p3_c1_cash_lead_lag,outputs/posteriors/p3_c1_cash_lead_lag.nc,"Cash Lead/Lag timing check (t-1, t, t+1) with (1|sector:yq)",4 x 2000,1.0,1476,2812,0,1
+p3_charter_allcap85,outputs/posteriors/p3_charter_allcap85.nc,Charter Capital Event-Time (2021-2026) x All 28 High-Capacity Firms + (1+t|firm),4 x 2000,1.01,875,1563,0,1
+p3_charter_firm_trends,outputs/posteriors/p3_charter_firm_trends.nc,"Charter Capital Event-Time (2021-2026) x High-Capacity Brokerages (85-firm panel, 4x2,000)",4 x 2000,1.01,869,1225,0,1
+p3_charter_brok28,outputs/posteriors/p3_charter_brok28.nc,"Within-28-Brokerage Charter Capital Event-Time + Margin & Turnover (4x2,000)",4 x 2000,1.0,2387,3497,0,1
+p3_investment_flows,outputs/posteriors/p3_investment_flows.nc,QoQ Intangible Asset Change ~ z_lic_clean85*Cap + Mundlak,4 x 2000,1.0,2672,3535,0,1
+p3_c3_intang_yoy,outputs/posteriors/p3_c3_intang_yoy.nc,YoY Intangible Asset Change (Delta_4 ln Intang) ~ z_lic_clean85*Cap + Mundlak,4 x 2000,1.0,2083,2432,0,1
+p3_c3_capex,outputs/posteriors/p3_c3_capex.nc,Cash-Flow CapEx / Assets (bps) ~ z_lic_clean85*Cap + Mundlak,4 x 2000,1.0,1715,1558,0,1
+p3_banking_27_hier,outputs/posteriors/p3_banking_27_hier.nc,"Exploratory 27-Bank: 1. Loan-Loss Reserve Ratio (LLR / Gross Loans, + Lagged Loan Growth & Lagged LLR)",4 x 2000,1.0,1224,1205,0,1
