@@ -9,12 +9,13 @@ authors:
     given-names: Tan Toi
     affiliation: "Agribank, Ho Chi Minh City, Vietnam"
     email: "Huynhtantoi.law@gmail.com"
+    orcid: "https://orcid.org/0009-0008-2542-6645"
   - family-names: Tran
     given-names: Thi My Huong
     affiliation: "Faculty of Economic Law, Banking University of Ho Chi Minh City, Ho Chi Minh City, Vietnam"
     email: "Huongttm@hub.edu.vn"
-version: "2.3.5"
-date-released: "2026-12-04"
+version: "v2.3.5"
+date-released: "2026-12-05"
 license: CC-BY-4.0
 keywords:
   - VN-DARU

@@ -153,7 +153,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly I
 
 2. Bilingual Policy Brief:
 Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilot execution: Bayesian digital-asset regulatory uncertainty in Vietnam (VN-DARU Policy Brief No. 01, v2.3.5). https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf`,
-    policy: `[VN] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số Bất định Pháp lý Tài sản số Việt Nam (VN-DARU v2.3.5), xây dựng bởi Huỳnh Tấn Tới (Agribank) & Trần Thị Mỹ Hương (Trường Đại học Ngân hàng TP.HCM), truy cập tại https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2).
+    policy: `[VN] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số Bất định Chính sách Tài sản số Việt Nam (VN-DARU v2.3.5), xây dựng bởi Huỳnh Tấn Tới (Agribank) & Trần Thị Mỹ Hướng* (Trường Đại học Ngân hàng TP.HCM), truy cập tại https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2).
 
 [EN] Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU v2.3.5), developed by Huynh Tan Toi (Agribank) & Tran Thi My Huong (Banking University of Ho Chi Minh City), available at https://vhm43564h.github.io/VN-DARU-2/ (GitHub: https://github.com/VHM43564H/VN-DARU-2).`,
   };
