@@ -5,7 +5,7 @@
 > *Automation disclosure: The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.*
 
 - **Tuần dữ liệu cuối / Latest ISO Week:** `2026-11-23` đến `2026-11-29` (Tổng `N = 308` tuần ISO; tuần đầu bắt đầu `2021-01-04`)
-- **Thời điểm tạo tệp / File Build Timestamp:** `2026-12-05 23:18 ICT` (`Repository build from current CSV release` • `Scheduled weekly append runs Mondays at 08:00 ICT (01:00 UTC)`)
+- **Thời điểm tạo tệp / File Build Timestamp:** `2026-12-06 00:00 ICT` (`Repository build from current CSV release` • `Scheduled weekly append runs Mondays at 08:00 ICT (01:00 UTC)`)
 - **Tác giả bộ dữ liệu / Dataset Authors:** Huynh Tan Toi (`0009-0008-2542-6645`) & Tran Thi My Huong (`0009-0000-8579-680X`)
 - **DOI bộ dữ liệu (`v2.3.5`):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **URL:** `https://vhm43564h.github.io/VN-DARU-2/`
 

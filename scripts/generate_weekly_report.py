@@ -640,6 +640,7 @@ def write_html_report(payload: dict, out_html: str):
       <div>Lịch cập nhật tự động định kỳ: 08:00 Thứ Hai hàng tuần (ICT)</div>
       <div>
         <a class="btn" href="../index.html">← Quay lại trang dữ liệu</a>
+        <a class="btn" href="VN_DARU_Weekly_Report_Latest_EN.html">English Edition ↗</a>
         <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest.pdf" download>↓ Tải PDF (2 trang)</a>
         <button class="btn" onclick="window.print()">In / Lưu PDF</button>
       </div>
@@ -865,6 +866,324 @@ def write_pdf_report(payload: dict, out_pdf: str):
         plt.close(fig2)
 
 
+def write_english_markdown_report(payload: dict, out_md: str):
+    m = payload["metrics"]
+    n_en = payload["narrative"]["en"]
+    outlet_lines = "\n".join(
+        f"| `{o['code']}` | {o['name_en']} | {o['tot_raw']:,} | {o['dara']} | **{o['daru']}** |"
+        for o in payload["outlets"]
+    )
+    sig_lines = "\n".join(
+        f"- `[{s['pub_date']} • {s['outlet_en']}]` **{s['category_en']}** — Automated topic summary from URL slug: {s['theme_en']} ([Source URL]({s['url']}))"
+        for s in payload.get("week_signals", [])[:6]
+    )
+    sig_sec = (
+        f"\n## Recorded Candidate URLs During Week ({payload['week_start']} to {payload['week_end']})\n"
+        f"*Automated topic summary from URL slug — not verbatim newspaper headline:*\n{sig_lines}\n"
+        if sig_lines
+        else ""
+    )
+    md = f"""# VN-DARU Automated Weekly Statistical Summary ({payload['week_start']} to {payload['week_end']})
+
+- **Dataset Release:** `v2.3.5` (Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)
+- **Authors:** Huynh Tan Toi (`0009-0008-2542-6645`) & Tran Thi My Huong (`0009-0000-8579-680X`)
+- **Generated:** `{payload['generated_at_ict']}` (`{payload['run_origin']}`)
+
+> {payload['automation_disclosure_en']}
+
+## 1. Primary Index & Sub-Index Readout
+{n_en['p1_exec']}
+
+{n_en['p2_sub_and_ledger']}
+{sig_sec}
+## 2. Foreign Coverage Counts, 19-Question Statutory Ledger & Measurement Limits
+{n_en['p3_regime_context']}
+
+{n_en['p4_method_guard']}
+
+## 3. 10-Newspaper Weekly Article Counts ({payload['week_start']} to {payload['week_end']})
+
+| Code | National Newspaper | Raw XML Sitemap URLs | VN-DARA Stories (n) | VN-DARU Stories (n) |
+|---|---|---:|---:|---:|
+{outlet_lines}
+
+---
+
+*{payload['disclaimer_en']}*
+"""
+    with open(out_md, "w", encoding="utf-8", newline="\n") as f:
+        f.write(md)
+
+
+def write_english_html_report(payload: dict, out_html: str):
+    m = payload["metrics"]
+    n_en = payload["narrative"]["en"]
+
+    rows_html = "".join(
+        f"<tr><td><strong>{o['name_en']}</strong> <span style='color:#64748b;font-size:12px;'>({o['code']})</span></td>"
+        f"<td style='text-align:right'>{o['tot_raw']:,}</td>"
+        f"<td style='text-align:right'>{o['dara']}</td>"
+        f"<td style='text-align:right;font-weight:700;'>{o['daru']}</td></tr>"
+        for o in payload["outlets"]
+    )
+    sig_html = "".join(
+        f"<li><span style='color:#64748b;font-size:12px;'>[{s['pub_date']} • {s['outlet_en']}]</span> "
+        f"<strong>{s['category_en']}</strong> — Automated topic summary (from URL slug): {s['theme_en']} "
+        f"(<a href='{s['url']}' target='_blank' rel='noopener' style='color:#1d4ed8;'>Open source article ↗</a>)</li>"
+        for s in payload.get("week_signals", [])[:6]
+    )
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VN-DARU — Automated Weekly Statistical Summary ({payload['week_start']} to {payload['week_end']})</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:24px; line-height:1.58; }}
+    .sheet {{ max-width:960px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1; }}
+    .banner {{ background:#0f172a; color:#ffffff; padding:18px 24px; border-bottom:3px solid #1d4ed8; }}
+    .banner h1 {{ font-size:19px; margin:0 0 4px; line-height:1.35; }}
+    .banner .sub {{ color:#cbd5e1; font-size:13px; margin-bottom:8px; }}
+    .banner .meta {{ font-size:12px; color:#e2e8f0; border-top:1px solid rgba(255,255,255,0.16); padding-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    .toolbar {{ background:#f1f5f9; padding:10px 24px; border-bottom:1px solid #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#334155; }}
+    .btn {{ display:inline-block; padding:5px 12px; border-radius:5px; font-size:12px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#0f172a; }}
+    .btn-primary {{ background:#1d4ed8; color:#fff; border-color:#1d4ed8; }}
+    .content {{ padding:20px 24px; }}
+    .disclosure {{ background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; padding:10px 14px; border-radius:6px; font-size:12.5px; color:#78350f; margin-bottom:16px; }}
+    .kpis {{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }}
+    @media (max-width:760px) {{ .kpis {{ grid-template-columns:1fr; }} }}
+    .kpi {{ background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid #0f172a; border-radius:6px; padding:11px 14px; }}
+    .kpi .lbl {{ font-size:11.5px; font-weight:700; color:#475569; }}
+    .kpi .val {{ font-size:21px; font-weight:800; color:#0f172a; margin:3px 0; }}
+    .kpi .sub {{ font-size:11.5px; color:#475569; }}
+    .sec-head {{ background:#f1f5f9; color:#0f172a; border-left:4px solid #0f172a; padding:7px 12px; font-size:13px; font-weight:700; margin:18px 0 10px; }}
+    .prose p {{ margin:0 0 10px; font-size:13.4px; text-align:left; }}
+    .sig-box {{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; margin-top:14px; font-size:12.8px; }}
+    .sig-box ul {{ margin:6px 0 0 18px; padding:0; }}
+    .sig-box li {{ margin-bottom:5px; }}
+    table {{ width:100%; border-collapse:collapse; font-size:12.6px; margin-top:8px; }}
+    th, td {{ border-bottom:1px solid #e2e8f0; padding:7px 9px; text-align:left; }}
+    th {{ background:#f1f5f9; font-weight:700; color:#334155; }}
+    .disclaimer {{ margin-top:20px; padding-top:12px; border-top:1px solid #cbd5e1; font-size:11.8px; color:#64748b; }}
+    @media print {{ body {{ background:#fff; padding:0; }} .toolbar {{ display:none; }} .sheet {{ border:none; }} }}
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="banner">
+      <h1>VN-DARU: Automated Weekly Statistical Summary ({payload['week_start']} to {payload['week_end']})</h1>
+      <div class="sub">Dataset Release v2.3.5 (Release DOI: 10.5281/zenodo.24855725 • Concept DOI: 10.5281/zenodo.24855724) — English Edition</div>
+      <div class="meta">
+        <span><strong>Authors:</strong> Huynh Tan Toi (0009-0008-2542-6645) &amp; Tran Thi My Huong (0009-0000-8579-680X)</span>
+        <span><strong>Built:</strong> {payload['generated_at_ict']} ({payload['run_origin']})</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div>Scheduled weekly execution: Mondays at 08:00 ICT (01:00 UTC) via GitHub Actions</div>
+      <div>
+        <a class="btn" href="../index.html?lang=en">← Back to Open Data Portal</a>
+        <a class="btn" href="VN_DARU_Weekly_Report_Latest.html">Bilingual / VI ↗</a>
+        <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest_EN.pdf" download>↓ Download PDF (2 pages, EN)</a>
+        <button class="btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="disclosure">
+        <strong>{payload['automation_disclosure_en']}</strong>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lbl">Trailing 13-Week Mean (VN-DARU, Primary)</div>
+          <div class="val">{m['ma13_daru']:.2f}</div>
+          <div class="sub">n = {m['n_daru_13w']} stories (13w) • Pooled Jeffreys 95%: [{m['ci13_lo']:.2f}, {m['ci13_hi']:.2f}]</div>
+        </div>
+        <div class="kpi" style="border-top-color:#1d4ed8;">
+          <div class="lbl">Single-Week Reading ({payload['week_start']} to {payload['week_end']})</div>
+          <div class="val" style="color:#1d4ed8;">{m['vn_daru']:.2f}</div>
+          <div class="sub">n = {m['n_daru_stories']} uncertainty / {m['n_dara_stories']} DARA • Jeffreys 95%: [{m['ci95_lo']:.2f}, {m['ci95_hi']:.2f}]</div>
+        </div>
+        <div class="kpi" style="border-top-color:#0f766e;">
+          <div class="lbl">Open Statutory Questions</div>
+          <div class="val" style="color:#0f766e;">{m['open_questions']} / {m['total_questions']}</div>
+          <div class="sub">{m['resolved_questions']} items codified across 16 statutory instruments</div>
+        </div>
+      </div>
+
+      <div class="sec-head">1. PRIMARY INDEX &amp; TOPIC SUB-INDEX READOUT</div>
+      <div class="prose">
+        <p>{n_en['p1_exec']}</p>
+        <p>{n_en['p2_sub_and_ledger']}</p>
+      </div>
+
+      {f"<div class='sig-box'><strong>Recorded Candidate URLs During Week ({payload['week_start']} to {payload['week_end']} — automated topic summary from URL slug, not verbatim newspaper headline):</strong><ul>{sig_html}</ul></div>" if sig_html else ""}
+
+      <div class="sec-head">2. FOREIGN COVERAGE COUNTS, 19-ITEM STATUTORY LEDGER &amp; MEASUREMENT LIMITS</div>
+      <div class="prose">
+        <p>{n_en['p3_regime_context']}</p>
+        <p>{n_en['p4_method_guard']}</p>
+      </div>
+
+      <div class="sec-head">3. 10-NEWSPAPER WEEKLY ARTICLE COUNTS ({payload['week_start']} TO {payload['week_end']})</div>
+      <table>
+        <thead>
+          <tr>
+            <th>National Newspaper</th>
+            <th style="text-align:right">Raw XML Sitemap URLs</th>
+            <th style="text-align:right">VN-DARA Stories (n)</th>
+            <th style="text-align:right">VN-DARU Stories (n)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows_html}
+        </tbody>
+      </table>
+
+      <div class="disclaimer">
+        <p style="margin:0;">{payload['disclaimer_en']}</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+"""
+    with open(out_html, "w", encoding="utf-8", newline="\n") as f:
+        f.write(html)
+
+
+def write_english_pdf_report(payload: dict, out_pdf: str):
+    plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Liberation Sans"]
+    plt.rcParams["axes.unicode_minus"] = False
+
+    m = payload["metrics"]
+    t52 = payload["tail52"]
+    n_en = payload["narrative"]["en"]
+
+    def _wrap(s: str, width: int = 114) -> str:
+        return "\n".join(textwrap.wrap(s, width=width))
+
+    with PdfPages(out_pdf) as pdf:
+        # PAGE 1 (100% Pure English)
+        fig1 = plt.figure(figsize=(8.27, 11.69), dpi=300)
+        fig1.patch.set_facecolor("white")
+
+        ax_ban = fig1.add_axes([0.04, 0.895, 0.92, 0.080])
+        ax_ban.set_facecolor("#0f172a")
+        ax_ban.set_xticks([])
+        ax_ban.set_yticks([])
+        for sp in ax_ban.spines.values():
+            sp.set_visible(False)
+        ax_ban.text(0.02, 0.77, f"VN-DARU OPEN DATA (v2.3.5)  •  ENGLISH EDITION  •  WEEK OF {payload['week_start']} TO {payload['week_end']}", color="#93c5fd", fontsize=7.4, fontweight="bold", transform=ax_ban.transAxes)
+        ax_ban.text(0.02, 0.43, "Automated Weekly Statistical Summary (Rule-Based Template — Unedited)", color="white", fontsize=10.3, fontweight="bold", transform=ax_ban.transAxes)
+        ax_ban.text(0.02, 0.13, f"Release DOI: 10.5281/zenodo.24855725  •  Concept DOI: 10.5281/zenodo.24855724  •  Built: {payload['generated_at_ict']}", color="#cbd5e1", fontsize=6.3, transform=ax_ban.transAxes)
+
+        kpi_specs = [
+            ("13-WEEK MEAN (PRIMARY)", f"{m['ma13_daru']:.2f}", f"n = {m['n_daru_13w']} (13w) • Jeffreys 95% [{m['ci13_lo']:.2f}, {m['ci13_hi']:.2f}]", "#0f172a"),
+            ("SINGLE WEEK (SPARSE)", f"{m['vn_daru']:.2f}", f"n = {m['n_daru_stories']} • Jeffreys 95% [{m['ci95_lo']:.2f}, {m['ci95_hi']:.2f}]", "#1d4ed8"),
+            ("OPEN LEGAL QUESTIONS", f"{m['open_questions']} / {m['total_questions']}", f"{m['resolved_questions']} items resolved across 16 texts", "#0f766e"),
+        ]
+        for idx_k, (klbl, kval, ksub, kcol) in enumerate(kpi_specs):
+            x0 = 0.04 + idx_k * 0.312
+            ax_k = fig1.add_axes([x0, 0.818, 0.296, 0.064])
+            ax_k.set_facecolor("#f8fafc")
+            ax_k.set_xticks([])
+            ax_k.set_yticks([])
+            for side, sp in ax_k.spines.items():
+                sp.set_color(kcol if side == "top" else "#cbd5e1")
+                sp.set_linewidth(2.0 if side == "top" else 0.7)
+            ax_k.text(0.04, 0.76, klbl, color="#475569", fontsize=6.6, fontweight="bold", transform=ax_k.transAxes)
+            ax_k.text(0.04, 0.36, kval, color=kcol, fontsize=12.2, fontweight="bold", transform=ax_k.transAxes)
+            ax_k.text(0.04, 0.09, ksub, color="#334155", fontsize=6.3, transform=ax_k.transAxes)
+
+        ax_ts = fig1.add_axes([0.075, 0.560, 0.875, 0.225])
+        x_idx = np.arange(len(t52["weeks"]))
+        daru_arr = np.array(t52["daru"], dtype=float)
+        dara_arr = np.array(t52["dara"], dtype=float)
+        ma13_arr = pd.Series(daru_arr).rolling(13, min_periods=1).mean().values
+        ax_ts.fill_between(x_idx, t52["ci_lo"], t52["ci_hi"], color="#93c5fd", alpha=0.28, label="Single-week Jeffreys 95% interval")
+        ax_ts.bar(x_idx, daru_arr, color="#93c5fd", alpha=0.58, width=0.72, label="Weekly VN-DARU")
+        ax_ts.plot(x_idx, ma13_arr, color="#0f172a", lw=1.9, label="VN-DARU (13W-MA)")
+        ax_ts.plot(x_idx, pd.Series(dara_arr).rolling(13, min_periods=1).mean().values, color="#d97706", lw=1.35, ls="--", label="VN-DARA (13W-MA)")
+        ax_ts.axhline(100.0, color="#dc2626", lw=0.9, ls=":")
+        step_x = max(1, len(x_idx) // 8)
+        ax_ts.set_xticks(x_idx[::step_x])
+        ax_ts.set_xticklabels([t52["weeks"][i] for i in x_idx[::step_x]], fontsize=6.8)
+        ax_ts.tick_params(axis="y", labelsize=7.0)
+        ax_ts.set_ylabel("Index (Mean = 100)", fontsize=7.4)
+        ax_ts.set_title("Trailing 52 ISO Weeks: Observed VN-DARU, 13-Week Mean, and Single-Week Jeffreys 95% Interval", loc="left", fontsize=8.1, fontweight="bold")
+        ax_ts.legend(loc="upper right", fontsize=6.4, frameon=True, ncol=2)
+        ax_ts.spines["top"].set_visible(False)
+        ax_ts.spines["right"].set_visible(False)
+
+        ax_txt1 = fig1.add_axes([0.04, 0.055, 0.92, 0.468])
+        ax_txt1.axis("off")
+        y_cur = 0.99
+        for sec_t, body_s in [
+            ("AUTOMATION DISCLOSURE", payload["automation_disclosure_en"]),
+            ("1. PRIMARY INDEX READOUT & THRESHOLD CHECK", n_en["p1_exec"]),
+            ("2. TOPIC SUB-INDEX READINGS (QUARTERLY AGGREGATION RECOMMENDED)", n_en["p2_sub_and_ledger"]),
+        ]:
+            ax_txt1.text(0.0, y_cur, sec_t, color="#0f172a", fontsize=7.9, fontweight="bold", va="top", transform=ax_txt1.transAxes)
+            y_cur -= 0.038
+            wrapped = _wrap(body_s, 113)
+            ax_txt1.text(0.0, y_cur, wrapped, color="#1e293b", fontsize=7.15, va="top", linespacing=1.26, transform=ax_txt1.transAxes)
+            y_cur -= 0.034 * (wrapped.count("\n") + 1.9)
+
+        fig1.text(0.5, 0.022, "Page 1 / 2  •  VN-DARU v2.3.5 (DOI: 10.5281/zenodo.24855725)  •  English Edition  •  Automated descriptive summary; not investment or legal advice", ha="center", color="#64748b", fontsize=6.6)
+        pdf.savefig(fig1)
+        plt.close(fig1)
+
+        # PAGE 2 (100% Pure English)
+        fig2 = plt.figure(figsize=(8.27, 11.69), dpi=300)
+        fig2.patch.set_facecolor("white")
+
+        ax_p2 = fig2.add_axes([0.04, 0.055, 0.92, 0.905])
+        ax_p2.axis("off")
+        ax_p2.text(0.0, 0.992, f"3. 10-NEWSPAPER WEEKLY ARTICLE COUNTS ({payload['week_start']} TO {payload['week_end']})", color="#0f172a", fontsize=8.4, fontweight="bold", va="top", transform=ax_p2.transAxes)
+
+        tbl_data = [["Code", "National Newspaper (English Title)", "Raw Sitemap URLs", "VN-DARA (n)", "VN-DARU (n)"]]
+        for o in payload["outlets"]:
+            tbl_data.append([o["code"], o["name_en"], f"{o['tot_raw']:,}", str(o["dara"]), str(o["daru"])])
+
+        tbl = ax_p2.table(
+            cellText=tbl_data[1:],
+            colLabels=tbl_data[0],
+            colWidths=[0.14, 0.42, 0.16, 0.14, 0.14],
+            bbox=[0.0, 0.720, 1.0, 0.248],
+            cellLoc="center",
+        )
+        tbl.auto_set_font_size(False)
+        tbl.set_fontsize(7.2)
+        for (r_i, c_i), cell in tbl.get_celld().items():
+            cell.set_edgecolor("#cbd5e1")
+            if r_i == 0:
+                cell.set_facecolor("#0f172a")
+                cell.get_text().set_color("white")
+                cell.get_text().set_weight("bold")
+            else:
+                cell.set_facecolor("#f8fafc" if r_i % 2 == 1 else "white")
+                if c_i == 1:
+                    cell.get_text().set_ha("left")
+                    cell.PAD = 0.03
+
+        y2 = 0.680
+        for sec_t, body_s in [
+            ("4. FOREIGN COVERAGE COUNTS & 19-QUESTION STATUTORY LEDGER", n_en["p3_regime_context"]),
+            ("5. CLASSIFIER ERROR BOUNDS & RELEASE VERSION STATUS", n_en["p4_method_guard"]),
+            ("DISCLAIMER", payload["disclaimer_en"]),
+        ]:
+            ax_p2.text(0.0, y2, sec_t, color="#0f172a", fontsize=7.8, fontweight="bold", va="top", transform=ax_p2.transAxes)
+            y2 -= 0.025
+            wrapped2 = _wrap(body_s, 113)
+            ax_p2.text(0.0, y2, wrapped2, color="#1e293b", fontsize=7.1, va="top", linespacing=1.25, transform=ax_p2.transAxes)
+            y2 -= 0.020 * (wrapped2.count("\n") + 2.0)
+
+        fig2.text(0.5, 0.022, "Page 2 / 2  •  https://vhm43564h.github.io/VN-DARU-2/?lang=en  •  Release DOI: 10.5281/zenodo.24855725  •  Concept DOI: 10.5281/zenodo.24855724", ha="center", color="#64748b", fontsize=6.6)
+        pdf.savefig(fig2)
+        plt.close(fig2)
+
+
 def main():
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     data_dir = os.path.join(repo_root, "docs", "data")
@@ -886,14 +1205,22 @@ def main():
         f.write(";\n")
 
     md_latest = os.path.join(rep_dir, "VN_DARU_Weekly_Report_Latest.md")
+    md_latest_en = os.path.join(rep_dir, "VN_DARU_Weekly_Report_Latest_EN.md")
     md_arch = os.path.join(arch_dir, f"VN_DARU_Report_{payload['week_start']}.md")
+    md_arch_en = os.path.join(arch_dir, f"VN_DARU_Report_{payload['week_start']}_EN.md")
     html_latest = os.path.join(rep_dir, "VN_DARU_Weekly_Report_Latest.html")
+    html_latest_en = os.path.join(rep_dir, "VN_DARU_Weekly_Report_Latest_EN.html")
     pdf_latest = os.path.join(rep_dir, "VN_DARU_Weekly_Report_Latest.pdf")
+    pdf_latest_en = os.path.join(rep_dir, "VN_DARU_Weekly_Report_Latest_EN.pdf")
 
     write_markdown_report(payload, md_latest)
     write_markdown_report(payload, md_arch)
+    write_english_markdown_report(payload, md_latest_en)
+    write_english_markdown_report(payload, md_arch_en)
     write_html_report(payload, html_latest)
+    write_english_html_report(payload, html_latest_en)
     write_pdf_report(payload, pdf_latest)
+    write_english_pdf_report(payload, pdf_latest_en)
 
     m = payload["metrics"]
     print(

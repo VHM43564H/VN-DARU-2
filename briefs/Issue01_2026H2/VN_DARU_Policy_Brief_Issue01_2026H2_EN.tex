@@ -1,0 +1,149 @@
+\documentclass[9.6pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Arial}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+
+\usepackage[a4paper, top=10.5mm, bottom=10.5mm, left=12.5mm, right=12.5mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\definecolor{navy}{HTML}{0B2545}
+\definecolor{primary}{HTML}{1D4ED8}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{slate}{HTML}{334155}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{softbg}{HTML}{F1F5F9}
+\definecolor{softblue}{HTML}{E0F2FE}
+\definecolor{bordergray}{HTML}{CBD5E1}
+\definecolor{crimson}{HTML}{B91C1C}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=primary,
+  linkcolor=navy,
+  pdftitle={VN-DARU Policy Brief No. 01 (Dataset v2.3.5) - English Edition},
+  pdfauthor={Huynh Tan Toi; Tran Thi My Huong}
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.4pt}
+\renewcommand{\arraystretch}{1.14}
+
+\newcommand{\secbar}[2]{%
+  \vspace{2.6pt}%
+  \noindent\colorbox{navy}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+    \vspace{2.2pt}\textbf{\color{white}\fontsize{9.0pt}{10.8pt}\selectfont #1 \hfill {\color{softblue}#2}}\vspace{2.2pt}%
+  }}\vspace{2.4pt}%
+}
+
+\begin{document}
+
+% ==================== PAGE 1 ====================
+\noindent\colorbox{navy}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+  \vspace{3.5pt}
+  {\color{softblue}\fontsize{7.9pt}{9.6pt}\selectfont\textbf{VN-DARU OPEN DATA PROJECT \hfill POLICY BRIEF NO.\ 01 (DATASET v2.3.5) $\bullet$ H2 2026 $\bullet$ ENGLISH EDITION}}\\
+  \vspace{2.5pt}
+  {\color{white}\fontsize{12.0pt}{14.4pt}\selectfont\textbf{From Pre-Legislative Consultation to Pilot Execution: Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU v2.3.5)}}\\
+  \vspace{3pt}
+  {\color{white}\fontsize{7.8pt}{9.6pt}\selectfont \textbf{Authors:} \textbf{Huynh Tan Toi} (\emph{Agribank, Ho Chi Minh City} -- \texttt{0009-0008-2542-6645}) \& \textbf{Tran Thi My Huong*} (\emph{Faculty of Economic Law, Banking University of Ho Chi Minh City} -- \texttt{Huongttm@hub.edu.vn}, \texttt{0009-0000-8579-680X})}\\
+  {\color{softblue}\fontsize{7.5pt}{9.2pt}\selectfont \textbf{Release DOI:} \href{https://doi.org/10.5281/zenodo.24855725}{\texttt{10.5281/zenodo.24855725}} $\bullet$ \textbf{Concept DOI:} \href{https://doi.org/10.5281/zenodo.24855724}{\texttt{10.5281/zenodo.24855724}} $\bullet$ \textbf{Open Portal:} \href{https://vhm43564h.github.io/VN-DARU-2/?lang=en}{\texttt{vhm43564h.github.io/VN-DARU-2}}}
+  \vspace{3pt}
+}}
+
+\vspace{2.5pt}
+
+% 4 Executive KPI Cards
+\noindent\begin{tabularx}{\textwidth}{|>{\columncolor{softbg}\centering\arraybackslash}X|>{\columncolor{softbg}\centering\arraybackslash}X|>{\columncolor{softbg}\centering\arraybackslash}X|>{\columncolor{softbg}\centering\arraybackslash}X|}
+\hline
+{\fontsize{7.2pt}{8.8pt}\selectfont\color{muted}\textbf{13-WEEK TRAILING MEAN}} &
+{\fontsize{7.2pt}{8.8pt}\selectfont\color{muted}\textbf{HISTORICAL PEAK (DIR.\ 05)}} &
+{\fontsize{7.2pt}{8.8pt}\selectfont\color{muted}\textbf{MATCHED GDELT \& LEDGER}} &
+{\fontsize{7.2pt}{8.8pt}\selectfont\color{muted}\textbf{OBSERVED BREAK MODEL}} \\
+{\fontsize{12.8pt}{14.8pt}\selectfont\color{navy}\textbf{68.42}} &
+{\fontsize{12.8pt}{14.8pt}\selectfont\color{crimson}\textbf{950.48}} &
+{\fontsize{12.8pt}{14.8pt}\selectfont\color{primary}\textbf{r = 0.885 / 0.716}} &
+{\fontsize{12.8pt}{14.8pt}\selectfont\color{teal}\textbf{3.61$\times$ (2024)}} \\
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}$n=14$ (13w); Jeffreys 95\% $[37.04, 105.54]$} &
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}Week of 2025-03-03 ($n=14$ stories)} &
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}Same-classifier GDELT / 19-item ledger} &
+{\fontsize{6.9pt}{8.4pt}\selectfont\color{slate}Ratio $[2.68, 4.89]$; break Jul--Nov 2024} \\
+\hline
+\end{tabularx}
+
+\vspace{2.5pt}
+
+\begin{center}
+  \includegraphics[width=\textwidth]{fig_brief01_exec.png}
+\end{center}
+\vspace{-6pt}
+{\fontsize{7.1pt}{8.7pt}\selectfont\color{muted}\textit{Source:} \textbf{VN-DARU Dataset v2.3.5} ($N=308$ complete ISO weeks, first week starting \texttt{2021-01-04}, final week \texttt{2026-11-23} to \texttt{2026-11-29}; primary series \texttt{VN\_DARU} is the observed classified article rate normalized to exact $\text{Mean}=100.00$ with uniform Jeffreys 95\% credible intervals across $3{,}573{,}983$ XML sitemap entries from 10 national Vietnamese newspapers [$13{,}324$ candidate URLs / $12{,}898$ deduplicated stories, $2{,}943$ \texttt{DARA} stories, $463$ \texttt{DARU} stories] and $13{,}772{,}017$ GDELT records).}
+
+\secbar{1. INDEX CONSTRUCTION, 2024 OBSERVED-COUNT SHIFT \& CONDITIONAL SHARE}{2021--2026 ($N = 308$ ISO WEEKS)}
+
+{\fontsize{8.35pt}{10.4pt}\selectfont
+\begin{itemize}[leftmargin=12pt, itemsep=3pt, topsep=2pt]
+  \item \textbf{Separating Regulatory Uncertainty from Regulatory Attention:} \textbf{VN-DARU} tracks domestic Vietnamese newspaper coverage of unresolved digital-asset legal and regulatory questions over a centered 13-week rolling-median denominator across 10 national outlets ($\text{Mean}=100.00$), enforcing the strict hierarchy $\text{DARU} \subseteq \text{DARA} \setminus \text{CrimeOnly}$ ($0$ violations across $38{,}089$ candidate URLs). While H2/2026 average \texttt{VN-DARU} declined to \textbf{106.68} ($-31.1\%$ vs.\ H1/2026 mean $154.75$), the trailing 13-week mean through \texttt{2026-11-29} stands at \textbf{68.42} ($n=14$ classified stories; pooled Jeffreys 95\% interval $[37.04, 105.54]$).
+  \item \textbf{2024 Pre-Legislative Shift on Observed Counts vs.\ Free-$g$ Identification Limits:} On observed classified counts, a 1-break Negative-Binomial model estimates a post-break article rate \textbf{3.61 times} the pre-break rate (95\% posterior interval $[2.68, 4.89]$), with the 95\% posterior interval for the break date spanning \texttt{15 July} to \texttt{25 November 2024}---preceding Prime Minister Directive~05/CT-TTg (\texttt{2025-03-01}) and Law~71/2025/QH15 (\texttt{2025-06-14}; excluding the government portal outlet yields $3.53\times\;[2.60, 4.82]$). Simultaneous step-window estimates across 16 statutory instruments identify discrete jumps at Feb 2024 Decision~194/QD-TTg ($\text{RR}=2.33$), the Nov 2024 National Assembly reading of the Draft Digital Technology Industry Law ($2.18$), and Directive~05 ($1.83$), with no upward step at Law~71 passage ($0.80$). When the false-positive rate $g$ is estimated freely from aggregate counts alone, direction and magnitude become highly uncertain ($0.91\;[0.14, 7.08]$).
+  \item \textbf{Exploratory Beta-Binomial Conditional Share ($\pi_t$):} In post-hoc exploratory checks $Y_t \sim \text{BetaBinomial}(D_t, \pi_t)$ (valid for $\Delta p_t$ under time-constant within-tier classifier error rates), the conditional share of uncertainty within regulatory-attention coverage rises from $12.56\%$ pre-2024 to $21.69\%$ during the 2024--Aug 2025 drafting phase ($+9.12\text{ pp}$) and falls by $9.85\text{ pp}$ to $11.86\%$ following the 2026 implementing circulars, holding within both \texttt{full\_body} ($18.0\% \to 30.4\% \to 15.9\%$) and \texttt{title\_lead} ($6.0\% \to 13.8\% \to 8.0\%$) text strata.
+\end{itemize}
+}
+
+\newpage
+% ==================== PAGE 2 ====================
+
+\secbar{2. QUARTERLY SUB-INDEX MATRIX (2025Q1--2026Q4*, NORMALIZED MEAN = 100.00)}{OBSERVED PRIMARY SERIES}
+
+{\fontsize{7.3pt}{9.2pt}\selectfont
+\setlength{\tabcolsep}{2.7pt}
+\noindent\begin{tabularx}{\textwidth}{lrrrrrrrX}
+\toprule
+\textbf{Quarter} & \textbf{VN-DARU} & \textbf{VN-DARA} & \textbf{Lic-Excl} & \textbf{AML} & \textbf{Tax*} & \textbf{Prop.*} & \textbf{ME-Exp$\dagger$} & \textbf{Primary Statutory Milestone \& Institutional Driver} \\
+\midrule
+\texttt{2025Q1} & 302.01 & 157.24 & 282.56 & 84.28 & 203.95 & 187.91 & 577.09 & PM Directive 05/CT-TTg (2025-03-01) mandates pilot crypto-asset framework \\
+\texttt{2025Q2} & 195.36 & 125.14 & 150.15 & 103.65 & 128.34 & 177.59 & 330.85 & Law 71/2025/QH15 (Arts.\ 46--47) \& Resolution 222/2025/QH15 (IFC) enacted \\
+\rowcolor{softblue}\textbf{\texttt{2025Q3}} & \textbf{310.56} & \textbf{302.80} & \textbf{506.88} & 278.38 & 435.38 & \textbf{509.84} & 163.98 & \textbf{Resolution 05/2025/NQ-CP (Art.\ 8: VND 10T min.\ capital, $\ge$65\% inst.\ equity)} \\
+\texttt{2025Q4} & 175.36 & 232.82 & 348.01 & 275.91 & 150.40 & 189.71 & 120.83 & Institutional consortium formation \& FATF action-plan supervision \\
+\rowcolor{softbg}\textbf{\texttt{2026Q1}} & \textbf{224.91} & \textbf{245.94} & \textbf{407.14} & 176.17 & \textbf{659.41} & 128.55 & 214.58 & \textbf{MoF Dec.\ 96/QD-BTC licensing window; Circ.\ 15 (custody) \& Circ.\ 32 (0.1\% tax)} \\
+\texttt{2026Q2} & 84.60 & 110.24 & 123.42 & 112.76 & 227.16 & 99.69 & 76.34 & Circular 41/2026/TT-BTC completes tax administration; uncertainty moderates \\
+\texttt{2026Q3} & 159.02 & 148.85 & 101.44 & \textbf{331.34} & 76.08 & 91.66 & 169.52 & Decree 284/2026/ND-CP administrative sanctions \& AML enforcement rules \\
+\texttt{2026Q4**} & 21.63 & 93.77 & 113.32 & 82.21 & 57.28 & 33.58 & 39.64 & Rulemaking stabilizes; awaiting first VASP operating license approvals \\
+\bottomrule
+\end{tabularx}
+{\fontsize{7.0pt}{8.6pt}\selectfont\color{muted}\textit{Notes:} \texttt{VN-DARU} and \texttt{Lic-Excl} (\texttt{SUB\_licensing\_Exo}, excluding articles naming the 85 sample firms) are primary observed series normalized to exact $\text{Mean}=100.00$. $\dagger$\texttt{ME-Exp} (\texttt{VN\_DARU\_ME\_experimental}) is an auxiliary research series under weakly identified free-$g$ priors. *Monthly/quarterly aggregation is recommended for narrow \texttt{Tax} and \texttt{Prop.} sub-indices. **\texttt{2026Q4} covers weeks through \texttt{2026-11-29}.}}
+
+\secbar{3. OBSERVED-SERIES MARKET \& PORTFOLIO EVIDENCE}{EMPIRICAL BENCHMARKS}
+
+{\fontsize{8.25pt}{10.2pt}\selectfont
+All empirical benchmarks accompanying Release \texttt{v2.3.5} are estimated consistently on primary observed article rates:
+\begin{itemize}[leftmargin=12pt, itemsep=2.5pt, topsep=2pt]
+  \item \textbf{Bitcoin Volatility Around the March 2025 Split (H2):} Prior to the March 2025 policy split, the domestic \texttt{VN-DARU} slope on weekly Bitcoin volatility was close to zero ($+0.010\text{ SD}$, with $0.992$ posterior probability inside the $\pm 0.10\text{ SD}$ region of practical equivalence), whereas excluded foreign regulatory coverage exhibited a positive association ($+0.467\text{ SD}$). The post-March 2025 change in the domestic slope remains inconclusive ($+0.172\text{ SD}$, $P(\Delta\beta>0)=0.888$).
+  \item \textbf{Aggregate VN-Index Volatility Inconclusive Under $\pm 0.10\text{ SD}$ ROPE (H3a):} Regressing weekly \texttt{VN-Index} realized volatility on observed firm-excluded licensing coverage yields a posterior median slope of $+0.043\text{ SD}$ (95\% posterior interval $[-0.122, +0.203]$), with $0.72$ probability inside $\pm 0.10\text{ SD}$ ($<0.95$, inconclusive under the primary equivalence bound, reaching $0.97$ under $\pm 0.20\text{ SD}$).
+  \item \textbf{Brokerage--Control Volatility Spread \& Resolution 05 Sensitivity (H3b):} Across 95 weeks in 2025--2026, the weekly volatility spread between securities brokerages and non-financial controls is positively associated with firm-excluded licensing coverage ($+0.206$~SD, or $+0.112$ percentage points; $P(\beta>0)=0.9890$), weakening when omitting the Resolution~05 promulgation week (\texttt{2025-09-08}: $+0.153$~SD, $P(\beta>0)=0.8898$).
+\end{itemize}
+}
+
+\secbar{4. OPEN REGULATORY QUESTIONS, CLASSIFIER LIMITS \& GUIDANCE FOR READERS}{AS OF 2026-11-29}
+
+{\fontsize{8.15pt}{10.0pt}\selectfont
+\begin{enumerate}[leftmargin=13pt, itemsep=2.5pt, topsep=2pt]
+  \item \textbf{Seven Open Operational Questions in the 19-Item Statutory Ledger:} Following Law~71/2025/QH15, Resolution~05/2025/NQ-CP, MoF Circulars~15, 32, and~41/2026/TT-BTC, and Decree~284/2026/ND-CP ($12/19$ items codified), seven operational questions remain open as of \texttt{2026-11-29} (\texttt{Q03, Q07, Q10b, Q11, Q14b, Q14c, Q16}): granting the first VASP operating license (which triggers the 6-month offshore transition deadline), promulgating International Financial Center sandbox decrees under Resolution~222, specifying independent token-issuance audit standards, Travel Rule technical interoperability, civil judgment seizure mechanics, and Penal Code amendments for digital-asset offenses.
+  \item \textbf{Classifier Error Bounds, AI Disclosure \& Same-Classifier GDELT Benchmark:} Training labels ($N=400$) were generated against our codebook using \emph{Gemini~4}; two-phase validation sheets ($N=150$) were pre-filled using \emph{ChatGPT} and independently reviewed and adjudicated by both co-authors. Against the adjudicated $N=150$ sample, out-of-fold precision is $P=0.555$, sensitivity is $Se=0.213$ (95\% posterior interval $[0.093, 0.427]$; leave-one-out range $0.204$--$0.258$), and false-positive rate is $g=0.0700$ per \texttt{DARA} story ($0.605, 0.405, 0.0621$ against $N=400$ training labels). Monthly correlation with 47 non-panel GDELT domains ($r=0.885$; weekly $r=0.702$ across $N=301$ non-missing weeks) uses the same classifier and therefore validates archive coverage rather than independent classifier accuracy.
+  \item \textbf{Practical Guidance for Policy and Research Users:} Because $152/308$ ISO weeks record zero classified uncertainty stories, single-week fluctuations carry wide credible intervals. \texttt{VN-DARU} is designed to track \emph{relative over-time variation} in press coverage of regulatory uncertainty via \textbf{13-week, monthly, or quarterly averages}; it should \textbf{not} be used to measure absolute uncertainty levels, draw causal inferences from isolated single weeks, or forecast asset prices.
+\end{enumerate}
+}
+
+\vspace{2pt}
+{\fontsize{6.8pt}{8.3pt}\selectfont\color{muted}\textbf{How to Cite:} Huynh, T.\ T., \& Tran, T.\ M.\ H.\ (2026). \emph{VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021--2026 (Release v2.3.5)} [Data set]. Zenodo. \url{https://doi.org/10.5281/zenodo.24855725} (Concept DOI: \texttt{10.5281/zenodo.24855724}). Accompanying working paper: \emph{Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error}.\par\vspace{1.5pt}
+\textbf{Disclaimer:} Views expressed in this brief are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing herein constitutes investment or legal advice or a recommendation regarding any security.}
+
+\end{document}

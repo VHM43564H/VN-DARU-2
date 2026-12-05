@@ -120,6 +120,14 @@ body {
   transition: background 0.15s;
 }
 .nav-link:hover { background: rgba(255, 255, 255, 0.12); }
+.nav-link-cite {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  color: #e0f2fe !important;
+}
+.nav-link-cite:hover {
+  background: rgba(56, 189, 248, 0.30) !important;
+}
 .cron-pill {
   background: rgba(16, 185, 129, 0.16);
   border: 1px solid rgba(52, 211, 153, 0.45);

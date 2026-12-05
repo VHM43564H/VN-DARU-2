@@ -149,6 +149,19 @@ DATED_FIRM_DISCLOSURES = {
     "VCI": "Theo nghị quyết HĐQT công bố ngày 07/11/2025 (CafeF): Chính thức dừng tham gia dự án thành lập sàn giao dịch tài sản mã hóa.",
 }
 
+DATED_FIRM_DISCLOSURES_EN = {
+    "VIX": "Public disclosures dated 2025-08-28 (CafeF) & 2026-03-19 (VnEconomy): Co-founded VIX Crypto-Asset Exchange JSC (VIXEX, initial charter capital VND 1,000B); submitted Q1/2026 licensing dossier.",
+    "VPB": "Public disclosures dated 2026-02-23 (TinNhanhCK) & 2026-03-17 (CafeF): VPBankS ecosystem co-founded Prosperity Crypto-Asset Exchange JSC (CAEX); submitted Q1/2026 licensing dossier.",
+    "TCB": "Public disclosures dated 2026-05-04 (TinNhanhCK) & 2026-11-09 (VnEconomy): TCBS ecosystem co-founded Techcom Crypto-Asset Exchange JSC (TCEX); submitted Q1/2026 licensing dossier.",
+    "LPB": "Corporate-registry reports on CafeF (2026-04-23 & 2026-05-04): Loc Phat Vietnam Crypto-Asset Exchange JSC (LPEX, incorporated 2025-09-30 by individual shareholders and renamed Sacom Crypto-Asset Exchange JSC – SCEX on 2026-04-28) records zero direct equity ownership by listed LPBank (LPB) through 2026-11-29.",
+    "STB": "Media reports dated 2026-05-04, 2026-06-07 & 2026-10-14 (CafeF): Sacom Crypto-Asset Exchange JSC (SCEX, renamed from LPEX on 2026-04-28; raised private domestic charter capital to VND 10,000B in Oct 2026) shares overlapping executive personnel with Sacombank; no direct equity stake disclosed by listed STB through 2026-11-29 (payment-integration agreement signed 2026-12-04).",
+    "SSI": "Public disclosures dated 2025-11-05 (CafeF) & 2026-03-19 (VnEconomy): Raised registered charter capital of SSI Digital Technology JSC (SSID) to VND 1,000B; submitted Q1/2026 licensing dossier.",
+    "MBB": "Public reports in Aug 2025 (CafeF, VTV News): Signed technical cooperation MOU with Dunamu (South Korea); no standalone domestic exchange licensing dossier publicly disclosed through 2026-11-29.",
+    "HDB": "Media report dated 2026-03-17 (CafeF): Reported preparatory digital-asset exchange initiative (HDEX); not among the five stage-1 dossiers publicly confirmed in March 2026.",
+    "ORS": "Corporate disclosure dated 2025-10-21 (CafeF): Acquired minority stake in a digital-asset affiliate; not among the five stage-1 dossiers publicly confirmed in March 2026.",
+    "VCI": "Board resolution disclosed 2025-11-07 (CafeF): Formally terminated participation in establishing a crypto-asset exchange.",
+}
+
 
 def main():
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -193,15 +206,21 @@ def main():
         dfe["compiled_by"] = "Manual coding by Huynh Tan Toi & Tran Thi My Huong"
         dfe.to_csv(p_enf, index=False, encoding="utf-8", lineterminator="\n")
 
-    # 4. Clean 85-firm dossier CSV in docs/downloads/ (strictly dated public disclosures only; zero subjective commentary)
+    # 4. Clean 85-firm dossier CSV in docs/downloads/ (strictly dated public disclosures only; VI + pure-EN editions)
     p_f85 = os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv")
+    p_f85_en = os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85_EN.csv")
     if os.path.isfile(p_f85):
         dff = pd.read_csv(p_f85)
+        src_str = "Public VAS Q3/2024 financial statements retrieved via Vietcap IQ-Insight & Simplize (accessed 2026-12-01)"
         dff["verified_pilot_consortium_note"] = dff["ticker"].map(lambda t: DATED_FIRM_DISCLOSURES.get(str(t), ""))
-        dff["financial_data_source"] = "Public VAS Q3/2024 financial statements retrieved via Vietcap IQ-Insight & Simplize (accessed 2026-12-01)"
+        dff["financial_data_source"] = src_str
         dff.to_csv(p_f85, index=False, encoding="utf-8", lineterminator="\n")
 
-    print("[OK] Curated ASEAN comparative tables & 85-firm public disclosure table in docs/downloads/.")
+        dff_en = dff.copy()
+        dff_en["verified_pilot_consortium_note"] = dff_en["ticker"].map(lambda t: DATED_FIRM_DISCLOSURES_EN.get(str(t), ""))
+        dff_en.to_csv(p_f85_en, index=False, encoding="utf-8", lineterminator="\n")
+
+    print("[OK] Curated ASEAN comparative tables & 85-firm public disclosure tables (VI + EN) in docs/downloads/.")
 
 
 if __name__ == "__main__":

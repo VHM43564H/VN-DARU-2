@@ -366,6 +366,13 @@ def main():
         cv_meta["stream10_se_daru"] = round(float(r_u["Stream10_Se_Recall_Med"]), 3)
         cv_meta["stream10_g_per_dara"] = round(float(r_u["Stream10_g_per_DARA_Med"]), 4)
 
+    # Keep CITATION.cff mirrored inside docs/ and docs/downloads/ so GitHub Pages serves it directly
+    root_cff = os.path.join(repo_root, "CITATION.cff")
+    if os.path.isfile(root_cff):
+        cff_bytes = open(root_cff, "rb").read().replace(b"\r\n", b"\n")
+        open(os.path.join(repo_root, "docs", "CITATION.cff"), "wb").write(cff_bytes)
+        open(os.path.join(dl_dir, "CITATION.cff"), "wb").write(cff_bytes)
+
     dl_files = sorted(
         fn for fn in os.listdir(dl_dir)
         if os.path.isfile(os.path.join(dl_dir, fn)) and fn != "VN_DARU_Metadata.json"
@@ -541,6 +548,12 @@ def main():
             "financial_data_source",
         ],
     )
+    firms_85_en_map = {
+        r["ticker"]: r.get("verified_pilot_consortium_note", "")
+        for r in _read_dl_records("tab_b3_v22_firm_consortium_dossiers_85_EN.csv", ["ticker", "verified_pilot_consortium_note"])
+    }
+    for fr in firms_85_records:
+        fr["verified_pilot_consortium_note_en"] = firms_85_en_map.get(fr["ticker"], "")
     ledger_19_records = _read_dl_records(
         "tab_licensing_open_questions_ledger.csv",
         [
@@ -649,14 +662,14 @@ def main():
         },
         "quarterly": q_grp.to_dict(orient="records"),
         "events": [
-            {"week": "2024-08-19", "code": "Tọa đàm 08/24", "vi": "Ngày tổ chức 21/08/2024: Tọa đàm Cổng TTĐT Chính phủ về thuế tài sản số & Dự thảo Luật CNCNS", "en": "Event date 2024-08-21: Gov. Portal symposium on digital-asset taxation & Draft DTI Law"},
-            {"week": "2024-11-18", "code": "QH 11/24", "vi": "Ngày thảo luận 18–25/11/2024: Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "Session dates 2024-11-18 to 11-25: 8th NA Session plenary debate on Draft DTI Law"},
-            {"week": "2025-03-03", "code": "CT 05", "vi": "Ngày ký ban hành 01/03/2025 (tuần ISO 03/03/2025): Chỉ thị 05/CT-TTg giao BTC & NHNN trình khung pháp lý tài sản số", "en": "Signing date 2025-03-01 (ISO week 2025-03-03): PM Directive 05/CT-TTg"},
-            {"week": "2025-06-09", "code": "Luật 71", "vi": "Ngày Quốc hội thông qua 14/06/2025 (hiệu lực 01/01/2026): Luật Công nghiệp Công nghệ số 71/2025/QH15", "en": "Passage date 2025-06-14 (effective 2026-01-01): Law No. 71/2025/QH15"},
-            {"week": "2025-09-08", "code": "NQ 05", "vi": "Ngày ký ban hành & hiệu lực 09/09/2025: Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa", "en": "Signing & effective date 2025-09-09: Resolution 05/2025/NQ-CP"},
-            {"week": "2026-03-02", "code": "TT 15", "vi": "Ngày ký ban hành 04/03/2026: Thông tư 15/2026/TT-BTC hướng dẫn chế độ kế toán tách biệt tài sản lưu ký", "en": "Signing date 2026-03-04: Circular 15/2026/TT-BTC on custody accounting"},
-            {"week": "2026-03-23", "code": "TT 32", "vi": "Ngày ký ban hành 27/03/2026: Thông tư 32/2026/TT-BTC hướng dẫn thuế đối với giao dịch tài sản mã hóa", "en": "Signing date 2026-03-27: Circular 32/2026/TT-BTC on crypto tax rules"},
-            {"week": "2026-07-13", "code": "NĐ 284", "vi": "Ngày ký ban hành 16/07/2026 (hiệu lực 01/09/2026): Nghị định 284/2026/NĐ-CP quy định xử phạt vi phạm hành chính", "en": "Signing date 2026-07-16 (effective 2026-09-01): Decree 284/2026/ND-CP"},
+            {"week": "2024-08-19", "code": "Tọa đàm 08/24", "code_en": "Aug-24 Symp.", "vi": "Ngày tổ chức 21/08/2024: Tọa đàm Cổng TTĐT Chính phủ về thuế tài sản số & Dự thảo Luật CNCNS", "en": "Event date 2024-08-21: Gov. Portal symposium on digital-asset taxation & Draft DTI Law"},
+            {"week": "2024-11-18", "code": "QH 11/24", "code_en": "Nov-24 NA", "vi": "Ngày thảo luận 18–25/11/2024: Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "Session dates 2024-11-18 to 11-25: 8th NA Session plenary debate on Draft DTI Law"},
+            {"week": "2025-03-03", "code": "CT 05", "code_en": "Dir. 05", "vi": "Ngày ký ban hành 01/03/2025 (tuần ISO 03/03/2025): Chỉ thị 05/CT-TTg giao BTC & NHNN trình khung pháp lý tài sản số", "en": "Signing date 2025-03-01 (ISO week 2025-03-03): PM Directive 05/CT-TTg"},
+            {"week": "2025-06-09", "code": "Luật 71", "code_en": "Law 71", "vi": "Ngày Quốc hội thông qua 14/06/2025 (hiệu lực 01/01/2026): Luật Công nghiệp Công nghệ số 71/2025/QH15", "en": "Passage date 2025-06-14 (effective 2026-01-01): Law No. 71/2025/QH15"},
+            {"week": "2025-09-08", "code": "NQ 05", "code_en": "Res. 05", "vi": "Ngày ký ban hành & hiệu lực 09/09/2025: Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa", "en": "Signing & effective date 2025-09-09: Resolution 05/2025/NQ-CP"},
+            {"week": "2026-03-02", "code": "TT 15", "code_en": "Circ. 15", "vi": "Ngày ký ban hành 04/03/2026: Thông tư 15/2026/TT-BTC hướng dẫn chế độ kế toán tách biệt tài sản lưu ký", "en": "Signing date 2026-03-04: Circular 15/2026/TT-BTC on custody accounting"},
+            {"week": "2026-03-23", "code": "TT 32", "code_en": "Circ. 32", "vi": "Ngày ký ban hành 27/03/2026: Thông tư 32/2026/TT-BTC hướng dẫn thuế đối với giao dịch tài sản mã hóa", "en": "Signing date 2026-03-27: Circular 32/2026/TT-BTC on crypto tax rules"},
+            {"week": "2026-07-13", "code": "NĐ 284", "code_en": "Dec. 284", "vi": "Ngày ký ban hành 16/07/2026 (hiệu lực 01/09/2026): Nghị định 284/2026/NĐ-CP quy định xử phạt vi phạm hành chính", "en": "Signing date 2026-07-16 (effective 2026-09-01): Decree 284/2026/ND-CP"},
         ],
         "spillovers": _load_portal_spillovers(up_d2, up_b3),
         "firms_85": firms_85_records,
@@ -668,13 +681,13 @@ def main():
         "outlets_10_cube": outlets_10_cube,
         "revision_log": existing_runs,
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Luật 71/2025, NQ 05/2025, TT 15/32/41 & NĐ 284/2026", "status": "Chỉ số tin tức 308 tuần + Sổ cái 19 câu hỏi"},
-            {"iso": "SG", "name_vi": "Singapore", "name_en": "Singapore", "regime": "PSA 2019 (SGD 250k MPI), tín thác lưu ký & [2023] SGHC 199", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
-            {"iso": "TH", "name_vi": "Thái Lan", "name_en": "Thailand", "regime": "Sắc lệnh B.E. 2561 (THB 100M DAX) & SEC Notifications", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
-            {"iso": "PH", "name_vi": "Philippines", "name_en": "Philippines", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 tạm dừng cấp mới", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
-            {"iso": "ID", "name_vi": "Indonesia", "name_en": "Indonesia", "regime": "Luật 4/2023 UU P2SK (chuyển sang OJK, IDR 100B, CFX)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
-            {"iso": "MY", "name_vi": "Malaysia", "name_en": "Malaysia", "regime": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)"},
-            {"iso": "EU", "name_vi": "Liên minh Châu Âu (MiCA)", "name_en": "European Union (MiCA)", "regime": "Reg. (EU) 2023/1114 (Điều 67, 70, 75 & Phụ lục IV)", "status": "Khung tham chiếu pháp lý (cập nhật thủ công 05/12/2026)"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Luật 71/2025, NQ 05/2025, TT 15/32/41 & NĐ 284/2026", "regime_en": "Law 71/2025, Res. 05/2025, Circ. 15/32/41 & Dec. 284/2026", "status": "Chỉ số tin tức 308 tuần + Sổ cái 19 câu hỏi", "status_en": "308-week news index + 19-question legal ledger"},
+            {"iso": "SG", "name_vi": "Singapore", "name_en": "Singapore", "regime": "PSA 2019 (SGD 250k MPI), tín thác lưu ký & [2023] SGHC 199", "regime_en": "PSA 2019 (SGD 250k MPI), statutory custody trust & [2023] SGHC 199", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
+            {"iso": "TH", "name_vi": "Thái Lan", "name_en": "Thailand", "regime": "Sắc lệnh B.E. 2561 (THB 100M DAX) & SEC Notifications", "regime_en": "Emergency Decree B.E. 2561 (THB 100M DAX) & SEC Notifications", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
+            {"iso": "PH", "name_vi": "Philippines", "name_en": "Philippines", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 tạm dừng cấp mới", "regime_en": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 licensing moratorium", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
+            {"iso": "ID", "name_vi": "Indonesia", "name_en": "Indonesia", "regime": "Luật 4/2023 UU P2SK (chuyển sang OJK, IDR 100B, CFX)", "regime_en": "Law 4/2023 UU P2SK (OJK transition, IDR 100B, CFX bourse)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
+            {"iso": "MY", "name_vi": "Malaysia", "name_en": "Malaysia", "regime": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "regime_en": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
+            {"iso": "EU", "name_vi": "Liên minh Châu Âu (MiCA)", "name_en": "European Union (MiCA)", "regime": "Reg. (EU) 2023/1114 (Điều 67, 70, 75 & Phụ lục IV)", "regime_en": "Reg. (EU) 2023/1114 (Arts. 67, 70, 75 & Annex IV)", "status": "Khung tham chiếu pháp lý (cập nhật thủ công 05/12/2026)", "status_en": "Reference statutory benchmark (manually checked 2026-12-05)"},
         ],
         "changelog": [
             {

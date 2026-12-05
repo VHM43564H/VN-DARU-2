@@ -41,7 +41,7 @@
       nav_method: "Phương pháp & giới hạn",
       nav_chart: "Biểu đồ",
       nav_data: "Tải dữ liệu",
-      nav_cite: "Trích dẫn",
+      nav_cite: "❝ Trích dẫn",
       nav_ledger: "Sổ cái 19 câu hỏi",
       nav_ongoing: "Nghiên cứu đang thực hiện",
       nav_report: "Báo cáo số liệu",
@@ -53,6 +53,7 @@
       btn_dl_csv: "↓ Tải chuỗi tuần CSV (v2.3.5)",
       btn_open_dict: "Từ điển dữ liệu (Markdown)",
       btn_dl_brief: "Policy Brief số 01 (PDF)",
+      btn_hero_cite: "❝ Trích dẫn (BibTeX / APA / RIS)",
       btn_repo: "Kho mã nguồn GitHub ↗",
       auth_heading: "Tác giả bộ dữ liệu",
       corr_badge: "Tác giả liên hệ",
@@ -129,16 +130,39 @@
       dl_btn_asean: "↓ Tải bảng so sánh CSV",
       lbl_col_dict: "Từ điển cột",
       dict_inline_toggle: "Tra cứu nhanh từ điển cột chính của VN_DARU_Weekly_Index.csv và trích dẫn nguồn dữ liệu bên thứ ba",
+      dict_th_col: "Tên cột",
+      dict_th_unit: "Đơn vị",
+      dict_th_def: "Định nghĩa & cách tính",
+      dict_th_miss: "Giá trị thiếu",
+      dict_r1_d: "Ngày Thứ Hai đầu tuần ISO (ví dụ <code>2026-11-23</code> là tuần <code>23–29/11/2026</code>).",
+      dict_r2_d: "Chuỗi chính (quan sát): tỷ lệ bài bất định nội địa trên mẫu số trung vị 13 tuần hai phía, chuẩn hóa trung bình 308 tuần = 100,00.",
+      dict_r3_d: "Khoảng hậu nghiệm Jeffreys 95% với prior <code>Gamma(Y + 0,5)</code> trên số đếm quan sát từng tuần.",
+      dict_r4_d: "Chuỗi quan sát tính trên mẫu số trung vị 13 tuần một phía, dùng cho các dòng cập nhật tạm tính sáng Thứ Hai.",
+      dict_r5_d: "Chỉ số chú ý pháp lý nội địa (tỷ lệ bài thảo luận chính sách/pháp lý tài sản số nội địa, chuẩn hóa Mean = 100,00).",
+      dict_r6_d: "Số câu chuyện báo chí đã khử trùng lặp trên 10 báo quốc gia được gán nhãn bất định (DARU) và chú ý (DARA).",
+      dict_r7_d: "Chỉ số thành phần về cấp phép & cơ chế thử nghiệm (<code>Lic-Excl</code>), đã loại trừ bài viết nêu tên 85 doanh nghiệp mẫu.",
+      dict_r8_d: "Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 báo chính, chấm bằng cùng bộ phân loại văn bản.",
+      dict_r9_d: "Số câu hỏi pháp lý đang mở (<code>OPEN</code>) trong tuần theo Sổ cái 19 câu hỏi.",
+      dict_r10_d: "Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của <code>g</code>; không dùng làm chuỗi chính).",
+      dict_m_none: "Không",
+      dict_m_prov: "<code>NaN</code> ở tuần nối tiếp",
+      dict_m_gdelt: "<code>NaN</code> ở 7 tuần thiếu GDELT",
+      dict_u_cnt: "Số bài (n)",
+      dict_u_aux: "Chỉ số phụ",
       third_party_note: "<strong>Nguồn bên thứ ba & điều khoản bản quyền:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> cho các miền báo chí Việt Nam giai đoạn <code>2021-01-04</code> – <code>2026-11-29</code> (ngày truy xuất cuối <code>02/12/2026</code>). (2) <em>Số liệu BCTC quý 3/2024 của 85 doanh nghiệp:</em> tổng hợp từ báo cáo tài chính công khai qua cổng dữ liệu <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày <code>01/12/2026</code>; nhóm tác giả chỉ cung cấp chỉ tiêu tóm tắt phục vụ đối chiếu học thuật và không cấp lại giấy phép CC-BY 4.0 cho dữ liệu thuộc sở hữu của bên thứ ba. (3) <em>Báo chí trong nước:</em> tuyệt đối không phân phối lại tiêu đề hay nội dung văn bản bài báo.",
-      cite_title: "4. Trích dẫn bộ dữ liệu (How to cite)",
-      cite_sub: "Tách biệt trích dẫn bộ dữ liệu mở lưu trữ trên Zenodo (v2.3.5) và tài liệu nghiên cứu phương pháp. Kho mã nguồn có sẵn tệp CITATION.cff và siêu dữ liệu Schema.org cho Google Dataset Search.",
+      cite_title: "4. Trích dẫn bộ dữ liệu và bài nghiên cứu (How to cite)",
+      cite_sub: "Tách biệt trích dẫn bộ dữ liệu mở lưu trữ trên Zenodo (v2.3.5) và bài nghiên cứu phương pháp đang nộp. Hỗ trợ sao chép trực tiếp hoặc tải tệp trích dẫn chuẩn (.bib, .ris, CITATION.cff).",
       btn_copy: "Sao chép trích dẫn",
+      btn_dl_bib: "↓ Tải tệp .bib",
+      btn_dl_ris: "↓ Tải tệp .ris (EndNote/Zotero)",
+      btn_dl_cff: "↓ CITATION.cff",
       cite_tab_press: "Ghi nguồn ngắn gọn",
       led_sec_title: "5. Sổ cái 19 câu hỏi pháp lý tài sản số tại Việt Nam (2021–2026)",
       led_sec_sub: "Mã hóa thủ công 19 câu hỏi pháp lý nguyên tử độc lập truyền thông qua 16 văn bản quy phạm pháp luật chính thức: 12 câu hỏi đã được quy định cụ thể và 7 câu hỏi thực thi đang mở tính đến ngày 29/11/2026.",
       lf_all: "Tất cả (19)",
       lf_open: "Đang mở — OPEN (7)",
       lf_res: "Đã quy định — RESOLVED (12)",
+      l19_th_id: "Mã",
       l19_th_q: "Câu hỏi pháp lý nguyên tử & chủ thể chịu tác động",
       l19_th_pil: "Nhóm chủ đề",
       l19_th_open: "Mốc phát sinh",
@@ -198,6 +222,7 @@
       rep_th_daru: "Số bài VN-DARU (n)",
       footer_disclaimer: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.",
       footer_lic: "Bộ dữ liệu chỉ số chính và sổ cái pháp lý phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).",
+      footer_contact_lbl: "Liên hệ:",
     },
     en: {
       site_title: "Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
@@ -205,7 +230,7 @@
       nav_method: "Methodology & limits",
       nav_chart: "Charts",
       nav_data: "Download data",
-      nav_cite: "Citation",
+      nav_cite: "❝ Citation",
       nav_ledger: "19-question ledger",
       nav_ongoing: "Ongoing research",
       nav_report: "Statistical summary",
@@ -215,8 +240,9 @@
       doi_cov_lbl: "308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
       hero_desc: "VN-DARU is a weekly index of domestic news coverage of digital-asset regulatory uncertainty in Vietnam since January 2021. It is built from 3.57 million sitemap entries of ten national newspapers using a text classifier and normalised to a mean of 100. The site provides open data (CC-BY 4.0), a ledger of 19 legal questions, and data tables for ongoing research.",
       btn_dl_csv: "↓ Download weekly CSV (v2.3.5)",
-      btn_open_dict: "Data dictionary (Markdown)",
-      btn_dl_brief: "Policy Brief No. 01 (PDF)",
+      btn_open_dict: "Data dictionary (EN Markdown)",
+      btn_dl_brief: "Policy Brief No. 01 (PDF, EN)",
+      btn_hero_cite: "❝ Cite (BibTeX / APA / RIS)",
       btn_repo: "GitHub repository ↗",
       auth_heading: "Dataset authors",
       corr_badge: "Corresponding author",
@@ -276,7 +302,7 @@
       pbi_mt_news: "Recent candidate URLs",
       dl_title: "3. Open data downloads and variable dictionary (v2.3.5)",
       dl_sub: "UTF-8 LF CSV files with static SHA-256 checksums embedded in HTML and verified automatically via GitHub Actions.",
-      btn_full_dict: "Open full column dictionary (DATA_DICTIONARY.md) ↗",
+      btn_full_dict: "Open full column dictionary (DATA_DICTIONARY_EN.md) ↗",
       dl1_desc: "308 complete ISO weeks (2021-01-04 to 2026-11-29): primary observed VN-DARU (Mean=100), Jeffreys 95% intervals, VN-DARA, sub-indices, GDELT, and 19-question ledger.",
       dl2_desc: "Newspaper-level weekly counts (10 outlets × 308 weeks): raw sitemap counts, centered & one-sided 13-week medians, VN-DARA, and VN-DARU counts.",
       dl3_desc: "38,089 candidate URLs (26 columns) with content-tier flags and calibrated probabilities; zero copyrighted newspaper titles or article text.",
@@ -289,20 +315,43 @@
       dl_btn_panel: "↓ Download 10-outlet CSV",
       dl_btn_man: "↓ Download Manifest CSV",
       dl_btn_led19: "↓ Download 19-Q ledger CSV",
-      dl_btn_firms: "↓ Download 85-firm CSV",
+      dl_btn_firms: "↓ Download 85-firm CSV (EN)",
       dl_btn_asean: "↓ Download comparative CSV",
       lbl_col_dict: "Column dictionary",
       dict_inline_toggle: "Quick column dictionary for VN_DARU_Weekly_Index.csv and third-party data provenance",
+      dict_th_col: "Column name",
+      dict_th_unit: "Unit / scale",
+      dict_th_def: "Definition & formula",
+      dict_th_miss: "Missing values",
+      dict_r1_d: "ISO week start date (Monday; e.g., <code>2026-11-23</code> covers <code>2026-11-23</code> to <code>2026-11-29</code>).",
+      dict_r2_d: "Primary series (observed): rate of domestic uncertainty stories over the centered 13-week rolling median, normalized so the 308-week mean = 100.00.",
+      dict_r3_d: "95% uniform Jeffreys posterior interval under a <code>Gamma(Y + 0.5)</code> prior on observed weekly counts.",
+      dict_r4_d: "Observed series over the backward-looking one-sided 13-week rolling median, used for provisional Monday extensions.",
+      dict_r5_d: "Domestic regulatory-attention index (rate of domestic policy/legal coverage regardless of uncertainty, normalized to Mean = 100.00).",
+      dict_r6_d: "Weekly deduplicated story counts across the 10 national newspapers classified as uncertainty (DARU) and attention (DARA).",
+      dict_r7_d: "Licensing & sandbox sub-index (<code>Lic-Excl</code>), excluding articles naming any of the 85 sample listed firms.",
+      dict_r8_d: "Domain-matched series across 47 non-panel Vietnamese news domains in GDELT, scored with the same text classifier.",
+      dict_r9_d: "Count of unresolved (<code>OPEN</code>) statutory questions active during the week in the 19-question legal ledger.",
+      dict_r10_d: "Experimental measurement-error-adjusted series under weakly identified free-<code>g</code> priors (not used as primary series).",
+      dict_m_none: "None",
+      dict_m_prov: "<code>NaN</code> on appended weeks",
+      dict_m_gdelt: "<code>NaN</code> in 7 GDELT drop weeks",
+      dict_u_cnt: "Story count (n)",
+      dict_u_aux: "Auxiliary index",
       third_party_note: "<strong>Third-party sources & licensing boundaries:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), queried from BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> for Vietnamese news domains covering <code>2021-01-04</code> to <code>2026-11-29</code> (last retrieved <code>2026-12-02</code>). (2) <em>85-firm 2024Q3 VAS summary items:</em> retrieved from public financial filings via <em>Vietcap IQ-Insight</em> and <em>Simplize</em> on <code>2026-12-01</code>; provided solely for academic replication and excluded from CC-BY 4.0 relicensing. (3) <em>Domestic newspapers:</em> zero article titles or body text are redistributed.",
-      cite_title: "4. How to cite",
-      cite_sub: "Separates the archived Zenodo dataset (v2.3.5) and the accompanying methodological working paper. Includes CITATION.cff and Schema.org Dataset metadata.",
+      cite_title: "4. How to cite the dataset and working paper",
+      cite_sub: "Separates the archived Zenodo dataset (v2.3.5) and the submitted methodological working paper. Copy formatted citations directly or download standard citation files (.bib, .ris, CITATION.cff).",
       btn_copy: "Copy citation",
+      btn_dl_bib: "↓ Download .bib",
+      btn_dl_ris: "↓ Download .ris (EndNote/Zotero)",
+      btn_dl_cff: "↓ CITATION.cff",
       cite_tab_press: "Short attribution",
       led_sec_title: "5. Ledger of 19 digital-asset legal questions in Vietnam (2021–2026)",
       led_sec_sub: "Manual coding of 19 media-independent legal questions across 16 official Vietnamese statutory instruments: 12 items codified and 7 implementation items open as of 2026-11-29.",
       lf_all: "All (19)",
       lf_open: "Open — OPEN (7)",
       lf_res: "Codified — RESOLVED (12)",
+      l19_th_id: "Code",
       l19_th_q: "Atomic legal question & affected actor",
       l19_th_pil: "Topic pillar",
       l19_th_open: "Opened by",
@@ -311,7 +360,7 @@
       badge_ongoing_1: "Ongoing research — auxiliary firm table",
       sim_title: "6.1. Listed-firm data: hypothetical illustration of 2024Q3 charter capital scale",
       sim_sub: "This hypothetical illustration compares parent-company charter capital reported in 2024Q3 VAS financial statements against statutory minimums for exchange operators (note: listed banks, brokerages, and tech firms do not automatically become exchanges; Article 8 of Resolution 05/2025/NQ-CP requires establishing a separate legal entity with ≥65% institutional ownership). In this hypothetical comparison, 24/67 firms across the banking, brokerage, and tech sectors (35.8%) reported charter capital of at least VND 10,000 billion, including 3/28 securities brokerages (10.7%). Substantively, the legal regimes differ in regulatory design: Vietnam screens entry ex ante through high paid-in charter capital and institutional shareholding rules, whereas the EU (MiCA Arts. 67, 70, 75) and Singapore rely on activity-scaled capital requirements (higher of permanent minimum floor or 25% of fixed overheads) paired with client-asset segregation.",
-      btn_dl_85firms: "↓ Download 85-firm CSV",
+      btn_dl_85firms: "↓ Download 85-firm CSV (EN)",
       firm_disclaimer_box: "<strong>Disclaimer:</strong> The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice or a recommendation to buy or sell any security. Data and automated reports are provided as is and may contain errors. Company information is taken from public disclosures as of the dates shown.",
       sec_all: "All (85)",
       sec_bank: "Banks (27)",
@@ -351,9 +400,9 @@
       th_regime: "Core statutory instruments coded",
       th_status: "Data type & update method",
       rep_title: "7. Automated weekly statistical summary and policy brief",
-      rep_btn_pb01: "Policy Brief No. 01 (reviewed PDF) ↗",
-      rep_btn_html: "Bilingual HTML summary ↗",
-      rep_btn_pdf: "↓ Weekly statistical summary (PDF)",
+      rep_btn_pb01: "Policy Brief No. 01 (PDF, EN) ↗",
+      rep_btn_html: "English HTML report ↗",
+      rep_btn_pdf: "↓ Weekly summary PDF (EN)",
       rep_disclosure_static: "<strong>Automation disclosure:</strong> The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.",
       rep_outlets_toggle: "View 10-newspaper article counts for the final week",
       rep_th_outlet: "National newspaper",
@@ -362,6 +411,7 @@
       rep_th_daru: "VN-DARU count (n)",
       footer_disclaimer: "<strong>Disclaimer:</strong> The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice or a recommendation to buy or sell any security. Data and automated reports are provided as is and may contain errors. Company information is taken from public disclosures as of the dates shown.",
       footer_lic: "Primary index series and statutory ledgers are licensed under Creative Commons Attribution 4.0 International (CC-BY 4.0).",
+      footer_contact_lbl: "Contact:",
     },
   };
 
@@ -389,10 +439,89 @@ Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly I
 
 2. Accompanying Working Paper:
 Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncertainty in Vietnam (VN-DARU): A news-based index and evidence on measurement error [Working paper; SSRN link to be added upon posting]. https://vhm43564h.github.io/VN-DARU-2/`,
-    policy: `[VI] Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU, phiên bản 2.3.5), Huỳnh Tấn Tới & Trần Thị Mỹ Hướng (2026), DOI bản phát hành: https://doi.org/10.5281/zenodo.24855725 (DOI khái niệm: https://doi.org/10.5281/zenodo.24855724).
+    chicago: `1. Dataset (Zenodo v2.3.5):
+Huynh, Tan Toi, and Thi My Huong Tran. 2026. "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026." Version 2.3.5. Zenodo. https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724).
 
-[EN] Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU, v2.3.5), Huynh Tan Toi & Tran Thi My Huong (2026), Release DOI: https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724).`,
+2. Accompanying Working Paper:
+Huynh, Tan Toi, and Thi My Huong Tran. 2026. "Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error." Working Paper (SSRN link forthcoming upon posting). https://vhm43564h.github.io/VN-DARU-2/.`,
+    ris: `TY  - DATA
+TI  - VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)
+AU  - Huynh, Tan Toi
+AU  - Tran, Thi My Huong
+PY  - 2026
+PB  - Zenodo
+ET  - 2.3.5
+DO  - 10.5281/zenodo.24855725
+N1  - Concept DOI (latest version): 10.5281/zenodo.24855724
+UR  - https://doi.org/10.5281/zenodo.24855725
+ER  - 
+
+TY  - RPRT
+TI  - Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error
+AU  - Huynh, Tan Toi
+AU  - Tran, Thi My Huong
+PY  - 2026
+PB  - Agribank and Banking University of Ho Chi Minh City
+N1  - Working paper accompanying VN-DARU Dataset v2.3.5 (SSRN link forthcoming upon posting)
+UR  - https://vhm43564h.github.io/VN-DARU-2/
+ER  - `,
+    policy_vi: `Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU, phiên bản 2.3.5), Huỳnh Tấn Tới & Trần Thị Mỹ Hướng (2026), DOI bản phát hành: https://doi.org/10.5281/zenodo.24855725 (DOI khái niệm: https://doi.org/10.5281/zenodo.24855724). Bài nghiên cứu phương pháp: "Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error".`,
+    policy_en: `Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU, Release v2.3.5), Huynh Tan Toi & Tran Thi My Huong (2026), Release DOI: https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724). Accompanying working paper: "Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error".`,
   };
+
+  function getCitationText(fmt) {
+    if (fmt === "policy") {
+      return STATE.lang === "vi" ? CITATIONS.policy_vi : CITATIONS.policy_en;
+    }
+    return CITATIONS[fmt] || CITATIONS.bibtex;
+  }
+
+  function syncLocalizedFileLinks() {
+    const isEn = STATE.lang === "en";
+    const dictHref = isEn ? "downloads/DATA_DICTIONARY_EN.md" : "downloads/DATA_DICTIONARY.md";
+    const briefHref = isEn
+      ? "downloads/VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf"
+      : "downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf";
+    const firmsHref = isEn
+      ? "downloads/tab_b3_v22_firm_consortium_dossiers_85_EN.csv"
+      : "downloads/tab_b3_v22_firm_consortium_dossiers_85.csv";
+    const repHtmlHref = isEn
+      ? "reports/VN_DARU_Weekly_Report_Latest_EN.html"
+      : "reports/VN_DARU_Weekly_Report_Latest.html";
+    const repPdfHref = isEn
+      ? "reports/VN_DARU_Weekly_Report_Latest_EN.pdf"
+      : "reports/VN_DARU_Weekly_Report_Latest.pdf";
+
+    ["btnHeroDict", "btnFullDict"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("href", dictHref);
+    });
+    document.querySelectorAll(".dict-file-link").forEach((el) => el.setAttribute("href", dictHref));
+
+    ["btnHeroBrief", "btnRepBrief"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("href", briefHref);
+    });
+
+    ["btnDlFirmsCard", "btnDl85Firms"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("href", firmsHref);
+    });
+
+    const elRepHtml = document.getElementById("btnRepHtml");
+    if (elRepHtml) elRepHtml.setAttribute("href", repHtmlHref);
+    const elRepPdf = document.getElementById("btnRepPdf");
+    if (elRepPdf) elRepPdf.setAttribute("href", repPdfHref);
+
+    const shaMap = STATE.data?.meta?.sha256_checksums;
+    const hashFirmsEl = document.getElementById("hashFirms");
+    const firmsFn = isEn
+      ? "tab_b3_v22_firm_consortium_dossiers_85_EN.csv"
+      : "tab_b3_v22_firm_consortium_dossiers_85.csv";
+    if (hashFirmsEl && shaMap && shaMap[firmsFn]) {
+      hashFirmsEl.textContent = `SHA-256: ${shaMap[firmsFn]}`;
+    }
+  }
 
   function escHtml(s) {
     return String(s || "")
@@ -437,20 +566,22 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
   }
 
   window.setLang = function (lang) {
-    STATE.lang = lang;
-    document.documentElement.lang = lang;
-    document.getElementById("btnVi")?.classList.toggle("active", lang === "vi");
-    document.getElementById("btnEn")?.classList.toggle("active", lang === "en");
-    const dict = I18N[lang];
+    STATE.lang = lang === "en" ? "en" : "vi";
+    try { localStorage.setItem("vndaru_lang", STATE.lang); } catch (_) {}
+    document.documentElement.lang = STATE.lang;
+    document.getElementById("btnVi")?.classList.toggle("active", STATE.lang === "vi");
+    document.getElementById("btnEn")?.classList.toggle("active", STATE.lang === "en");
+    const dict = I18N[STATE.lang];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
       if (dict[k]) el.innerHTML = dict[k];
     });
     const srch = document.getElementById("simSearchInput");
     if (srch && dict.sim_search_ph) srch.placeholder = dict.sim_search_ph;
-    document.title = lang === "vi"
+    document.title = STATE.lang === "vi"
       ? "VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở"
       : "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data";
+    syncLocalizedFileLinks();
     populateMetaAndTables();
     renderPbiStudio();
     renderAseanSection();
@@ -483,11 +614,11 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
     document.querySelectorAll(".cite-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
     const cb = document.getElementById("citeBox");
-    if (cb) cb.textContent = CITATIONS[fmt];
+    if (cb) cb.textContent = getCitationText(fmt);
   };
 
   window.copyCitation = function () {
-    const txt = CITATIONS[STATE.citeFmt];
+    const txt = getCitationText(STATE.citeFmt);
     navigator.clipboard.writeText(txt).then(() => {
       const b = document.getElementById("btnCopyCite");
       if (!b) return;
@@ -631,17 +762,20 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
       aBody.innerHTML = d.asean_daru
         .map((a) => {
           const nm = isVi ? a.name_vi : a.name_en;
+          const regTxt = isVi ? a.regime : (a.regime_en || a.regime);
+          const stTxt = isVi ? a.status : (a.status_en || a.status);
           return `<tr>
             <td><strong>${escHtml(nm)}</strong></td>
-            <td>${escHtml(a.regime)}</td>
-            <td><span class="badge-neutral">${escHtml(a.status)}</span></td>
+            <td>${escHtml(regTxt)}</td>
+            <td><span class="badge-neutral">${escHtml(stTxt)}</span></td>
           </tr>`;
         })
         .join("");
     }
 
     const cb = document.getElementById("citeBox");
-    if (cb) cb.textContent = CITATIONS[STATE.citeFmt];
+    if (cb) cb.textContent = getCitationText(STATE.citeFmt);
+    syncLocalizedFileLinks();
     renderWeeklyReport();
   }
 
@@ -659,24 +793,25 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
   function renderAseanSection() {
     const d = STATE.data;
     if (!d) return;
+    const isVi = STATE.lang === "vi";
 
     const tbody = document.querySelector("#aseanCompareTable tbody");
     if (tbody && Array.isArray(d.asean_capital_7)) {
       tbody.innerHTML = d.asean_capital_7
         .map((r) => {
           const lnkMain = r.primary_source_url
-            ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Văn bản chính ↗</a>`
-            : `<span>Chưa có liên kết trực tiếp</span>`;
+            ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">${isVi ? "Văn bản chính ↗" : "Primary text ↗"}</a>`
+            : `<span>${isVi ? "Chưa có liên kết trực tiếp" : "Direct link unverified"}</span>`;
           const lnkCust = r.custody_source_url
-            ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">Lưu ký/Án lệ ↗</a>`
+            ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${isVi ? "Lưu ký/Án lệ ↗" : "Custody/Case law ↗"}</a>`
             : "";
           return `<tr class="pbi-click-row" onclick="openJurDrawer('${escHtml(r.jurisdiction_code)}')">
             <td><strong>${escHtml(r.jurisdiction_name)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.primary_regulator)}</span></td>
             <td><strong>${escHtml(r.min_capital_rule)}</strong><br/><span style="font-size:11.5px;color:var(--ink-secondary);">${escHtml(r.ownership_and_prudential_rule)}</span></td>
             <td>${escHtml(r.client_custody_segregation)}</td>
-            <td>${escHtml(r.tax_and_travel_rule)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">Chế tài: ${escHtml(r.unlicensed_sanctions)}</span></td>
+            <td>${escHtml(r.tax_and_travel_rule)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${isVi ? "Chế tài" : "Sanctions"}: ${escHtml(r.unlicensed_sanctions)}</span></td>
             <td>${escHtml(r.source_clause_citation)}<br/><span style="font-size:11.5px;">${lnkMain}${lnkCust}</span></td>
-            <td><span style="font-size:11.5px;">${escHtml(r.verification_status)}</span><br/><span class="badge-neutral">Kiểm tra: ${escHtml(r.last_checked_date)}</span></td>
+            <td><span style="font-size:11.5px;">${escHtml(r.verification_status)}</span><br/><span class="badge-neutral">${isVi ? "Kiểm tra" : "Checked"}: ${escHtml(r.last_checked_date)}</span></td>
           </tr>`;
         })
         .join("");
@@ -688,8 +823,8 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
       tbEnf.innerHTML = enfSorted
         .map((e) => {
           const lnk = e.verified_url
-            ? `<a href="${escHtml(e.verified_url)}" target="_blank" rel="noopener">Liên kết nguồn ↗</a><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(e.source_verification_status)}</span>`
-            : `<span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(e.source_verification_status || "Chưa kiểm chứng liên kết trực tiếp")}</span>`;
+            ? `<a href="${escHtml(e.verified_url)}" target="_blank" rel="noopener">${isVi ? "Liên kết nguồn ↗" : "Source link ↗"}</a><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(e.source_verification_status)}</span>`
+            : `<span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(e.source_verification_status || (isVi ? "Chưa kiểm chứng liên kết trực tiếp" : "Direct permalink unverified"))}</span>`;
           return `<tr>
             <td><strong>${escHtml(e.event_date)}</strong></td>
             <td><strong>${escHtml(e.country)}</strong> • <code>${escHtml(e.source_id)}</code></td>
@@ -779,7 +914,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
     const q = (document.getElementById("simSearchInput")?.value || "").trim().toLowerCase();
     const filtered = allFirms
       .filter((f) => STATE.simSector === "ALL" || f.sector_group === STATE.simSector)
-      .filter((f) => !q || String(f.ticker).toLowerCase().includes(q) || String(f.name_en).toLowerCase().includes(q) || String(f.verified_pilot_consortium_note || "").toLowerCase().includes(q))
+      .filter((f) => !q || String(f.ticker).toLowerCase().includes(q) || String(f.name_en).toLowerCase().includes(q) || String(f.verified_pilot_consortium_note || "").toLowerCase().includes(q) || String(f.verified_pilot_consortium_note_en || "").toLowerCase().includes(q))
       .sort((a, b) => Number(b.charter_2024q3_bn) - Number(a.charter_2024q3_bn));
 
     const tbody = document.querySelector("#firms85Table tbody");
@@ -799,8 +934,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
         const eq = Number(f.eq_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
         const ch = Number(f.charter_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
         const pf = Number(f.trailing_profit_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
-        const note = f.verified_pilot_consortium_note
-          ? `<span>${escHtml(f.verified_pilot_consortium_note)}</span>`
+        const rawNote = isVi ? f.verified_pilot_consortium_note : (f.verified_pilot_consortium_note_en || f.verified_pilot_consortium_note);
+        const note = rawNote
+          ? `<span>${escHtml(rawNote)}</span>`
           : `<span style="color:var(--ink-muted);">${isVi ? "Không ghi nhận công bố dự án sàn riêng đến 29/11/2026" : "No separate exchange filing recorded through 2026-11-29"}</span>`;
         return `<tr class="pbi-click-row" onclick="openFirmDrawer('${escHtml(f.ticker)}')">
           <td><strong>${escHtml(f.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted);">(${escHtml(f.exchange)})</span><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(f.name_en)}</span></td>
@@ -844,7 +980,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
             : `<span style="color:var(--ink-muted);">${escHtml(r.scope_note)}</span>`;
           return `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
             <td><strong>${escHtml(r.question_id)}</strong></td>
-            <td><strong>${escHtml(r.sub_question)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">Chủ thể: ${escHtml(r.affected_actor)}</span></td>
+            <td><strong>${escHtml(r.sub_question)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${STATE.lang === "vi" ? "Chủ thể" : "Actor"}: ${escHtml(r.affected_actor)}</span></td>
             <td><span class="badge-phase">${escHtml(r.pillar)}</span></td>
             <td>${escHtml(r.open_date)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.open_source)}</span></td>
             <td>${resInfo}</td>
@@ -1009,9 +1145,9 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
       }
     } else if (STATE.mode === "compare") {
       series = [
-        { label: "VN-DARU (10 báo quốc gia)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx) },
-        { label: "VN-DARA (chú ý pháp lý nội địa)", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx) },
-        { label: "GDELT 47 miền (cùng bộ phân loại)", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "VN-DARU (10 báo quốc gia)" : "VN-DARU (10 national newspapers)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "VN-DARA (chú ý pháp lý nội địa)" : "VN-DARA (domestic regulatory attention)", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "GDELT 47 miền (cùng bộ phân loại)" : "GDELT 47 domains (same classifier)", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx) },
       ];
     } else if (STATE.mode === "subindices") {
       series = [
@@ -1111,7 +1247,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
         ctx.fillStyle = isDark ? "#fca5a5" : "#991b1b";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(ev.code, xx, pad.t - 6);
+        ctx.fillText(STATE.lang === "vi" ? ev.code : (ev.code_en || ev.code), xx, pad.t - 6);
         ctx.restore();
       }
     });
@@ -1292,17 +1428,19 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
         STATE.hoverIdx = idx;
         renderChart();
       }
-      let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">Tuần ISO bắt đầu: ${weeks[idx]}</div>`;
+      const isViTip = STATE.lang === "vi";
+      let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">${isViTip ? "Tuần ISO bắt đầu" : "ISO week starting"}: ${weeks[idx]}</div>`;
       series.forEach((s) => {
         const val = s.values[idx];
         const vStr = val === null || val === undefined ? "NaN" : isLedgerMode ? `${val} / 19` : val.toFixed(2);
         html += `<div>${escHtml(s.label)}: <strong>${vStr}</strong></div>`;
       });
       if (!isLedgerMode && ciLo && ciLo[idx] !== null) {
-        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">Khoảng Jeffreys 95% tuần: <strong>[${ciLo[idx].toFixed(2)}; ${ciHi[idx].toFixed(2)}]</strong></div>`;
+        const sep = isViTip ? "; " : ", ";
+        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">${isViTip ? "Khoảng Jeffreys 95% tuần" : "Weekly Jeffreys 95% interval"}: <strong>[${ciLo[idx].toFixed(2)}${sep}${ciHi[idx].toFixed(2)}]</strong></div>`;
       }
       if (!isLedgerMode && openQ && openQ[idx] !== undefined) {
-        html += `<div style="color:#cbd5e1;font-size:11px;">Câu hỏi pháp lý còn mở: <strong>${openQ[idx]} / 19</strong></div>`;
+        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Câu hỏi pháp lý còn mở" : "Open legal questions"}: <strong>${openQ[idx]} / 19</strong></div>`;
       }
       if (evMap[idx]) {
         const evTxt = STATE.lang === "vi" ? evMap[idx].vi : evMap[idx].en;
@@ -1840,7 +1978,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
       .join("");
 
     const centerLbl = isVi ? "4 chỉ số con" : "4 sub-indices";
-    svgWrap.innerHTML = `<svg viewBox="0 0 180 180" role="img" aria-label="Cơ cấu tương đối 4 chỉ số thành phần">
+    svgWrap.innerHTML = `<svg viewBox="0 0 180 180" role="img" aria-label="${isVi ? "Cơ cấu tương đối 4 chỉ số thành phần" : "Relative composition of 4 topic sub-indices"}">
       ${paths}
       <text x="90" y="92" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${escHtml(centerLbl)}</text>
     </svg>`;
@@ -1870,7 +2008,7 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
     if (tab === "ledger") {
       const rows = (d.ledger_19 || []).filter((r) => !STATE.pbi.pillar || r.pillar === STATE.pbi.pillar);
       box.innerHTML = `<table class="data-table">
-        <thead><tr><th>Mã</th><th>${isVi ? "Câu hỏi pháp lý" : "Legal question"}</th><th>${isVi ? "Nhóm" : "Pillar"}</th><th class="num">${isVi ? "Trạng thái" : "Status"}</th></tr></thead>
+        <thead><tr><th>${isVi ? "Mã" : "Code"}</th><th>${isVi ? "Câu hỏi pháp lý" : "Legal question"}</th><th>${isVi ? "Nhóm" : "Pillar"}</th><th class="num">${isVi ? "Trạng thái" : "Status"}</th></tr></thead>
         <tbody>${rows
           .map(
             (r) => `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
@@ -2031,8 +2169,8 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
         <div class="pbi-d-box"><span>2024Q3 Total assets</span><strong>${Number(f.assets_2024q3_bn).toLocaleString()} B VND</strong></div>
         <div class="pbi-d-box"><span>Trailing 4Q net profit</span><strong>${Number(f.trailing_profit_2024q3_bn).toLocaleString()} B VND</strong></div>
       </div>
-      <div class="pbi-d-sec">Dated public disclosures (through 2026-11-29)</div>
-      <p>${escHtml(f.verified_pilot_consortium_note || "No separate exchange filing recorded through 2026-11-29.")}</p>
+      <div class="pbi-d-sec">${STATE.lang === "vi" ? "Thông tin công bố công khai có ngày (đến 29/11/2026)" : "Dated public disclosures (through 2026-11-29)"}</div>
+      <p>${escHtml((STATE.lang === "vi" ? f.verified_pilot_consortium_note : (f.verified_pilot_consortium_note_en || f.verified_pilot_consortium_note)) || (STATE.lang === "vi" ? "Không ghi nhận công bố dự án sàn riêng đến 29/11/2026." : "No separate exchange filing recorded through 2026-11-29."))}</p>
       <p style="font-size:11.5px;color:var(--ink-muted);margin-top:10px;">${escHtml(f.financial_data_source || "")}</p>`
     );
   };
@@ -2055,6 +2193,11 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
 
   function init() {
     applyTheme();
+    let initLang = "vi";
+    try {
+      const qLang = new URLSearchParams(window.location.search).get("lang");
+      if (qLang === "en" || qLang === "vi") initLang = qLang;
+    } catch (_) {}
     if (!STATE.report) {
       fetch("data/vndaru_weekly_report.json")
         .then((r) => (r.ok ? r.json() : null))
@@ -2068,13 +2211,17 @@ Huynh, T. T., & Tran, T. M. H. (2026). Measuring digital-asset regulatory uncert
         .catch(() => {});
     }
     if (STATE.data) {
-      renderAll();
+      window.setLang(initLang);
+      setupPbiTrendEvents();
+      setupHover();
     } else {
       fetch("data/vndaru_portal_data.json")
         .then((r) => r.json())
         .then((json) => {
           STATE.data = json;
-          renderAll();
+          window.setLang(initLang);
+          setupPbiTrendEvents();
+          setupHover();
         });
     }
   }
