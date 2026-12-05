@@ -132,13 +132,14 @@
   };
 
   const CITATIONS = {
-    bibtex: `@misc{HuynhTran2026_VNDARU_Dataset,
+    bibtex: `@dataset{HuynhTran2026_VNDARU_Dataset,
   author       = {Huynh, Tan Toi and Tran, Thi My Huong},
   title        = {{VN-DARU} and {VN-DARA}: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021--2026 (Release v2.3.5)},
   year         = {2026},
-  publisher    = {GitHub / VN-DARU Open Data Observatory},
-  howpublished = {\\url{https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5}},
-  note         = {Interactive portal: https://vhm43564h.github.io/VN-DARU-2/ (CC-BY 4.0)}
+  publisher    = {Zenodo},
+  version      = {v2.3.5},
+  doi          = {10.5281/zenodo.24855725},
+  url          = {https://doi.org/10.5281/zenodo.24855725}
 }
 
 @techreport{HuynhTran2026_VNDARU_Brief01,
@@ -148,8 +149,8 @@
   year        = {2026},
   url         = {https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf}
 }`,
-    apa: `1. Open Dataset & Live Observatory (Release v2.3.5):
-Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5) [Data set]. VN-DARU Open Data Observatory / GitHub. https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5
+    apa: `1. Open Dataset on Zenodo (Release v2.3.5):
+Huynh, T. T., & Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (v2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
 
 2. Bilingual Policy Brief:
 Huynh, T. T., & Tran, T. M. H. (2026). From pre-legislative consultation to pilot execution: Bayesian digital-asset regulatory uncertainty in Vietnam (VN-DARU Policy Brief No. 01, v2.3.5). https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf`,

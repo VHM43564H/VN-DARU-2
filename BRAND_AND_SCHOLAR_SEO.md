@@ -12,6 +12,7 @@ To maintain consistent bibliographic indexing across Zenodo, OpenAlex, and publi
 
 | Resource | Canonical Title / Identifier |
 |---|---|
+| **Zenodo Archive DOI (`v2.3.5`)** | `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `10.5281/zenodo.24855724`) |
 | **Fixed Dataset Release Tag** | `https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5` |
 | **Source & Replication Repository** | `https://github.com/VHM43564H/VN-DARU-2` |
 | **Public Data Observatory** | `https://vhm43564h.github.io/VN-DARU-2/` |

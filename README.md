@@ -1,5 +1,6 @@
 # VN-DARU / ASEAN-DARU — Open Data Observatory & Sequential Bayesian Pipeline (v2.3.5)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24855725.svg)](https://doi.org/10.5281/zenodo.24855725)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Update Workflow](https://img.shields.io/badge/Updates-Manual_Observed_Append_%2B_Periodic_Release-0f766e.svg)](.github/workflows/weekly_update.yml)
 [![Coverage](https://img.shields.io/badge/Coverage-2021--2026_(308_Complete_Weeks)-1d4ed8.svg)](docs/downloads/VN_DARU_Weekly_Index.csv)
@@ -30,4 +31,4 @@
 
 ## How to Cite the Open Dataset
 
-> Huynh, T. T., & Tran, T. M. H. (2026). *VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5)* [Data set]. GitHub / VN-DARU Open Data Observatory. https://github.com/VHM43564H/VN-DARU-2/releases/tag/v2.3.5
+> Huynh, T. T., & Tran, T. M. H. (2026). *VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Policy Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Release v2.3.5)* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725
