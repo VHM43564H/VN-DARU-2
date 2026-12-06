@@ -61,6 +61,9 @@ Sổ cái `19` câu hỏi pháp lý nguyên tử độc lập truyền thông qu
    - **Nguồn & Điều khoản bản quyền dữ liệu bên thứ ba:** Số liệu tài chính tóm tắt quý 3/2024 được truy xuất từ báo cáo tài chính công bố công khai của 85 doanh nghiệp niêm yết thông qua giao diện dữ liệu công khai của *Vietcap IQ-Insight* và *Simplize* vào ngày `01/12/2026`. Nhóm tác giả chỉ tổng hợp các chỉ tiêu tóm tắt phục vụ tái lập nghiên cứu học thuật và **không cấp giấy phép CC-BY 4.0** đối với dữ liệu tài chính gốc thuộc quyền sở hữu của bên thứ ba.
 2. **`tab_asean_eu_capital_and_custody_comparison.csv`, `tab_asean_daru_harmonized_ledger_36.csv`, `tab_asean_verified_enforcement_events.csv`, `asean_daru_weekly_backlog_308w.csv`** (Sổ cái pháp lý so sánh ASEAN — thí điểm):
    - Nhập liệu thủ công bởi Huỳnh Tấn Tới & Trần Thị Mỹ Hướng từ văn bản pháp luật và phán quyết công khai của 6 nước ASEAN và EU MiCA; kiểm tra lần cuối ngày `05/12/2026`. Đây là sổ cái văn bản pháp lý, **không phải** chỉ số tin tức báo chí.
+3. **`VN_DARU_b3_cleaned_licensing_308wks.csv` & `tab_b3_v23_pre_analysis_deviations.csv`** (Chuỗi cấp phép hiệu chỉnh từ điển & Nhật ký sai lệch phân tích nhánh vi mô `v2.3.6`):
+   - `VN_DARU_b3_cleaned_licensing_308wks.csv`: Chuỗi tin tức cấp phép 308 tuần đã tách biệt địa danh `TP.HCM`/HOSE khỏi mã chứng khoán `HCM` và lọc toàn văn tên 85 doanh nghiệp niêm yết cùng các pháp nhân sàn liên kết (`588` bài giữ lại; `r = 0,991` với `SUB_licensing_Exo`).
+   - `tab_b3_v23_pre_analysis_deviations.csv`: Nhật ký minh bạch các điểm điều chỉnh sau kế hoạch phân tích Bayes tiền MCMC (`c37f078`) của nghiên cứu nhánh 85 định chế niêm yết (mã nguồn tái lập tại `src_reproduce/branch3_micro/`).
 
 ---
 

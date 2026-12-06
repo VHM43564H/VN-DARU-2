@@ -114,7 +114,7 @@ def main():
         (f"Cash Pooled Median ({cs_m})", cs_m in tex_str),
         (f"Charter Contrast Not Determined ({cc_m})", cc_m in tex_str),
         (f"Intangibles YoY Median ({in_m}%)", f"{in_m}\\%" in tex_str),
-        ("MCMC Zero Divergences Across All 27 Sampled Models", int(df_mc["Divergences"].max()) == 0 and bool(df_mc["Passes_Gate"].all())),
+        (f"MCMC Zero Divergences Across All {len(df_mc)} Sampled Models", int(df_mc["Divergences"].max()) == 0 and bool(df_mc["Passes_Gate"].all())),
     ]
     print("\n=== Paper 3 CSV-to-LaTeX Numerical Audit ===")
     n_fail = 0

@@ -20,10 +20,10 @@ This directory archives the complete Python replication scripts, pre-MCMC deviat
 - **Tables & Processed Series (`tables/`):**
   - `VN_DARU_b3_cleaned_licensing_308wks.csv`: Dictionary-repaired 308-week licensing series (`588` stories kept; `r = 0.991` with Release `v2.3.5`).
   - `firm_exposure_v22_85.csv` & `tab_b3_v23_high_capacity_28_firms.csv`: Pre-event 2024Q3 capacity classifications across all 85 listed firms.
-  - `tab_b3_v23_*.csv`: All posterior summary tables, MCMC diagnostics (`Max R-hat <= 1.010`, `Min ESS >= 484`, `0` divergences across all 27 sampled models), PSIS-LOO comparisons, prior sensitivity, VASP consortium validation, charter decomposition, and SHA-256 manifest (`SHA256SUMS_Paper3_v236.txt`).
+  - `tab_b3_v23_*.csv`: All posterior summary tables, MCMC diagnostics (`Max R-hat <= 1.010`, `Min ESS >= 400`, `0` divergences across all 30 sampled models), PSIS-LOO comparisons, prior sensitivity, VASP consortium validation, charter decomposition, and SHA-256 manifest (`SHA256SUMS_Paper3_v236.txt`).
 
 - **Sampled ArviZ NetCDF Posteriors (`../../outputs/posteriors/p3_*.nc`):**
-  - All **27** sampled PyMC NUTS `InferenceData` `.nc` archives with embedded input SHA-256 checksums inside `idata.attrs`.
+  - All **30** sampled PyMC NUTS `InferenceData` `.nc` archives (27 primary/robustness models + 3 leave-one-out high-capacity technology firm models `p3_b2_tech_drop_fpt.nc`, `p3_b2_tech_drop_fox.nc`, `p3_b2_tech_drop_vgi.nc`) with embedded input SHA-256 checksums inside `idata.attrs`.
 
 ---
 

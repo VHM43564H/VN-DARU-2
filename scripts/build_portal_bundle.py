@@ -251,6 +251,14 @@ def main():
             os.path.join(up_b3, "outputs", "tables", "tab_b3_v22_firm_consortium_dossiers_85.csv"),
             os.path.join(dl_dir, "tab_b3_v22_firm_consortium_dossiers_85.csv"),
         )
+        _copy_lf_csv(
+            os.path.join(up_b3, "outputs", "tables", "tab_b3_v23_pre_analysis_deviations.csv"),
+            os.path.join(dl_dir, "tab_b3_v23_pre_analysis_deviations.csv"),
+        )
+        _copy_lf_csv(
+            os.path.join(up_b3, "data", "processed", "VN_DARU_b3_cleaned_licensing_308wks.csv"),
+            os.path.join(dl_dir, "VN_DARU_b3_cleaned_licensing_308wks.csv"),
+        )
         cur_script = os.path.join(repo_root, "scripts", "curate_comparative_and_firm_tables.py")
         if os.path.isfile(cur_script):
             subprocess.check_call([sys.executable, cur_script])
@@ -336,7 +344,7 @@ def main():
                 for fn_nc in sorted(os.listdir(src_post)):
                     if fn_nc.endswith(".nc") and not fn_nc.startswith("_cache_"):
                         fp_nc = os.path.join(src_post, fn_nc)
-                        if os.path.getsize(fp_nc) < 50 * 1024 * 1024:
+                        if os.path.getsize(fp_nc) < 80 * 1024 * 1024:
                             shutil.copy2(fp_nc, os.path.join(repo_post_dir, fn_nc))
 
     wk = pd.read_csv(os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv"))

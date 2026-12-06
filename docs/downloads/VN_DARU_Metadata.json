@@ -64,8 +64,8 @@
   },
   "sha256_checksums": {
     "CITATION.cff": "ceb8b2feb6e9c9642c39cfcae32c79bfc9d42b2eea91ec8e53d59d8b571e57c0",
-    "DATA_DICTIONARY.md": "25fc21d0b99bf8c8cfc653589f0a06ff77be49abe2adae5bd1a724d6162b1d67",
-    "DATA_DICTIONARY_EN.md": "d4c921a19988b9843bc161287b1e565c56ad24f18c824ec3c0a409c8ea9149e9",
+    "DATA_DICTIONARY.md": "c91645e0557d6139a717d6d4c7449c58d916050203b8d95f9bc39e2acfed6047",
+    "DATA_DICTIONARY_EN.md": "3c2eaa2ed203b50144c2af8c1ad3b7b3d9493d4f84dbe5e24961f2fbd4717815",
     "VN_DARU_10Papers_Panel.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
@@ -74,6 +74,7 @@
     "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf": "a049936af41332b66f3f58fc3436ad3cf4154ec60bf2e6619a35064960963dc2",
     "VN_DARU_Weekly_Index.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
+    "VN_DARU_b3_cleaned_licensing_308wks.csv": "fd0b2920ad8400e065555be1c9a2e0004a1547d27bcf49e1eaf98d26d9cc6c04",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
     "VN_DARU_v23_Monthly_2021_2026.csv": "24fb73a2d0c54f43caa480716fc04422e42b31194fdb3dfde83af8d0afa9ab40",
@@ -84,9 +85,10 @@
     "tab_asean_daru_harmonized_ledger_36.csv": "c8e2000821d6d98122d01d355f1b1b6a5cf4999b275914dad3e7a8614aeda3bb",
     "tab_asean_eu_capital_and_custody_comparison.csv": "e68627e1d993160a71d952f8143ce49cd952e998d8220ee306514f4108fdbfbc",
     "tab_asean_verified_enforcement_events.csv": "eddfcfe3658c491d3d1ad6971f40364ea1a3fa1d64b890c6eb5aeb1289d4f261",
-    "tab_b3_v22_firm_consortium_dossiers_85.csv": "2df493dc5d276f2fbf86ff0acda12274e1e21331ccd6e1f0a63d794f4da0a4b6",
-    "tab_b3_v22_firm_consortium_dossiers_85_EN.csv": "eda4167295231e82ed9db414a03009874439c2560b3f5605d4975aeec9b92013",
+    "tab_b3_v22_firm_consortium_dossiers_85.csv": "cfd06530800a7ce40962b61e3307c58fb7a29fa24db038da9fa5ff5db71c08ec",
+    "tab_b3_v22_firm_consortium_dossiers_85_EN.csv": "10b1488a0b6c26b2613d2aca209b19a1546201c7fa7fe137060abc4ed8ffc786",
     "tab_b3_v23_crossborder_capacity_thresholds.csv": "1815ff53abcf9ab64268e7192d32f8952332fbc64e495ea3320614df431a12e8",
+    "tab_b3_v23_pre_analysis_deviations.csv": "a213acf3b639cf34e110a0cbc8355cdb3a96f4cb6c393b1f8c132e42cce79207",
     "tab_licensing_open_questions_ledger.csv": "2606f74205654e5d5afb61365682afb80ba9dd15b7583dc33b65bc36e191ef88",
     "tab_statutory_calendar_official.csv": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5",
     "tab_v23_coauthor_19_adjudications.csv": "3c54e843c15ad1702febcf572d9ea9911b5f0c73b2460721d91363ab744bf1c5",
@@ -112,13 +114,13 @@
     },
     {
       "file": "DATA_DICTIONARY.md",
-      "bytes": 9928,
-      "sha256": "25fc21d0b99bf8c8cfc653589f0a06ff77be49abe2adae5bd1a724d6162b1d67"
+      "bytes": 10733,
+      "sha256": "c91645e0557d6139a717d6d4c7449c58d916050203b8d95f9bc39e2acfed6047"
     },
     {
       "file": "DATA_DICTIONARY_EN.md",
-      "bytes": 9704,
-      "sha256": "d4c921a19988b9843bc161287b1e565c56ad24f18c824ec3c0a409c8ea9149e9"
+      "bytes": 10465,
+      "sha256": "3c2eaa2ed203b50144c2af8c1ad3b7b3d9493d4f84dbe5e24961f2fbd4717815"
     },
     {
       "file": "VN_DARU_10Papers_Panel.csv",
@@ -159,6 +161,11 @@
       "file": "VN_DARU_Weekly_Index.csv",
       "bytes": 157442,
       "sha256": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd"
+    },
+    {
+      "file": "VN_DARU_b3_cleaned_licensing_308wks.csv",
+      "bytes": 21235,
+      "sha256": "fd0b2920ad8400e065555be1c9a2e0004a1547d27bcf49e1eaf98d26d9cc6c04"
     },
     {
       "file": "VN_DARU_v23_10Papers_Panel_308wks.csv",
@@ -212,18 +219,23 @@
     },
     {
       "file": "tab_b3_v22_firm_consortium_dossiers_85.csv",
-      "bytes": 23544,
-      "sha256": "2df493dc5d276f2fbf86ff0acda12274e1e21331ccd6e1f0a63d794f4da0a4b6"
+      "bytes": 23745,
+      "sha256": "cfd06530800a7ce40962b61e3307c58fb7a29fa24db038da9fa5ff5db71c08ec"
     },
     {
       "file": "tab_b3_v22_firm_consortium_dossiers_85_EN.csv",
-      "bytes": 22967,
-      "sha256": "eda4167295231e82ed9db414a03009874439c2560b3f5605d4975aeec9b92013"
+      "bytes": 23125,
+      "sha256": "10b1488a0b6c26b2613d2aca209b19a1546201c7fa7fe137060abc4ed8ffc786"
     },
     {
       "file": "tab_b3_v23_crossborder_capacity_thresholds.csv",
       "bytes": 1542,
       "sha256": "1815ff53abcf9ab64268e7192d32f8952332fbc64e495ea3320614df431a12e8"
+    },
+    {
+      "file": "tab_b3_v23_pre_analysis_deviations.csv",
+      "bytes": 2303,
+      "sha256": "a213acf3b639cf34e110a0cbc8355cdb3a96f4cb6c393b1f8c132e42cce79207"
     },
     {
       "file": "tab_licensing_open_questions_ledger.csv",

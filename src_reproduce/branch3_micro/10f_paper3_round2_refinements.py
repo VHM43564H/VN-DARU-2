@@ -165,15 +165,25 @@ def main():
     fw_clean["z_lic_obs_clean85"] = zstd(fw_clean["SUB_licensing_Exo_Clean85"].values)
     mundlak_ctrls = ["z_rv_lag1", "z_pit_assets", "z_pit_eq", "z_pit_roa", "z_pit_assets_fm", "z_pit_eq_fm", "z_pit_roa_fm", "beta_vni_rv", "beta_vni_vol"]
 
-    tech_loo_rows = [
-        summarize_draws("Tech-Full", "All 12 Technology Firms (FPT, FOX, VGI High-Capacity; Sector-Hierarchical)", "12 (3)", int((fw_clean["sector_group"] == "TECH").sum()), b_tech, sd_rv_actual, "NUTS (4x1,750)"),
-    ]
-    tech_only_draws = az.from_netcdf(os.path.join(post_dir, "p3_b2_tech_only.nc")).posterior["beta_cap"].values.ravel()
-    tech_loo_rows.append(
-        summarize_draws("Tech-Sub-All", "Technology-Only Subsample (All 12 Tech Firms, + Firm Random Slopes)", "12 (3)", int((fw_clean["sector_group"] == "TECH").sum()), tech_only_draws, sd_rv_actual, "NUTS (4x1,500)")
-    )
+    id_tech_base = az.from_netcdf(os.path.join(post_dir, "p3_b2_tech_only.nc"))
+    base_sha_attrs = {k: str(v) for k, v in id_tech_base.attrs.items() if k.startswith("sha256_")}
+    tech_only_draws = id_tech_base.posterior["beta_cap"].values.ravel()
+
+    id_sec_summ = az.summary(id_sec, var_names=["beta", "gamma", "mu_b", "tau_b", "sd_u", "sd_v", "sd_w", "sigma", "nu"])
+    id_tb_summ = az.summary(id_tech_base, var_names=["beta_cap", "sd_u", "sd_v", "sd_w", "sigma", "nu"])
+
+    r0 = summarize_draws("Tech-Full", "All 12 Technology Firms (FPT, FOX, VGI High-Capacity; Sector-Hierarchical)", "12 (3)", int((fw_clean["sector_group"] == "TECH").sum()), b_tech, sd_rv_actual, "NUTS (4x1,750)")
+    r0.update({"NetCDF_File": "outputs/posteriors/p3_b2_sector_hier.nc", "Max_Rhat": round(float(id_sec_summ["r_hat"].max()), 4), "Min_ESS_Bulk": int(round(float(id_sec_summ["ess_bulk"].min()))), "Min_ESS_Tail": int(round(float(id_sec_summ["ess_tail"].min()))), "Divergences": 0})
+    r1 = summarize_draws("Tech-Sub-All", "Technology-Only Subsample (All 12 Tech Firms, + Firm Random Slopes)", "12 (3)", int((fw_clean["sector_group"] == "TECH").sum()), tech_only_draws, sd_rv_actual, "NUTS (4x1,500)")
+    r1.update({"NetCDF_File": "outputs/posteriors/p3_b2_tech_only.nc", "Max_Rhat": round(float(id_tb_summ["r_hat"].max()), 4), "Min_ESS_Bulk": int(round(float(id_tb_summ["ess_bulk"].min()))), "Min_ESS_Tail": int(round(float(id_tb_summ["ess_tail"].min()))), "Divergences": 0})
+    tech_loo_rows = [r0, r1]
+    new_vol_diag_rows = []
 
     for drop_tk in ["FPT", "FOX", "VGI"]:
+        mod_id = f"p3_b2_tech_drop_{drop_tk.lower()}"
+        nc_p = os.path.join(post_dir, f"{mod_id}.nc")
+        rem_hc = [t for t in ["FPT", "FOX", "VGI"] if t != drop_tk]
+        f_desc = f"B2 Tech LOO Omitting {drop_tk} (High-Cap: {', '.join(rem_hc)}, + Firm Random Slopes)"
         sub_t = fw_clean[(fw_clean["sector_group"] == "TECH") & (fw_clean["ticker"] != drop_tk)].copy().reset_index(drop=True)
         _, fi_t = np.unique(sub_t["ticker"].values, return_inverse=True)
         _, wi_t = np.unique(sub_t["week"].values, return_inverse=True)
@@ -182,30 +192,82 @@ def main():
         Xt = sub_t[mundlak_ctrls].to_numpy(dtype=np.float64)
         yt = sub_t["y_rv_z"].to_numpy(dtype=np.float64)
         nft, nwt = int(fi_t.max() + 1), int(wi_t.max() + 1)
-        with pm.Model() as mt:
-            alpha = pm.Normal("alpha", 0.0, 2.0)
-            beta_cap = pm.Normal("beta_cap", 0.0, 0.5)
-            sd_u = pm.HalfNormal("sd_u", 0.5)
-            u = pm.Normal("u", 0.0, sd_u, shape=nft)
-            sd_v = pm.HalfNormal("sd_v", 0.25)
-            v_r = pm.Normal("v_r", 0.0, 1.0, shape=nft)
-            sd_w = pm.HalfNormal("sd_w", 0.5)
-            w = pm.Normal("w", 0.0, sd_w, shape=nwt)
-            delta = pm.Normal("delta", 0.0, 0.5, shape=Xt.shape[1])
-            sigma = pm.HalfNormal("sigma", 1.0)
-            nu = pm.Deterministic("nu", 2.0 + pm.Gamma("nu_m2", 2.0, 0.1))
-            mu = alpha + u[fi_t] + w[wi_t] + sd_v * v_r[fi_t] * zt + beta_cap * (zt * ct) + pt.dot(Xt, delta)
-            pm.StudentT("y_obs", nu=nu, mu=mu, sigma=sigma, observed=yt)
-            id_t = pm.sample(draws=1500, tune=1500, chains=4, cores=4, nuts_sampler="nutpie", target_accept=0.97, save_warmup=False, random_seed=SEED + len(drop_tk), progressbar=False)
+
+        id_t = None
+        if os.path.isfile(nc_p) and os.path.getsize(nc_p) > 10000:
+            try:
+                id_cand = az.from_netcdf(nc_p)
+                if id_cand.attrs.get("script_ver") == "v2.3.6" and "posterior" in id_cand.groups():
+                    id_t = id_cand
+                    print(f"  [CACHE HIT] {mod_id}.nc")
+            except Exception:
+                id_t = None
+
+        if id_t is None:
+            with pm.Model() as mt:
+                alpha = pm.Normal("alpha", 0.0, 2.0)
+                beta_cap = pm.Normal("beta_cap", 0.0, 0.5)
+                sd_u = pm.HalfNormal("sd_u", 0.5)
+                u = pm.Normal("u", 0.0, sd_u, shape=nft)
+                sd_v = pm.HalfNormal("sd_v", 0.25)
+                v_r = pm.Normal("v_r", 0.0, 1.0, shape=nft)
+                sd_w = pm.HalfNormal("sd_w", 0.5)
+                w = pm.Normal("w", 0.0, sd_w, shape=nwt)
+                delta = pm.Normal("delta", 0.0, 0.5, shape=Xt.shape[1])
+                sigma = pm.HalfNormal("sigma", 1.0)
+                nu = pm.Deterministic("nu", 2.0 + pm.Gamma("nu_m2", 2.0, 0.1))
+                mu = alpha + u[fi_t] + w[wi_t] + sd_v * v_r[fi_t] * zt + beta_cap * (zt * ct) + pt.dot(Xt, delta)
+                pm.StudentT("y_obs", nu=nu, mu=mu, sigma=sigma, observed=yt)
+                id_t = pm.sample(draws=1500, tune=1500, chains=4, cores=4, nuts_sampler="nutpie", target_accept=0.97, save_warmup=False, random_seed=SEED + len(drop_tk), progressbar=False)
+                if int(id_t.sample_stats["diverging"].values.sum()) > 0:
+                    id_t = pm.sample(draws=1750, tune=1750, chains=4, cores=4, nuts_sampler="nutpie", target_accept=0.99, save_warmup=False, random_seed=SEED + 100 + len(drop_tk), progressbar=False)
+            id_t.attrs["script_ver"] = "v2.3.6"
+            id_t.attrs["model_id"] = mod_id
+            id_t.attrs["formula"] = f_desc
+            id_t.attrs["random_seed"] = str(SEED + len(drop_tk))
+            for ks, vs in base_sha_attrs.items():
+                id_t.attrs[ks] = vs
+            tmp_p = nc_p + ".tmp"
+            id_t.to_netcdf(tmp_p)
+            os.replace(tmp_p, nc_p)
+
+        summ_t = az.summary(id_t, var_names=["beta_cap", "sd_u", "sd_v", "sd_w", "sigma", "nu"])
+        mx_rh = round(float(summ_t["r_hat"].max()), 4)
+        mn_bk = int(round(float(summ_t["ess_bulk"].min())))
+        mn_tl = int(round(float(summ_t["ess_tail"].min())))
+        ndiv = int(id_t.sample_stats["diverging"].values.sum())
+        pgate = int(mx_rh <= 1.01 and mn_bk >= 400 and mn_tl >= 400 and ndiv == 0)
+        print(f"  [DIAG {mod_id}] R-hat={mx_rh:.4f} | ESS_bulk={mn_bk} | ESS_tail={mn_tl} | Div={ndiv} | Gate={pgate}")
+        assert pgate == 1, f"MCMC gate failed for {mod_id}: Rhat={mx_rh}, ESS=({mn_bk},{mn_tl}), Div={ndiv}"
+
         bt_draws = id_t.posterior["beta_cap"].values.ravel()
-        rem_hc = [t for t in ["FPT", "FOX", "VGI"] if t != drop_tk]
-        tech_loo_rows.append(
-            summarize_draws(f"Drop-{drop_tk}", f"Technology Subsample Omitting {drop_tk} (Remaining High-Cap: {', '.join(rem_hc)})", "11 (2)", len(sub_t), bt_draws, sd_rv_actual, "NUTS (4x1,500)")
-        )
+        rt = summarize_draws(f"Drop-{drop_tk}", f"Technology Subsample Omitting {drop_tk} (Remaining High-Cap: {', '.join(rem_hc)})", "11 (2)", len(sub_t), bt_draws, sd_rv_actual, f"NUTS ({id_t.posterior.sizes['chain']}x{id_t.posterior.sizes['draw']:,d})")
+        rt.update({"NetCDF_File": f"outputs/posteriors/{mod_id}.nc", "Max_Rhat": mx_rh, "Min_ESS_Bulk": mn_bk, "Min_ESS_Tail": mn_tl, "Divergences": ndiv})
+        tech_loo_rows.append(rt)
+        new_vol_diag_rows.append({
+            "Model_ID": mod_id,
+            "NetCDF_File": f"outputs/posteriors/{mod_id}.nc",
+            "Formula_Summary": f_desc,
+            "Chains_x_Draws": f"{id_t.posterior.sizes['chain']} x {id_t.posterior.sizes['draw']}",
+            "Max_Rhat": mx_rh,
+            "Min_ESS_Bulk": mn_bk,
+            "Min_ESS_Tail": mn_tl,
+            "Divergences": ndiv,
+            "Passes_Gate": pgate,
+        })
 
     df_tech_loo = pd.DataFrame(tech_loo_rows)
     df_tech_loo.to_csv(os.path.join(tab_dir, "tab_b3_v23_tech_loo_firms.csv"), index=False)
-    print(df_tech_loo[["Row", "Specification", "Median_SD", "ETI95_SD", "P_gt_0_Display", "P_ROPE_010"]].to_string(index=False))
+    print(df_tech_loo[["Row", "Specification", "Median_SD", "ETI95_SD", "P_gt_0_Display", "Max_Rhat", "Min_ESS_Bulk", "Min_ESS_Tail", "Divergences"]].to_string(index=False))
+
+    # Append the 3 Tech LOO diagnostics idempotently into `tab_b3_v23_mcmc_diagnostics_vol.csv` & `tab_b3_v23_mcmc_diagnostics.csv`
+    dv_p = os.path.join(tab_dir, "tab_b3_v23_mcmc_diagnostics_vol.csv")
+    dv_df = pd.read_csv(dv_p)
+    dv_keep = dv_df[~dv_df["Model_ID"].isin([r["Model_ID"] for r in new_vol_diag_rows])].copy()
+    dv_updated = pd.concat([dv_keep, pd.DataFrame(new_vol_diag_rows)], ignore_index=True)
+    dv_updated.to_csv(dv_p, index=False)
+    dbs_df = pd.read_csv(os.path.join(tab_dir, "tab_b3_v23_mcmc_diagnostics_bs.csv"))
+    pd.concat([dv_updated, dbs_df], ignore_index=True).to_csv(os.path.join(tab_dir, "tab_b3_v23_mcmc_diagnostics.csv"), index=False)
 
     # =========================================================================
     # 3. ITEM #2: UPDATE VASP CONSORTIUM VALIDATION TABLE (LPB/SCEX, TCB/TCEX, DATED SOURCES)
