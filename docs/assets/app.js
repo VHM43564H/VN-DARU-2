@@ -675,11 +675,89 @@ ER  - `,
     a.click();
   };
 
+  function fmtDmyVi(isoStr) {
+    const p = String(isoStr || "").split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(isoStr || "");
+  }
+
+  function fmtWinVi(monIso, sunIso) {
+    const p1 = String(monIso || "").split("-");
+    const p2 = String(sunIso || "").split("-");
+    if (p1.length !== 3 || p2.length !== 3) return `${monIso} – ${sunIso}`;
+    if (p1[0] === p2[0] && p1[1] === p2[1]) return `${p1[2]}–${p2[2]}/${p2[1]}/${p2[0]}`;
+    return `${p1[2]}/${p1[1]}–${p2[2]}/${p2[1]}/${p2[0]}`;
+  }
+
   function populateMetaAndTables() {
     const d = STATE.data;
     if (!d) return;
     const m = d.meta;
     const isVi = STATE.lang === "vi";
+
+    // Dynamically synchronize live week count & date range labels across header, hero, KPIs, chart & download cards
+    const nWeeks = Number(m.n_weeks || (d.weekly?.week?.length || 308));
+    const nApp = Math.max(0, Number(m.n_appended_realtime_weeks ?? (nWeeks - 308)));
+    const endMon = m.period_end_monday || d.weekly?.week?.[nWeeks - 1] || "2026-11-23";
+    const endSun = m.period_end_sunday || "2026-11-29";
+    const w13Mon = m.period_13w_start_monday || d.weekly?.week?.[Math.max(0, nWeeks - 13)] || "2026-08-31";
+    const endSunVi = fmtDmyVi(endSun);
+    const wkWinVi = fmtWinVi(endMon, endSun);
+    const w13WinVi = `${w13Mon.slice(8, 10)}/${w13Mon.slice(5, 7)}–${endSunVi}`;
+
+    const setI18nDynamic = (key, viHtml, enHtml) => {
+      document.querySelectorAll(`[data-i18n="${key}"]`).forEach((el) => {
+        el.innerHTML = isVi ? viHtml : enHtml;
+      });
+    };
+
+    setI18nDynamic(
+      "site_sub",
+      nApp > 0
+        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi} • 308 tuần v2.3.5 + ${nApp} tuần tự động) • DOI: 10.5281/zenodo.24855725`
+        : `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi}) • DOI: 10.5281/zenodo.24855725`,
+      nApp > 0
+        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun} • 308 frozen v2.3.5 + ${nApp} live week${nApp > 1 ? "s" : ""}) • DOI: 10.5281/zenodo.24855725`
+        : `${nWeeks} ISO weeks (2021-01-04 to ${endSun}) • DOI: 10.5281/zenodo.24855725`
+    );
+    setI18nDynamic(
+      "doi_cov_lbl",
+      m.period_human_vi || `${nWeeks} tuần ISO, tuần đầu 04/01/2021, tuần cuối ${wkWinVi}`,
+      m.period_human_en || `${nWeeks} ISO weeks, first week starting 2021-01-04, final week ${endMon} to ${endSun}`
+    );
+    setI18nDynamic(
+      "kpi1_lbl",
+      `Trung bình 13 tuần gần nhất (${w13WinVi})`,
+      `Trailing 13-week mean (${w13Mon} to ${endSun})`
+    );
+    setI18nDynamic(
+      "rng_all",
+      `Toàn bộ ${nWeeks} tuần (2021–2026)`,
+      `All ${nWeeks} weeks (2021–2026)`
+    );
+    setI18nDynamic(
+      "btn_dl_csv",
+      nApp > 0 ? `↓ Tải chuỗi tuần CSV (${nWeeks} tuần)` : "↓ Tải chuỗi tuần CSV (v2.3.5)",
+      nApp > 0 ? `↓ Download weekly CSV (${nWeeks} weeks)` : "↓ Download weekly CSV (v2.3.5)"
+    );
+    setI18nDynamic(
+      "dl1_desc",
+      nApp > 0
+        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi}; gồm 308 tuần đóng băng v2.3.5 + ${nApp} tuần nối tiếp một phía): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi.`
+        : "308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi.",
+      nApp > 0
+        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun}; 308 frozen v2.3.5 weeks + ${nApp} one-sided live extension${nApp > 1 ? "s" : ""}): primary observed VN-DARU (Mean=100), Jeffreys 95% intervals, VN-DARA, sub-indices, GDELT, and 19-question ledger.`
+        : "308 complete ISO weeks (2021-01-04 to 2026-11-29): primary observed VN-DARU (Mean=100), Jeffreys 95% intervals, VN-DARA, sub-indices, GDELT, and 19-question ledger."
+    );
+    setI18nDynamic(
+      "dl2_desc",
+      `Bảng số đếm cấp đầu báo (10 báo quốc gia × ${nWeeks} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài VN-DARA và VN-DARU.`,
+      `Newspaper-level weekly counts (10 outlets × ${nWeeks} weeks): raw sitemap counts, centered &amp; one-sided 13-week medians, VN-DARA, and VN-DARU counts.`
+    );
+    setI18nDynamic(
+      "rep_outlets_toggle",
+      `Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần ${wkWinVi}`,
+      `View 10-newspaper article counts for week ${endMon} to ${endSun}`
+    );
 
     // 3 Core KPI Cards (13-week primary mean + historical Directive 05 peak + open statutory questions)
     const el13 = document.getElementById("kpi13wMean");
@@ -2105,7 +2183,7 @@ ER  - `,
       isVi ? "Thống kê theo đầu báo" : "Newspaper summary",
       `${OUTLET_NAMES[code][isVi ? "vi" : "en"]} (${code})`,
       `<div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>${isVi ? "Tổng URL Sitemap (308w)" : "Total sitemap URLs"}</span><strong>${totRaw.toLocaleString()}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? `Tổng URL Sitemap (${d.weekly?.week?.length || 308}w)` : "Total sitemap URLs"}</span><strong>${totRaw.toLocaleString()}</strong></div>
         <div class="pbi-d-box"><span>${isVi ? "Tổng bài VN-DARA (n)" : "Total VN-DARA (n)"}</span><strong>${totA.toLocaleString()}</strong></div>
         <div class="pbi-d-box"><span>${isVi ? "Tổng bài VN-DARU (n)" : "Total VN-DARU (n)"}</span><strong>${totU.toLocaleString()}</strong></div>
         <div class="pbi-d-box"><span>${isVi ? "Tỷ lệ DARU / DARA" : "Conditional share"}</span><strong>${totA > 0 ? ((100 * totU) / totA).toFixed(1) : "0.0"}%</strong></div>

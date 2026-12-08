@@ -65,11 +65,11 @@ jobs:
         run: |
           git config user.name "vn-daru-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
-          git add docs/downloads/*.csv docs/downloads/*.json docs/data/*.json docs/data/*.js docs/reports/*.html docs/reports/*.pdf docs/reports/*.md docs/reports/archive/*.md CHANGELOG.md
+          git add docs/index.html docs/CITATION.cff docs/downloads/*.csv docs/downloads/*.json docs/downloads/CITATION.cff docs/data/*.json docs/data/*.js docs/reports/*.html docs/reports/*.pdf docs/reports/*.md docs/reports/archive/*.md CHANGELOG.md
           if ! git diff --cached --quiet; then
             LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
             git commit -m "chore(monday-monitor): automated VN-DARU update & bilingual report through ISO week ${LAST_WEEK}"
+            git pull --rebase origin main
             git push origin HEAD:main
           else
             echo "No changes to commit."

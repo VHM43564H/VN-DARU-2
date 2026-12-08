@@ -23,16 +23,17 @@
   "portal_url": "https://vhm43564h.github.io/VN-DARU-2/",
   "repo_url": "https://github.com/VHM43564H/VN-DARU-2",
   "period_start_monday": "2021-01-04",
-  "period_end_monday": "2026-11-23",
-  "period_end_sunday": "2026-11-29",
-  "period_human_vi": "308 tuần ISO, tuần đầu bắt đầu 04/01/2021, tuần cuối 23–29/11/2026",
-  "period_human_en": "308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
-  "n_weeks": 308,
+  "period_end_monday": "2026-11-30",
+  "period_end_sunday": "2026-12-06",
+  "period_13w_start_monday": "2026-09-07",
+  "period_human_vi": "309 tuần ISO, tuần đầu 04/01/2021, tuần cuối 30/11–06/12/2026 (308 tuần đóng băng v2.3.5 + 1 tuần nối tiếp)",
+  "period_human_en": "309 ISO weeks, first week starting 2021-01-04, final week 2026-11-30 to 2026-12-06 (308 frozen v2.3.5 + 1 live extension)",
+  "n_weeks": 309,
   "n_frozen_weeks": 308,
-  "n_right_edge_provisional_weeks": 4,
-  "n_appended_realtime_weeks": 0,
+  "n_right_edge_provisional_weeks": 3,
+  "n_appended_realtime_weeks": 1,
   "n_provisional_weeks": 4,
-  "n_zero_daru_weeks": 152,
+  "n_zero_daru_weeks": 153,
   "baseline_308wk_10outlet_sitemap_items": 3573983,
   "baseline_308wk_bq_vn_articles": 13772017,
   "selected_panel_note": "Selected panel of 10 national Vietnamese outlets (BaoChinhPhu, NhanDan, CafeF, VnEconomy, TinNhanhCK, TuoiTre, ThanhNien, DanTri, VietNamNet, VTV)",
@@ -66,14 +67,14 @@
     "CITATION.cff": "ceb8b2feb6e9c9642c39cfcae32c79bfc9d42b2eea91ec8e53d59d8b571e57c0",
     "DATA_DICTIONARY.md": "c91645e0557d6139a717d6d4c7449c58d916050203b8d95f9bc39e2acfed6047",
     "DATA_DICTIONARY_EN.md": "3c2eaa2ed203b50144c2af8c1ad3b7b3d9493d4f84dbe5e24961f2fbd4717815",
-    "VN_DARU_10Papers_Panel.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
+    "VN_DARU_10Papers_Panel.csv": "84926b7f0327aacad2f7b49eb786f2795cf2fe20b2055333b1cc068e3688f65e",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
-    "VN_DARU_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
+    "VN_DARU_Article_Manifest_Public.csv": "3e29cab27da81650b1dc0733a71d1d2a7c414b01b82a4aa4f7ca135248331dcf",
     "VN_DARU_Citation.bib": "94dfad8f6b3f149b3c72706b74f5788f4e850721186ccc21cfc82b35130db550",
     "VN_DARU_Citation.ris": "8ecf92ba45f528cf187d26dfb86ec57b29889ead9bed1ea0ea96bdef9dec08fe",
     "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf": "a049936af41332b66f3f58fc3436ad3cf4154ec60bf2e6619a35064960963dc2",
-    "VN_DARU_Weekly_Index.csv": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd",
+    "VN_DARU_Weekly_Index.csv": "5b47a440b7bb8f40ae8c83eff4bd2df9c864ed4dae72d82892d3145c44063748",
     "VN_DARU_b3_cleaned_licensing_308wks.csv": "fd0b2920ad8400e065555be1c9a2e0004a1547d27bcf49e1eaf98d26d9cc6c04",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
@@ -124,8 +125,8 @@
     },
     {
       "file": "VN_DARU_10Papers_Panel.csv",
-      "bytes": 77990,
-      "sha256": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918"
+      "bytes": 77890,
+      "sha256": "84926b7f0327aacad2f7b49eb786f2795cf2fe20b2055333b1cc068e3688f65e"
     },
     {
       "file": "VN_DARU_2_Policy_Brief_Latest.pdf",
@@ -134,8 +135,8 @@
     },
     {
       "file": "VN_DARU_Article_Manifest_Public.csv",
-      "bytes": 8774222,
-      "sha256": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad"
+      "bytes": 8793153,
+      "sha256": "3e29cab27da81650b1dc0733a71d1d2a7c414b01b82a4aa4f7ca135248331dcf"
     },
     {
       "file": "VN_DARU_Citation.bib",
@@ -159,8 +160,8 @@
     },
     {
       "file": "VN_DARU_Weekly_Index.csv",
-      "bytes": 157442,
-      "sha256": "965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd"
+      "bytes": 162725,
+      "sha256": "5b47a440b7bb8f40ae8c83eff4bd2df9c864ed4dae72d82892d3145c44063748"
     },
     {
       "file": "VN_DARU_b3_cleaned_licensing_308wks.csv",

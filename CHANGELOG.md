@@ -55,3 +55,7 @@ All notable data releases, methodological audits, and automated weekly updates t
 
 ## [v2.0.0] — 2026-12-02 (Initial Dual-Archive Harvest & Monday Workflow Setup)
 - Initial dual-archive crawl across the selected panel of 10 national newspaper XML sitemaps (`3,573,983` complete-week URLs) and GDELT BigQuery (`13,772,017` complete-week Vietnamese articles) with automated Monday GitHub Actions workflow.
+
+## [Automated Monday Observed Append v2.3.5] — 2026-12-08
+- Appended `1` completed ISO week(s) (`2026-11-30` to `2026-11-30`) into one-sided observed columns only (`VN_DARU` centered historical and `VN_DARU_ME_experimental` left `NaN` pending periodic full-sample re-estimation).
+- Latest `VN_DARU_Realtime_OneSided` = `56.16` (74 prose-free candidate URLs added to live manifest).

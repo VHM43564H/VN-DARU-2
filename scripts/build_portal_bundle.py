@@ -410,8 +410,18 @@ def main():
         "period_start_monday": str(wk["week"].iloc[0]),
         "period_end_monday": str(wk["week"].iloc[-1]),
         "period_end_sunday": (dt.date.fromisoformat(str(wk["week"].iloc[-1])) + dt.timedelta(days=6)).isoformat(),
-        "period_human_vi": "308 tuần ISO, tuần đầu bắt đầu 04/01/2021, tuần cuối 23–29/11/2026",
-        "period_human_en": "308 ISO weeks, first week starting 2021-01-04, final week 2026-11-23 to 2026-11-29",
+        "period_13w_start_monday": str(wk["week"].iloc[max(0, len(wk) - 13)]),
+        "period_human_vi": (
+            f"{len(wk)} tuần ISO, tuần đầu 04/01/2021, tuần cuối "
+            f"{dt.date.fromisoformat(str(wk['week'].iloc[-1])).strftime('%d/%m')}–"
+            f"{(dt.date.fromisoformat(str(wk['week'].iloc[-1])) + dt.timedelta(days=6)).strftime('%d/%m/%Y')}"
+            + (f" (308 tuần đóng băng v2.3.5 + {len(wk) - 308} tuần nối tiếp)" if len(wk) > 308 else "")
+        ),
+        "period_human_en": (
+            f"{len(wk)} ISO weeks, first week starting 2021-01-04, final week "
+            f"{wk['week'].iloc[-1]} to {(dt.date.fromisoformat(str(wk['week'].iloc[-1])) + dt.timedelta(days=6)).isoformat()}"
+            + (f" (308 frozen v2.3.5 + {len(wk) - 308} live extension)" if len(wk) > 308 else "")
+        ),
         "n_weeks": int(len(wk)),
         "n_frozen_weeks": 308,
         "n_right_edge_provisional_weeks": int((wk.iloc[:308]["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else 4,
@@ -689,7 +699,7 @@ def main():
         "outlets_10_cube": outlets_10_cube,
         "revision_log": existing_runs,
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Luật 71/2025, NQ 05/2025, TT 15/32/41 & NĐ 284/2026", "regime_en": "Law 71/2025, Res. 05/2025, Circ. 15/32/41 & Dec. 284/2026", "status": "Chỉ số tin tức 308 tuần + Sổ cái 19 câu hỏi", "status_en": "308-week news index + 19-question legal ledger"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Luật 71/2025, NQ 05/2025, TT 15/32/41 & NĐ 284/2026", "regime_en": "Law 71/2025, Res. 05/2025, Circ. 15/32/41 & Dec. 284/2026", "status": f"Chỉ số tin tức {len(wk)} tuần + Sổ cái 19 câu hỏi", "status_en": f"{len(wk)}-week news index + 19-question legal ledger"},
             {"iso": "SG", "name_vi": "Singapore", "name_en": "Singapore", "regime": "PSA 2019 (SGD 250k MPI), tín thác lưu ký & [2023] SGHC 199", "regime_en": "PSA 2019 (SGD 250k MPI), statutory custody trust & [2023] SGHC 199", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
             {"iso": "TH", "name_vi": "Thái Lan", "name_en": "Thailand", "regime": "Sắc lệnh B.E. 2561 (THB 100M DAX) & SEC Notifications", "regime_en": "Emergency Decree B.E. 2561 (THB 100M DAX) & SEC Notifications", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
             {"iso": "PH", "name_vi": "Philippines", "name_en": "Philippines", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 tạm dừng cấp mới", "regime_en": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 licensing moratorium", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
@@ -771,6 +781,38 @@ def main():
         html_txt = _re.sub(r'(<div class="kpi-val" id="kpi13wMean">)(.*?)(</div>)', rf'\g<1>{kpi1_val_s}\g<3>', html_txt)
         html_txt = _re.sub(r'(<div class="kpi-sub" id="kpi13wSub"[^>]*>)(.*?)(</div>)', rf'\g<1>{kpi1_sub_s}\g<3>', html_txt)
         html_txt = _re.sub(r'(<div class="rep-headline" id="repHeadline">)(.*?)(</div>)', rf'\g<1>{rep_hl_s}\g<3>', html_txt)
+
+        end_mon_dt = dt.date.fromisoformat(pm["period_end_monday"])
+        end_sun_dt = dt.date.fromisoformat(pm["period_end_sunday"])
+        w13_mon_dt = dt.date.fromisoformat(pm["period_13w_start_monday"])
+        n_w_tot = int(pm["n_weeks"])
+        n_w_app = int(pm["n_appended_realtime_weeks"])
+        end_sun_vi = end_sun_dt.strftime("%d/%m/%Y")
+        wk_win_vi = (
+            f"{end_mon_dt.strftime('%d')}–{end_sun_vi}"
+            if end_mon_dt.month == end_sun_dt.month and end_mon_dt.year == end_sun_dt.year
+            else f"{end_mon_dt.strftime('%d/%m')}–{end_sun_vi}"
+        )
+        w13_win_vi = f"{w13_mon_dt.strftime('%d/%m')}–{end_sun_vi}"
+        site_sub_vi = (
+            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi} • 308 tuần v2.3.5 + {n_w_app} tuần tự động) • DOI: 10.5281/zenodo.24855725"
+            if n_w_app > 0
+            else f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}) • DOI: 10.5281/zenodo.24855725"
+        )
+        dl1_vi = (
+            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}; gồm 308 tuần đóng băng v2.3.5 + {n_w_app} tuần nối tiếp một phía): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi."
+            if n_w_app > 0
+            else "308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi."
+        )
+        dl2_vi = f"Bảng số đếm cấp đầu báo (10 báo quốc gia × {n_w_tot} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài VN-DARA và VN-DARU."
+
+        html_txt = _re.sub(r'(<[^>]+data-i18n="site_sub"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{site_sub_vi}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="doi_cov_lbl"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{pm["period_human_vi"]}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="kpi1_lbl"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Trung bình 13 tuần gần nhất ({w13_win_vi})\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="rng_all"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Toàn bộ {n_w_tot} tuần (2021–2026)\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="dl1_desc"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{dl1_vi}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="dl2_desc"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{dl2_vi}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="rep_outlets_toggle"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần {wk_win_vi}\g<3>', html_txt)
 
         rev_rows_html = "\n".join(
             f"              <tr><td>{r['run_date']}</td><td><strong>v{r['dataset_version']}</strong></td>"
