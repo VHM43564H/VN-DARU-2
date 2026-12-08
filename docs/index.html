@@ -49,6 +49,7 @@
       <nav class="nav-actions" id="mainNav" aria-label="Điều hướng chính">
         <a href="#methodology" class="nav-link" data-i18n="nav_method">Phương pháp &amp; giới hạn</a>
         <a href="#explorer" class="nav-link" data-i18n="nav_chart">Biểu đồ</a>
+        <a href="#range-verifier" class="nav-link" data-i18n="nav_verify">✓ Kiểm chứng theo kỳ</a>
         <a href="#downloads" class="nav-link" data-i18n="nav_data">Tải dữ liệu</a>
         <a href="#cite" class="nav-link nav-link-cite" id="navCite" data-i18n="nav_cite">❝ Trích dẫn</a>
         <a href="#statutory-ledger" class="nav-link" data-i18n="nav_ledger">Sổ cái 19 câu hỏi</a>
@@ -199,9 +200,10 @@
         </div>
         <div class="header-tools">
           <div class="range-group" role="group" aria-label="Chọn khoảng thời gian hiển thị">
+            <button class="range-btn" id="btnRngCustom" style="display:none;" onclick="setRange('custom', this)" data-i18n="rng_custom">Khoảng tự chọn</button>
             <button class="range-btn" onclick="setRange('pilot', this)" data-i18n="rng_pilot">2025–2026</button>
             <button class="range-btn" onclick="setRange('3y', this)">2024–2026</button>
-            <button class="range-btn active" onclick="setRange('all', this)" data-i18n="rng_all">Toàn bộ 309 tuần (2021–2026)</button>
+            <button class="range-btn active" id="btnRngAll" onclick="setRange('all', this)" data-i18n="rng_all">Toàn bộ 309 tuần (2021–2026)</button>
           </div>
           <button class="btn btn-outline btn-sm" onclick="exportChartPNG()" data-i18n="btn_export_png">↓ Xuất ảnh PNG</button>
         </div>
@@ -252,6 +254,124 @@
               <tr><td><strong>2026Q3</strong></td><td class="num"><strong>159.0</strong></td><td class="num">148.9</td><td class="num">101.4</td><td class="num">76.1</td><td class="num">331.3</td></tr>
               <tr><td><strong>2026Q4*</strong></td><td class="num"><strong>21.6</strong></td><td class="num">93.8</td><td class="num">113.3</td><td class="num">57.3</td><td class="num">82.2</td></tr>
             </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- MỤC 2.1: CÔNG CỤ KIỂM CHỨNG & TRUY XUẤT THỐNG KÊ THEO KHOẢNG THỜI GIAN TÙY CHỌN -->
+    <section class="panel" id="range-verifier" aria-label="Kiểm chứng số liệu theo khoảng thời gian tùy chọn">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" data-i18n="ver_title">2.1. Kiểm chứng số liệu theo khoảng thời gian tùy chọn (Từ ngày / tuần → Đến ngày / tuần)</h2>
+          <div class="panel-subtitle" data-i18n="ver_sub">Chọn bất kỳ ngày dương lịch hoặc tuần ISO nào để tính trực tiếp từ dữ liệu gốc: trung bình, độ lệch chuẩn, trung vị, khoảng tứ phân vị, khoảng hậu nghiệm Jeffreys 95% gộp toàn kỳ, độ thưa, tương quan GDELT, 4 chỉ số thành phần, phân rã 10 đầu báo và tải tệp CSV của đúng giai đoạn đó.</div>
+        </div>
+      </div>
+
+      <div class="ver-controls-box">
+        <div class="ver-picker-grid">
+          <div class="ver-field">
+            <label for="verStartDate" data-i18n="ver_lbl_start_date">Từ ngày (tự quy về tuần ISO):</label>
+            <input type="date" id="verStartDate" class="ver-input" min="2021-01-04" onchange="onVerifierDateChange('start')" />
+          </div>
+          <div class="ver-field">
+            <label for="verStartWeek" data-i18n="ver_lbl_start_week">Tuần ISO bắt đầu (Thứ Hai):</label>
+            <select id="verStartWeek" class="ver-input" onchange="onVerifierWeekChange('start')"></select>
+          </div>
+          <div class="ver-field">
+            <label for="verEndDate" data-i18n="ver_lbl_end_date">Đến ngày (tự quy về tuần ISO):</label>
+            <input type="date" id="verEndDate" class="ver-input" min="2021-01-04" onchange="onVerifierDateChange('end')" />
+          </div>
+          <div class="ver-field">
+            <label for="verEndWeek" data-i18n="ver_lbl_end_week">Tuần ISO kết thúc (Chủ Nhật):</label>
+            <select id="verEndWeek" class="ver-input" onchange="onVerifierWeekChange('end')"></select>
+          </div>
+        </div>
+
+        <div class="ver-presets-row">
+          <div class="ver-preset-group" id="verPresetBtns">
+            <span class="ver-preset-lbl" data-i18n="ver_preset_lbl">Mốc kiểm chứng nhanh:</span>
+            <button type="button" class="ver-pill active" data-preset="frozen308" onclick="applyVerifierPreset('frozen308')" data-i18n="ver_p_308">Mẫu bài báo v2.3.5 (308 tuần)</button>
+            <button type="button" class="ver-pill" data-preset="all" onclick="applyVerifierPreset('all')" data-i18n="ver_p_all">Toàn bộ chuỗi</button>
+            <button type="button" class="ver-pill" data-preset="pre_break" onclick="applyVerifierPreset('pre_break')" data-i18n="ver_p_pre">Trước điểm gãy (01/2021–07/2024)</button>
+            <button type="button" class="ver-pill" data-preset="post_break" onclick="applyVerifierPreset('post_break')" data-i18n="ver_p_post">Từ điểm gãy (07/2024–11/2026)</button>
+            <button type="button" class="ver-pill" data-preset="law71" onclick="applyVerifierPreset('law71')" data-i18n="ver_p_law71">Sau Luật 71 &amp; NQ 05 (06/2025–nay)</button>
+            <button type="button" class="ver-pill" data-preset="last13" onclick="applyVerifierPreset('last13')" data-i18n="ver_p_13w">13 tuần gần nhất</button>
+            <button type="button" class="ver-pill" data-preset="last4" onclick="applyVerifierPreset('last4')" data-i18n="ver_p_4w">4 tuần gần nhất</button>
+          </div>
+          <div class="ver-action-btns">
+            <button type="button" class="btn btn-outline btn-sm" onclick="zoomChartToVerifiedRange()" data-i18n="ver_btn_zoom">🔍 Thu phóng biểu đồ theo kỳ này</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCopyVerSummary" onclick="copyVerifiedSummary()" data-i18n="ver_btn_copy">📋 Sao chép thống kê</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="exportVerifiedRangeCSV()" data-i18n="ver_btn_csv">↓ Tải CSV kỳ đã chọn</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="verActiveBanner" class="ver-banner"></div>
+      <div id="verKpiGrid" class="ver-kpi-grid"></div>
+
+      <div class="ver-two-col">
+        <div class="ver-subbox">
+          <div class="ver-subbox-title" data-i18n="ver_tbl_series_title">Bảng A. Thống kê mô tả đầy đủ của 7 chuỗi chỉ số trong khoảng thời gian đã chọn</div>
+          <div class="table-scroll">
+            <table class="data-table" id="verSeriesStatsTable">
+              <thead>
+                <tr>
+                  <th data-i18n="ver_th_ser">Chuỗi chỉ số</th>
+                  <th class="num" data-i18n="ver_th_n">Tuần hợp lệ</th>
+                  <th class="num" data-i18n="ver_th_mean">Trung bình</th>
+                  <th class="num" data-i18n="ver_th_sd">Độ lệch chuẩn</th>
+                  <th class="num" data-i18n="ver_th_med">Trung vị</th>
+                  <th class="num">P25 – P75</th>
+                  <th class="num">Min – Max</th>
+                  <th class="num" data-i18n="ver_th_pos">Tuần &gt; 0</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ver-subbox">
+          <div class="ver-subbox-title" data-i18n="ver_tbl_outlets_title">Bảng B. Phân rã số đếm trên 10 đầu báo quốc gia trong khoảng đã chọn</div>
+          <div class="table-scroll">
+            <table class="data-table" id="verOutletsTable">
+              <thead>
+                <tr>
+                  <th data-i18n="rep_th_outlet">Đầu báo quốc gia</th>
+                  <th class="num" data-i18n="rep_th_raw">Tổng mục XML Sitemap</th>
+                  <th class="num" data-i18n="rep_th_dara">Số bài VN-DARA (n)</th>
+                  <th class="num" data-i18n="rep_th_daru">Số bài VN-DARU (n)</th>
+                  <th class="num" data-i18n="ver_th_share">Tỷ trọng DARU</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <details class="rep-details" id="verWeeklyDetails">
+        <summary id="verWeeklyToggleSummary" data-i18n="ver_weekly_toggle">Xem bảng dữ liệu chi tiết từng tuần ISO trong khoảng đã chọn (bấm vào từng tuần để xem phân rã 10 báo)</summary>
+        <div class="table-scroll" style="margin-top:10px;max-height:420px;overflow-y:auto;">
+          <table class="data-table" id="verWeeklySliceTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="ver_th_wk_mon">Tuần ISO (T2 – CN)</th>
+                <th class="num">VN-DARU</th>
+                <th class="num" data-i18n="ver_th_jeff">Jeffreys 95%</th>
+                <th class="num">n (DARU)</th>
+                <th class="num">VN-DARA</th>
+                <th class="num">n (DARA)</th>
+                <th class="num">Lic-Excl</th>
+                <th class="num">AML</th>
+                <th class="num" data-i18n="th_tax">Thuế/KT*</th>
+                <th class="num">GDELT</th>
+                <th class="num">Open Q</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
           </table>
         </div>
       </details>

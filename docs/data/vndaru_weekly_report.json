@@ -3,7 +3,7 @@
   "schedule_cron_utc": "0 1 * * 1",
   "schedule_note": "Scheduled weekly append runs Mondays at 08:00 ICT (01:00 UTC)",
   "run_origin": "Repository build from current CSV release",
-  "generated_at_ict": "2026-12-08 10:57 ICT",
+  "generated_at_ict": "2026-12-08 11:12 ICT",
   "automation_disclosure_vi": "Khai báo tự động hóa: Văn bản và bảng số liệu dưới đây được tạo tự động bằng quy tắc định sẵn từ tệp dữ liệu và bộ phân loại văn bản, chưa qua biên tập thủ công của nhóm tác giả. Do chuỗi theo tuần có độ thưa cao (152/308 tuần bằng 0), người đọc nên sử dụng trung bình 13 tuần hoặc số liệu gộp theo tháng, quý.",
   "automation_disclosure_en": "Automation disclosure: The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.",
   "disclaimer_vi": "Miễn trừ trách nhiệm: Quan điểm thuộc về các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót.",

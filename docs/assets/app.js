@@ -20,6 +20,12 @@
       lockedPeriod: null,
       matTab: "ledger",
     },
+    ver: {
+      startIdx: 0,
+      endIdx: 307,
+      preset: "frozen308",
+      initialized: false,
+    },
     data: window.VNDARU_DATA || null,
     report: window.VNDARU_WEEKLY_REPORT || null,
   };
@@ -40,6 +46,7 @@
       site_sub: "308 tuần ISO (04/01/2021 – 29/11/2026) • DOI: 10.5281/zenodo.24855725",
       nav_method: "Phương pháp & giới hạn",
       nav_chart: "Biểu đồ",
+      nav_verify: "✓ Kiểm chứng theo kỳ",
       nav_data: "Tải dữ liệu",
       nav_cite: "❝ Trích dẫn",
       nav_ledger: "Sổ cái 19 câu hỏi",
@@ -82,7 +89,37 @@
       chart_title: "2. Biểu đồ chuỗi thời gian chỉ số VN-DARU (2021–2026)",
       chart_sub: "Di chuột trên biểu đồ để xem giá trị từng tuần ISO, số bài được phân loại và khoảng Jeffreys 95%. Các đường gióng thẳng đứng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm quy về tuần ISO tương ứng.",
       rng_pilot: "2025–2026",
+      rng_custom: "Khoảng tự chọn",
       rng_all: "Toàn bộ 308 tuần (2021–2026)",
+      ver_title: "2.1. Kiểm chứng số liệu theo khoảng thời gian tùy chọn (Từ ngày / tuần → Đến ngày / tuần)",
+      ver_sub: "Chọn bất kỳ ngày dương lịch hoặc tuần ISO nào để tính trực tiếp từ dữ liệu gốc: trung bình, độ lệch chuẩn, trung vị, khoảng tứ phân vị, khoảng hậu nghiệm Jeffreys 95% gộp toàn kỳ, độ thưa, tương quan GDELT, 4 chỉ số thành phần, phân rã 10 đầu báo và tải tệp CSV của đúng giai đoạn đó.",
+      ver_lbl_start_date: "Từ ngày (tự quy về tuần ISO):",
+      ver_lbl_start_week: "Tuần ISO bắt đầu (Thứ Hai):",
+      ver_lbl_end_date: "Đến ngày (tự quy về tuần ISO):",
+      ver_lbl_end_week: "Tuần ISO kết thúc (Chủ Nhật):",
+      ver_preset_lbl: "Mốc kiểm chứng nhanh:",
+      ver_p_308: "Mẫu bài báo v2.3.5 (308 tuần)",
+      ver_p_all: "Toàn bộ chuỗi",
+      ver_p_pre: "Trước điểm gãy (01/2021–07/2024)",
+      ver_p_post: "Từ điểm gãy (07/2024–11/2026)",
+      ver_p_law71: "Sau Luật 71 & NQ 05 (06/2025–nay)",
+      ver_p_13w: "13 tuần gần nhất",
+      ver_p_4w: "4 tuần gần nhất",
+      ver_btn_zoom: "🔍 Thu phóng biểu đồ theo kỳ này",
+      ver_btn_copy: "📋 Sao chép thống kê",
+      ver_btn_csv: "↓ Tải CSV kỳ đã chọn",
+      ver_tbl_series_title: "Bảng A. Thống kê mô tả đầy đủ của 7 chuỗi chỉ số trong khoảng thời gian đã chọn",
+      ver_tbl_outlets_title: "Bảng B. Phân rã số đếm trên 10 đầu báo quốc gia trong khoảng đã chọn",
+      ver_th_ser: "Chuỗi chỉ số",
+      ver_th_n: "Tuần hợp lệ",
+      ver_th_mean: "Trung bình",
+      ver_th_sd: "Độ lệch chuẩn",
+      ver_th_med: "Trung vị",
+      ver_th_pos: "Tuần > 0",
+      ver_th_share: "Tỷ trọng DARU",
+      ver_weekly_toggle: "Xem bảng dữ liệu chi tiết từng tuần ISO trong khoảng đã chọn (bấm vào từng tuần để xem phân rã 10 báo)",
+      ver_th_wk_mon: "Tuần ISO (T2 – CN)",
+      ver_th_jeff: "Jeffreys 95%",
       btn_export_png: "↓ Xuất ảnh PNG",
       tab_head: "1. VN-DARU & khoảng Jeffreys 95%",
       tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
@@ -229,6 +266,7 @@
       site_sub: "308 ISO weeks (2021-01-04 to 2026-11-29) • DOI: 10.5281/zenodo.24855725",
       nav_method: "Methodology & limits",
       nav_chart: "Charts",
+      nav_verify: "✓ Range verifier",
       nav_data: "Download data",
       nav_cite: "❝ Citation",
       nav_ledger: "19-question ledger",
@@ -271,7 +309,37 @@
       chart_title: "2. Time-series chart of VN-DARU (2021–2026)",
       chart_sub: "Hover over the chart to view weekly values, classified article counts, and Jeffreys 95% intervals. Vertical dashed lines denote official signing (or National Assembly passage) dates mapped to ISO weeks.",
       rng_pilot: "2025–2026",
+      rng_custom: "Custom slice",
       rng_all: "All 308 weeks (2021–2026)",
+      ver_title: "2.1. Custom Date & ISO-Week Range Statistical Verifier (From Date / Week → To Date / Week)",
+      ver_sub: "Select any calendar dates or ISO weeks to compute directly from the raw series: mean, standard deviation, median, interquartile range, pooled full-window Jeffreys 95% interval, sparsity, GDELT correlation, 4 topic sub-indices, 10-newspaper breakdown, and CSV slice export.",
+      ver_lbl_start_date: "From date (maps to ISO week):",
+      ver_lbl_start_week: "Start ISO week (Monday):",
+      ver_lbl_end_date: "To date (maps to ISO week):",
+      ver_lbl_end_week: "End ISO week (Sunday):",
+      ver_preset_lbl: "Quick audit presets:",
+      ver_p_308: "Paper v2.3.5 sample (308w)",
+      ver_p_all: "Full live series",
+      ver_p_pre: "Pre-break (2021-01 to 2024-07)",
+      ver_p_post: "Post-break (2024-07 to 2026-11)",
+      ver_p_law71: "Law 71 & Res. 05 (2025-06 to now)",
+      ver_p_13w: "Trailing 13 weeks",
+      ver_p_4w: "Trailing 4 weeks",
+      ver_btn_zoom: "🔍 Zoom main chart to range",
+      ver_btn_copy: "📋 Copy summary stats",
+      ver_btn_csv: "↓ Export range CSV",
+      ver_tbl_series_title: "Table A. Complete descriptive statistics across 7 index series in selected range",
+      ver_tbl_outlets_title: "Table B. 10-newspaper article count breakdown in selected range",
+      ver_th_ser: "Index series",
+      ver_th_n: "Valid weeks",
+      ver_th_mean: "Mean",
+      ver_th_sd: "Std. Dev.",
+      ver_th_med: "Median",
+      ver_th_pos: "Weeks > 0",
+      ver_th_share: "DARU share",
+      ver_weekly_toggle: "View week-by-week ISO records in selected range (click any week for 10-newspaper details)",
+      ver_th_wk_mon: "ISO Week (Mon – Sun)",
+      ver_th_jeff: "Jeffreys 95%",
       btn_export_png: "↓ Export PNG",
       tab_head: "1. VN-DARU & Jeffreys 95% interval",
       tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
@@ -583,6 +651,8 @@ ER  - `,
       : "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data";
     syncLocalizedFileLinks();
     populateMetaAndTables();
+    initVerifierControls();
+    renderRangeVerifier();
     renderPbiStudio();
     renderAseanSection();
     renderSimRegimeButtons();
@@ -605,7 +675,15 @@ ER  - `,
     STATE.range = rng;
     STATE.hoverIdx = null;
     document.querySelectorAll(".range-btn").forEach((b) => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
+    const customBtn = document.getElementById("btnRngCustom");
+    if (rng === "custom") {
+      if (customBtn) {
+        customBtn.style.display = "inline-flex";
+        customBtn.classList.add("active");
+      }
+    } else if (btn) {
+      btn.classList.add("active");
+    }
     renderChart();
   };
 
@@ -1179,13 +1257,17 @@ ER  - `,
 
     const wk = d.weekly;
     let startIdx = 0;
+    let endExcl = wk.week.length;
     if (STATE.range === "pilot") {
       startIdx = Math.max(0, wk.week.findIndex((w) => w >= "2025-01-06"));
     } else if (STATE.range === "3y") {
       startIdx = Math.max(0, wk.week.findIndex((w) => w >= "2024-01-01"));
+    } else if (STATE.range === "custom" && STATE.ver.initialized) {
+      startIdx = Math.max(0, Math.min(wk.week.length - 1, STATE.ver.startIdx));
+      endExcl = Math.max(startIdx + 1, Math.min(wk.week.length, STATE.ver.endIdx + 1));
     }
 
-    const weeks = wk.week.slice(startIdx);
+    const weeks = wk.week.slice(startIdx, endExcl);
     const useMA = document.getElementById("chkMA")?.checked;
     const win = useMA ? 13 : 1;
 
@@ -1196,20 +1278,20 @@ ER  - `,
     const hasRealtimeTail = Array.isArray(wk.realtime_onesided) && wk.bbd.some((v, idx) => v === null && wk.realtime_onesided[idx] !== null);
 
     if (STATE.mode === "headline") {
-      bandLo = rollingMeanNullable(wk.ci_lo, win).slice(startIdx);
-      bandHi = rollingMeanNullable(wk.ci_hi, win).slice(startIdx);
+      bandLo = rollingMeanNullable(wk.ci_lo, win).slice(startIdx, endExcl);
+      bandHi = rollingMeanNullable(wk.ci_hi, win).slice(startIdx, endExcl);
       series = [
         {
           label: STATE.lang === "vi" ? "VN-DARU từng tuần (quan sát)" : "Weekly observed VN-DARU",
           color: isDark ? "#64748b" : "#94a3b8",
           width: 1.0,
-          values: activeDaru.slice(startIdx),
+          values: activeDaru.slice(startIdx, endExcl),
         },
         {
           label: STATE.lang === "vi" ? "VN-DARU (trung bình trượt 13 tuần)" : "VN-DARU (13-week moving mean)",
           color: isDark ? "#38bdf8" : "#0b2545",
           width: 2.35,
-          values: rollingMeanNullable(activeDaru, 13).slice(startIdx),
+          values: rollingMeanNullable(activeDaru, 13).slice(startIdx, endExcl),
         },
       ];
       if (hasRealtimeTail) {
@@ -1218,21 +1300,21 @@ ER  - `,
           label: STATE.lang === "vi" ? "Dòng nối tiếp tạm tính (một phía)" : "Provisional one-sided extension",
           color: "#14b8a6",
           width: 2.1,
-          values: rollingMeanNullable(rtOnly, win).slice(startIdx),
+          values: rollingMeanNullable(rtOnly, win).slice(startIdx, endExcl),
         });
       }
     } else if (STATE.mode === "compare") {
       series = [
-        { label: STATE.lang === "vi" ? "VN-DARU (10 báo quốc gia)" : "VN-DARU (10 national newspapers)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "VN-DARA (chú ý pháp lý nội địa)" : "VN-DARA (domestic regulatory attention)", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "GDELT 47 miền (cùng bộ phân loại)" : "GDELT 47 domains (same classifier)", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "VN-DARU (10 báo quốc gia)" : "VN-DARU (10 national newspapers)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "VN-DARA (chú ý pháp lý nội địa)" : "VN-DARA (domestic regulatory attention)", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "GDELT 47 miền (cùng bộ phân loại)" : "GDELT 47 domains (same classifier)", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx, endExcl) },
       ];
     } else if (STATE.mode === "subindices") {
       series = [
-        { label: STATE.lang === "vi" ? "Cấp phép loại trừ tên DN (Lic-Excl)" : "Firm-excluded licensing (Lic-Excl)", color: "#3b82f6", width: 2.2, values: rollingMeanNullable(wk.sub_lic, win).slice(startIdx) },
-        { label: "AML / FATF", color: "#a78bfa", width: 1.85, values: rollingMeanNullable(wk.sub_aml, win).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "Thuế & kế toán*" : "Tax & accounting*", color: "#f59e0b", width: 1.55, values: rollingMeanNullable(wk.sub_tax, win).slice(startIdx) },
-        { label: STATE.lang === "vi" ? "Tài sản & thanh toán*" : "Property & payment*", color: "#14b8a6", width: 1.55, values: rollingMeanNullable(wk.sub_prop, win).slice(startIdx) },
+        { label: STATE.lang === "vi" ? "Cấp phép loại trừ tên DN (Lic-Excl)" : "Firm-excluded licensing (Lic-Excl)", color: "#3b82f6", width: 2.2, values: rollingMeanNullable(wk.sub_lic, win).slice(startIdx, endExcl) },
+        { label: "AML / FATF", color: "#a78bfa", width: 1.85, values: rollingMeanNullable(wk.sub_aml, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "Thuế & kế toán*" : "Tax & accounting*", color: "#f59e0b", width: 1.55, values: rollingMeanNullable(wk.sub_tax, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "Tài sản & thanh toán*" : "Property & payment*", color: "#14b8a6", width: 1.55, values: rollingMeanNullable(wk.sub_prop, win).slice(startIdx, endExcl) },
       ];
     } else if (isLedgerMode) {
       series = [
@@ -1240,7 +1322,7 @@ ER  - `,
           label: STATE.lang === "vi" ? "Số câu hỏi pháp lý còn mở (trên tổng 19 mục)" : "Open statutory questions (out of 19 items)",
           color: "#dc2626",
           width: 2.5,
-          values: (wk.open_q || []).slice(startIdx),
+          values: (wk.open_q || []).slice(startIdx, endExcl),
         },
       ];
     }
@@ -1381,7 +1463,7 @@ ER  - `,
     ctx.textAlign = "center";
     const step = Math.max(1, Math.floor(weeks.length / 8));
     for (let i = 0; i < weeks.length; i += step) {
-      ctx.fillText(weeks[i].slice(0, 7), xOf(i), H - 10);
+      ctx.fillText(weeks.length <= 26 ? weeks[i] : weeks[i].slice(0, 7), xOf(i), H - 10);
     }
 
     let legHtml = "";
@@ -1395,9 +1477,9 @@ ER  - `,
 
     CHART_GEOM = {
       pad, pw, ph, weeks, series, evMap,
-      openQ: wk.open_q.slice(startIdx),
-      ciLo: wk.ci_lo.slice(startIdx),
-      ciHi: wk.ci_hi.slice(startIdx),
+      openQ: wk.open_q.slice(startIdx, endExcl),
+      ciLo: wk.ci_lo.slice(startIdx, endExcl),
+      ciHi: wk.ci_hi.slice(startIdx, endExcl),
       isLedgerMode,
     };
   };
@@ -2256,6 +2338,640 @@ ER  - `,
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closePbiDrawer();
   });
+
+  /* =========================================================================
+     CUSTOM DATE & ISO-WEEK RANGE STATISTICAL VERIFIER (EXACT JEFFREYS & STATS)
+     ========================================================================= */
+  function addDaysIso(isoDate, days) {
+    const p = String(isoDate).split("-").map(Number);
+    const dtObj = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+    return dtObj.toISOString().slice(0, 10);
+  }
+
+  function lnGamma(z) {
+    const c = [
+      76.18009172947146, -86.50532032941677, 24.01409824083091,
+      -1.231739572450155, 0.001208650973866179, -0.000005395239384953,
+    ];
+    let x = z;
+    let y = z;
+    let tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    let ser = 1.000000000190015;
+    for (let j = 0; j < 6; j++) {
+      y += 1;
+      ser += c[j] / y;
+    }
+    return -tmp + Math.log((2.5066282746310005 * ser) / x);
+  }
+
+  function gammaincP(a, x) {
+    if (x <= 0) return 0;
+    const gln = lnGamma(a);
+    if (x < a + 1) {
+      let ap = a;
+      let sum = 1 / a;
+      let del = sum;
+      for (let n = 1; n <= 200; n++) {
+        ap += 1;
+        del *= x / ap;
+        sum += del;
+        if (Math.abs(del) < Math.abs(sum) * 1e-13) break;
+      }
+      return sum * Math.exp(-x + a * Math.log(x) - gln);
+    }
+    let b = x + 1 - a;
+    let c = 1 / 1e-30;
+    let d = 1 / b;
+    let h = d;
+    for (let i = 1; i <= 200; i++) {
+      const an = -i * (i - a);
+      b += 2;
+      d = an * d + b;
+      if (Math.abs(d) < 1e-30) d = 1e-30;
+      c = b + an / c;
+      if (Math.abs(c) < 1e-30) c = 1e-30;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 1e-13) break;
+    }
+    return 1 - Math.exp(-x + a * Math.log(x) - gln) * h;
+  }
+
+  function gammaPpf(p, a) {
+    if (p <= 0) return 0;
+    if (p >= 1) return Infinity;
+    const z = p < 0.5 ? -1.959963984540054 : 1.959963984540054;
+    let x = a > 0.25 ? a * Math.pow(Math.max(0.05, 1 - 1 / (9 * a) + z / (3 * Math.sqrt(a))), 3) : Math.pow(p * Math.exp(lnGamma(a + 1)), 1 / a);
+    if (!(x > 0) || !isFinite(x)) x = Math.max(1e-4, a);
+    let lo = 0;
+    let hi = Math.max(a + 25 + 12 * Math.sqrt(a), x * 4);
+    while (gammaincP(a, hi) < p) hi *= 2;
+    const gln = lnGamma(a);
+    for (let it = 0; it < 60; it++) {
+      const cdf = gammaincP(a, x);
+      const err = cdf - p;
+      if (Math.abs(err) < 1e-11) break;
+      if (err < 0) lo = x;
+      else hi = x;
+      const pdf = Math.exp((a - 1) * Math.log(Math.max(x, 1e-300)) - x - gln);
+      let xn = pdf > 1e-30 ? x - err / pdf : 0.5 * (lo + hi);
+      if (!(xn > lo && xn < hi)) xn = 0.5 * (lo + hi);
+      x = xn;
+    }
+    return x;
+  }
+
+  function jeffreysBoundsScaledJs(yCnt, denomSum, muPer10k) {
+    const y = Math.max(0, Number(yCnt) || 0);
+    const loC = y === 0 ? 0 : gammaPpf(0.025, y + 0.5);
+    const hiC = gammaPpf(0.975, y + 0.5);
+    const mult = (100 * (10000 / Math.max(Number(denomSum) || 1, 1))) / Math.max(Number(muPer10k) || 1e-6, 1e-6);
+    return [+(loC * mult).toFixed(2), +(hiC * mult).toFixed(2)];
+  }
+
+  function quantileLinear(sortedArr, q) {
+    if (!sortedArr.length) return null;
+    if (sortedArr.length === 1) return sortedArr[0];
+    const pos = (sortedArr.length - 1) * q;
+    const base = Math.floor(pos);
+    const rest = pos - base;
+    if (sortedArr[base + 1] !== undefined) {
+      return sortedArr[base] + rest * (sortedArr[base + 1] - sortedArr[base]);
+    }
+    return sortedArr[base];
+  }
+
+  function calcSeriesStats(arr, globalStartIdx) {
+    const vals = [];
+    let nMissing = 0, nZero = 0, nPos = 0, maxVal = -Infinity, minVal = Infinity, peakOffset = 0, minOffset = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (v === null || v === undefined || Number.isNaN(Number(v))) {
+        nMissing++;
+        continue;
+      }
+      const nv = Number(v);
+      vals.push(nv);
+      if (nv === 0) nZero++;
+      if (nv > 0) nPos++;
+      if (nv > maxVal) { maxVal = nv; peakOffset = i; }
+      if (nv < minVal) { minVal = nv; minOffset = i; }
+    }
+    const nValid = vals.length;
+    if (!nValid) {
+      return { nValid: 0, nMissing, nZero: 0, nPos: 0, mean: null, sd: null, median: null, p25: null, p75: null, min: null, max: null, peakIdx: globalStartIdx, minIdx: globalStartIdx };
+    }
+    const mean = vals.reduce((a, b) => a + b, 0) / nValid;
+    let sd = 0;
+    if (nValid > 1) {
+      const ss = vals.reduce((acc, x) => acc + (x - mean) * (x - mean), 0);
+      sd = Math.sqrt(ss / (nValid - 1));
+    }
+    const sorted = vals.slice().sort((a, b) => a - b);
+    return {
+      nValid,
+      nMissing,
+      nZero,
+      nPos,
+      mean,
+      sd,
+      median: quantileLinear(sorted, 0.5),
+      p25: quantileLinear(sorted, 0.25),
+      p75: quantileLinear(sorted, 0.75),
+      min: minVal,
+      max: maxVal,
+      peakIdx: globalStartIdx + peakOffset,
+      minIdx: globalStartIdx + minOffset,
+    };
+  }
+
+  function calcPearsonR(arrX, arrY) {
+    const xs = [], ys = [];
+    const n = Math.min(arrX.length, arrY.length);
+    for (let i = 0; i < n; i++) {
+      const x = arrX[i], y = arrY[i];
+      if (x !== null && x !== undefined && y !== null && y !== undefined && !Number.isNaN(Number(x)) && !Number.isNaN(Number(y))) {
+        xs.push(Number(x));
+        ys.push(Number(y));
+      }
+    }
+    const m = xs.length;
+    if (m < 3) return { r: null, n: m };
+    const mx = xs.reduce((a, b) => a + b, 0) / m;
+    const my = ys.reduce((a, b) => a + b, 0) / m;
+    let num = 0, dx2 = 0, dy2 = 0;
+    for (let i = 0; i < m; i++) {
+      const dx = xs[i] - mx, dy = ys[i] - my;
+      num += dx * dy;
+      dx2 += dx * dx;
+      dy2 += dy * dy;
+    }
+    if (dx2 <= 1e-12 || dy2 <= 1e-12) return { r: null, n: m };
+    return { r: num / Math.sqrt(dx2 * dy2), n: m };
+  }
+
+  function findWeekIdxForDate(dateIso, weeks) {
+    if (!dateIso || !weeks.length) return 0;
+    if (dateIso <= weeks[0]) return 0;
+    const lastSun = addDaysIso(weeks[weeks.length - 1], 6);
+    if (dateIso >= lastSun) return weeks.length - 1;
+    for (let i = weeks.length - 1; i >= 0; i--) {
+      if (dateIso >= weeks[i]) return i;
+    }
+    return 0;
+  }
+
+  function syncVerifierInputs() {
+    const d = STATE.data;
+    if (!d) return;
+    const weeks = d.weekly.week;
+    const sIdx = Math.max(0, Math.min(weeks.length - 1, STATE.ver.startIdx));
+    const eIdx = Math.max(sIdx, Math.min(weeks.length - 1, STATE.ver.endIdx));
+    STATE.ver.startIdx = sIdx;
+    STATE.ver.endIdx = eIdx;
+
+    const selS = document.getElementById("verStartWeek");
+    const selE = document.getElementById("verEndWeek");
+    const dtS = document.getElementById("verStartDate");
+    const dtE = document.getElementById("verEndDate");
+    const maxSun = addDaysIso(weeks[weeks.length - 1], 6);
+
+    if (selS) selS.value = String(sIdx);
+    if (selE) selE.value = String(eIdx);
+    if (dtS) { dtS.min = weeks[0]; dtS.max = maxSun; dtS.value = weeks[sIdx]; }
+    if (dtE) { dtE.min = weeks[0]; dtE.max = maxSun; dtE.value = addDaysIso(weeks[eIdx], 6); }
+
+    document.querySelectorAll("#verPresetBtns .ver-pill").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-preset") === STATE.ver.preset);
+    });
+  }
+
+  function initVerifierControls() {
+    const d = STATE.data;
+    if (!d) return;
+    const weeks = d.weekly.week;
+    const selS = document.getElementById("verStartWeek");
+    const selE = document.getElementById("verEndWeek");
+    if (!selS || !selE) return;
+
+    const isVi = STATE.lang === "vi";
+    const optsS = [];
+    const optsE = [];
+    for (let i = 0; i < weeks.length; i++) {
+      const mon = weeks[i];
+      const sun = addDaysIso(mon, 6);
+      const numStr = String(i + 1).padStart(3, "0");
+      const lblS = isVi ? `#${numStr} • T2 ${fmtDmyVi(mon)} (tuần ${fmtWinVi(mon, sun)})` : `#${numStr} • Mon ${mon} (${mon} to ${sun})`;
+      const lblE = isVi ? `#${numStr} • CN ${fmtDmyVi(sun)} (tuần ${fmtWinVi(mon, sun)})` : `#${numStr} • Sun ${sun} (${mon} to ${sun})`;
+      optsS.push(`<option value="${i}">${escHtml(lblS)}</option>`);
+      optsE.push(`<option value="${i}">${escHtml(lblE)}</option>`);
+    }
+    selS.innerHTML = optsS.join("");
+    selE.innerHTML = optsE.join("");
+
+    if (!STATE.ver.initialized) {
+      STATE.ver.startIdx = 0;
+      STATE.ver.endIdx = Math.min(307, weeks.length - 1);
+      STATE.ver.preset = "frozen308";
+      STATE.ver.initialized = true;
+    }
+    syncVerifierInputs();
+  }
+
+  window.onVerifierDateChange = function (which) {
+    const d = STATE.data;
+    if (!d) return;
+    const weeks = d.weekly.week;
+    const rawVal = document.getElementById(which === "start" ? "verStartDate" : "verEndDate")?.value;
+    if (!rawVal) return;
+    const idx = findWeekIdxForDate(rawVal, weeks);
+    if (which === "start") {
+      STATE.ver.startIdx = idx;
+      if (STATE.ver.endIdx < idx) STATE.ver.endIdx = idx;
+    } else {
+      STATE.ver.endIdx = idx;
+      if (STATE.ver.startIdx > idx) STATE.ver.startIdx = idx;
+    }
+    STATE.ver.preset = "custom";
+    syncVerifierInputs();
+    renderRangeVerifier();
+    if (STATE.range === "custom") renderChart();
+  };
+
+  window.onVerifierWeekChange = function (which) {
+    const d = STATE.data;
+    if (!d) return;
+    const val = parseInt(document.getElementById(which === "start" ? "verStartWeek" : "verEndWeek")?.value || "0", 10);
+    if (which === "start") {
+      STATE.ver.startIdx = val;
+      if (STATE.ver.endIdx < val) STATE.ver.endIdx = val;
+    } else {
+      STATE.ver.endIdx = val;
+      if (STATE.ver.startIdx > val) STATE.ver.startIdx = val;
+    }
+    STATE.ver.preset = "custom";
+    syncVerifierInputs();
+    renderRangeVerifier();
+    if (STATE.range === "custom") renderChart();
+  };
+
+  window.applyVerifierPreset = function (preset) {
+    const d = STATE.data;
+    if (!d) return;
+    const weeks = d.weekly.week;
+    const lastIdx = weeks.length - 1;
+    const frzEnd = Math.min(307, lastIdx);
+    let s = 0, e = lastIdx;
+    if (preset === "frozen308") {
+      s = 0; e = frzEnd;
+    } else if (preset === "all") {
+      s = 0; e = lastIdx;
+    } else if (preset === "pre_break") {
+      s = 0;
+      const bi = weeks.findIndex((w) => w >= "2024-07-15");
+      e = bi > 0 ? bi - 1 : frzEnd;
+    } else if (preset === "post_break") {
+      s = Math.max(0, weeks.findIndex((w) => w >= "2024-07-15"));
+      e = frzEnd;
+    } else if (preset === "law71") {
+      s = Math.max(0, weeks.findIndex((w) => w >= "2025-06-09"));
+      e = lastIdx;
+    } else if (preset === "last13") {
+      s = Math.max(0, lastIdx - 12);
+      e = lastIdx;
+    } else if (preset === "last4") {
+      s = Math.max(0, lastIdx - 3);
+      e = lastIdx;
+    }
+    STATE.ver.startIdx = s;
+    STATE.ver.endIdx = e;
+    STATE.ver.preset = preset;
+    syncVerifierInputs();
+    renderRangeVerifier();
+    if (STATE.range === "custom") renderChart();
+  };
+
+  window.zoomChartToVerifiedRange = function () {
+    const d = STATE.data;
+    if (!d) return;
+    const weeks = d.weekly.week;
+    const mon = weeks[STATE.ver.startIdx];
+    const sun = addDaysIso(weeks[STATE.ver.endIdx], 6);
+    const customBtn = document.getElementById("btnRngCustom");
+    if (customBtn) {
+      customBtn.textContent = STATE.lang === "vi" ? `Kỳ chọn (${fmtWinVi(mon, sun)})` : `Custom (${mon} → ${sun})`;
+    }
+    window.setRange("custom", customBtn);
+    document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  let LAST_VERIFIED_SUMMARY_TEXT = "";
+
+  window.copyVerifiedSummary = function () {
+    if (!LAST_VERIFIED_SUMMARY_TEXT) return;
+    navigator.clipboard.writeText(LAST_VERIFIED_SUMMARY_TEXT).then(() => {
+      const btn = document.getElementById("btnCopyVerSummary");
+      if (!btn) return;
+      const orig = btn.innerHTML;
+      btn.innerHTML = STATE.lang === "vi" ? "✓ Đã sao chép thống kê" : "✓ Stats copied";
+      setTimeout(() => { btn.innerHTML = orig; }, 1600);
+    });
+  };
+
+  window.exportVerifiedRangeCSV = function () {
+    const d = STATE.data;
+    if (!d) return;
+    const wk = d.weekly;
+    const s = STATE.ver.startIdx;
+    const e = STATE.ver.endIdx;
+    const act = wk.active_daru || wk.bbd;
+    const header = [
+      "iso_week_index", "week_start_monday", "week_end_sunday",
+      "VN_DARU_centered", "VN_DARU_Realtime_OneSided", "VN_DARU_active",
+      "VN_DARU_Jeffreys95_lo", "VN_DARU_Jeffreys95_hi", "n_daru_stories",
+      "VN_DARA", "n_dara_stories", "n_foreign_stories", "stabilized_denom_10papers",
+      "SUB_licensing_Exo", "SUB_aml_fatf", "SUB_tax_accounting", "SUB_property_payment",
+      "GDELT_Excl10_DARU", "open_questions_total", "is_provisional",
+    ];
+    const lines = [header.join(",")];
+    for (let i = s; i <= e; i++) {
+      const mon = wk.week[i];
+      const sun = addDaysIso(mon, 6);
+      const row = [
+        i + 1,
+        mon,
+        sun,
+        wk.bbd[i] ?? "",
+        wk.realtime_onesided?.[i] ?? "",
+        act[i] ?? "",
+        wk.ci_lo?.[i] ?? "",
+        wk.ci_hi?.[i] ?? "",
+        wk.n_daru?.[i] ?? "",
+        wk.dara?.[i] ?? "",
+        wk.n_dara?.[i] ?? "",
+        wk.n_fgn?.[i] ?? "",
+        wk.denom?.[i] ?? "",
+        wk.sub_lic?.[i] ?? "",
+        wk.sub_aml?.[i] ?? "",
+        wk.sub_tax?.[i] ?? "",
+        wk.sub_prop?.[i] ?? "",
+        wk.gdelt_excl10?.[i] ?? "",
+        wk.open_q?.[i] ?? "",
+        wk.is_provisional?.[i] ?? 0,
+      ];
+      lines.push(row.join(","));
+    }
+    const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `VN_DARU_Verified_${wk.week[s]}_to_${addDaysIso(wk.week[e], 6)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+
+  function renderRangeVerifier() {
+    const d = STATE.data;
+    if (!d || !document.getElementById("verKpiGrid")) return;
+    if (!STATE.ver.initialized) initVerifierControls();
+
+    const isVi = STATE.lang === "vi";
+    const wk = d.weekly;
+    const m = d.meta;
+    const cube = d.outlets_10_cube || {};
+    const s = Math.max(0, Math.min(wk.week.length - 1, STATE.ver.startIdx));
+    const e = Math.max(s, Math.min(wk.week.length - 1, STATE.ver.endIdx));
+    const nSpan = e - s + 1;
+    const startMon = wk.week[s];
+    const endMon = wk.week[e];
+    const endSun = addDaysIso(endMon, 6);
+
+    const fmtN = (v, dig = 2) => {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      const sNum = Number(v).toFixed(dig);
+      return isVi ? sNum.replace(".", ",") : sNum;
+    };
+
+    const actSlice = (wk.active_daru || wk.bbd).slice(s, e + 1);
+    const daraSlice = (wk.dara || []).slice(s, e + 1);
+    const licSlice = (wk.sub_lic || []).slice(s, e + 1);
+    const amlSlice = (wk.sub_aml || []).slice(s, e + 1);
+    const taxSlice = (wk.sub_tax || []).slice(s, e + 1);
+    const propSlice = (wk.sub_prop || []).slice(s, e + 1);
+    const gdeltSlice = (wk.gdelt_excl10 || []).slice(s, e + 1);
+    const openQSlice = (wk.open_q || []).slice(s, e + 1);
+
+    const stDaru = calcSeriesStats(actSlice, s);
+    const stDara = calcSeriesStats(daraSlice, s);
+    const stLic = calcSeriesStats(licSlice, s);
+    const stAml = calcSeriesStats(amlSlice, s);
+    const stTax = calcSeriesStats(taxSlice, s);
+    const stProp = calcSeriesStats(propSlice, s);
+    const stGdelt = calcSeriesStats(gdeltSlice, s);
+
+    // Exact story counts, denominators & pooled full-window Jeffreys 95% interval
+    let sumDaruN = 0, sumDaraN = 0, sumFgnN = 0, sumDenom = 0, sumRawSitemap = 0;
+    let nFrozenInSlice = 0, nRealtimeInSlice = 0, nRightEdgeProv = 0;
+    for (let i = s; i <= e; i++) {
+      if (wk.bbd[i] !== null && wk.bbd[i] !== undefined) {
+        nFrozenInSlice++;
+        if (wk.is_provisional?.[i] === 1) nRightEdgeProv++;
+      } else {
+        nRealtimeInSlice++;
+      }
+      if (Array.isArray(wk.n_daru)) sumDaruN += wk.n_daru[i] || 0;
+      else Object.keys(cube).forEach((k) => { sumDaruN += cube[k]?.daru?.[i] || 0; });
+      if (Array.isArray(wk.n_dara)) sumDaraN += wk.n_dara[i] || 0;
+      else Object.keys(cube).forEach((k) => { sumDaraN += cube[k]?.dara?.[i] || 0; });
+      if (Array.isArray(wk.n_fgn)) sumFgnN += wk.n_fgn[i] || 0;
+      Object.keys(cube).forEach((k) => { sumRawSitemap += cube[k]?.tot?.[i] || 0; });
+      sumDenom += Array.isArray(wk.denom) ? (wk.denom[i] || 0) : 11400;
+    }
+
+    const muCfg = Number(m.mu_rate_daru_per10k || 0.130198);
+    const [poolCiLo, poolCiHi] = jeffreysBoundsScaledJs(sumDaruN, sumDenom, muCfg);
+    const gdeltCorr = calcPearsonR(actSlice, gdeltSlice);
+    const condSharePct = sumDaraN > 0 ? (100 * sumDaruN) / sumDaraN : 0;
+    const zeroPct = stDaru.nValid > 0 ? (100 * stDaru.nZero) / stDaru.nValid : 0;
+
+    const pkIdx = stDaru.peakIdx;
+    const pkWeek = wk.week[pkIdx] || startMon;
+    const pkSun = addDaysIso(pkWeek, 6);
+    const pkStories = Array.isArray(wk.n_daru) ? (wk.n_daru[pkIdx] ?? 0) : 0;
+    const pkCi = `[${fmtN(wk.ci_lo?.[pkIdx])}${isVi ? "; " : ", "}${fmtN(wk.ci_hi?.[pkIdx])}]`;
+
+    const evsInWindow = (d.events || []).filter((ev) => ev.week >= startMon && ev.week <= endMon);
+
+    // Banner
+    const bannerEl = document.getElementById("verActiveBanner");
+    if (bannerEl) {
+      const layerNote = isVi
+        ? `${nFrozenInSlice} tuần v2.3.5 hai phía${nRightEdgeProv > 0 ? ` (${nRightEdgeProv} tuần biên phải)` : ""}${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} tuần nối tiếp một phía` : ""}`
+        : `${nFrozenInSlice} centered v2.3.5 week${nFrozenInSlice !== 1 ? "s" : ""}${nRightEdgeProv > 0 ? ` (${nRightEdgeProv} right-edge)` : ""}${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} one-sided live week${nRealtimeInSlice !== 1 ? "s" : ""}` : ""}`;
+      bannerEl.innerHTML = isVi
+        ? `<div><strong>Khoảng đang kiểm chứng:</strong> Tuần ISO <code>#${String(s + 1).padStart(3, "0")}</code> đến <code>#${String(e + 1).padStart(3, "0")}</code> (từ <strong>${fmtDmyVi(startMon)}</strong> đến <strong>${fmtDmyVi(endSun)}</strong> — tổng cộng <strong>${nSpan} tuần ISO</strong>)</div><div style="font-size:12px;color:var(--ink-secondary);">${layerNote}</div>`
+        : `<div><strong>Active verification window:</strong> ISO week <code>#${String(s + 1).padStart(3, "0")}</code> to <code>#${String(e + 1).padStart(3, "0")}</code> (<strong>${startMon}</strong> to <strong>${endSun}</strong> — <strong>${nSpan} ISO week${nSpan !== 1 ? "s" : ""}</strong>)</div><div style="font-size:12px;color:var(--ink-secondary);">${layerNote}</div>`;
+    }
+
+    // 6 Core KPI Cards
+    const sep = isVi ? "; " : ", ";
+    const kpiGrid = document.getElementById("verKpiGrid");
+    kpiGrid.innerHTML = `
+      <div class="ver-kpi-card">
+        <div class="ver-kpi-lbl">${isVi ? "1. VN-DARU trung bình & khoảng Jeffreys 95% gộp" : "1. Mean VN-DARU & pooled Jeffreys 95%"}</div>
+        <div class="ver-kpi-val">${fmtN(stDaru.mean)} <span style="font-size:13.5px;font-weight:600;color:var(--primary);">[${fmtN(poolCiLo)}${sep}${fmtN(poolCiHi)}]</span></div>
+        <div class="ver-kpi-sub">${isVi ? `Độ lệch chuẩn (SD): <strong>${fmtN(stDaru.sd)}</strong> • Trung vị: <strong>${fmtN(stDaru.median)}</strong> (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})` : `Std. Dev. (SD): <strong>${fmtN(stDaru.sd)}</strong> • Median: <strong>${fmtN(stDaru.median)}</strong> (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`}</div>
+      </div>
+      <div class="ver-kpi-card" style="border-left-color:#dc2626;">
+        <div class="ver-kpi-lbl">${isVi ? "2. Tổng số bài phân loại & tỷ lệ có điều kiện" : "2. Classified article counts & conditional share"}</div>
+        <div class="ver-kpi-val">${sumDaruN.toLocaleString()} <span style="font-size:13.5px;font-weight:600;color:var(--ink-muted);">DARU / ${sumDaraN.toLocaleString()} DARA</span></div>
+        <div class="ver-kpi-sub">${isVi ? `Tỷ trọng DARU/DARA: <strong>${fmtN(condSharePct, 1)}%</strong> • Sitemap 10 báo: <strong>${sumRawSitemap.toLocaleString()}</strong> URL` : `DARU/DARA share: <strong>${fmtN(condSharePct, 1)}%</strong> • 10-outlet sitemaps: <strong>${sumRawSitemap.toLocaleString()}</strong> URLs`}</div>
+      </div>
+      <div class="ver-kpi-card" style="border-left-color:#0f766e;">
+        <div class="ver-kpi-lbl">${isVi ? "3. Độ thưa theo tuần (Sparsity)" : "3. Weekly sparsity (Zero-count weeks)"}</div>
+        <div class="ver-kpi-val">${stDaru.nZero} / ${stDaru.nValid} <span style="font-size:13.5px;font-weight:600;color:var(--teal);">(${fmtN(zeroPct, 1)}% = 0)</span></div>
+        <div class="ver-kpi-sub">${isVi ? `Số tuần có bài bất định (> 0): <strong>${stDaru.nPos}</strong> tuần (${fmtN(100 - zeroPct, 1)}%)` : `Weeks with positive uncertainty (> 0): <strong>${stDaru.nPos}</strong> weeks (${fmtN(100 - zeroPct, 1)}%)`}</div>
+      </div>
+      <div class="ver-kpi-card pbi-click-row" style="border-left-color:#f59e0b;cursor:pointer;" onclick="openWeekDrawer('${pkWeek}')">
+        <div class="ver-kpi-lbl">${isVi ? "4. Đỉnh cao nhất trong khoảng đã chọn" : "4. Peak reading within selected range"}</div>
+        <div class="ver-kpi-val">${fmtN(stDaru.max)} <span style="font-size:13px;font-weight:600;color:var(--ink-muted);">(${isVi ? fmtDmyVi(pkWeek) : pkWeek})</span></div>
+        <div class="ver-kpi-sub">${isVi ? `Tuần ${fmtWinVi(pkWeek, pkSun)}: <strong>n = ${pkStories}</strong> bài • Jeffreys 95%: ${pkCi}` : `Week ${pkWeek} to ${pkSun}: <strong>n = ${pkStories}</strong> • Jeffreys 95%: ${pkCi}`}</div>
+      </div>
+      <div class="ver-kpi-card" style="border-left-color:#6d28d9;">
+        <div class="ver-kpi-lbl">${isVi ? "5. Đối chiếu GDELT (47 miền ngoài 10 báo) & tin quốc tế" : "5. Non-10-outlet GDELT correlation & foreign news"}</div>
+        <div class="ver-kpi-val">${gdeltCorr.r !== null ? (isVi ? `r = ${gdeltCorr.r.toFixed(3).replace(".", ",")}` : `r = ${gdeltCorr.r.toFixed(3)}`) : (isVi ? "Không đủ N" : "Insufficient N")} <span style="font-size:13px;font-weight:600;color:var(--ink-muted);">(N = ${gdeltCorr.n})</span></div>
+        <div class="ver-kpi-sub">${isVi ? `Trung bình GDELT: <strong>${fmtN(stGdelt.mean)}</strong> (${stGdelt.nMissing} tuần thiếu) • Bài quốc tế: <strong>${sumFgnN.toLocaleString()}</strong>` : `GDELT mean: <strong>${fmtN(stGdelt.mean)}</strong> (${stGdelt.nMissing} missing wks) • Foreign reg. stories: <strong>${sumFgnN.toLocaleString()}</strong>`}</div>
+      </div>
+      <div class="ver-kpi-card" style="border-left-color:#475569;">
+        <div class="ver-kpi-lbl">${isVi ? "6. Sổ cái 19 câu hỏi & mốc pháp lý trong kỳ" : "6. 19-question ledger & statutory milestones in range"}</div>
+        <div class="ver-kpi-val">${openQSlice[0] ?? 0} → ${openQSlice[openQSlice.length - 1] ?? 0} <span style="font-size:13px;font-weight:600;color:var(--ink-muted);">/ 19 OPEN</span></div>
+        <div class="ver-kpi-sub">${evsInWindow.length > 0 ? `<div class="ver-events-strip">${evsInWindow.map((ev) => `<span class="ver-ev-chip" title="${escHtml(isVi ? ev.vi : ev.en)}"><strong>${escHtml(isVi ? ev.code : (ev.code_en || ev.code))}</strong> (${ev.week})</span>`).join("")}</div>` : (isVi ? "Không có mốc ban hành chính trong 8 đường gióng rơi vào khoảng này." : "None of the 8 major charted statutory signing dates fall inside this slice.")}</div>
+      </div>`;
+
+    // Table A: 7 Series Descriptive Statistics
+    const seriesDefs = [
+      { nmVi: "1. VN-DARU (Bất định pháp lý nội địa — chính)", nmEn: "1. VN-DARU (Domestic uncertainty — primary)", st: stDaru, bold: true },
+      { nmVi: "2. VN-DARA (Chú ý chính sách nội địa)", nmEn: "2. VN-DARA (Domestic regulatory attention)", st: stDara, bold: false },
+      { nmVi: "3. Lic-Excl (Cấp phép loại trừ 85 DN — Paper 3)", nmEn: "3. Lic-Excl (Firm-excluded licensing — Paper 3)", st: stLic, bold: true },
+      { nmVi: "4. AML / FATF & Chế tài (SUB_aml_fatf)", nmEn: "4. AML / FATF & Sanctions (SUB_aml_fatf)", st: stAml, bold: false },
+      { nmVi: "5. Thuế & Kế toán lưu ký (SUB_tax_accounting)", nmEn: "5. Tax & Custody Accounting (SUB_tax_accounting)", st: stTax, bold: false },
+      { nmVi: "6. Quyền tài sản & Thanh toán (SUB_property_payment)", nmEn: "6. Property & Payment Rules (SUB_property_payment)", st: stProp, bold: false },
+      { nmVi: "7. GDELT 47 miền ngoài 10 báo (GDELT_Excl10_DARU)", nmEn: "7. Non-10-outlet GDELT (GDELT_Excl10_DARU)", st: stGdelt, bold: false },
+    ];
+    const tbSer = document.querySelector("#verSeriesStatsTable tbody");
+    if (tbSer) {
+      tbSer.innerHTML = seriesDefs
+        .map((row) => {
+          const st = row.st;
+          const nm = isVi ? row.nmVi : row.nmEn;
+          return `<tr>
+            <td>${row.bold ? `<strong>${escHtml(nm)}</strong>` : escHtml(nm)}</td>
+            <td class="num">${st.nValid}${st.nMissing > 0 ? ` <span style="font-size:11px;color:var(--ink-muted);">(-${st.nMissing})</span>` : ""}</td>
+            <td class="num"><strong>${fmtN(st.mean)}</strong></td>
+            <td class="num">${fmtN(st.sd)}</td>
+            <td class="num">${fmtN(st.median)}</td>
+            <td class="num">${fmtN(st.p25)} – ${fmtN(st.p75)}</td>
+            <td class="num">${fmtN(st.min)} – ${fmtN(st.max)}</td>
+            <td class="num">${st.nPos}/${st.nValid} <span style="font-size:11px;color:var(--ink-muted);">(${st.nValid > 0 ? fmtN((100 * st.nPos) / st.nValid, 0) : "0"}%)</span></td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    // Table B: 10 National Newspapers Breakdown in Selected Slice
+    const outletRows = Object.keys(OUTLET_NAMES).map((code) => {
+      let tot = 0, dara = 0, daru = 0;
+      for (let i = s; i <= e; i++) {
+        tot += cube[code]?.tot?.[i] || 0;
+        dara += cube[code]?.dara?.[i] || 0;
+        daru += cube[code]?.daru?.[i] || 0;
+      }
+      return { code, name: OUTLET_NAMES[code][isVi ? "vi" : "en"], tot, dara, daru };
+    });
+    outletRows.sort((a, b) => b.daru - a.daru || b.dara - a.dara || b.tot - a.tot);
+    const totOutDaru = Math.max(1, outletRows.reduce((acc, r) => acc + r.daru, 0));
+    const hasOutDaru = outletRows.some((r) => r.daru > 0);
+    const tbOut = document.querySelector("#verOutletsTable tbody");
+    if (tbOut) {
+      tbOut.innerHTML =
+        outletRows
+          .map((o) => {
+            const sh = hasOutDaru ? (100 * o.daru) / totOutDaru : 0;
+            return `<tr class="pbi-click-row" onclick="openOutletDrawer('${o.code}')">
+              <td><strong>${escHtml(o.name)}</strong></td>
+              <td class="num">${o.tot.toLocaleString()}</td>
+              <td class="num">${o.dara.toLocaleString()}</td>
+              <td class="num"><strong>${o.daru.toLocaleString()}</strong></td>
+              <td class="num">${fmtN(sh, 1)}%</td>
+            </tr>`;
+          })
+          .join("") +
+        `<tr style="background:var(--surface-alt);font-weight:700;">
+          <td>${isVi ? "Tổng cộng 10 báo" : "Total (10 newspapers)"}</td>
+          <td class="num">${sumRawSitemap.toLocaleString()}</td>
+          <td class="num">${sumDaraN.toLocaleString()}</td>
+          <td class="num">${sumDaruN.toLocaleString()}</td>
+          <td class="num">${hasOutDaru ? (isVi ? "100,0%" : "100.0%") : (isVi ? "0,0%" : "0.0%")}</td>
+        </tr>`;
+    }
+
+    // Collapsible Week-by-Week Slice Table
+    const sumToggle = document.getElementById("verWeeklyToggleSummary");
+    if (sumToggle) {
+      sumToggle.textContent = isVi
+        ? `Xem bảng dữ liệu chi tiết từng tuần ISO (${nSpan} tuần từ ${fmtDmyVi(startMon)} đến ${fmtDmyVi(endSun)} — bấm vào từng dòng để xem chi tiết 10 báo)`
+        : `View week-by-week ISO records (${nSpan} week${nSpan !== 1 ? "s" : ""} from ${startMon} to ${endSun} — click any row for 10-newspaper details)`;
+    }
+    const tbWk = document.querySelector("#verWeeklySliceTable tbody");
+    if (tbWk) {
+      const wRows = [];
+      const actArr = wk.active_daru || wk.bbd;
+      for (let i = e; i >= s; i--) {
+        const mon = wk.week[i];
+        const sun = addDaysIso(mon, 6);
+        const isRt = wk.bbd[i] === null || wk.bbd[i] === undefined;
+        const badge = isRt
+          ? ` <span class="badge-orange" style="font-size:10px;">1-sided</span>`
+          : wk.is_provisional?.[i] === 1
+          ? ` <span class="badge-neutral" style="font-size:10px;">prov</span>`
+          : "";
+        wRows.push(`<tr class="pbi-click-row" onclick="openWeekDrawer('${mon}')">
+          <td>${i + 1}</td>
+          <td style="white-space:nowrap;"><strong>${isVi ? fmtWinVi(mon, sun) : `${mon} → ${sun}`}</strong>${badge}</td>
+          <td class="num"><strong>${fmtN(actArr[i])}</strong></td>
+          <td class="num" style="white-space:nowrap;">[${fmtN(wk.ci_lo?.[i])}${sep}${fmtN(wk.ci_hi?.[i])}]</td>
+          <td class="num">${wk.n_daru?.[i] ?? 0}</td>
+          <td class="num">${fmtN(wk.dara?.[i])}</td>
+          <td class="num">${wk.n_dara?.[i] ?? 0}</td>
+          <td class="num">${fmtN(wk.sub_lic?.[i])}</td>
+          <td class="num">${fmtN(wk.sub_aml?.[i])}</td>
+          <td class="num">${fmtN(wk.sub_tax?.[i])}</td>
+          <td class="num">${wk.gdelt_excl10?.[i] !== null && wk.gdelt_excl10?.[i] !== undefined ? fmtN(wk.gdelt_excl10[i]) : "—"}</td>
+          <td class="num">${wk.open_q?.[i] ?? 0}/19</td>
+        </tr>`);
+      }
+      tbWk.innerHTML = wRows.join("");
+    }
+
+    // Plain-text summary for 1-click clipboard export
+    LAST_VERIFIED_SUMMARY_TEXT = isVi
+      ? [
+          `[VN-DARU Kiểm chứng số liệu theo kỳ] Tuần ISO #${s + 1} đến #${e + 1} (${fmtDmyVi(startMon)} – ${fmtDmyVi(endSun)}; N = ${nSpan} tuần)`,
+          `- VN-DARU: Trung bình = ${fmtN(stDaru.mean)} | Khoảng Jeffreys 95% gộp = [${fmtN(poolCiLo)}; ${fmtN(poolCiHi)}] | SD = ${fmtN(stDaru.sd)} | Trung vị = ${fmtN(stDaru.median)} (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`,
+          `- Số đếm & Độ thưa: n_DARU = ${sumDaruN} / n_DARA = ${sumDaraN} (${fmtN(condSharePct, 1)}%) | Tuần = 0: ${stDaru.nZero}/${stDaru.nValid} (${fmtN(zeroPct, 1)}%) | Đỉnh = ${fmtN(stDaru.max)} (tuần ${pkWeek}, n = ${pkStories})`,
+          `- Chỉ số thành phần (trung bình): Lic-Excl = ${fmtN(stLic.mean)} | AML/FATF = ${fmtN(stAml.mean)} | Thuế/KT = ${fmtN(stTax.mean)} | Tài sản/TT = ${fmtN(stProp.mean)}`,
+          `- Đối chiếu GDELT (47 miền): r = ${gdeltCorr.r !== null ? gdeltCorr.r.toFixed(3).replace(".", ",") : "N/A"} (N = ${gdeltCorr.n} tuần) | Sổ cái câu hỏi mở: ${openQSlice[0]} -> ${openQSlice[openQSlice.length - 1]}/19`,
+        ].join("\n")
+      : [
+          `[VN-DARU Custom Range Verification] ISO Week #${s + 1} to #${e + 1} (${startMon} to ${endSun}; N = ${nSpan} weeks)`,
+          `- VN-DARU: Mean = ${fmtN(stDaru.mean)} | Pooled Jeffreys 95% = [${fmtN(poolCiLo)}, ${fmtN(poolCiHi)}] | SD = ${fmtN(stDaru.sd)} | Median = ${fmtN(stDaru.median)} (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`,
+          `- Counts & Sparsity: n_DARU = ${sumDaruN} / n_DARA = ${sumDaraN} (${fmtN(condSharePct, 1)}%) | Zero weeks: ${stDaru.nZero}/${stDaru.nValid} (${fmtN(zeroPct, 1)}%) | Peak = ${fmtN(stDaru.max)} (week ${pkWeek}, n = ${pkStories})`,
+          `- Sub-index means: Lic-Excl = ${fmtN(stLic.mean)} | AML/FATF = ${fmtN(stAml.mean)} | Tax/Acct = ${fmtN(stTax.mean)} | Property/Pay = ${fmtN(stProp.mean)}`,
+          `- Non-10-outlet GDELT correlation: r = ${gdeltCorr.r !== null ? gdeltCorr.r.toFixed(3) : "N/A"} (N = ${gdeltCorr.n} weeks) | Open legal questions: ${openQSlice[0]} -> ${openQSlice[openQSlice.length - 1]}/19`,
+        ].join("\n");
+  }
 
   function renderAll() {
     populateMetaAndTables();

@@ -2,7 +2,7 @@
 
 - **Dataset Release:** `v2.3.5` (Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)
 - **Authors:** Huynh Tan Toi (`0009-0008-2542-6645`) & Tran Thi My Huong (`0009-0000-8579-680X`)
-- **Generated:** `2026-12-08 10:57 ICT` (`Repository build from current CSV release`)
+- **Generated:** `2026-12-08 11:12 ICT` (`Repository build from current CSV release`)
 
 > Automation disclosure: The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.
 

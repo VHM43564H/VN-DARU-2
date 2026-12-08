@@ -657,6 +657,7 @@ def main():
             "resolved_questions_now": sum(1 for r in ledger_19_records if r.get("adjudicated_status") == "RESOLVED"),
             "post_law71_mean": round(float(wk[wk["week"] >= "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
             "pre_law71_mean": round(float(wk[wk["week"] < "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
+            "mu_rate_daru_per10k": round(float(mu_u_cfg), 8),
         },
         "weekly": {
             "week": wk["week"].tolist(),
@@ -676,6 +677,18 @@ def main():
             "sub_prop": wk["SUB_property_payment"].round(2).tolist(),
             "open_q": wk["open_questions_total"].astype(int).tolist(),
             "is_provisional": wk["is_provisional"].astype(int).tolist(),
+            "n_daru": [int(round(float(x if pd.notna(x) else 0.0))) for x in wk["n_daru_stories"]],
+            "n_dara": [int(round(float(x if pd.notna(x) else 0.0))) for x in wk["n_dara_stories"]],
+            "n_fgn": [int(round(float(x if pd.notna(x) else 0.0))) for x in wk.get("n_foreign_stories", pd.Series([0] * len(wk)))],
+            "denom": [
+                round(
+                    float(r_d["tot_10papers_stab"])
+                    if pd.notna(r_d.get("tot_10papers_stab", np.nan))
+                    else float(r_d.get("tot_10papers_onesided", 10000.0)),
+                    2,
+                )
+                for _, r_d in wk.iterrows()
+            ],
             "asean_backlog": asean_weekly_obj,
         },
         "quarterly": q_grp.to_dict(orient="records"),
