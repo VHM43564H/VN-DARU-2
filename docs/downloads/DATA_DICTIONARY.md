@@ -27,7 +27,7 @@ Chuỗi chỉ số theo tuần ISO (Thứ Hai đến Chủ Nhật), gồm `308` 
 | `SUB_aml_fatf` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về phòng chống rửa tiền (AML/FATF) và giám sát thực thi. | Không |
 | `SUB_tax_accounting` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về chính sách thuế và kế toán tài sản số (khuyến nghị gộp theo tháng/quý do số đếm tuần thưa). | Không |
 | `SUB_property_payment` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về địa vị pháp lý tài sản dân sự và quy định thanh toán (khuyến nghị gộp theo tháng/quý). | Không |
-| `GDELT_Excl10_DARU` | Chỉ số (`Mean = 100`) | Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 đầu báo chính, chấm bằng **cùng bộ phân loại văn bản** (không phải kiểm định độc lập về bộ phân loại). | `NaN` ở 7 tuần GDELT thiếu dữ liệu |
+| `GDELT_Excl10_DARU` | Chỉ số (`Mean = 100`) | Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 đầu báo chính, chấm bằng **cùng bộ phân loại văn bản** (kiểm tra độ phủ nguồn tin, không phải đánh giá bộ phân loại bằng bộ nhãn riêng). | `NaN` ở 7 tuần GDELT thiếu dữ liệu |
 | `open_questions_total` | Số câu hỏi (`0–19`) | Tổng số câu hỏi pháp lý đang ở trạng thái mở (`OPEN`) trong tuần theo Sổ cái 19 câu hỏi (`tab_licensing_open_questions_ledger.csv`). | Không |
 | `VN_DARU_ME_experimental` | Chỉ số | Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của tỷ lệ dương tính giả `g`; **không dùng làm chuỗi chính**). | `NaN` ở tuần nối tiếp |
 | `is_provisional` | Cờ `0/1` | `0` = tuần có đủ cửa sổ mẫu số trung vị hai phía `±6` tuần (`304` tuần từ `2021-01-04` đến `2026-10-26`); `1` = tuần biên phải của mẫu 308 tuần (`4` tuần tháng 11/2026) hoặc tuần nối tiếp tạm tính sáng Thứ Hai. | Không |

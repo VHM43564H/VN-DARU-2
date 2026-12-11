@@ -2,7 +2,7 @@
 
 - **Dataset Release:** `v2.3.5` (Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)
 - **Authors:** Huynh Tan Toi (`0009-0008-2542-6645`) & Tran Thi My Huong (`0009-0000-8579-680X`)
-- **Generated:** `2026-12-08 11:12 ICT` (`Repository build from current CSV release`)
+- **Generated:** `2026-12-11 17:04 ICT` (`Repository build from current CSV release`)
 
 > Automation disclosure: The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.
 
@@ -21,9 +21,9 @@ Single-week sub-index readings by topic (reported for completeness; quarterly ag
 - `[2026-12-03 • Tin Nhanh Chung Khoan]` **Criminal / Fraud Case (Excluded from Index)** — Automated topic summary from URL slug: article covering investigation or warnings on unlicensed crypto fraud schemes ([Source URL](https://www.tinnhanhchungkhoan.vn/shark-binh-loi-keo-nha-dau-tu-mua-tien-ao-antex-roi-rut-ruot-post402537.html))
 
 ## 2. Foreign Coverage Counts, 19-Question Statutory Ledger & Measurement Limits
-Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled n = 4 this week (2.80 per 10,000 articles; 13-week mean: 3.67 per 10,000 articles; excluded by construction from VN-DARU). In the 19-question statutory ledger tracked across 16 legal instruments through 2026-12-06, 12/19 items are coded RESOLVED and 7/19 items remain OPEN (codes Q03, Q07, Q10b, Q11, Q14b, Q14c, Q16).
+Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled n = 4 this week (2.80 per 10,000 articles; 13-week mean: 3.67 per 10,000 articles; excluded by construction from VN-DARU). In the 19-question statutory ledger tracked across 16 legal instruments (last manual legal review: 2026-11-29, separate from latest news week 2026-11-30 – 2026-12-06), 12/19 items are coded RESOLVED and 7/19 items remain OPEN (codes Q03, Q07, Q10b, Q11, Q14b, Q14c, Q16).
 
-Measurement limits & version status: Week 2026-11-30 – 2026-12-06 belongs to the provisional one-sided extension (is_provisional = 1). Against the N = 150 co-author-reviewed validation sample, classifier precision is P = 0.56 and sensitivity is Se = 0.21 (95% posterior interval [0.09, 0.43]; against N = 400 training labels: P = 0.61 and Se = 0.41). Accordingly, VN-DARU measures relative over-time variation in classified press coverage rather than absolute population counts.
+Measurement limits & version status: Week 2026-11-30 – 2026-12-06 belongs to the provisional one-sided extension (is_provisional = 1). Against the N = 150 AI-assisted, co-author-reviewed validation sample, the share of true positives among articles labeled DARU (precision) is P = 0.56 and sensitivity is Se = 0.21 (95% posterior interval [0.09, 0.43]; against N = 400 training labels: P = 0.61 and Se = 0.41). Accordingly, VN-DARU measures relative over-time variation in classified press coverage rather than absolute population counts.
 
 ## 3. 10-Newspaper Weekly Article Counts (2026-11-30 to 2026-12-06)
 

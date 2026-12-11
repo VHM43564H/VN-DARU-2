@@ -4,7 +4,6 @@
 - **Frozen Release Version:** `2.3.5` (`308` complete ISO weeks, first week starting `2021-01-04`, final week `2026-11-23` to `2026-11-29`)
 - **Release DOI (`v2.3.5`):** `https://doi.org/10.5281/zenodo.24855725`
 - **Concept DOI (resolves to latest version):** `https://doi.org/10.5281/zenodo.24855724`
-- **Accompanying Working Paper:** *Measuring Digital-Asset Regulatory Uncertainty in Vietnam (VN-DARU): A News-Based Index and Evidence on Measurement Error* (SSRN link forthcoming upon posting)
 - **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*; ORCID: `0009-0008-2542-6645`) & Tran Thi My Huong (*Faculty of Economic Law, Banking University of Ho Chi Minh City*; ORCID: `0009-0000-8579-680X`)
 
 ---

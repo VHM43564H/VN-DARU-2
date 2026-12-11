@@ -30,9 +30,26 @@
   "period_human_en": "309 ISO weeks, first week starting 2021-01-04, final week 2026-11-30 to 2026-12-06 (308 frozen v2.3.5 + 1 live extension)",
   "n_weeks": 309,
   "n_frozen_weeks": 308,
-  "n_right_edge_provisional_weeks": 3,
+  "n_frozen_nonprov_weeks": 304,
+  "n_right_edge_provisional_weeks": 4,
   "n_appended_realtime_weeks": 1,
-  "n_provisional_weeks": 4,
+  "n_provisional_weeks": 5,
+  "legal_ledger_vn_reviewed_date": "2026-11-29",
+  "legal_ledger_asean_reviewed_date": "2026-12-05",
+  "frozen_v235_release": {
+    "version": "2.3.5",
+    "n_weeks": 308,
+    "temporal_coverage": "2021-01-04/2026-11-29",
+    "zenodo_record_url": "https://zenodo.org/records/24855725",
+    "doi_url": "https://doi.org/10.5281/zenodo.24855725",
+    "frozen_weekly_csv": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Weekly_308wks.csv",
+    "frozen_monthly_csv": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Monthly_2021_2026.csv"
+  },
+  "rolling_live_series": {
+    "n_weeks": 309,
+    "n_provisional_weeks": 5,
+    "live_weekly_csv": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Weekly_Index.csv"
+  },
   "n_zero_daru_weeks": 153,
   "baseline_308wk_10outlet_sitemap_items": 3573983,
   "baseline_308wk_bq_vn_articles": 13772017,
@@ -65,16 +82,16 @@
   },
   "sha256_checksums": {
     "CITATION.cff": "ceb8b2feb6e9c9642c39cfcae32c79bfc9d42b2eea91ec8e53d59d8b571e57c0",
-    "DATA_DICTIONARY.md": "c91645e0557d6139a717d6d4c7449c58d916050203b8d95f9bc39e2acfed6047",
-    "DATA_DICTIONARY_EN.md": "3c2eaa2ed203b50144c2af8c1ad3b7b3d9493d4f84dbe5e24961f2fbd4717815",
-    "VN_DARU_10Papers_Panel.csv": "84926b7f0327aacad2f7b49eb786f2795cf2fe20b2055333b1cc068e3688f65e",
+    "DATA_DICTIONARY.md": "0d5fb5cfffe65953a03637deb8a2e77a253f7c31de887841db1ae8041d21fd3e",
+    "DATA_DICTIONARY_EN.md": "e297a6dafe823a466482bd4eaff0e5f44fa51647116a47a637ce251371d03d10",
+    "VN_DARU_10Papers_Panel.csv": "c7c97782b45a64d81ca66e706ed223b04793017f39c78222c1b4453abc258b32",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Article_Manifest_Public.csv": "3e29cab27da81650b1dc0733a71d1d2a7c414b01b82a4aa4f7ca135248331dcf",
-    "VN_DARU_Citation.bib": "94dfad8f6b3f149b3c72706b74f5788f4e850721186ccc21cfc82b35130db550",
-    "VN_DARU_Citation.ris": "8ecf92ba45f528cf187d26dfb86ec57b29889ead9bed1ea0ea96bdef9dec08fe",
+    "VN_DARU_Citation.bib": "c8afca6baa7035935a6e1ab8ee0202027afe15bb78fd63eb6efeb893de4797aa",
+    "VN_DARU_Citation.ris": "edaaee68cfa641cd2c430bcbe70a6602aeb6c88a3908f34238b14fad63b61563",
     "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf": "a049936af41332b66f3f58fc3436ad3cf4154ec60bf2e6619a35064960963dc2",
-    "VN_DARU_Weekly_Index.csv": "5b47a440b7bb8f40ae8c83eff4bd2df9c864ed4dae72d82892d3145c44063748",
+    "VN_DARU_Weekly_Index.csv": "113bb76c31ad8a643a4bb8c9c7b5d3676648067ad9e0536615f8f990e082043d",
     "VN_DARU_b3_cleaned_licensing_308wks.csv": "fd0b2920ad8400e065555be1c9a2e0004a1547d27bcf49e1eaf98d26d9cc6c04",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
@@ -115,18 +132,18 @@
     },
     {
       "file": "DATA_DICTIONARY.md",
-      "bytes": 10733,
-      "sha256": "c91645e0557d6139a717d6d4c7449c58d916050203b8d95f9bc39e2acfed6047"
+      "bytes": 10773,
+      "sha256": "0d5fb5cfffe65953a03637deb8a2e77a253f7c31de887841db1ae8041d21fd3e"
     },
     {
       "file": "DATA_DICTIONARY_EN.md",
-      "bytes": 10465,
-      "sha256": "3c2eaa2ed203b50144c2af8c1ad3b7b3d9493d4f84dbe5e24961f2fbd4717815"
+      "bytes": 10270,
+      "sha256": "e297a6dafe823a466482bd4eaff0e5f44fa51647116a47a637ce251371d03d10"
     },
     {
       "file": "VN_DARU_10Papers_Panel.csv",
       "bytes": 77890,
-      "sha256": "84926b7f0327aacad2f7b49eb786f2795cf2fe20b2055333b1cc068e3688f65e"
+      "sha256": "c7c97782b45a64d81ca66e706ed223b04793017f39c78222c1b4453abc258b32"
     },
     {
       "file": "VN_DARU_2_Policy_Brief_Latest.pdf",
@@ -140,13 +157,13 @@
     },
     {
       "file": "VN_DARU_Citation.bib",
-      "bytes": 1053,
-      "sha256": "94dfad8f6b3f149b3c72706b74f5788f4e850721186ccc21cfc82b35130db550"
+      "bytes": 526,
+      "sha256": "c8afca6baa7035935a6e1ab8ee0202027afe15bb78fd63eb6efeb893de4797aa"
     },
     {
       "file": "VN_DARU_Citation.ris",
-      "bytes": 794,
-      "sha256": "8ecf92ba45f528cf187d26dfb86ec57b29889ead9bed1ea0ea96bdef9dec08fe"
+      "bytes": 394,
+      "sha256": "edaaee68cfa641cd2c430bcbe70a6602aeb6c88a3908f34238b14fad63b61563"
     },
     {
       "file": "VN_DARU_Policy_Brief_Issue01_2026H2.pdf",
@@ -161,7 +178,7 @@
     {
       "file": "VN_DARU_Weekly_Index.csv",
       "bytes": 162725,
-      "sha256": "5b47a440b7bb8f40ae8c83eff4bd2df9c864ed4dae72d82892d3145c44063748"
+      "sha256": "113bb76c31ad8a643a4bb8c9c7b5d3676648067ad9e0536615f8f990e082043d"
     },
     {
       "file": "VN_DARU_b3_cleaned_licensing_308wks.csv",

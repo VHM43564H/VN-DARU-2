@@ -1654,3 +1654,149 @@ html[data-theme="dark"] .disclosure-banner {
   font-size: 11.8px;
   color: var(--ink-secondary);
 }
+
+/* Upfront Hero Citation Card (Next to Top Download Buttons) */
+.hero-cite-box {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  padding: 11px 14px;
+  box-shadow: var(--shadow);
+}
+.hero-cite-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.hero-cite-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.hero-cite-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.hero-cite-box .cite-pre {
+  margin-top: 7px;
+  padding: 9px 11px;
+  font-size: 11.8px;
+  max-height: 135px;
+  overflow-y: auto;
+}
+
+/* Quick Guide: Concrete Example & Monthly Trend Before Methodology */
+.primer-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr;
+  gap: 18px;
+  align-items: stretch;
+}
+@media (max-width: 980px) {
+  .primer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.primer-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.primer-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.6px;
+  color: var(--ink-secondary);
+}
+.primer-list li {
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.5;
+}
+.primer-list li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+  font-weight: 800;
+}
+.primer-example {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3.5px solid var(--teal);
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+.primer-example-title {
+  font-size: 12.6px;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.primer-ex-row {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+}
+.monthly-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 255px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px;
+}
+#monthlyPrimerChart {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Explicit Legal Review Date vs Latest News Week Strip */
+.ledger-dates-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  font-size: 12.8px;
+  align-items: center;
+}
+.date-badge-legal {
+  background: var(--teal-soft);
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-weight: 700;
+}
+.date-badge-news {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-weight: 700;
+}

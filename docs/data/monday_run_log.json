@@ -1,5 +1,14 @@
 [
   {
+    "run_date": "2026-12-11",
+    "dataset_version": "2.3.5",
+    "n_frozen_weeks": 308,
+    "n_provisional_weeks": 5,
+    "n_appended_weeks": 1,
+    "latest_week_range": "2026-11-30 to 2026-12-06",
+    "weekly_csv_sha256": "113bb76c31ad8a643a4bb8c9c7b5d3676648067ad9e0536615f8f990e082043d"
+  },
+  {
     "run_date": "2026-12-08",
     "dataset_version": "2.3.5",
     "n_frozen_weeks": 308,

@@ -424,9 +424,26 @@ def main():
         ),
         "n_weeks": int(len(wk)),
         "n_frozen_weeks": 308,
+        "n_frozen_nonprov_weeks": int((wk.iloc[:308]["is_provisional"] == 0).sum()) if "is_provisional" in wk.columns else 304,
         "n_right_edge_provisional_weeks": int((wk.iloc[:308]["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else 4,
         "n_appended_realtime_weeks": max(0, int(len(wk)) - 308),
         "n_provisional_weeks": int((wk["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else max(0, int(len(wk)) - 308),
+        "legal_ledger_vn_reviewed_date": "2026-11-29",
+        "legal_ledger_asean_reviewed_date": "2026-12-05",
+        "frozen_v235_release": {
+            "version": "2.3.5",
+            "n_weeks": 308,
+            "temporal_coverage": "2021-01-04/2026-11-29",
+            "zenodo_record_url": "https://zenodo.org/records/24855725",
+            "doi_url": "https://doi.org/10.5281/zenodo.24855725",
+            "frozen_weekly_csv": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Weekly_308wks.csv",
+            "frozen_monthly_csv": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Monthly_2021_2026.csv",
+        },
+        "rolling_live_series": {
+            "n_weeks": int(len(wk)),
+            "n_provisional_weeks": int((wk["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else max(0, int(len(wk)) - 308),
+            "live_weekly_csv": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Weekly_Index.csv",
+        },
         "n_zero_daru_weeks": int((wk["VN_DARU"].fillna(0) == 0).sum()),
         "baseline_308wk_10outlet_sitemap_items": 3573983,
         "baseline_308wk_bq_vn_articles": 13772017,
@@ -635,6 +652,36 @@ def main():
     with open(run_log_path, "w", encoding="utf-8", newline="\n") as f_rl:
         json.dump(existing_runs, f_rl, indent=2, ensure_ascii=False)
 
+    # Build monthly series for the upfront Quick Guide chart (71 complete months + any ongoing post-v2.3.5 month)
+    monthly_csv_p = os.path.join(dl_dir, "VN_DARU_v23_Monthly_2021_2026.csv")
+    monthly_records = []
+    if os.path.isfile(monthly_csv_p):
+        df_m_base = pd.read_csv(monthly_csv_p)
+        for _, rm in df_m_base.iterrows():
+            ym_s = str(rm["ym"])
+            monthly_records.append({
+                "ym": ym_s,
+                "daru": round(float(rm["VN_DARU"]), 2),
+                "dara": round(float(rm["VN_DARA"]), 2),
+                "n_daru": int(round(float(rm["daru_stories"]))),
+                "n_dara": int(round(float(rm["dara_stories"]))),
+                "is_provisional": 1 if ym_s >= "2026-11" else 0,
+            })
+    if len(wk) > 308:
+        wk_ext = wk_q.iloc[308:].copy()
+        wk_ext["ym"] = (pd.to_datetime(wk_ext["week"]) + pd.Timedelta(days=3)).dt.strftime("%Y-%m")
+        known_yms = {r["ym"] for r in monthly_records}
+        for ym_e, g_e in wk_ext.groupby("ym", sort=True):
+            if ym_e not in known_yms:
+                monthly_records.append({
+                    "ym": str(ym_e),
+                    "daru": round(float(g_e["active_daru"].mean()), 2),
+                    "dara": round(float(g_e["VN_DARA"].mean()), 2) if g_e["VN_DARA"].notna().any() else 0.0,
+                    "n_daru": int(g_e["n_daru_stories"].fillna(0).sum()),
+                    "n_dara": int(g_e["n_dara_stories"].fillna(0).sum()),
+                    "is_provisional": 1,
+                })
+
     portal_bundle = {
         "meta": {
             **meta_out,
@@ -692,6 +739,7 @@ def main():
             "asean_backlog": asean_weekly_obj,
         },
         "quarterly": q_grp.to_dict(orient="records"),
+        "monthly": monthly_records,
         "events": [
             {"week": "2024-08-19", "code": "Tọa đàm 08/24", "code_en": "Aug-24 Symp.", "vi": "Ngày tổ chức 21/08/2024: Tọa đàm Cổng TTĐT Chính phủ về thuế tài sản số & Dự thảo Luật CNCNS", "en": "Event date 2024-08-21: Gov. Portal symposium on digital-asset taxation & Draft DTI Law"},
             {"week": "2024-11-18", "code": "QH 11/24", "code_en": "Nov-24 NA", "vi": "Ngày thảo luận 18–25/11/2024: Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "Session dates 2024-11-18 to 11-25: 8th NA Session plenary debate on Draft DTI Law"},
@@ -752,6 +800,10 @@ def main():
     if os.path.isfile(rep_script):
         subprocess.check_call([sys.executable, rep_script])
 
+    og_script = os.path.join(repo_root, "scripts", "generate_og_preview.py")
+    if os.path.isfile(og_script):
+        subprocess.check_call([sys.executable, og_script])
+
     # Programmatically synchronize ALL static KPIs, SHA-256 hashes, revision log, and changelog in docs/index.html
     idx_html_p = os.path.join(repo_root, "docs", "index.html")
     if os.path.isfile(idx_html_p):
@@ -800,6 +852,9 @@ def main():
         w13_mon_dt = dt.date.fromisoformat(pm["period_13w_start_monday"])
         n_w_tot = int(pm["n_weeks"])
         n_w_app = int(pm["n_appended_realtime_weeks"])
+        n_frz_nonprov = int(pm["n_frozen_nonprov_weeks"])
+        n_frz_prov = int(pm["n_right_edge_provisional_weeks"])
+        n_tot_prov = int(pm["n_provisional_weeks"])
         end_sun_vi = end_sun_dt.strftime("%d/%m/%Y")
         wk_win_vi = (
             f"{end_mon_dt.strftime('%d')}–{end_sun_vi}"
@@ -808,18 +863,33 @@ def main():
         )
         w13_win_vi = f"{w13_mon_dt.strftime('%d/%m')}–{end_sun_vi}"
         site_sub_vi = (
-            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi} • 308 tuần v2.3.5 + {n_w_app} tuần tự động) • DOI: 10.5281/zenodo.24855725"
+            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi} • 308 tuần v2.3.5 + {n_w_app} tuần tự động) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725"
             if n_w_app > 0
-            else f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}) • DOI: 10.5281/zenodo.24855725"
+            else f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725"
+        )
+        btn_live_vi = (
+            f"↓ Tải dữ liệu mới nhất · {n_w_tot} tuần, có tuần tạm tính"
+            if n_tot_prov > 0
+            else f"↓ Tải dữ liệu mới nhất · {n_w_tot} tuần"
+        )
+        m_b4_vi = (
+            f"Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> "
+            f"(<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi; "
+            f"đếm trực tiếp từ cờ <code>is_provisional</code>: <code>{n_frz_nonprov}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>{n_frz_prov}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) "
+            f"và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code> "
+            f"(hiện có <code>{n_w_app}</code> tuần nối tiếp, nâng tổng số dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>{n_w_tot}</code> tuần lên <code>{n_tot_prov}</code> tuần). "
+            f"Bản đóng băng mới được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>."
         )
         dl1_vi = (
-            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}; gồm 308 tuần đóng băng v2.3.5 + {n_w_app} tuần nối tiếp một phía): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi."
+            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}; gồm 308 tuần đóng băng v2.3.5 + {n_w_app} tuần nối tiếp một phía, tổng {n_tot_prov} tuần có is_provisional = 1): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi."
             if n_w_app > 0
-            else "308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi."
+            else f"308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026; {n_frz_prov} tuần biên phải có is_provisional = 1): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi."
         )
         dl2_vi = f"Bảng số đếm cấp đầu báo (10 báo quốc gia × {n_w_tot} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài VN-DARA và VN-DARU."
 
         html_txt = _re.sub(r'(<[^>]+data-i18n="site_sub"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{site_sub_vi}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="btn_dl_live_csv"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{btn_live_vi}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="m_b4_p"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{m_b4_vi}\g<3>', html_txt, flags=_re.S)
         html_txt = _re.sub(r'(<[^>]+data-i18n="doi_cov_lbl"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{pm["period_human_vi"]}\g<3>', html_txt)
         html_txt = _re.sub(r'(<[^>]+data-i18n="kpi1_lbl"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Trung bình 13 tuần gần nhất ({w13_win_vi})\g<3>', html_txt)
         html_txt = _re.sub(r'(<[^>]+data-i18n="rng_all"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Toàn bộ {n_w_tot} tuần (2021–2026)\g<3>', html_txt)

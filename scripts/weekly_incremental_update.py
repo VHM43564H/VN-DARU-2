@@ -651,8 +651,10 @@ def main():
     wk_updated = pd.concat([wk, pd.DataFrame(new_wk_rows)], ignore_index=True)
     p10_updated = pd.concat([p10, pd.DataFrame(new_p10_rows)], ignore_index=True)
 
-    # Preserve `method_version` on historical rows; flag trailing 4 weeks with `is_provisional = 1`
-    wk_updated["is_provisional"] = (np.arange(len(wk_updated)) >= len(wk_updated) - 4).astype(int)
+    # Preserve frozen `is_provisional` on historical rows (0..307); newly appended one-sided rows carry `is_provisional = 1`
+    wk_updated["is_provisional"] = wk_updated["is_provisional"].fillna(1).astype(int)
+    if len(wk_updated) > 308:
+        wk_updated.loc[308:, "is_provisional"] = 1
     p10_updated["is_provisional"] = wk_updated["is_provisional"].values
 
     wk_updated.to_csv(wk_path, index=False, lineterminator="\n")

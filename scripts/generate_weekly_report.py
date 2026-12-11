@@ -360,16 +360,18 @@ def build_report_payload(repo_root: str) -> dict:
         f"Civil property & payment (SUB_property_payment) = {sub_prop:.2f} (13-week mean: {ma13_prop:.2f})."
     )
 
+    legal_rev_iso = "2026-11-29"
+    legal_rev_vi = "29/11/2026"
     p3_vi = (
         f"Số bài viết đề cập pháp lý hoặc thị trường tài sản số nước ngoài trên 10 đầu báo quốc gia trong tuần là n = {n_fgn} bài "
         f"(tỷ suất {fgn_rate:.2f} trên 10.000 bài; trung bình 13 tuần: {fgn_rate_ma13:.2f} trên 10.000 bài; các bài này đã được loại trừ khỏi VN-DARU). "
-        f"Trên Sổ cái 19 câu hỏi pháp lý theo dõi qua 16 văn bản quy phạm tính đến ngày {wk_end}, {resolved_q}/19 câu hỏi ở trạng thái đã quy định (RESOLVED) "
+        f"Trên Sổ cái 19 câu hỏi pháp lý theo dõi qua 16 văn bản quy phạm (ngày rà soát pháp lý thủ công gần nhất: {legal_rev_vi}, tách riêng với tuần dữ liệu tin tức {wk_start} – {wk_end}), {resolved_q}/19 câu hỏi ở trạng thái đã quy định (RESOLVED) "
         f"và {open_q_now}/19 câu hỏi ở trạng thái đang mở (OPEN: mã Q03, Q07, Q10b, Q11, Q14b, Q14c, Q16)."
     )
     p3_en = (
         f"Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled n = {n_fgn} this week "
         f"({fgn_rate:.2f} per 10,000 articles; 13-week mean: {fgn_rate_ma13:.2f} per 10,000 articles; excluded by construction from VN-DARU). "
-        f"In the 19-question statutory ledger tracked across 16 legal instruments through {wk_end}, {resolved_q}/19 items are coded RESOLVED "
+        f"In the 19-question statutory ledger tracked across 16 legal instruments (last manual legal review: {legal_rev_iso}, separate from latest news week {wk_start} – {wk_end}), {resolved_q}/19 items are coded RESOLVED "
         f"and {open_q_now}/19 items remain OPEN (codes Q03, Q07, Q10b, Q11, Q14b, Q14c, Q16)."
     )
 
@@ -378,13 +380,13 @@ def build_report_payload(repo_root: str) -> dict:
 
     p4_vi = (
         f"Giới hạn đo lường & trạng thái phiên bản: Tuần {wk_start} – {wk_end} thuộc {status_lbl_vi}. "
-        f"Trên tập kiểm định độc lập N = 150 bài do hai đồng tác giả rà soát, bộ phân loại đạt độ chính xác P = 0,56 và độ nhạy Se = 0,21 "
-        f"(khoảng hậu nghiệm 95% [0,09; 0,43]; trên tập huấn luyện N = 400 bài: P = 0,61 và Se = 0,41). "
+        f"Trên mẫu có gợi ý AI, được đồng tác giả rà soát (N = 150 bài), tỷ lệ đúng trong các bài được gắn nhãn DARU đạt 56% (P = 0,56) và độ nhạy đạt Se = 0,21 "
+        f"(khoảng hậu nghiệm 95% [0,09; 0,43]; trên tập huấn luyện N = 400 bài: tỷ lệ đúng trong các bài được gắn nhãn DARU đạt 61%, Se = 0,41). "
         f"Do đó, VN-DARU chỉ đo biến động tương đối theo thời gian của lượng bài được phân loại, không đo số lượng tuyệt đối ngoài tổng thể."
     )
     p4_en = (
         f"Measurement limits & version status: Week {wk_start} – {wk_end} belongs to the {status_lbl_en}. "
-        f"Against the N = 150 co-author-reviewed validation sample, classifier precision is P = 0.56 and sensitivity is Se = 0.21 "
+        f"Against the N = 150 AI-assisted, co-author-reviewed validation sample, the share of true positives among articles labeled DARU (precision) is P = 0.56 and sensitivity is Se = 0.21 "
         f"(95% posterior interval [0.09, 0.43]; against N = 400 training labels: P = 0.61 and Se = 0.41). "
         f"Accordingly, VN-DARU measures relative over-time variation in classified press coverage rather than absolute population counts."
     )
@@ -594,6 +596,13 @@ def write_html_report(payload: dict, out_html: str):
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VN-DARU — Báo cáo số liệu tuần tự động ({payload['week_start']} – {payload['week_end']})</title>
+  <meta name="description" content="Báo cáo thống kê mô tả tuần {payload['week_start']} – {payload['week_end']} của chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU, dữ liệu mở CC-BY 4.0)." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="VN-DARU — Báo cáo số liệu tuần ({payload['week_start']} – {payload['week_end']})" />
+  <meta property="og:description" content="Trung bình 13 tuần đạt {m['ma13_daru']:.2f} (n = {m['n_daru_13w']} bài) • Dữ liệu mở CC-BY 4.0 từ 10 báo quốc gia • DOI: 10.5281/zenodo.24855725." />
+  <meta property="og:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png" />
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:24px; line-height:1.58; }}
     .sheet {{ max-width:960px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1; }}
