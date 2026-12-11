@@ -106,14 +106,14 @@ COMPARATIVE_ROWS = [
         "min_capital_rule": "IDR 100,000,000,000 paid-up capital (~USD 6.30M) and IDR 50,000,000,000 minimum equity maintenance for Digital Financial Asset Traders (PAKD, per POJK 27/2024)",
         "ownership_and_prudential_rule": "Mandatory membership in national market-infrastructure structure (Licensed Crypto Bourse CFX, Clearing House, and Depository); Bank Indonesia prohibition on crypto as payment means",
         "client_custody_segregation": "Segregated client Rupiah accounts and >=70% cold-wallet custody through OJK-licensed Crypto Asset Depository institution",
-        "tax_and_travel_rule": "Final withholding tax under MoF PMK 68/PMK.03/2022 (and subsequent MoF updates): 0.1% PPh Art. 22 + 0.11% VAT on registered exchanges (higher rates on unregistered); PPATK & POJK 8/2023 Travel Rule",
+        "tax_and_travel_rule": "Under MoF Reg. PMK 50/2025 (effective 1 Aug 2025, replacing PMK 68/2022): 0.21% final PPh Art. 22 withholding on trades via domestic platforms (1% via non-appointed foreign platforms); transfer of crypto-assets itself is not subject to VAT (PPN), while platform/mining service fees are assessed separately. PPATK & POJK 8/2023 Travel Rule",
         "unlicensed_sanctions": "Law No. 4 of 2023 (UU P2SK) Art. 305 unauthorized digital financial asset business: 5-10 years imprisonment and criminal fine from IDR 1B to IDR 1T",
-        "source_clause_citation": "Law No. 4 of 2023 (UU P2SK, Arts. 213-216, 305, 312); Gov. Reg. PP 49/2024; OJK Reg. POJK 27/2024",
+        "source_clause_citation": "Law No. 4 of 2023 (UU P2SK, Arts. 213-216, 305, 312); Gov. Reg. PP 49/2024; OJK Reg. POJK 27/2024; MoF Reg. PMK 50/2025 (eff. 2025-08-01)",
         "primary_source_url": "https://peraturan.bpk.go.id/Details/240203/uu-no-4-tahun-2023",
-        "custody_source_url": "",
-        "verification_status": "Verified direct BPK statute link for UU P2SK (Law 4/2023); POJK 27/2024 capital sub-article link unverified",
+        "custody_source_url": "https://jdih.kemenkeu.go.id/dok/pmk-50-tahun-2025",
+        "verification_status": "Verified direct BPK statute link (UU P2SK) & Kemenkeu JDIH link (PMK 50/2025; dated erratum 2026-12-11); POJK 27/2024 sub-article link unverified",
         "fx_reference": FX_REF_NOTE,
-        "last_checked_date": "2026-12-05",
+        "last_checked_date": "2026-12-11",
         "compiled_by": "Manual statutory coding by Huynh Tan Toi & Tran Thi My Huong",
     },
     {
@@ -172,16 +172,24 @@ def main():
     out_comp = os.path.join(dl_dir, "tab_asean_eu_capital_and_custody_comparison.csv")
     df_comp.to_csv(out_comp, index=False, encoding="utf-8", lineterminator="\n")
 
-    # 2. Clean 36-item pilot ASEAN legal ledger (replace opaque [VERIFIED-LDH] tags with transparent status + date)
+    # 2. Clean 36-item pilot ASEAN legal ledger (apply dated 2026-12-11 erratum on ID AQ5 PMK 50/2025)
     p_led36 = os.path.join(dl_dir, "tab_asean_daru_harmonized_ledger_36.csv")
     if os.path.isfile(p_led36):
         df36 = pd.read_csv(p_led36)
         if "verification_tag" in df36.columns:
             df36 = df36.drop(columns=["verification_tag"])
+        mask_id_aq5 = (df36["country"] == "ID") & (df36["question_code"] == "AQ5")
+        df36.loc[mask_id_aq5, "harmonized_question"] = "Final withholding tax regime & post-OJK VAT exemption on crypto-asset transfers (PMK 50/2025 replacing PMK 68/2022)"
+        df36.loc[mask_id_aq5, "resolved_instrument"] = "PMK 50/2025 eff. 2025-08-01 (0.21% final PPh 22 domestic; crypto transfer exempt from PPN, platform fees separate)"
+        df36.loc[mask_id_aq5, "re_resolved_date"] = "2025-08-01"
+        df36.loc[mask_id_aq5, "status_nov2026"] = "RESOLVED"
+        df36.loc[mask_id_aq5, "verified_url"] = "https://jdih.kemenkeu.go.id/dok/pmk-50-tahun-2025"
         df36["source_verification_status"] = df36["verified_url"].apply(
             lambda u: "Direct document URL provided" if pd.notna(u) and str(u).strip() else "Text coded from corpus/gazette; direct clause URL unverified"
         )
+        df36.loc[mask_id_aq5, "source_verification_status"] = "Direct Kemenkeu JDIH URL provided (dated erratum 2026-12-11)"
         df36["last_checked_date"] = "2026-12-05"
+        df36.loc[mask_id_aq5, "last_checked_date"] = "2026-12-11"
         df36["compiled_by"] = "Manual coding by Huynh Tan Toi & Tran Thi My Huong"
         df36.to_csv(p_led36, index=False, encoding="utf-8", lineterminator="\n")
 

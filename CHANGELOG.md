@@ -4,6 +4,13 @@ All notable data releases, methodological audits, and automated weekly updates t
 
 ---
 
+## [v2.4.2-portal] — 2026-12-11 (Dated Erratum on Comparative ASEAN Ledger — Indonesia PMK 50/2025 Tax Rule & Portal Sharing Overhaul)
+- **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
+- **Dated Erratum on Pilot Comparative ASEAN Table (Portal Layer Only; Zero Modification to Frozen `VN-DARU v2.3.5` 308-Week Dataset on Zenodo DOI `10.5281/zenodo.24855725`):**
+  - Updated the `Indonesia` (`ID`) tax entry in `docs/downloads/tab_asean_eu_capital_and_custody_comparison.csv` and `tab_asean_daru_harmonized_ledger_36.csv` (`AQ5`) from the superseded `PMK 68/PMK.03/2022` (`0.1% PPh 22 + 0.11% VAT`) rule to **Ministry of Finance Regulation `PMK Nomor 50 Tahun 2025` (effective `1 August 2025`**, official Kemenkeu JDIH record: `https://jdih.kemenkeu.go.id/dok/pmk-50-tahun-2025`): transactions executed via domestic platforms incur **`0.21%` final `PPh Pasal 22`** withholding tax (`1%` via non-appointed foreign platforms); **transfers of crypto-assets themselves are exempt from VAT (`PPN`)**, whereas platform/mining service fees remain assessed separately under VAT rules (`last_checked_date = 2026-12-11`).
+- **Pre-Outreach Portal & Metadata Upgrades:**
+  - Split top hero download buttons into frozen research release `v2.3.5` (`308` weeks → Zenodo `https://zenodo.org/records/24855725`) vs. rolling live CSV (`VN_DARU_Weekly_Index.csv`, `is_provisional` counted dynamically from data flags), restricted Schema.org `Dataset` `v2.3.5` distributions strictly to immutable 308-week assets, added an upfront 1-minute primer with concrete 2025 week contrast and interactive monthly trend chart before Methodology, standardized Vietnamese validation phrasing, added a `1200×630` Open Graph preview card (`docs/assets/og-preview.png`), moved *How to Cite* next to top downloads (removing unverified SSRN placeholders), and explicitly separated manual legal-ledger review dates (`2026-11-29` VN; `2026-12-11` ASEAN erratum) from automated weekly news timestamps.
+
 ## [v2.4.1-portal] — 2026-12-05 (Open Data Portal Peer-Review Audit & Public Errata)
 - **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
 - **Data-Table Alignment & Public Corrections (Portal Layer Only; Archived `v2.3.5` CSVs Unchanged Except Curated Disclosure Notes):**

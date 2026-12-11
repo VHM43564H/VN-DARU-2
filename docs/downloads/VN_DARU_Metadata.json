@@ -35,7 +35,7 @@
   "n_appended_realtime_weeks": 1,
   "n_provisional_weeks": 5,
   "legal_ledger_vn_reviewed_date": "2026-11-29",
-  "legal_ledger_asean_reviewed_date": "2026-12-05",
+  "legal_ledger_asean_reviewed_date": "2026-12-11",
   "frozen_v235_release": {
     "version": "2.3.5",
     "n_weeks": 308,
@@ -100,8 +100,8 @@
     "asean_daru_weekly_backlog_308w.csv": "07d43f50c914a35d7145004caa3706cd931e54aa027dc1d60d5c21174edae436",
     "completed_human_150_adjudicated.csv": "b15ec3b88686deb25147467dad13e91dd9fe0c552cab9d54d29498a918fd9e9e",
     "prefilled_150_ai_suggestions.csv": "c5d7e5f32e33be678eb8d1bc990db20d63ba4d1c88663d9d0cfb0fe70dcca107",
-    "tab_asean_daru_harmonized_ledger_36.csv": "c8e2000821d6d98122d01d355f1b1b6a5cf4999b275914dad3e7a8614aeda3bb",
-    "tab_asean_eu_capital_and_custody_comparison.csv": "e68627e1d993160a71d952f8143ce49cd952e998d8220ee306514f4108fdbfbc",
+    "tab_asean_daru_harmonized_ledger_36.csv": "05085159db54ece948ce09d85b523be23eef1721bbb21aeae1d204308684716f",
+    "tab_asean_eu_capital_and_custody_comparison.csv": "282e778caa5139a29c495b7ec05bbf8bd7553034051ede245cc74cb65c7f9922",
     "tab_asean_verified_enforcement_events.csv": "eddfcfe3658c491d3d1ad6971f40364ea1a3fa1d64b890c6eb5aeb1289d4f261",
     "tab_b3_v22_firm_consortium_dossiers_85.csv": "cfd06530800a7ce40962b61e3307c58fb7a29fa24db038da9fa5ff5db71c08ec",
     "tab_b3_v22_firm_consortium_dossiers_85_EN.csv": "10b1488a0b6c26b2613d2aca209b19a1546201c7fa7fe137060abc4ed8ffc786",
@@ -222,13 +222,13 @@
     },
     {
       "file": "tab_asean_daru_harmonized_ledger_36.csv",
-      "bytes": 12383,
-      "sha256": "c8e2000821d6d98122d01d355f1b1b6a5cf4999b275914dad3e7a8614aeda3bb"
+      "bytes": 12550,
+      "sha256": "05085159db54ece948ce09d85b523be23eef1721bbb21aeae1d204308684716f"
     },
     {
       "file": "tab_asean_eu_capital_and_custody_comparison.csv",
-      "bytes": 11062,
-      "sha256": "e68627e1d993160a71d952f8143ce49cd952e998d8220ee306514f4108fdbfbc"
+      "bytes": 11332,
+      "sha256": "282e778caa5139a29c495b7ec05bbf8bd7553034051ede245cc74cb65c7f9922"
     },
     {
       "file": "tab_asean_verified_enforcement_events.csv",

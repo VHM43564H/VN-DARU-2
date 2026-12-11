@@ -174,7 +174,7 @@
       dl6_title: "5. Bảng doanh nghiệp niêm yết (đang nghiên cứu)",
       dl6_desc: "Chỉ tiêu tóm tắt BCTC quý 3/2024 (Vietcap IQ-Insight & Simplize, truy xuất 01/12/2026) và ghi chú công bố công khai có ngày; không cấp lại CC-BY cho số liệu BCTC bên thứ ba.",
       dl5_title: "6. Sổ cái pháp lý so sánh ASEAN (thí điểm)",
-      dl5_desc: "Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (nhập thủ công bởi nhóm tác giả, kiểm tra cuối 05/12/2026).",
+      dl5_desc: "Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (nhập thủ công bởi nhóm tác giả; kiểm tra gốc 05/12/2026, đính chính mục thuế Indonesia theo PMK 50/2025 ngày 11/12/2026).",
       dl_btn_zen308: "↓ Bản v2.3.5 · 308 tuần (Zenodo)",
       dl_btn_csv: "↓ Bản mới nhất · CSV cập nhật",
       dl_btn_panel: "↓ Tải bảng 10 báo CSV",
@@ -245,7 +245,7 @@
       firm_source_foot: "Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (bản quyền dữ liệu gốc thuộc về các đơn vị cung cấp, không áp dụng giấy phép CC-BY 4.0 cho dữ liệu BCTC bên thứ ba).",
       badge_ongoing_2: "Sổ cái pháp lý thí điểm — nhập liệu thủ công",
       asean_sec_title: "5.2. Sổ cái pháp lý so sánh ASEAN và tham chiếu EU MiCA (thí điểm)",
-      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra lần cuối ngày 05/12/2026). Lưu ý: 6 quốc gia ASEAN ngoài Việt Nam hiện chỉ có sổ cái văn bản pháp lý và nhật ký vụ việc thực thi, chưa có chỉ số tin tức báo chí. Các số quy đổi USD dưới đây dùng tỷ giá quy ước để minh họa (không phải tỷ giá chính thức của thị trường: 1 USD = 25.000 VND; 1 EUR = 1,08 USD; 1 SGD = 0,745 USD; 1 THB = 0,029 USD; 1 PHP = 0,0172 USD; 1 IDR = 0,000063 USD; 1 MYR = 0,226 USD); tại EU, Điều 67 MiCA quy định vốn tối thiểu lấy mức cao hơn giữa mức sàn cố định và 25% chi phí cố định của năm liền trước.",
+      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra gốc ngày 05/12/2026; đính chính có ngày 11/12/2026 tại dòng Indonesia theo PMK 50/2025 hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng bản thân tài sản mã hóa không chịu VAT). Lưu ý: 6 quốc gia ASEAN ngoài Việt Nam hiện chỉ có sổ cái văn bản pháp lý và nhật ký vụ việc thực thi, chưa có chỉ số tin tức báo chí. Các số quy đổi USD dưới đây dùng tỷ giá quy ước để minh họa (không phải tỷ giá chính thức của thị trường: 1 USD = 25.000 VND; 1 EUR = 1,08 USD; 1 SGD = 0,745 USD; 1 THB = 0,029 USD; 1 PHP = 0,0172 USD; 1 IDR = 0,000063 USD; 1 MYR = 0,226 USD); tại EU, Điều 67 MiCA quy định vốn tối thiểu lấy mức cao hơn giữa mức sàn cố định và 25% chi phí cố định của năm liền trước.",
       btn_dl_asean_mat: "↓ Tải bảng so sánh 7 khu vực CSV",
       btn_dl_asean_led: "↓ Tải sổ cái 36 mục CSV",
       atab_comp: "1. Bảng đối chiếu quy định vốn, lưu ký, thuế & chế tài",
@@ -411,7 +411,7 @@
       dl6_title: "5. Listed-firm data table (ongoing research)",
       dl6_desc: "Summary 2024Q3 VAS balance-sheet items (via Vietcap IQ-Insight & Simplize, accessed 2026-12-01) and dated public disclosures; third-party financial data not relicensed under CC-BY.",
       dl5_title: "6. Comparative ASEAN legal ledger (pilot)",
-      dl5_desc: "Descriptive statutory rules on capital, custody, tax, and sanctions across 6 ASEAN jurisdictions and EU MiCA (manually coded, last checked 2026-12-05).",
+      dl5_desc: "Descriptive statutory rules on capital, custody, tax, and sanctions across 6 ASEAN jurisdictions and EU MiCA (manually coded; baseline check 2026-12-05, dated erratum on Indonesia PMK 50/2025 on 2026-12-11).",
       dl_btn_zen308: "↓ v2.3.5 · 308w (Zenodo)",
       dl_btn_csv: "↓ Latest rolling CSV",
       dl_btn_panel: "↓ Download 10-outlet CSV",
@@ -482,7 +482,7 @@
       firm_source_foot: "2024Q3 VAS financial summary source: public corporate filings retrieved via Vietcap IQ-Insight and Simplize on 2026-12-01 (underlying third-party financial data remain subject to original provider terms and are not relicensed under CC-BY 4.0).",
       badge_ongoing_2: "Pilot legal ledger — manual coding",
       asean_sec_title: "5.2. Comparative ASEAN legal ledger and EU MiCA reference (pilot)",
-      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (last checked 2026-12-05). Note: the six non-Vietnam ASEAN jurisdictions currently cover statutory instruments and public enforcement actions only (no news-based uncertainty index). USD equivalents use illustrative conventional FX rates (not official market spot rates: 1 USD = 25,000 VND; 1 EUR = 1.08 USD; 1 SGD = 0.745 USD; 1 THB = 0.029 USD; 1 PHP = 0.0172 USD; 1 IDR = 0.000063 USD; 1 MYR = 0.226 USD); under MiCA Article 67, CASPs must hold the higher of the permanent minimum capital floor or 25% of preceding-year fixed overheads.",
+      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (baseline check 2026-12-05; dated erratum 2026-12-11 updating Indonesia's tax entry to MoF Reg. PMK 50/2025 effective 2025-08-01: 0.21% final PPh 22 on domestic platforms, crypto-asset transfers exempt from VAT). Note: the six non-Vietnam ASEAN jurisdictions currently cover statutory instruments and public enforcement actions only (no news-based uncertainty index). USD equivalents use illustrative conventional FX rates (not official market spot rates: 1 USD = 25,000 VND; 1 EUR = 1.08 USD; 1 SGD = 0.745 USD; 1 THB = 0.029 USD; 1 PHP = 0.0172 USD; 1 IDR = 0.000063 USD; 1 MYR = 0.226 USD); under MiCA Article 67, CASPs must hold the higher of the permanent minimum capital floor or 25% of preceding-year fixed overheads.",
       btn_dl_asean_mat: "↓ Download 7-jurisdiction CSV",
       btn_dl_asean_led: "↓ Download 36-item ledger CSV",
       atab_comp: "1. Statutory capital, custody, tax & sanctions table",
@@ -1012,8 +1012,11 @@ ER  - `,
           const lnkMain = r.primary_source_url
             ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">${isVi ? "Văn bản chính ↗" : "Primary text ↗"}</a>`
             : `<span>${isVi ? "Chưa có liên kết trực tiếp" : "Direct link unverified"}</span>`;
+          const secLbl = r.jurisdiction_code === "ID"
+            ? (isVi ? "Thuế PMK 50/2025 ↗" : "PMK 50/2025 Tax ↗")
+            : (isVi ? "Lưu ký/Án lệ ↗" : "Custody/Case law ↗");
           const lnkCust = r.custody_source_url
-            ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${isVi ? "Lưu ký/Án lệ ↗" : "Custody/Case law ↗"}</a>`
+            ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${secLbl}</a>`
             : "";
           return `<tr class="pbi-click-row" onclick="openJurDrawer('${escHtml(r.jurisdiction_code)}')">
             <td><strong>${escHtml(r.jurisdiction_name)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.primary_regulator)}</span></td>
@@ -2355,7 +2358,7 @@ ER  - `,
       `${r.jurisdiction_name}`,
       `<div class="pbi-d-sec">Primary regulator &amp; source clauses</div>
       <p><strong>${escHtml(r.primary_regulator)}</strong><br/>${escHtml(r.source_clause_citation)}<br/>
-      ${r.primary_source_url ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Direct source link ↗</a>` : "Direct clause link unverified"}</p>
+      ${r.primary_source_url ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Direct source link ↗</a>` : "Direct clause link unverified"}${r.custody_source_url && r.custody_source_url !== r.primary_source_url ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${r.jurisdiction_code === "ID" ? "PMK 50/2025 (Kemenkeu JDIH) ↗" : "Secondary legal link ↗"}</a>` : ""}</p>
       <div class="pbi-d-sec">Minimum capital &amp; ownership rules</div>
       <p><strong>${escHtml(r.min_capital_rule)}</strong><br/>${escHtml(r.ownership_and_prudential_rule)}</p>
       <div class="pbi-d-sec">Client-asset segregation</div>

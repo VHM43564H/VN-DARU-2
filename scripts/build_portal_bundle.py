@@ -429,7 +429,7 @@ def main():
         "n_appended_realtime_weeks": max(0, int(len(wk)) - 308),
         "n_provisional_weeks": int((wk["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else max(0, int(len(wk)) - 308),
         "legal_ledger_vn_reviewed_date": "2026-11-29",
-        "legal_ledger_asean_reviewed_date": "2026-12-05",
+        "legal_ledger_asean_reviewed_date": "2026-12-11",
         "frozen_v235_release": {
             "version": "2.3.5",
             "n_weeks": 308,
@@ -764,11 +764,19 @@ def main():
             {"iso": "SG", "name_vi": "Singapore", "name_en": "Singapore", "regime": "PSA 2019 (SGD 250k MPI), tín thác lưu ký & [2023] SGHC 199", "regime_en": "PSA 2019 (SGD 250k MPI), statutory custody trust & [2023] SGHC 199", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
             {"iso": "TH", "name_vi": "Thái Lan", "name_en": "Thailand", "regime": "Sắc lệnh B.E. 2561 (THB 100M DAX) & SEC Notifications", "regime_en": "Emergency Decree B.E. 2561 (THB 100M DAX) & SEC Notifications", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
             {"iso": "PH", "name_vi": "Philippines", "name_en": "Philippines", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 tạm dừng cấp mới", "regime_en": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 licensing moratorium", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
-            {"iso": "ID", "name_vi": "Indonesia", "name_en": "Indonesia", "regime": "Luật 4/2023 UU P2SK (chuyển sang OJK, IDR 100B, CFX)", "regime_en": "Law 4/2023 UU P2SK (OJK transition, IDR 100B, CFX bourse)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
+            {"iso": "ID", "name_vi": "Indonesia", "name_en": "Indonesia", "regime": "Luật 4/2023 UU P2SK (chuyển sang OJK, IDR 100B, CFX) & PMK 50/2025 (PPh 22 0,21%, miễn PPN chuyển nhượng tài sản)", "regime_en": "Law 4/2023 UU P2SK (OJK transition, IDR 100B, CFX) & PMK 50/2025 (0.21% PPh 22, crypto transfer VAT-exempt)", "status": "Sổ cái pháp lý thí điểm (đính chính PMK 50/2025 ngày 11/12/2026)", "status_en": "Pilot statutory ledger (dated erratum on PMK 50/2025: 2026-12-11)"},
             {"iso": "MY", "name_vi": "Malaysia", "name_en": "Malaysia", "regime": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "regime_en": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "status": "Sổ cái pháp lý thí điểm (cập nhật thủ công 05/12/2026)", "status_en": "Pilot statutory ledger (manually checked 2026-12-05)"},
             {"iso": "EU", "name_vi": "Liên minh Châu Âu (MiCA)", "name_en": "European Union (MiCA)", "regime": "Reg. (EU) 2023/1114 (Điều 67, 70, 75 & Phụ lục IV)", "regime_en": "Reg. (EU) 2023/1114 (Arts. 67, 70, 75 & Annex IV)", "status": "Khung tham chiếu pháp lý (cập nhật thủ công 05/12/2026)", "status_en": "Reference statutory benchmark (manually checked 2026-12-05)"},
         ],
         "changelog": [
+            {
+                "version": "v2.4.2-portal",
+                "date": "2026-12-11",
+                "title_vi": "Đính chính có ngày cho Sổ cái pháp lý so sánh ASEAN (mục thuế Indonesia PMK 50/2025) & nâng cấp trải nghiệm cổng dữ liệu",
+                "title_en": "Dated erratum to pilot Comparative ASEAN Legal Ledger (Indonesia PMK 50/2025 tax rule) & portal usability updates",
+                "details_vi": "Đính chính có ngày (không ghi đè và không làm thay đổi bộ dữ liệu đóng băng VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): (1) Tại bảng đối chiếu pháp lý ASEAN thí điểm (dòng Indonesia), cập nhật quy định thuế từ PMK 68/2022 cũ sang Quy định Bộ Tài chính Indonesia PMK 50/2025 (hiệu lực 01/08/2025; nguồn: https://jdih.kemenkeu.go.id/dok/pmk-50-tahun-2025): giao dịch qua nền tảng nội địa chịu thuế thu nhập PPh Pasal 22 khấu trừ tại nguồn mức 0,21% (qua nền tảng nước ngoài không được chỉ định: 1%); chuyển nhượng bản thân tài sản mã hóa không chịu thuế GTGT (PPN), còn phí dịch vụ nền tảng/khai thác xét thuế GTGT riêng; (2) Tách hai nút tải đầu trang giữa bản nghiên cứu v2.3.5 (308 tuần, Zenodo) và CSV nối tiếp mới nhất (có tuần tạm tính), đồng bộ đếm trực tiếp từ cờ is_provisional, bổ sung mục Hiểu nhanh kèm ví dụ thực tế & biểu đồ tháng trước phần Phương pháp, chuẩn hóa thuật ngữ báo cáo tiếng Việt, thêm thẻ xem trước Open Graph và tách riêng ngày rà soát sổ cái pháp lý với tuần dữ liệu tin tức mới nhất.",
+                "details_en": "Dated erratum (zero modification or overwrite to the frozen VN-DARU v2.3.5 308-week release on Zenodo DOI 10.5281/zenodo.24855725): (1) In the pilot Comparative ASEAN Legal Ledger (Indonesia row), updated the tax rule from superseded PMK 68/2022 to MoF Regulation PMK 50/2025 (effective 2025-08-01; https://jdih.kemenkeu.go.id/dok/pmk-50-tahun-2025): trades via domestic platforms incur 0.21% final PPh Art. 22 withholding (1% via non-appointed foreign platforms); transfers of crypto-assets themselves are not subject to VAT (PPN), while platform and mining service fees are assessed separately; (2) Split top download buttons between frozen v2.3.5 (308w, Zenodo) and latest rolling CSV, unified dynamic is_provisional counting, added an upfront 1-minute primer with concrete example and monthly chart before Methodology, added Open Graph preview metadata, and separated manual legal-ledger review dates from automated weekly news timestamps.",
+            },
             {
                 "version": "v2.4.1-portal",
                 "date": "2026-12-05",
