@@ -903,6 +903,7 @@ def main():
         html_txt = _re.sub(r'(<[^>]+data-i18n="rng_all"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Toàn bộ {n_w_tot} tuần (2021–2026)\g<3>', html_txt)
         html_txt = _re.sub(r'(<[^>]+data-i18n="dl1_desc"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{dl1_vi}\g<3>', html_txt)
         html_txt = _re.sub(r'(<[^>]+data-i18n="dl2_desc"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{dl2_vi}\g<3>', html_txt)
+        html_txt = _re.sub(r'(<[^>]+data-i18n="led_date_news_badge"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Tuần dữ liệu tin tức mới nhất: {wk_win_vi} (Tuần #{n_w_tot})\g<3>', html_txt)
         html_txt = _re.sub(r'(<[^>]+data-i18n="rep_outlets_toggle"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần {wk_win_vi}\g<3>', html_txt)
 
         rev_rows_html = "\n".join(
