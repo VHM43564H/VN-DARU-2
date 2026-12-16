@@ -66,3 +66,7 @@ All notable data releases, methodological audits, and automated weekly updates t
 ## [Automated Monday Observed Append v2.3.5] — 2026-12-08
 - Appended `1` completed ISO week(s) (`2026-11-30` to `2026-11-30`) into one-sided observed columns only (`VN_DARU` centered historical and `VN_DARU_ME_experimental` left `NaN` pending periodic full-sample re-estimation).
 - Latest `VN_DARU_Realtime_OneSided` = `56.16` (74 prose-free candidate URLs added to live manifest).
+
+## [Automated Monday Observed Append v2.3.5] — 2026-12-16
+- Appended `1` completed ISO week(s) (`2026-12-07` to `2026-12-07`) into one-sided observed columns only (`VN_DARU` centered historical and `VN_DARU_ME_experimental` left `NaN` pending periodic full-sample re-estimation).
+- Latest `VN_DARU_Realtime_OneSided` = `0.00` (25 prose-free candidate URLs added to live manifest).
