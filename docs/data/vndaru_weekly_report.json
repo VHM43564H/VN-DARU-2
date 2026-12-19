@@ -3,7 +3,7 @@
   "schedule_cron_utc": "0 1 * * 1",
   "schedule_note": "Scheduled weekly append runs Mondays at 08:00 ICT (01:00 UTC)",
   "run_origin": "Repository build from current CSV release",
-  "generated_at_ict": "2026-12-19 16:21 ICT",
+  "generated_at_ict": "2026-12-19 16:44 ICT",
   "closing_monday_cycle": "2026-12-14",
   "ongoing_week_start": "2026-12-14",
   "ongoing_week_end": "2026-12-20",

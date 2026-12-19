@@ -924,10 +924,11 @@ ER  - `,
     const elPk = document.getElementById("kpiPeak");
     const subPk = document.getElementById("kpiPeakSub");
     if (elPk && m.peak_bbd !== undefined) {
+      const pkEnd = addDaysIso(m.peak_week, 6);
       elPk.textContent = m.peak_bbd.toFixed(2);
       subPk.textContent = isVi
-        ? `Tuần bắt đầu ${m.peak_week} (Chỉ thị 05/CT-TTg ký ngày 01/03/2025) • n = ${m.peak_n_daru} bài • Khoảng Jeffreys 95%: [${m.peak_ci_lo.toFixed(2)}; ${m.peak_ci_hi.toFixed(2)}]`
-        : `Week starting ${m.peak_week} (Directive 05/CT-TTg signed 2025-03-01) • n = ${m.peak_n_daru} articles • Jeffreys 95% interval: [${m.peak_ci_lo.toFixed(2)}, ${m.peak_ci_hi.toFixed(2)}]`;
+        ? `Tuần ${fmtWinVi(m.peak_week, pkEnd)} (Chỉ thị 05/CT-TTg ký ngày 01/03/2025) • n = ${m.peak_n_daru} bài • Khoảng Jeffreys 95%: [${m.peak_ci_lo.toFixed(2)}; ${m.peak_ci_hi.toFixed(2)}]`
+        : `Week ${m.peak_week} to ${pkEnd} (Directive 05/CT-TTg signed 2025-03-01) • n = ${m.peak_n_daru} articles • Jeffreys 95% interval: [${m.peak_ci_lo.toFixed(2)}, ${m.peak_ci_hi.toFixed(2)}]`;
     }
 
     const elOq = document.getElementById("kpiOpenQ");
@@ -1518,6 +1519,25 @@ ER  - `,
       ctx.stroke();
     });
 
+    // Draw visible dot markers on provisional one-sided extension points so 0.00 readings on the baseline remain clearly visible
+    if (hasRealtimeTail && STATE.mode === "headline") {
+      const rtSeries = series[series.length - 1];
+      if (rtSeries && Array.isArray(rtSeries.values)) {
+        rtSeries.values.forEach((rv, i) => {
+          const globalIdx = startIdx + i;
+          if (rv !== null && rv !== undefined && wk.bbd[globalIdx] === null) {
+            ctx.beginPath();
+            ctx.arc(xOf(i), yOf(rv), 3.3, 0, Math.PI * 2);
+            ctx.fillStyle = "#14b8a6";
+            ctx.fill();
+            ctx.strokeStyle = isDark ? "#0f172a" : "#ffffff";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        });
+      }
+    }
+
     if (STATE.hoverIdx !== null && STATE.hoverIdx >= 0 && STATE.hoverIdx < weeks.length) {
       const hx = xOf(STATE.hoverIdx);
       ctx.save();
@@ -1546,10 +1566,30 @@ ER  - `,
 
     ctx.fillStyle = axisTxtCol;
     ctx.font = "11px sans-serif";
+    const isViAxis = STATE.lang === "vi";
+    const lastWIdx = weeks.length - 1;
+    const xRightEdge = xOf(lastWIdx);
+    const fmtShortWin = (monIso) => {
+      const sunIso = addDaysIso(monIso, 6);
+      const p1 = monIso.split("-");
+      const p2 = sunIso.split("-");
+      if (p1[1] === p2[1]) return `${p1[2]}–${p2[2]}/${p2[1]}`;
+      return `${p1[2]}/${p1[1]}–${p2[2]}/${p2[1]}`;
+    };
+    const step = Math.max(1, Math.floor(weeks.length / 7));
     ctx.textAlign = "center";
-    const step = Math.max(1, Math.floor(weeks.length / 8));
-    for (let i = 0; i < weeks.length; i += step) {
-      ctx.fillText(weeks.length <= 26 ? weeks[i] : weeks[i].slice(0, 7), xOf(i), H - 10);
+    for (let i = 0; i < lastWIdx; i += step) {
+      if (xRightEdge - xOf(i) < 74) continue;
+      const tickLbl = weeks.length <= 26 ? fmtShortWin(weeks[i]) : addDaysIso(weeks[i], 6).slice(0, 7);
+      ctx.fillText(tickLbl, xOf(i), H - 10);
+    }
+    if (lastWIdx >= 0) {
+      const endSunLast = addDaysIso(weeks[lastWIdx], 6);
+      const lastTickLbl = weeks.length <= 26
+        ? (isViAxis ? fmtWinVi(weeks[lastWIdx], endSunLast) : `${weeks[lastWIdx]}→${endSunLast.slice(5)}`)
+        : (isViAxis ? `đến ${fmtDmyVi(endSunLast)}` : `to ${endSunLast}`);
+      ctx.textAlign = "right";
+      ctx.fillText(lastTickLbl, xRightEdge, H - 10);
     }
 
     let legHtml = "";
@@ -1562,10 +1602,12 @@ ER  - `,
     document.getElementById("chartLegend").innerHTML = legHtml;
 
     CHART_GEOM = {
-      pad, pw, ph, weeks, series, evMap,
+      pad, pw, ph, weeks, startIdx, series, evMap,
       openQ: wk.open_q.slice(startIdx, endExcl),
       ciLo: wk.ci_lo.slice(startIdx, endExcl),
       ciHi: wk.ci_hi.slice(startIdx, endExcl),
+      nDaru: (wk.n_daru || []).slice(startIdx, endExcl),
+      nDara: (wk.n_dara || []).slice(startIdx, endExcl),
       isLedgerMode,
     };
   };
@@ -1661,7 +1703,7 @@ ER  - `,
       const rect = canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
-      const { pad, pw, weeks, series, evMap, openQ, ciLo, ciHi, isLedgerMode } = CHART_GEOM;
+      const { pad, pw, weeks, startIdx, series, evMap, openQ, ciLo, ciHi, nDaru, nDara, isLedgerMode } = CHART_GEOM;
       if (mx < pad.l || mx > pad.l + pw) {
         STATE.hoverIdx = null;
         tip.style.display = "none";
@@ -1675,15 +1717,21 @@ ER  - `,
         renderChart();
       }
       const isViTip = STATE.lang === "vi";
-      let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">${isViTip ? "Tuần ISO bắt đầu" : "ISO week starting"}: ${weeks[idx]}</div>`;
+      const monIso = weeks[idx];
+      const sunIso = addDaysIso(monIso, 6);
+      const wkNo = (startIdx || 0) + idx + 1;
+      let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">${isViTip ? `Tuần ISO #${wkNo}: T2 ${fmtDmyVi(monIso)} – CN ${fmtDmyVi(sunIso)}` : `ISO Week #${wkNo}: Mon ${monIso} – Sun ${sunIso}`}</div>`;
       series.forEach((s) => {
         const val = s.values[idx];
         const vStr = val === null || val === undefined ? "NaN" : isLedgerMode ? `${val} / 19` : val.toFixed(2);
         html += `<div>${escHtml(s.label)}: <strong>${vStr}</strong></div>`;
       });
+      if (!isLedgerMode && Array.isArray(nDaru) && nDaru[idx] !== undefined) {
+        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">${isViTip ? "Số bài gộp cả tuần (T2–CN)" : "7-day story counts (Mon–Sun)"}: <strong>DARU n = ${nDaru[idx]} / DARA n = ${nDara?.[idx] ?? 0}</strong></div>`;
+      }
       if (!isLedgerMode && ciLo && ciLo[idx] !== null) {
         const sep = isViTip ? "; " : ", ";
-        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">${isViTip ? "Khoảng Jeffreys 95% tuần" : "Weekly Jeffreys 95% interval"}: <strong>[${ciLo[idx].toFixed(2)}${sep}${ciHi[idx].toFixed(2)}]</strong></div>`;
+        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Khoảng Jeffreys 95% tuần" : "Weekly Jeffreys 95% interval"}: <strong>[${ciLo[idx].toFixed(2)}${sep}${ciHi[idx].toFixed(2)}]</strong></div>`;
       }
       if (!isLedgerMode && openQ && openQ[idx] !== undefined) {
         html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Câu hỏi pháp lý còn mở" : "Open legal questions"}: <strong>${openQ[idx]} / 19</strong></div>`;
@@ -1932,7 +1980,7 @@ ER  - `,
         <div class="pbi-kpi-tile" style="border-left-color:#f59e0b;" onclick="openWeekDrawer('${peakWk}')">
           <div class="pbi-kpi-t-lbl">${isVi ? "Tuần cao nhất trong bộ lọc" : "Highest week in slice"}</div>
           <div class="pbi-kpi-t-val">${peakVal >= 0 ? peakVal.toFixed(1) : "--"}</div>
-          <div class="pbi-kpi-t-sub">${isVi ? "Tuần bắt đầu" : "Week of"} ${peakWk}</div>
+          <div class="pbi-kpi-t-sub">${peakWk !== "--" ? (isVi ? `Tuần ${fmtWinVi(peakWk, addDaysIso(peakWk, 6))}` : `${peakWk} → ${addDaysIso(peakWk, 6)}`) : "--"}</div>
         </div>
         <div class="pbi-kpi-tile" style="border-left-color:#14b8a6;" onclick="setPbiMatrixTab('ledger')">
           <div class="pbi-kpi-t-lbl">${isVi ? "Sổ cái câu hỏi pháp lý" : "Statutory ledger items"}</div>
@@ -2028,7 +2076,7 @@ ER  - `,
           v = src[i] || 0;
           a = wk.dara[i] || 0;
         }
-        return { key: wk.week[i], val: +v.toFixed(1), line: +a.toFixed(1), repWeek: wk.week[i] };
+        return { key: wk.week[i], sunKey: addDaysIso(wk.week[i], 6), wkNo: i + 1, val: +v.toFixed(1), line: +a.toFixed(1), repWeek: wk.week[i] };
       });
     }
 
@@ -2095,11 +2143,29 @@ ER  - `,
 
     ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
     ctx.font = "10.5px sans-serif";
+    const lastBIdx = buckets.length - 1;
+    const lastBCx = pad.l + lastBIdx * slotW + slotW * 0.5;
+    const step = Math.max(1, Math.ceil(buckets.length / 6));
     ctx.textAlign = "center";
-    const step = Math.max(1, Math.ceil(buckets.length / 7));
-    for (let i = 0; i < buckets.length; i += step) {
-      const lbl = STATE.pbi.gran === "quarter" ? buckets[i].key : buckets[i].key.slice(0, 7);
-      ctx.fillText(lbl, pad.l + i * slotW + slotW * 0.5, H - 8);
+    for (let i = 0; i < lastBIdx; i += step) {
+      const cx = pad.l + i * slotW + slotW * 0.5;
+      if (lastBCx - cx < 64) continue;
+      let lbl = buckets[i].key;
+      if (STATE.pbi.gran !== "quarter") {
+        const sunK = buckets[i].sunKey || addDaysIso(buckets[i].key, 6);
+        lbl = buckets.length <= 26 ? fmtWinVi(buckets[i].key, sunK).slice(0, -5) : sunK.slice(0, 7);
+      }
+      ctx.fillText(lbl, cx, H - 8);
+    }
+    if (lastBIdx >= 0) {
+      const bLast = buckets[lastBIdx];
+      let lastLbl = bLast.key === "2026Q4" ? "2026Q4*" : bLast.key;
+      if (STATE.pbi.gran !== "quarter") {
+        const sunLast = bLast.sunKey || addDaysIso(bLast.key, 6);
+        lastLbl = isVi ? `đến ${fmtDmyVi(sunLast)}` : `to ${sunLast}`;
+      }
+      ctx.textAlign = "right";
+      ctx.fillText(lastLbl, pad.l + pw, H - 8);
     }
 
     PBI_TREND_GEOM = { pad, pw, slotW, buckets };
@@ -2123,8 +2189,13 @@ ER  - `,
       const idx = Math.min(buckets.length - 1, Math.max(0, Math.floor((mx - pad.l) / slotW)));
       const b = buckets[idx];
       const isVi = STATE.lang === "vi";
+      const headLbl = STATE.pbi.gran === "quarter"
+        ? (b.key === "2026Q4" ? (isVi ? "2026Q4* (đến 13/12/2026)" : "2026Q4* (through 2026-12-13)") : b.key)
+        : (isVi
+            ? `Tuần #${b.wkNo || ""}: T2 ${fmtDmyVi(b.key)} – CN ${fmtDmyVi(b.sunKey || addDaysIso(b.key, 6))}`
+            : `Week #${b.wkNo || ""}: Mon ${b.key} – Sun ${b.sunKey || addDaysIso(b.key, 6)}`);
       tip.innerHTML = `
-        <div style="font-weight:700;color:#fde047;">${escHtml(b.key)}</div>
+        <div style="font-weight:700;color:#fde047;">${escHtml(headLbl)}</div>
         <div>VN-DARU: <strong>${b.val.toFixed(1)}</strong></div>
         <div>VN-DARA: <strong>${b.line.toFixed(1)}</strong></div>
         <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${isVi ? "Chọn cột để lọc chéo" : "Click bar to filter"}</div>`;
@@ -2324,9 +2395,10 @@ ER  - `,
       }))
       .sort((a, b) => b.daru - a.daru || b.dara - a.dara);
 
+    const sunStr = addDaysIso(wkStr, 6);
     openDrawer(
-      isVi ? "Chi tiết tuần dữ liệu" : "Weekly record details",
-      `${periodLbl ? periodLbl + " • " : ""}${isVi ? "Tuần bắt đầu" : "ISO week starting"} ${wkStr}`,
+      isVi ? "Chi tiết tuần dữ liệu (gộp 7 ngày T2 – CN)" : "Weekly record details (7-day Mon–Sun aggregate)",
+      `${periodLbl && periodLbl !== wkStr ? periodLbl + " • " : ""}${isVi ? `Tuần ISO #${idx + 1}: T2 ${fmtDmyVi(wkStr)} – CN ${fmtDmyVi(sunStr)}` : `ISO Week #${idx + 1}: Mon ${wkStr} – Sun ${sunStr}`}`,
       `<div class="pbi-d-kv">
         <div class="pbi-d-box"><span>VN-DARU</span><strong>${valU !== null ? valU.toFixed(2) : "NaN"}</strong></div>
         <div class="pbi-d-box"><span>${isVi ? "Khoảng Jeffreys 95%" : "Jeffreys 95% interval"}</span><strong>[${(wk.ci_lo[idx] || 0).toFixed(1)}, ${(wk.ci_hi[idx] || 0).toFixed(1)}]</strong></div>
@@ -3218,11 +3290,14 @@ ER  - `,
 
     ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
     ctx.font = "10.5px sans-serif";
-    ctx.textAlign = "center";
     rows.forEach((r, i) => {
-      if (r.ym.endsWith("-01") || i === n - 1) {
-        const lbl = r.is_provisional && i === n - 1 ? `${r.ym}*` : r.ym;
-        ctx.fillText(lbl, xCenter(i), H - 8);
+      if (i === n - 1) {
+        const lbl = r.is_provisional ? `${r.ym}*` : r.ym;
+        ctx.textAlign = "right";
+        ctx.fillText(lbl, pad.l + pw, H - 8);
+      } else if (r.ym.endsWith("-01") && xCenter(n - 1) - xCenter(i) >= 48) {
+        ctx.textAlign = "center";
+        ctx.fillText(r.ym, xCenter(i), H - 8);
       }
     });
 
@@ -3253,7 +3328,12 @@ ER  - `,
       const r = rows[idx];
       const isVi = STATE.lang === "vi";
       const fmtV = (x) => (isVi ? Number(x).toFixed(2).replace(".", ",") : Number(x).toFixed(2));
-      const provTag = r.is_provisional ? (isVi ? " (có tuần tạm tính*)" : " (incl. provisional*)") : "";
+      const endSunMeta = STATE.data?.meta?.period_end_sunday || "";
+      const provTag = r.is_provisional
+        ? (idx === rows.length - 1 && endSunMeta
+            ? (isVi ? ` (tạm tính đến CN ${fmtDmyVi(endSunMeta)}*)` : ` (provisional through Sun ${endSunMeta}*)`)
+            : (isVi ? " (có tuần tạm tính*)" : " (incl. provisional*)"))
+        : "";
       tip.innerHTML =
         `<div style="font-weight:700;color:#38bdf8;margin-bottom:3px;">${isVi ? "Tháng" : "Month"}: ${escHtml(r.ym)}${provTag}</div>` +
         `<div>VN-DARU (${isVi ? "bất định" : "uncertainty"}): <strong>${fmtV(r.daru)}</strong> <span style="color:#cbd5e1;">(n = ${r.n_daru} ${isVi ? "bài" : "articles"})</span></div>` +

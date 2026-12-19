@@ -812,12 +812,19 @@ def write_pdf_report(payload: dict, out_pdf: str):
         ax_ts.plot(x_idx, ma13_arr, color="#0f172a", lw=1.9, label="VN-DARU (13W-MA)")
         ax_ts.plot(x_idx, pd.Series(dara_arr).rolling(13, min_periods=1).mean().values, color="#d97706", lw=1.35, ls="--", label="VN-DARA (13W-MA)")
         ax_ts.axhline(100.0, color="#dc2626", lw=0.9, ls=":")
-        step_x = max(1, len(x_idx) // 8)
-        ax_ts.set_xticks(x_idx[::step_x])
-        ax_ts.set_xticklabels([t52["weeks"][i] for i in x_idx[::step_x]], fontsize=6.8)
+        step_x = max(1, len(x_idx) // 7)
+        ticks_x = [i for i in x_idx[::step_x] if (len(x_idx) - 1 - i) >= 5]
+        if len(x_idx) > 0:
+            ticks_x.append(int(x_idx[-1]))
+        tick_lbls = [
+            (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=6)).isoformat()
+            for i in ticks_x
+        ]
+        ax_ts.set_xticks(ticks_x)
+        ax_ts.set_xticklabels(tick_lbls, fontsize=6.8)
         ax_ts.tick_params(axis="y", labelsize=7.0)
         ax_ts.set_ylabel("Index (Mean = 100)", fontsize=7.4)
-        ax_ts.set_title("Trailing 52 ISO Weeks: Observed VN-DARU, 13-Week Mean, and Single-Week Jeffreys 95% Interval", loc="left", fontsize=8.1, fontweight="bold")
+        ax_ts.set_title(f"Trailing 52 ISO Weeks (Mon–Sun aggregates labeled by Sunday end-date; final bar: {payload['week_start']} to {payload['week_end']})", loc="left", fontsize=7.9, fontweight="bold")
         ax_ts.legend(loc="upper right", fontsize=6.4, frameon=True, ncol=2)
         ax_ts.spines["top"].set_visible(False)
         ax_ts.spines["right"].set_visible(False)
@@ -1131,12 +1138,19 @@ def write_english_pdf_report(payload: dict, out_pdf: str):
         ax_ts.plot(x_idx, ma13_arr, color="#0f172a", lw=1.9, label="VN-DARU (13W-MA)")
         ax_ts.plot(x_idx, pd.Series(dara_arr).rolling(13, min_periods=1).mean().values, color="#d97706", lw=1.35, ls="--", label="VN-DARA (13W-MA)")
         ax_ts.axhline(100.0, color="#dc2626", lw=0.9, ls=":")
-        step_x = max(1, len(x_idx) // 8)
-        ax_ts.set_xticks(x_idx[::step_x])
-        ax_ts.set_xticklabels([t52["weeks"][i] for i in x_idx[::step_x]], fontsize=6.8)
+        step_x = max(1, len(x_idx) // 7)
+        ticks_x = [i for i in x_idx[::step_x] if (len(x_idx) - 1 - i) >= 5]
+        if len(x_idx) > 0:
+            ticks_x.append(int(x_idx[-1]))
+        tick_lbls = [
+            (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=6)).isoformat()
+            for i in ticks_x
+        ]
+        ax_ts.set_xticks(ticks_x)
+        ax_ts.set_xticklabels(tick_lbls, fontsize=6.8)
         ax_ts.tick_params(axis="y", labelsize=7.0)
         ax_ts.set_ylabel("Index (Mean = 100)", fontsize=7.4)
-        ax_ts.set_title("Trailing 52 ISO Weeks: Observed VN-DARU, 13-Week Mean, and Single-Week Jeffreys 95% Interval", loc="left", fontsize=8.1, fontweight="bold")
+        ax_ts.set_title(f"Trailing 52 ISO Weeks (Mon–Sun aggregates labeled by Sunday end-date; final bar: {payload['week_start']} to {payload['week_end']})", loc="left", fontsize=7.9, fontweight="bold")
         ax_ts.legend(loc="upper right", fontsize=6.4, frameon=True, ncol=2)
         ax_ts.spines["top"].set_visible(False)
         ax_ts.spines["right"].set_visible(False)

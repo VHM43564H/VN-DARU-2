@@ -4,6 +4,7 @@ Generates the 1200x630 Open Graph / LinkedIn / Facebook social preview card
 at docs/assets/og-preview.png directly from the monthly VN-DARU & VN-DARA series.
 """
 
+import json
 import os
 import matplotlib
 matplotlib.use("Agg")
@@ -14,16 +15,25 @@ import pandas as pd
 
 def main():
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    p_json = os.path.join(repo_root, "docs", "data", "vndaru_portal_data.json")
     m_csv = os.path.join(repo_root, "docs", "downloads", "VN_DARU_v23_Monthly_2021_2026.csv")
     out_png = os.path.join(repo_root, "docs", "assets", "og-preview.png")
-    if not os.path.isfile(m_csv):
-        return
 
-    df = pd.read_csv(m_csv)
+    if os.path.isfile(p_json):
+        bundle = json.load(open(p_json, "r", encoding="utf-8"))
+        m_rows = bundle.get("monthly", [])
+        df = pd.DataFrame(m_rows)
+        y_daru = df["daru"].astype(float).values
+        y_dara = df["dara"].astype(float).values
+        yms = [f"{r['ym']}*" if r.get("is_provisional") and idx == len(m_rows) - 1 else str(r["ym"]) for idx, r in enumerate(m_rows)]
+    elif os.path.isfile(m_csv):
+        df = pd.read_csv(m_csv)
+        y_daru = df["VN_DARU"].values
+        y_dara = df["VN_DARA"].values
+        yms = df["ym"].astype(str).tolist()
+    else:
+        return
     x = np.arange(len(df))
-    y_daru = df["VN_DARU"].values
-    y_dara = df["VN_DARA"].values
-    yms = df["ym"].astype(str).tolist()
 
     fig = plt.figure(figsize=(12.0, 6.3), dpi=100, facecolor="#0b2545")
     fig.text(0.05, 0.905, "VN-DARU • DỮ LIỆU MỞ (CC-BY 4.0) • DOI: 10.5281/zenodo.24855725",
@@ -62,7 +72,9 @@ def main():
                 zorder=5,
             )
 
-    tick_idxs = [i for i, ym in enumerate(yms) if ym.endswith("-01") or ym.endswith("-07")]
+    tick_idxs = [i for i, ym in enumerate(yms) if (ym.rstrip("*").endswith("-01") or ym.rstrip("*").endswith("-07")) and (len(yms) - 1 - i) >= 4]
+    if len(yms) > 0:
+        tick_idxs.append(len(yms) - 1)
     ax.set_xticks(tick_idxs)
     ax.set_xticklabels([yms[i] for i in tick_idxs], color="#cbd5e1", fontsize=9.8, family="DejaVu Sans")
     ax.tick_params(axis="y", colors="#cbd5e1", labelsize=9.8)
