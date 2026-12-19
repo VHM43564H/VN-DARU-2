@@ -817,14 +817,17 @@ def write_pdf_report(payload: dict, out_pdf: str):
         if len(x_idx) > 0:
             ticks_x.append(int(x_idx[-1]))
         tick_lbls = [
-            (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=6)).isoformat()
+            "Mon " + (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=7)).isoformat()
+            if i == int(x_idx[-1])
+            else (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=7)).isoformat()
             for i in ticks_x
         ]
         ax_ts.set_xticks(ticks_x)
-        ax_ts.set_xticklabels(tick_lbls, fontsize=6.8)
+        ax_ts.set_xticklabels(tick_lbls, fontsize=6.6)
         ax_ts.tick_params(axis="y", labelsize=7.0)
         ax_ts.set_ylabel("Index (Mean = 100)", fontsize=7.4)
-        ax_ts.set_title(f"Trailing 52 ISO Weeks (Mon–Sun aggregates labeled by Sunday end-date; final bar: {payload['week_start']} to {payload['week_end']})", loc="left", fontsize=7.9, fontweight="bold")
+        close_m_pdf = payload.get("closing_monday_cycle") or (dt.date.fromisoformat(payload["week_end"]) + dt.timedelta(days=1)).isoformat()
+        ax_ts.set_title(f"Trailing 52 ISO Weeks (plotted by Monday 08:00 ICT closing cycle; Mon {close_m_pdf} closes {payload['week_start']} to {payload['week_end']})", loc="left", fontsize=7.7, fontweight="bold")
         ax_ts.legend(loc="upper right", fontsize=6.4, frameon=True, ncol=2)
         ax_ts.spines["top"].set_visible(False)
         ax_ts.spines["right"].set_visible(False)
@@ -1143,14 +1146,17 @@ def write_english_pdf_report(payload: dict, out_pdf: str):
         if len(x_idx) > 0:
             ticks_x.append(int(x_idx[-1]))
         tick_lbls = [
-            (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=6)).isoformat()
+            "Mon " + (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=7)).isoformat()
+            if i == int(x_idx[-1])
+            else (dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=7)).isoformat()
             for i in ticks_x
         ]
         ax_ts.set_xticks(ticks_x)
-        ax_ts.set_xticklabels(tick_lbls, fontsize=6.8)
+        ax_ts.set_xticklabels(tick_lbls, fontsize=6.6)
         ax_ts.tick_params(axis="y", labelsize=7.0)
         ax_ts.set_ylabel("Index (Mean = 100)", fontsize=7.4)
-        ax_ts.set_title(f"Trailing 52 ISO Weeks (Mon–Sun aggregates labeled by Sunday end-date; final bar: {payload['week_start']} to {payload['week_end']})", loc="left", fontsize=7.9, fontweight="bold")
+        close_m_pdf = payload.get("closing_monday_cycle") or (dt.date.fromisoformat(payload["week_end"]) + dt.timedelta(days=1)).isoformat()
+        ax_ts.set_title(f"Trailing 52 ISO Weeks (plotted by Monday 08:00 ICT closing cycle; Mon {close_m_pdf} closes {payload['week_start']} to {payload['week_end']})", loc="left", fontsize=7.7, fontweight="bold")
         ax_ts.legend(loc="upper right", fontsize=6.4, frameon=True, ncol=2)
         ax_ts.spines["top"].set_visible(False)
         ax_ts.spines["right"].set_visible(False)

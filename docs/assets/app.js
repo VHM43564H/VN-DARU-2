@@ -1579,19 +1579,15 @@ ER  - `,
     const isViAxis = STATE.lang === "vi";
     const lastWIdx = weeks.length - 1;
     const xRightEdge = xOf(lastWIdx);
-    const fmtShortWin = (monIso) => {
-      const sunIso = addDaysIso(monIso, 6);
-      const p1 = monIso.split("-");
-      const p2 = sunIso.split("-");
-      if (p1[1] === p2[1]) return `${p1[2]}–${p2[2]}/${p2[1]}`;
-      return `${p1[2]}/${p1[1]}–${p2[2]}/${p2[1]}`;
+    const fmtCloseMonShort = (monIso) => {
+      const closeIso = addDaysIso(monIso, 7);
+      const p = closeIso.split("-");
+      return isViAxis ? `T2 ${p[2]}/${p[1]}` : `Mon ${p[1]}-${p[2]}`;
     };
     let lastTickLeft = Infinity;
     if (lastWIdx >= 0) {
-      const endSunLast = addDaysIso(weeks[lastWIdx], 6);
-      const lastTickLbl = weeks.length <= 26
-        ? (isViAxis ? fmtWinVi(weeks[lastWIdx], endSunLast) : `${weeks[lastWIdx]}→${endSunLast.slice(5)}`)
-        : (isViAxis ? `đến ${fmtDmyVi(endSunLast)}` : `to ${endSunLast}`);
+      const closeMonLast = addDaysIso(weeks[lastWIdx], 7);
+      const lastTickLbl = isViAxis ? `Kỳ T2 ${fmtDmyVi(closeMonLast)}` : `Mon ${closeMonLast}`;
       ctx.textAlign = "right";
       ctx.fillText(lastTickLbl, xRightEdge, H - 10);
       lastTickLeft = xRightEdge - ctx.measureText(lastTickLbl).width - 14;
@@ -1600,7 +1596,7 @@ ER  - `,
     ctx.textAlign = "center";
     let prevTickRight = -Infinity;
     for (let i = 0; i < lastWIdx; i += step) {
-      const tickLbl = weeks.length <= 26 ? fmtShortWin(weeks[i]) : addDaysIso(weeks[i], 6).slice(0, 7);
+      const tickLbl = weeks.length <= 26 ? fmtCloseMonShort(weeks[i]) : addDaysIso(weeks[i], 7).slice(0, 7);
       const cx = xOf(i);
       const hw = ctx.measureText(tickLbl).width / 2;
       if (cx + hw > lastTickLeft || cx - hw < prevTickRight + 10) continue;
@@ -1735,8 +1731,10 @@ ER  - `,
       const isViTip = STATE.lang === "vi";
       const monIso = weeks[idx];
       const sunIso = addDaysIso(monIso, 6);
+      const closeMonIso = addDaysIso(monIso, 7);
       const wkNo = (startIdx || 0) + idx + 1;
-      let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">${isViTip ? `Tuần ISO #${wkNo}: T2 ${fmtDmyVi(monIso)} – CN ${fmtDmyVi(sunIso)}` : `ISO Week #${wkNo}: Mon ${monIso} – Sun ${sunIso}`}</div>`;
+      let html = `<div style="font-weight:700;margin-bottom:2px;color:#38bdf8;">${isViTip ? `Kỳ chốt T2 ${fmtDmyVi(closeMonIso)} (Tuần ISO #${wkNo})` : `Mon ${closeMonIso} Cycle (ISO Week #${wkNo})`}</div>`;
+      html += `<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">${isViTip ? `Chuẩn bài báo (7 ngày): T2 ${fmtDmyVi(monIso)} – CN ${fmtDmyVi(sunIso)}` : `Paper 7-day ISO window: ${monIso} – ${sunIso}`}</div>`;
       series.forEach((s) => {
         const val = s.values[idx];
         const vStr = val === null || val === undefined ? "NaN" : isLedgerMode ? `${val} / 19` : val.toFixed(2);
@@ -2165,8 +2163,8 @@ ER  - `,
       const bLast = buckets[lastBIdx];
       let lastLbl = bLast.key === "2026Q4" ? "2026Q4*" : bLast.key;
       if (STATE.pbi.gran !== "quarter") {
-        const sunLast = bLast.sunKey || addDaysIso(bLast.key, 6);
-        lastLbl = isVi ? `đến ${fmtDmyVi(sunLast)}` : `to ${sunLast}`;
+        const closeLast = addDaysIso(bLast.key, 7);
+        lastLbl = isVi ? `Kỳ T2 ${fmtDmyVi(closeLast)}` : `Mon ${closeLast}`;
       }
       ctx.textAlign = "right";
       ctx.fillText(lastLbl, pad.l + pw, H - 8);
@@ -2179,8 +2177,9 @@ ER  - `,
       const cx = pad.l + i * slotW + slotW * 0.5;
       let lbl = buckets[i].key;
       if (STATE.pbi.gran !== "quarter") {
-        const sunK = buckets[i].sunKey || addDaysIso(buckets[i].key, 6);
-        lbl = buckets.length <= 26 ? fmtWinVi(buckets[i].key, sunK).slice(0, -5) : sunK.slice(0, 7);
+        const closeK = addDaysIso(buckets[i].key, 7);
+        const pk = closeK.split("-");
+        lbl = buckets.length <= 26 ? (isVi ? `T2 ${pk[2]}/${pk[1]}` : `Mon ${pk[1]}-${pk[2]}`) : closeK.slice(0, 7);
       }
       const hw = ctx.measureText(lbl).width / 2;
       if (cx + hw > pbiLastLeft || cx - hw < pbiPrevRight + 10) continue;
@@ -2209,13 +2208,22 @@ ER  - `,
       const idx = Math.min(buckets.length - 1, Math.max(0, Math.floor((mx - pad.l) / slotW)));
       const b = buckets[idx];
       const isVi = STATE.lang === "vi";
+      const closeMonMeta = STATE.data?.meta?.closing_monday_cycle || "";
+      const bCloseIso = STATE.pbi.gran !== "quarter" ? addDaysIso(b.key, 7) : "";
+      const bSunIso = STATE.pbi.gran !== "quarter" ? (b.sunKey || addDaysIso(b.key, 6)) : "";
       const headLbl = STATE.pbi.gran === "quarter"
-        ? (b.key === "2026Q4" ? (isVi ? "2026Q4* (đến 13/12/2026)" : "2026Q4* (through 2026-12-13)") : b.key)
+        ? (b.key === "2026Q4" && closeMonMeta
+            ? (isVi ? `2026Q4* (kỳ chốt T2 ${fmtDmyVi(closeMonMeta)})` : `2026Q4* (Mon ${closeMonMeta} cycle)`)
+            : b.key)
         : (isVi
-            ? `Tuần #${b.wkNo || ""}: T2 ${fmtDmyVi(b.key)} – CN ${fmtDmyVi(b.sunKey || addDaysIso(b.key, 6))}`
-            : `Week #${b.wkNo || ""}: Mon ${b.key} – Sun ${b.sunKey || addDaysIso(b.key, 6)}`);
+            ? `Kỳ chốt T2 ${fmtDmyVi(bCloseIso)} (Tuần #${b.wkNo || ""})`
+            : `Mon ${bCloseIso} Cycle (Week #${b.wkNo || ""})`);
+      const subWinHtml = STATE.pbi.gran !== "quarter"
+        ? `<div style="font-size:11px;color:#cbd5e1;margin-bottom:2px;">${isVi ? `Chuẩn 7 ngày: ${fmtWinVi(b.key, bSunIso)}` : `7-day ISO: ${b.key} → ${bSunIso}`}</div>`
+        : "";
       tip.innerHTML = `
         <div style="font-weight:700;color:#fde047;">${escHtml(headLbl)}</div>
+        ${subWinHtml}
         <div>VN-DARU: <strong>${b.val.toFixed(1)}</strong></div>
         <div>VN-DARA: <strong>${b.line.toFixed(1)}</strong></div>
         <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${isVi ? "Chọn cột để lọc chéo" : "Click bar to filter"}</div>`;
@@ -2416,9 +2424,10 @@ ER  - `,
       .sort((a, b) => b.daru - a.daru || b.dara - a.dara);
 
     const sunStr = addDaysIso(wkStr, 6);
+    const closeMonStr = addDaysIso(wkStr, 7);
     openDrawer(
-      isVi ? "Chi tiết tuần dữ liệu (gộp 7 ngày T2 – CN)" : "Weekly record details (7-day Mon–Sun aggregate)",
-      `${periodLbl && periodLbl !== wkStr ? periodLbl + " • " : ""}${isVi ? `Tuần ISO #${idx + 1}: T2 ${fmtDmyVi(wkStr)} – CN ${fmtDmyVi(sunStr)}` : `ISO Week #${idx + 1}: Mon ${wkStr} – Sun ${sunStr}`}`,
+      isVi ? "Chi tiết kỳ chốt Thứ Hai (gộp 7 ngày chuẩn bài báo)" : "Monday release details (paper 7-day ISO aggregate)",
+      `${periodLbl && periodLbl !== wkStr ? periodLbl + " • " : ""}${isVi ? `Kỳ chốt T2 ${fmtDmyVi(closeMonStr)} • Tuần ISO #${idx + 1} (${fmtWinVi(wkStr, sunStr)})` : `Mon ${closeMonStr} Cycle • ISO Week #${idx + 1} (${wkStr} to ${sunStr})`}`,
       `<div class="pbi-d-kv">
         <div class="pbi-d-box"><span>VN-DARU</span><strong>${valU !== null ? valU.toFixed(2) : "NaN"}</strong></div>
         <div class="pbi-d-box"><span>${isVi ? "Khoảng Jeffreys 95%" : "Jeffreys 95% interval"}</span><strong>[${(wk.ci_lo[idx] || 0).toFixed(1)}, ${(wk.ci_hi[idx] || 0).toFixed(1)}]</strong></div>
@@ -3116,9 +3125,10 @@ ER  - `,
       for (let i = e; i >= s; i--) {
         const mon = wk.week[i];
         const sun = addDaysIso(mon, 6);
+        const closeM = addDaysIso(mon, 7);
         const isRt = wk.bbd[i] === null || wk.bbd[i] === undefined;
         const badge = isRt
-          ? ` <span class="badge-orange" style="font-size:10px;">1-sided</span>`
+          ? ` <span class="badge-orange" style="font-size:10px;">${isVi ? `Kỳ T2 ${fmtDmyVi(closeM).slice(0, 5)}` : `Mon ${closeM.slice(5)}`}</span>`
           : wk.is_provisional?.[i] === 1
           ? ` <span class="badge-neutral" style="font-size:10px;">prov</span>`
           : "";
@@ -3348,10 +3358,10 @@ ER  - `,
       const r = rows[idx];
       const isVi = STATE.lang === "vi";
       const fmtV = (x) => (isVi ? Number(x).toFixed(2).replace(".", ",") : Number(x).toFixed(2));
-      const endSunMeta = STATE.data?.meta?.period_end_sunday || "";
+      const closeMonMeta = STATE.data?.meta?.closing_monday_cycle || "";
       const provTag = r.is_provisional
-        ? (idx === rows.length - 1 && endSunMeta
-            ? (isVi ? ` (tạm tính đến CN ${fmtDmyVi(endSunMeta)}*)` : ` (provisional through Sun ${endSunMeta}*)`)
+        ? (idx === rows.length - 1 && closeMonMeta
+            ? (isVi ? ` (tạm tính — kỳ chốt T2 ${fmtDmyVi(closeMonMeta)}*)` : ` (provisional — Mon ${closeMonMeta} cycle*)`)
             : (isVi ? " (có tuần tạm tính*)" : " (incl. provisional*)"))
         : "";
       tip.innerHTML =
