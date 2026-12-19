@@ -54,7 +54,6 @@ jobs:
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl != 'false')
         run: |
           python -u scripts/weekly_incremental_update.py
-          python -u scripts/build_portal_bundle.py --verify-only-source
 
       - name: Strict CI Gate — Verify SHA-256 Checksums, Byte Sizes, Zero Prose & Mean=100
         run: |

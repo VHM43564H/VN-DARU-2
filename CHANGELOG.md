@@ -4,6 +4,13 @@ All notable data releases, methodological audits, and automated weekly updates t
 
 ---
 
+## [v2.4.3-portal] — 2026-12-19 (Monday Cron Full-Body HTML Fix, Subresource Cache-Busting & Explicit Monday Cycle Indicator)
+- **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
+- **Monday Pipeline & Portal Fixes (Portal & Provisional Post-`2026-11-29` Layer Only; Zero Modification to Frozen `VN-DARU v2.3.5` 308-Week Dataset on Zenodo DOI `10.5281/zenodo.24855725`):**
+  - Fixed `fetch_article_and_true_pubdate()` in `scripts/weekly_incremental_update.py` to select the longest verified article-body container (preventing short related-story `<article>` cards in page headers/sidebars from truncating `full_body` extraction on `CafeF`, `NhanDan`, `VnEconomy`, `TinNhanhCK`, and `TuoiTre`) and re-scored provisional post-release weeks `#309` (`2026-11-30`) and `#310` (`2026-12-07`).
+  - Added deterministic SHA-based `?v=` cache-busting query strings to `vndaru_portal_data.js`, `vndaru_weekly_report.js`, `app.js`, `style.css`, and `og-preview.png` in `docs/index.html` so returning browsers never serve cached pre-Monday bundles.
+  - Replaced non-tag-matched `data-i18n` regexes in `scripts/build_portal_bundle.py` with outer-tag backreference matching (`</\2>`), fixed provisional one-sided series continuity on the main time-series canvas, distinguished GitHub Actions `schedule` vs `workflow_dispatch` origins in `generate_weekly_report.py`, and added a live Monday schedule status banner showing both the closed Monday cycle (`2026-12-14` → ISO Week `#310: 2026-12-07 to 2026-12-13`) and the next Monday `08:00 ICT` cutoff for the ongoing ISO week (`#311: 2026-12-14 to 2026-12-20` → `2026-12-21`).
+
 ## [v2.4.2-portal] — 2026-12-11 (Dated Erratum on Comparative ASEAN Ledger — Indonesia PMK 50/2025 Tax Rule & Portal Sharing Overhaul)
 - **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
 - **Dated Erratum on Pilot Comparative ASEAN Table (Portal Layer Only; Zero Modification to Frozen `VN-DARU v2.3.5` 308-Week Dataset on Zenodo DOI `10.5281/zenodo.24855725`):**
@@ -63,10 +70,6 @@ All notable data releases, methodological audits, and automated weekly updates t
 ## [v2.0.0] — 2026-12-02 (Initial Dual-Archive Harvest & Monday Workflow Setup)
 - Initial dual-archive crawl across the selected panel of 10 national newspaper XML sitemaps (`3,573,983` complete-week URLs) and GDELT BigQuery (`13,772,017` complete-week Vietnamese articles) with automated Monday GitHub Actions workflow.
 
-## [Automated Monday Observed Append v2.3.5] — 2026-12-08
-- Appended `1` completed ISO week(s) (`2026-11-30` to `2026-11-30`) into one-sided observed columns only (`VN_DARU` centered historical and `VN_DARU_ME_experimental` left `NaN` pending periodic full-sample re-estimation).
-- Latest `VN_DARU_Realtime_OneSided` = `56.16` (74 prose-free candidate URLs added to live manifest).
-
-## [Automated Monday Observed Append v2.3.5] — 2026-12-16
-- Appended `1` completed ISO week(s) (`2026-12-07` to `2026-12-07`) into one-sided observed columns only (`VN_DARU` centered historical and `VN_DARU_ME_experimental` left `NaN` pending periodic full-sample re-estimation).
-- Latest `VN_DARU_Realtime_OneSided` = `0.00` (25 prose-free candidate URLs added to live manifest).
+## [Automated Monday Observed Append v2.3.5] — 2026-12-19
+- Appended `2` completed ISO week(s) (`2026-11-30` to `2026-12-07`) into one-sided observed columns only (`VN_DARU` centered historical and `VN_DARU_ME_experimental` left `NaN` pending periodic full-sample re-estimation).
+- Latest `VN_DARU_Realtime_OneSided` = `0.00` (100 prose-free candidate URLs added to live manifest).

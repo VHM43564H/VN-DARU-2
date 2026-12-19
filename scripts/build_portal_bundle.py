@@ -15,6 +15,7 @@ Implements Round-3 Bayesian Overhaul (`Sections 4.3, 6.1–6.5`, Checklist Items
 import argparse
 import datetime as dt
 import hashlib
+import html as _html_lib
 import json
 import os
 import shutil
@@ -428,6 +429,10 @@ def main():
         "n_right_edge_provisional_weeks": int((wk.iloc[:308]["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else 4,
         "n_appended_realtime_weeks": max(0, int(len(wk)) - 308),
         "n_provisional_weeks": int((wk["is_provisional"] == 1).sum()) if "is_provisional" in wk.columns else max(0, int(len(wk)) - 308),
+        "closing_monday_cycle": (dt.date.fromisoformat(str(wk["week"].iloc[-1])) + dt.timedelta(days=7)).isoformat(),
+        "ongoing_week_monday": (dt.date.fromisoformat(str(wk["week"].iloc[-1])) + dt.timedelta(days=7)).isoformat(),
+        "ongoing_week_sunday": (dt.date.fromisoformat(str(wk["week"].iloc[-1])) + dt.timedelta(days=13)).isoformat(),
+        "next_scheduled_monday": (dt.date.fromisoformat(str(wk["week"].iloc[-1])) + dt.timedelta(days=14)).isoformat(),
         "legal_ledger_vn_reviewed_date": "2026-11-29",
         "legal_ledger_asean_reviewed_date": "2026-12-11",
         "frozen_v235_release": {
@@ -623,7 +628,17 @@ def main():
     pk_row = wk.loc[pk_idx]
     last_row = wk.iloc[-1]
 
-    # Maintain persistent Monday / build revision log
+    # Maintain persistent Monday / build revision log (with explicit Monday schedule cycle date)
+    def _derive_monday_cycle(rng_str: str) -> str:
+        parts = str(rng_str or "").split("to")
+        if len(parts) == 2:
+            try:
+                sun_d = dt.date.fromisoformat(parts[1].strip())
+                return (sun_d + dt.timedelta(days=1)).isoformat()
+            except ValueError:
+                pass
+        return ""
+
     run_log_path = os.path.join(data_dir, "monday_run_log.json")
     existing_runs = []
     if os.path.isfile(run_log_path):
@@ -631,15 +646,20 @@ def main():
             existing_runs = json.load(open(run_log_path, "r", encoding="utf-8"))
         except Exception:
             existing_runs = []
+    for er in existing_runs:
+        if not er.get("monday_cycle"):
+            er["monday_cycle"] = _derive_monday_cycle(er.get("latest_week_range", ""))
     today_iso = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y-%m-%d")
     wk_sha = checksums.get("VN_DARU_Weekly_Index.csv", "")
+    latest_rng = f"{meta_out['period_end_monday']} to {meta_out['period_end_sunday']}"
     new_entry = {
         "run_date": today_iso,
+        "monday_cycle": _derive_monday_cycle(latest_rng),
         "dataset_version": "2.3.5",
         "n_frozen_weeks": 308,
         "n_provisional_weeks": int(meta_out["n_provisional_weeks"]),
         "n_appended_weeks": int(meta_out["n_appended_realtime_weeks"]),
-        "latest_week_range": f"{meta_out['period_end_monday']} to {meta_out['period_end_sunday']}",
+        "latest_week_range": latest_rng,
         "weekly_csv_sha256": wk_sha,
     }
     if not existing_runs:
@@ -770,6 +790,14 @@ def main():
         ],
         "changelog": [
             {
+                "version": "v2.4.3-portal",
+                "date": "2026-12-19",
+                "title_vi": "Chuẩn hóa bóc tách toàn văn HTML kỳ Thứ Hai, chống lưu đệm (cache-busting) và hiển thị rõ chu kỳ khóa sổ tuần ISO",
+                "title_en": "Monday full-body HTML extraction fix, subresource cache-busting, and explicit ISO-week Monday cutoff banner",
+                "details_vi": "Bản vá tầng cổng dữ liệu & luồng nối tiếp tạm tính (giữ nguyên bất biến 100% bộ dữ liệu đóng băng VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): (1) Nâng cấp bộ chọn vùng thân bài HTML trong weekly_incremental_update.py để không bị thẻ <article> tin liên quan ở đầu trang cắt ngắn nội dung trên CafeF, Nhân Dân, VnEconomy, Tin Nhanh CK, Tuổi Trẻ và chấm lại 2 tuần tạm tính sau phát hành (#309 và #310); (2) Gắn tham số phiên bản ?v= theo mã băm SHA-256 cho toàn bộ tệp JS/CSS/OG để trình duyệt luôn nạp dữ liệu tuần mới nhất ngay khi mở lại trang; (3) Sửa biểu thức cập nhật HTML tĩnh data-i18n khớp đúng thẻ đóng, nối liền mạch đường tạm tính trên biểu đồ tuần và hiển thị rõ kỳ lịch Thứ Hai đã khóa sổ (14/12/2026 → Tuần #310: 07–13/12/2026) tách biệt với tuần đang diễn ra (#311: 14–20/12/2026 → tự động khóa sổ 08:00 Thứ Hai 21/12/2026).",
+                "details_en": "Portal & provisional post-release pipeline update (zero modification to the frozen VN-DARU v2.3.5 308-week dataset on Zenodo DOI 10.5281/zenodo.24855725): (1) Upgraded HTML body-container selection in weekly_incremental_update.py so short related-story <article> cards never truncate full-body extraction, re-scoring provisional post-release weeks #309 and #310; (2) Added deterministic SHA-based ?v= cache-busting parameters to JS/CSS/OG assets so returning browsers never render stale cached bundles; (3) Fixed tag-matched static HTML synchronization, connected the provisional one-sided chart overlay seamlessly, and added a live Monday schedule banner distinguishing the closed Monday cycle (2026-12-14 → Week #310: 2026-12-07 to 2026-12-13) from the ongoing incomplete week (#311: 2026-12-14 to 2026-12-20 → closing Monday 2026-12-21 08:00 ICT).",
+            },
+            {
                 "version": "v2.4.2-portal",
                 "date": "2026-12-11",
                 "title_vi": "Đính chính có ngày cho Sổ cái pháp lý so sánh ASEAN (mục thuế Indonesia PMK 50/2025) & nâng cấp trải nghiệm cổng dữ liệu",
@@ -858,22 +886,38 @@ def main():
         end_mon_dt = dt.date.fromisoformat(pm["period_end_monday"])
         end_sun_dt = dt.date.fromisoformat(pm["period_end_sunday"])
         w13_mon_dt = dt.date.fromisoformat(pm["period_13w_start_monday"])
+        close_mon_dt = end_sun_dt + dt.timedelta(days=1)
+        ongoing_sun_dt = close_mon_dt + dt.timedelta(days=6)
+        next_cron_dt = close_mon_dt + dt.timedelta(days=7)
         n_w_tot = int(pm["n_weeks"])
         n_w_app = int(pm["n_appended_realtime_weeks"])
         n_frz_nonprov = int(pm["n_frozen_nonprov_weeks"])
         n_frz_prov = int(pm["n_right_edge_provisional_weeks"])
         n_tot_prov = int(pm["n_provisional_weeks"])
         end_sun_vi = end_sun_dt.strftime("%d/%m/%Y")
+        close_mon_vi = close_mon_dt.strftime("%d/%m/%Y")
+        next_cron_vi = next_cron_dt.strftime("%d/%m/%Y")
         wk_win_vi = (
             f"{end_mon_dt.strftime('%d')}–{end_sun_vi}"
             if end_mon_dt.month == end_sun_dt.month and end_mon_dt.year == end_sun_dt.year
             else f"{end_mon_dt.strftime('%d/%m')}–{end_sun_vi}"
         )
+        ongoing_win_vi = (
+            f"{close_mon_dt.strftime('%d')}–{ongoing_sun_dt.strftime('%d/%m/%Y')}"
+            if close_mon_dt.month == ongoing_sun_dt.month and close_mon_dt.year == ongoing_sun_dt.year
+            else f"{close_mon_dt.strftime('%d/%m')}–{ongoing_sun_dt.strftime('%d/%m/%Y')}"
+        )
         w13_win_vi = f"{w13_mon_dt.strftime('%d/%m')}–{end_sun_vi}"
         site_sub_vi = (
-            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi} • 308 tuần v2.3.5 + {n_w_app} tuần tự động) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725"
+            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi} • Kỳ T2 {close_mon_vi} đã chốt Tuần #{n_w_tot} • Kỳ kế: 08:00 T2 {next_cron_vi}) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725"
             if n_w_app > 0
             else f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725"
+        )
+        hero_sched_vi = (
+            f"<span class=\"sched-pill-ok\">✓ Đã chốt kỳ Thứ Hai {close_mon_vi}</span> "
+            f"Đã xuất bản <strong>Tuần ISO #{n_w_tot} ({wk_win_vi}</strong>, mã dòng <code>week = {pm['period_end_monday']}</code>). "
+            f"• <span class=\"sched-pill-next\">⏳ Tuần đang diễn ra #{n_w_tot + 1} ({ongoing_win_vi})</span> "
+            f"Mã dòng <code>week = {close_mon_dt.isoformat()}</code> chỉ khóa sổ khi kết thúc đủ 7 ngày (Chủ Nhật) — tự động cập nhật lúc <strong>08:00 ICT Thứ Hai {next_cron_vi}</strong>."
         )
         btn_live_vi = (
             f"↓ Tải dữ liệu mới nhất · {n_w_tot} tuần, có tuần tạm tính"
@@ -884,8 +928,8 @@ def main():
             f"Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> "
             f"(<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi; "
             f"đếm trực tiếp từ cờ <code>is_provisional</code>: <code>{n_frz_nonprov}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>{n_frz_prov}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) "
-            f"và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code> "
-            f"(hiện có <code>{n_w_app}</code> tuần nối tiếp, nâng tổng số dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>{n_w_tot}</code> tuần lên <code>{n_tot_prov}</code> tuần). "
+            f"và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày (Thứ Hai – Chủ Nhật) vào cột một phía <code>VN_DARU_Realtime_OneSided</code> "
+            f"(hiện có <code>{n_w_app}</code> tuần nối tiếp đến hết Chủ Nhật <code>{end_sun_vi}</code>, nâng tổng số dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>{n_w_tot}</code> tuần lên <code>{n_tot_prov}</code> tuần; tuần đang diễn ra <code>{ongoing_win_vi}</code> sẽ tự động khóa sổ lúc <code>08:00</code> Thứ Hai <code>{next_cron_vi}</code>). "
             f"Bản đóng băng mới được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>."
         )
         dl1_vi = (
@@ -895,19 +939,42 @@ def main():
         )
         dl2_vi = f"Bảng số đếm cấp đầu báo (10 báo quốc gia × {n_w_tot} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài VN-DARA và VN-DARU."
 
-        html_txt = _re.sub(r'(<[^>]+data-i18n="site_sub"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{site_sub_vi}\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="btn_dl_live_csv"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{btn_live_vi}\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="m_b4_p"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{m_b4_vi}\g<3>', html_txt, flags=_re.S)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="doi_cov_lbl"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{pm["period_human_vi"]}\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="kpi1_lbl"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Trung bình 13 tuần gần nhất ({w13_win_vi})\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="rng_all"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Toàn bộ {n_w_tot} tuần (2021–2026)\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="dl1_desc"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{dl1_vi}\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="dl2_desc"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>{dl2_vi}\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="led_date_news_badge"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Tuần dữ liệu tin tức mới nhất: {wk_win_vi} (Tuần #{n_w_tot})\g<3>', html_txt)
-        html_txt = _re.sub(r'(<[^>]+data-i18n="rep_outlets_toggle"[^>]*>)(.*?)(</[^>]+>)', rf'\g<1>Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần {wk_win_vi}\g<3>', html_txt)
+        def _set_i18n_tag(src_html: str, key: str, val_html: str) -> str:
+            pat = rf'(<([a-zA-Z0-9]+)\b[^>]*\bdata-i18n="{_re.escape(key)}"[^>]*>)(.*?)(</\2>)'
+            return _re.sub(pat, lambda m: f"{m.group(1)}{val_html}{m.group(4)}", src_html, flags=_re.S)
+
+        html_txt = _set_i18n_tag(html_txt, "site_sub", site_sub_vi)
+        html_txt = _set_i18n_tag(html_txt, "hero_sched_strip", hero_sched_vi)
+        html_txt = _set_i18n_tag(html_txt, "btn_dl_live_csv", btn_live_vi)
+        html_txt = _set_i18n_tag(html_txt, "m_b4_p", m_b4_vi)
+        html_txt = _set_i18n_tag(html_txt, "doi_cov_lbl", pm["period_human_vi"])
+        html_txt = _set_i18n_tag(html_txt, "kpi1_lbl", f"Trung bình 13 tuần gần nhất ({w13_win_vi})")
+        html_txt = _set_i18n_tag(html_txt, "rng_all", f"Toàn bộ {n_w_tot} tuần (2021–2026)")
+        html_txt = _set_i18n_tag(html_txt, "ver_p_all", f"Toàn bộ chuỗi ({n_w_tot} tuần)")
+        html_txt = _set_i18n_tag(html_txt, "dl1_desc", dl1_vi)
+        html_txt = _set_i18n_tag(html_txt, "dl2_desc", dl2_vi)
+        html_txt = _set_i18n_tag(html_txt, "led_date_news_badge", f"Tuần dữ liệu tin tức mới nhất: {wk_win_vi} (Tuần #{n_w_tot} • kỳ T2 {close_mon_vi})")
+        html_txt = _set_i18n_tag(html_txt, "rep_outlets_toggle", f"Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần {wk_win_vi}")
+        html_txt = _re.sub(
+            r'(<canvas id="mainChart" role="img" aria-label=")([^"]*)(")',
+            rf'\g<1>Biểu đồ chuỗi thời gian chỉ số bất định pháp lý tài sản số Việt Nam VN-DARU từ 04/01/2021 đến {end_sun_vi} ({n_w_tot} tuần ISO), chuẩn hóa trung bình gốc bằng 100, đỉnh 950,48 vào tuần 03/03/2025. Bảng số liệu tương đương theo quý nằm ngay bên dưới.\g<3>',
+            html_txt,
+        )
+
+        # Stamp deterministic cache-busting query string onto JS/CSS/OG subresources so browsers never serve stale bundles
+        rep_sha_short = hashlib.sha256(open(os.path.join(data_dir, "vndaru_weekly_report.js"), "rb").read()).hexdigest()[:8] if os.path.isfile(os.path.join(data_dir, "vndaru_weekly_report.js")) else "0"
+        app_sha_short = hashlib.sha256(open(os.path.join(repo_root, "docs", "assets", "app.js"), "rb").read()).hexdigest()[:8] if os.path.isfile(os.path.join(repo_root, "docs", "assets", "app.js")) else "0"
+        css_sha_short = hashlib.sha256(open(os.path.join(repo_root, "docs", "assets", "style.css"), "rb").read()).hexdigest()[:8] if os.path.isfile(os.path.join(repo_root, "docs", "assets", "style.css")) else "0"
+        cache_ver = f"{wk_sha[:8]}_{rep_sha_short}_{n_w_tot}"
+        html_txt = _re.sub(r'href="assets/style\.css(?:\?v=[^"]*)?"', f'href="assets/style.css?v={css_sha_short}_{n_w_tot}"', html_txt)
+        html_txt = _re.sub(r'src="data/vndaru_portal_data\.js(?:\?v=[^"]*)?"', f'src="data/vndaru_portal_data.js?v={cache_ver}"', html_txt)
+        html_txt = _re.sub(r'src="data/vndaru_weekly_report\.js(?:\?v=[^"]*)?"', f'src="data/vndaru_weekly_report.js?v={cache_ver}"', html_txt)
+        html_txt = _re.sub(r'src="assets/app\.js(?:\?v=[^"]*)?"', f'src="assets/app.js?v={app_sha_short}_{n_w_tot}"', html_txt)
+        html_txt = _re.sub(r'assets/og-preview\.png(?:\?v=[^"]*)?', f'assets/og-preview.png?v={cache_ver}', html_txt)
 
         rev_rows_html = "\n".join(
-            f"              <tr><td>{r['run_date']}</td><td><strong>v{r['dataset_version']}</strong></td>"
+            f"              <tr><td><strong>{r.get('monday_cycle') or _derive_monday_cycle(r.get('latest_week_range', '')) or r['run_date']}</strong></td>"
+            f"<td>{r['run_date']}</td><td><strong>v{r['dataset_version']}</strong></td>"
             f"<td class=\"num\">{r['n_frozen_weeks']}</td><td class=\"num\">{r['n_provisional_weeks']}</td>"
             f"<td class=\"num\">{r.get('n_appended_weeks', 0)}</td><td>{r['latest_week_range']}</td>"
             f"<td><code>{r['weekly_csv_sha256']}</code></td></tr>"
@@ -921,8 +988,8 @@ def main():
         )
 
         cl_items_html = "\n".join(
-            f"          <div class=\"cl-item\"><div class=\"cl-head\">{c['version']} — {c['title_vi']} "
-            f"<span class=\"cl-date\">({c['date']})</span></div><div class=\"cl-body\">{c['details_vi']}</div></div>"
+            f"          <div class=\"cl-item\"><div class=\"cl-head\">{_html_lib.escape(c['version'])} — {_html_lib.escape(c['title_vi'])} "
+            f"<span class=\"cl-date\">({_html_lib.escape(c['date'])})</span></div><div class=\"cl-body\">{_html_lib.escape(c['details_vi'])}</div></div>"
             for c in portal_bundle["changelog"]
         )
         html_txt = _re.sub(

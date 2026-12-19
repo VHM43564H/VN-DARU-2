@@ -44,7 +44,7 @@
   const I18N = {
     vi: {
       site_title: "Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở",
-      site_sub: "309 tuần ISO (04/01/2021 – 06/12/2026) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725",
+      site_sub: "310 tuần ISO (04/01/2021 – 13/12/2026) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725",
       nav_primer: "Hiểu nhanh & ví dụ",
       nav_method: "Phương pháp",
       nav_chart: "Biểu đồ tuần",
@@ -57,11 +57,12 @@
       hero_h1: "VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở",
       doi_rel_lbl: "DOI bản phát hành (v2.3.5 · 308 tuần):",
       doi_con_lbl: "DOI khái niệm:",
-      doi_cov_lbl: "309 tuần ISO, tuần đầu 04/01/2021, tuần cuối 30/11–06/12/2026",
+      doi_cov_lbl: "310 tuần ISO, tuần đầu 04/01/2021, tuần cuối 07/12–13/12/2026",
       hero_legal_rev_lbl: "Rà soát sổ cái pháp lý:",
+      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Đã chốt kỳ Thứ Hai 14/12/2026</span> Đã xuất bản <strong>Tuần ISO #310 (07–13/12/2026</strong>, mã dòng <code>week = 2026-12-07</code>). • <span class=\"sched-pill-next\">⏳ Tuần đang diễn ra #311 (14–20/12/2026)</span> Mã dòng <code>week = 2026-12-14</code> chỉ khóa sổ khi kết thúc đủ 7 ngày (Chủ Nhật) — tự động cập nhật lúc <strong>08:00 ICT Thứ Hai 21/12/2026</strong>.",
       hero_desc: "VN-DARU đo mức độ báo chí trong nước đưa tin có nêu bất định pháp lý đối với tài sản số ở Việt Nam từ tháng 1/2021 (tách biệt với tổng số tin chú ý chính sách VN-DARA), xây dựng từ 3,57 triệu mục sitemap của 10 báo quốc gia và chuẩn hóa trung bình giai đoạn gốc = 100. Dữ liệu mở CC-BY 4.0, kèm công cụ kiểm chứng theo kỳ và sổ cái 19 câu hỏi pháp lý.",
       btn_dl_v235: "↓ Tải bản nghiên cứu v2.3.5 · 308 tuần",
-      btn_dl_live_csv: "↓ Tải dữ liệu mới nhất · 309 tuần, có tuần tạm tính",
+      btn_dl_live_csv: "↓ Tải dữ liệu mới nhất · 310 tuần, có tuần tạm tính",
       btn_open_dict: "Từ điển dữ liệu (Markdown)",
       btn_dl_brief: "Policy Brief số 01 (PDF)",
       cite_title_inline: "❝ Cách trích dẫn bộ dữ liệu mở (Zenodo v2.3.5 • CC-BY 4.0)",
@@ -94,13 +95,14 @@
       m_b3_p: "<strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rất rộng. Người đọc nên dùng trung bình 13 tuần, tháng hoặc quý.<br /><strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ lệ bài được phân loại sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>); ngày gãy nằm trong khoảng <code>15/07–25/11/2024</code> (khoảng hậu nghiệm 95%). Tuy nhiên, khi ước lượng tự do tỷ lệ dương tính giả <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>), chiều hướng và độ lớn trở nên bất định.<br /><strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với chuỗi GDELT ngoài 10 báo đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần có dữ liệu). Do 47 miền báo chí GDELT được chấm bằng <em>cùng bộ phân loại</em>, đây là kiểm tra độ phủ nguồn tin chứ không phải đánh giá sai số phân loại bằng bộ nhãn riêng.",
       m_b4_h: "Chính sách sửa đổi dữ liệu và quản lý phiên bản",
       m_b4_p: "Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi) và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code>. Bản đóng băng mới được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>.",
-      rev_log_toggle: "Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật (v2.4.1)",
-      rl_th_dt: "Ngày ghi nhận",
+      rev_log_toggle: "Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật (v2.4.2)",
+      rl_th_cyc: "Kỳ lịch Thứ Hai",
+      rl_th_dt: "Ngày tạo bản ghi",
       rl_th_ver: "Phiên bản dữ liệu",
       rl_th_frz: "Tổng tuần v2.3.5",
       rl_th_prv: "Tổng tuần tạm tính (is_provisional=1)",
       rl_th_app: "Tuần nối tiếp mới",
-      rl_th_rng: "Tuần cuối cùng",
+      rl_th_rng: "Tuần ISO đã khóa sổ",
       rl_th_sha: "Mã băm SHA-256 (VN_DARU_Weekly_Index.csv)",
       chart_title: "2. Biểu đồ chuỗi thời gian chỉ số VN-DARU (2021–2026)",
       chart_sub: "Di chuột trên biểu đồ để xem giá trị từng tuần ISO, số bài được phân loại và khoảng Jeffreys 95%. Các đường gióng thẳng đứng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm quy về tuần ISO tương ứng.",
@@ -281,7 +283,7 @@
     },
     en: {
       site_title: "Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
-      site_sub: "309 ISO weeks (2021-01-04 to 2026-12-06) • Legal review: 2026-11-29 • DOI: 10.5281/zenodo.24855725",
+      site_sub: "310 ISO weeks (2021-01-04 to 2026-12-13) • Legal review: 2026-11-29 • DOI: 10.5281/zenodo.24855725",
       nav_primer: "1-Min Primer",
       nav_method: "Methodology",
       nav_chart: "Weekly charts",
@@ -294,11 +296,12 @@
       hero_h1: "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
       doi_rel_lbl: "Release DOI (v2.3.5 · 308w):",
       doi_con_lbl: "Concept DOI:",
-      doi_cov_lbl: "309 ISO weeks, first week starting 2021-01-04, final week 2026-11-30 to 2026-12-06",
+      doi_cov_lbl: "310 ISO weeks, first week starting 2021-01-04, final week 2026-12-07 to 2026-12-13",
       hero_legal_rev_lbl: "Legal ledger reviewed:",
+      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Closed Monday 2026-12-14 cycle</span> Published complete <strong>ISO Week #310 (2026-12-07 to 2026-12-13</strong>, row key <code>week = 2026-12-07</code>). • <span class=\"sched-pill-next\">⏳ Ongoing Week #311 (2026-12-14 to 2026-12-20)</span> Row key <code>week = 2026-12-14</code> appends only after all 7 days finish on Sunday — next scheduled crawl: <strong>Monday 2026-12-21 at 08:00 ICT</strong>.",
       hero_desc: "VN-DARU measures domestic press coverage classified as reflecting digital-asset regulatory uncertainty in Vietnam since January 2021 (distinct from total domestic policy-attention stories VN-DARA), built from 3.57 million sitemap entries across ten national newspapers and normalized to a baseline mean of 100. Open data (CC-BY 4.0) with a custom range verifier and a 19-question legal ledger.",
       btn_dl_v235: "↓ Research release v2.3.5 · 308 weeks",
-      btn_dl_live_csv: "↓ Latest data · 309 weeks, incl. provisional",
+      btn_dl_live_csv: "↓ Latest data · 310 weeks, incl. provisional",
       btn_open_dict: "Data dictionary (EN Markdown)",
       btn_dl_brief: "Policy Brief No. 01 (PDF, EN)",
       cite_title_inline: "❝ How to cite this open dataset (Zenodo v2.3.5 • CC-BY 4.0)",
@@ -331,13 +334,14 @@
       m_b3_p: "<strong>High weekly sparsity:</strong> Exactly <code>152/308</code> weeks equal <code>0</code>; a single classified article yields an index reading around <code>50–70</code> with a wide posterior interval. Users should prefer 13-week, monthly, or quarterly averages.<br /><strong>2024 break model:</strong> On observed counts, the post-break classified article rate is <code>3.61</code> times the pre-break rate (95% posterior interval <code>[2.68, 4.89]</code>), with break date <code>15 July – 25 November 2024</code> (95% posterior interval). When the false-positive rate <code>g</code> is estimated freely from aggregate counts, the ratio becomes <code>0.91</code> (<code>[0.14, 7.08]</code>), leaving direction and magnitude uncertain.<br /><strong>GDELT comparison:</strong> Monthly correlation with non-10-outlet GDELT domains is <code>r = 0.885</code> (weekly <code>r = 0.702</code> across <code>301</code> non-missing weeks). Because the 47 GDELT domains are scored by the <em>same classifier</em>, this evaluates source coverage rather than independent classifier accuracy.",
       m_b4_h: "Data revision and versioning policy",
       m_b4_p: "We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo at DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered) and <strong>(2) Post-<code>2026-11-29</code> weekly extensions</strong> appended every Monday at <code>08:00 ICT</code> into <code>VN_DARU_Realtime_OneSided</code> so historical weeks never shift. Quarterly consolidated releases resolve via Concept DOI <code>10.5281/zenodo.24855724</code>.",
-      rev_log_toggle: "View SHA-256 verification history and public errata / changelog (v2.4.1)",
-      rl_th_dt: "Log date",
+      rev_log_toggle: "View SHA-256 verification history and public errata / changelog (v2.4.2)",
+      rl_th_cyc: "Monday schedule cycle",
+      rl_th_dt: "Build date",
       rl_th_ver: "Dataset version",
       rl_th_frz: "Total v2.3.5 weeks",
       rl_th_prv: "Total provisional weeks (is_provisional=1)",
       rl_th_app: "Appended new weeks",
-      rl_th_rng: "Latest week window",
+      rl_th_rng: "Closed ISO week window",
       rl_th_sha: "SHA-256 (VN_DARU_Weekly_Index.csv)",
       chart_title: "2. Time-series chart of VN-DARU (2021–2026)",
       chart_sub: "Hover over the chart to view weekly values, classified article counts, and Jeffreys 95% intervals. Vertical dashed lines denote official signing (or National Assembly passage) dates mapped to ISO weeks.",
@@ -808,6 +812,12 @@ ER  - `,
     const endSunVi = fmtDmyVi(endSun);
     const wkWinVi = fmtWinVi(endMon, endSun);
     const w13WinVi = `${w13Mon.slice(8, 10)}/${w13Mon.slice(5, 7)}–${endSunVi}`;
+    const closeMonIso = m.closing_monday_cycle || addDaysIso(endSun, 1);
+    const ongoingSunIso = m.ongoing_week_sunday || addDaysIso(closeMonIso, 6);
+    const nextCronIso = m.next_scheduled_monday || addDaysIso(closeMonIso, 7);
+    const closeMonVi = fmtDmyVi(closeMonIso);
+    const nextCronVi = fmtDmyVi(nextCronIso);
+    const ongoingWinVi = fmtWinVi(closeMonIso, ongoingSunIso);
 
     const heroLegalEl = document.getElementById("heroLegalRevDate");
     if (heroLegalEl) heroLegalEl.textContent = isVi ? legalRevVi : legalRevIso;
@@ -821,11 +831,16 @@ ER  - `,
     setI18nDynamic(
       "site_sub",
       nApp > 0
-        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi} • 308 tuần v2.3.5 + ${nApp} tuần tự động) • Rà soát pháp lý: ${legalRevVi} • DOI: 10.5281/zenodo.24855725`
+        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi} • Kỳ T2 ${closeMonVi} đã chốt Tuần #${nWeeks} • Kỳ kế: 08:00 T2 ${nextCronVi}) • Rà soát pháp lý: ${legalRevVi} • DOI: 10.5281/zenodo.24855725`
         : `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi}) • Rà soát pháp lý: ${legalRevVi} • DOI: 10.5281/zenodo.24855725`,
       nApp > 0
-        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun} • 308 frozen v2.3.5 + ${nApp} live week${nApp > 1 ? "s" : ""}) • Legal review: ${legalRevIso} • DOI: 10.5281/zenodo.24855725`
+        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun} • Mon ${closeMonIso} cycle closed Week #${nWeeks} • Next: Mon ${nextCronIso} 08:00 ICT) • Legal review: ${legalRevIso} • DOI: 10.5281/zenodo.24855725`
         : `${nWeeks} ISO weeks (2021-01-04 to ${endSun}) • Legal review: ${legalRevIso} • DOI: 10.5281/zenodo.24855725`
+    );
+    setI18nDynamic(
+      "hero_sched_strip",
+      `<span class="sched-pill-ok">✓ Đã chốt kỳ Thứ Hai ${closeMonVi}</span> Đã xuất bản <strong>Tuần ISO #${nWeeks} (${wkWinVi}</strong>, mã dòng <code>week = ${endMon}</code>). • <span class="sched-pill-next">⏳ Tuần đang diễn ra #${nWeeks + 1} (${ongoingWinVi})</span> Mã dòng <code>week = ${closeMonIso}</code> chỉ khóa sổ khi kết thúc đủ 7 ngày (Chủ Nhật) — tự động cập nhật lúc <strong>08:00 ICT Thứ Hai ${nextCronVi}</strong>.`,
+      `<span class="sched-pill-ok">✓ Closed Monday ${closeMonIso} cycle</span> Published complete <strong>ISO Week #${nWeeks} (${endMon} to ${endSun}</strong>, row key <code>week = ${endMon}</code>). • <span class="sched-pill-next">⏳ Ongoing Week #${nWeeks + 1} (${closeMonIso} to ${ongoingSunIso})</span> Row key <code>week = ${closeMonIso}</code> appends only after all 7 days finish on Sunday — next scheduled crawl: <strong>Monday ${nextCronIso} at 08:00 ICT</strong>.`
     );
     setI18nDynamic(
       "doi_cov_lbl",
@@ -848,6 +863,11 @@ ER  - `,
       `All ${nWeeks} weeks (2021–2026)`
     );
     setI18nDynamic(
+      "ver_p_all",
+      `Toàn bộ chuỗi (${nWeeks} tuần)`,
+      `Full live series (${nWeeks}w)`
+    );
+    setI18nDynamic(
       "btn_dl_live_csv",
       nTotProv > 0
         ? `↓ Tải dữ liệu mới nhất · ${nWeeks} tuần, có tuần tạm tính`
@@ -858,8 +878,8 @@ ER  - `,
     );
     setI18nDynamic(
       "m_b4_p",
-      `Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi; đếm trực tiếp từ cờ <code>is_provisional</code>: <code>${nFrzNonProv}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>${nFrzProv}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code> (hiện có <code>${nApp}</code> tuần nối tiếp, nâng tổng số dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>${nWeeks}</code> tuần lên <code>${nTotProv}</code> tuần). Bản đóng băng mới được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>.`,
-      `We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo at DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered; counted directly from <code>is_provisional</code>: <code>${nFrzNonProv}</code> full symmetric <code>±6</code>-week centered weeks and <code>${nFrzProv}</code> right-edge boundary weeks carrying <code>is_provisional = 1</code>) and <strong>(2) Post-<code>2026-11-29</code> weekly extensions</strong> appended every Monday at <code>08:00 ICT</code> into <code>VN_DARU_Realtime_OneSided</code> (currently <code>${nApp}</code> live week${nApp === 1 ? "" : "s"}, bringing total <code>is_provisional = 1</code> rows in the <code>${nWeeks}</code>-week file to <code>${nTotProv}</code>). Quarterly consolidated releases resolve via Concept DOI <code>10.5281/zenodo.24855724</code>.`
+      `Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi; đếm trực tiếp từ cờ <code>is_provisional</code>: <code>${nFrzNonProv}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>${nFrzProv}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày (Thứ Hai – Chủ Nhật) vào cột một phía <code>VN_DARU_Realtime_OneSided</code> (hiện có <code>${nApp}</code> tuần nối tiếp đến hết Chủ Nhật <code>${endSunVi}</code>, nâng tổng số dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>${nWeeks}</code> tuần lên <code>${nTotProv}</code> tuần; tuần đang diễn ra <code>${ongoingWinVi}</code> sẽ tự động khóa sổ lúc <code>08:00</code> Thứ Hai <code>${nextCronVi}</code>). Bản đóng băng mới được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>.`,
+      `We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo at DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered; counted directly from <code>is_provisional</code>: <code>${nFrzNonProv}</code> full symmetric <code>±6</code>-week centered weeks and <code>${nFrzProv}</code> right-edge boundary weeks carrying <code>is_provisional = 1</code>) and <strong>(2) Post-<code>2026-11-29</code> weekly extensions</strong> appended every Monday at <code>08:00 ICT</code> for completed 7-day Monday–Sunday ISO weeks into <code>VN_DARU_Realtime_OneSided</code> (currently <code>${nApp}</code> live week${nApp === 1 ? "" : "s"} through Sunday <code>${endSun}</code>, bringing total <code>is_provisional = 1</code> rows in the <code>${nWeeks}</code>-week file to <code>${nTotProv}</code>; ongoing week <code>${closeMonIso}</code> to <code>${ongoingSunIso}</code> closes automatically on Monday <code>${nextCronIso}</code> at <code>08:00 ICT</code>). Quarterly consolidated releases resolve via Concept DOI <code>10.5281/zenodo.24855724</code>.`
     );
     setI18nDynamic(
       "led_date_legal_badge",
@@ -868,8 +888,8 @@ ER  - `,
     );
     setI18nDynamic(
       "led_date_news_badge",
-      `Tuần dữ liệu tin tức mới nhất: ${wkWinVi} (Tuần #${nWeeks})`,
-      `Latest news data week: ${endMon} to ${endSun} (Week #${nWeeks})`
+      `Tuần dữ liệu tin tức mới nhất: ${wkWinVi} (Tuần #${nWeeks} • kỳ T2 ${closeMonVi})`,
+      `Latest news data week: ${endMon} to ${endSun} (Week #${nWeeks} • Mon ${closeMonIso} cycle)`
     );
     setI18nDynamic(
       "dl1_desc",
@@ -939,8 +959,11 @@ ER  - `,
     const revBody = document.querySelector("#revisionLogTable tbody");
     if (revBody && Array.isArray(d.revision_log)) {
       revBody.innerHTML = d.revision_log
-        .map(
-          (r) => `<tr>
+        .map((r) => {
+          const rngParts = String(r.latest_week_range || "").split("to");
+          const cycIso = r.monday_cycle || (rngParts.length === 2 ? addDaysIso(rngParts[1].trim(), 1) : r.run_date);
+          return `<tr>
+            <td><strong>${escHtml(cycIso)}</strong></td>
             <td>${escHtml(r.run_date)}</td>
             <td><strong>v${escHtml(r.dataset_version)}</strong></td>
             <td class="num">${r.n_frozen_weeks}</td>
@@ -948,8 +971,8 @@ ER  - `,
             <td class="num">${r.n_appended_weeks || 0}</td>
             <td>${escHtml(r.latest_week_range)}</td>
             <td><code>${escHtml(r.weekly_csv_sha256)}</code></td>
-          </tr>`
-        )
+          </tr>`;
+        })
         .join("");
     }
 
@@ -1214,9 +1237,12 @@ ER  - `,
     const nar = isVi ? rep.narrative.vi : rep.narrative.en;
     const subEl = document.getElementById("repSubtitle");
     if (subEl) {
+      const cycMon = rep.closing_monday_cycle || addDaysIso(rep.week_end, 1);
+      const nextMon = rep.next_scheduled_monday || addDaysIso(rep.week_end, 8);
+      const ongSun = rep.ongoing_week_end || addDaysIso(cycMon, 6);
       subEl.textContent = isVi
-        ? `Tuần dữ liệu cuối: ${rep.week_start} đến ${rep.week_end} (tổng N = ${rep.n_total_weeks} tuần ISO) • Thời điểm tạo tệp: ${rep.generated_at_ict} (${rep.run_origin}) • Lịch chạy tự động: 08:00 Thứ Hai hàng tuần`
-        : `Latest ISO week: ${rep.week_start} to ${rep.week_end} (total N = ${rep.n_total_weeks} ISO weeks) • File built: ${rep.generated_at_ict} (${rep.run_origin}) • Scheduled cron: Mondays 08:00 ICT`;
+        ? `Kỳ lịch Thứ Hai ${fmtDmyVi(cycMon)}: đã chốt tuần hoàn tất ${rep.week_start} đến ${rep.week_end} (tổng N = ${rep.n_total_weeks} tuần ISO) • Tuần đang diễn ra (${fmtWinVi(cycMon, ongSun)}) tự động chốt lúc 08:00 Thứ Hai ${fmtDmyVi(nextMon)} • Tạo tệp: ${rep.generated_at_ict} (${rep.run_origin})`
+        : `Monday ${cycMon} schedule cycle: closed completed ISO week ${rep.week_start} to ${rep.week_end} (total N = ${rep.n_total_weeks} ISO weeks) • Ongoing week (${cycMon} to ${ongSun}) closes automatically on Monday ${nextMon} at 08:00 ICT • File built: ${rep.generated_at_ict} (${rep.run_origin})`;
     }
     const hlEl = document.getElementById("repHeadline");
     if (hlEl) hlEl.textContent = nar.headline;
@@ -1352,12 +1378,15 @@ ER  - `,
         },
       ];
       if (hasRealtimeTail) {
-        const rtOnly = wk.bbd.map((v, idx) => (v === null ? wk.realtime_onesided[idx] : null));
+        const firstRtIdx = wk.bbd.findIndex((v, idx) => v === null && wk.realtime_onesided[idx] !== null);
+        const joinFromIdx = Math.max(0, firstRtIdx - 1);
+        const baseTailSource = useMA ? rollingMeanNullable(activeDaru, 13) : activeDaru;
+        const rtConnected = baseTailSource.map((v, idx) => (idx >= joinFromIdx && firstRtIdx >= 0 ? v : null));
         series.push({
           label: STATE.lang === "vi" ? "Dòng nối tiếp tạm tính (một phía)" : "Provisional one-sided extension",
           color: "#14b8a6",
-          width: 2.1,
-          values: rollingMeanNullable(rtOnly, win).slice(startIdx, endExcl),
+          width: 2.35,
+          values: rtConnected.slice(startIdx, endExcl),
         });
       }
     } else if (STATE.mode === "compare") {
@@ -2861,12 +2890,19 @@ ER  - `,
 
     const evsInWindow = (d.events || []).filter((ev) => ev.week >= startMon && ev.week <= endMon);
 
-    // Banner (counts provisional weeks strictly from is_provisional === 1)
+    // Banner (counts provisional weeks strictly from is_provisional === 1, plus 1-click switch to latest live weeks when viewing frozen308)
     const bannerEl = document.getElementById("verActiveBanner");
     if (bannerEl) {
+      const nNewerBeyondSlice = Math.max(0, wk.week.length - 1 - e);
+      const latestGlobalSun = addDaysIso(wk.week[wk.week.length - 1], 6);
+      const newerHint = nNewerBeyondSlice > 0
+        ? (isVi
+            ? ` • <a href="#range-verifier" onclick="applyVerifierPreset('all');return false;" style="color:var(--primary);font-weight:700;text-decoration:underline;">Xem thêm +${nNewerBeyondSlice} tuần cập nhật Thứ Hai mới nhất (đến ${fmtDmyVi(latestGlobalSun)}, Tuần #${wk.week.length}) →</a>`
+            : ` • <a href="#range-verifier" onclick="applyVerifierPreset('all');return false;" style="color:var(--primary);font-weight:700;text-decoration:underline;">Include +${nNewerBeyondSlice} latest Monday live week${nNewerBeyondSlice !== 1 ? "s" : ""} (through ${latestGlobalSun}, Week #${wk.week.length}) →</a>`)
+        : "";
       const layerNote = isVi
-        ? `${nFrozenInSlice} tuần v2.3.5 hai phía${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} tuần nối tiếp một phía` : ""} • Đếm từ cờ <code>is_provisional = 1</code>: <strong>${nProvInSlice}</strong> tuần tạm tính`
-        : `${nFrozenInSlice} centered v2.3.5 week${nFrozenInSlice !== 1 ? "s" : ""}${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} one-sided live week${nRealtimeInSlice !== 1 ? "s" : ""}` : ""} • Counted from <code>is_provisional = 1</code>: <strong>${nProvInSlice}</strong> provisional week${nProvInSlice !== 1 ? "s" : ""}`;
+        ? `${nFrozenInSlice} tuần v2.3.5 hai phía${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} tuần nối tiếp một phía` : ""} • Đếm từ cờ <code>is_provisional = 1</code>: <strong>${nProvInSlice}</strong> tuần tạm tính${newerHint}`
+        : `${nFrozenInSlice} centered v2.3.5 week${nFrozenInSlice !== 1 ? "s" : ""}${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} one-sided live week${nRealtimeInSlice !== 1 ? "s" : ""}` : ""} • Counted from <code>is_provisional = 1</code>: <strong>${nProvInSlice}</strong> provisional week${nProvInSlice !== 1 ? "s" : ""}${newerHint}`;
       bannerEl.innerHTML = isVi
         ? `<div><strong>Khoảng đang kiểm chứng:</strong> Tuần ISO <code>#${String(s + 1).padStart(3, "0")}</code> đến <code>#${String(e + 1).padStart(3, "0")}</code> (từ <strong>${fmtDmyVi(startMon)}</strong> đến <strong>${fmtDmyVi(endSun)}</strong> — tổng cộng <strong>${nSpan} tuần ISO</strong>)</div><div style="font-size:12px;color:var(--ink-secondary);">${layerNote}</div>`
         : `<div><strong>Active verification window:</strong> ISO week <code>#${String(s + 1).padStart(3, "0")}</code> to <code>#${String(e + 1).padStart(3, "0")}</code> (<strong>${startMon}</strong> to <strong>${endSun}</strong> — <strong>${nSpan} ISO week${nSpan !== 1 ? "s" : ""}</strong>)</div><div style="font-size:12px;color:var(--ink-secondary);">${layerNote}</div>`;
@@ -3255,7 +3291,7 @@ ER  - `,
       if (qLang === "en" || qLang === "vi") initLang = qLang;
     } catch (_) {}
     if (!STATE.report) {
-      fetch("data/vndaru_weekly_report.json")
+      fetch("data/vndaru_weekly_report.json?t=" + Date.now(), { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((rep) => {
           if (rep) {
@@ -3272,7 +3308,7 @@ ER  - `,
       setupPbiTrendEvents();
       setupHover();
     } else {
-      fetch("data/vndaru_portal_data.json")
+      fetch("data/vndaru_portal_data.json?t=" + Date.now(), { cache: "no-store" })
         .then((r) => r.json())
         .then((json) => {
           STATE.data = json;

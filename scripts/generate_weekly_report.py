@@ -429,7 +429,19 @@ def build_report_payload(repo_root: str) -> dict:
 
     generated_ict = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y-%m-%d %H:%M ICT")
     is_gha = os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
-    run_origin = "GitHub Actions scheduled run (Mondays 08:00 ICT)" if is_gha else "Repository build from current CSV release"
+    gha_ev = os.environ.get("GITHUB_EVENT_NAME", "").lower()
+    if is_gha and gha_ev == "schedule":
+        run_origin = "GitHub Actions scheduled run (Mondays 08:00 ICT)"
+    elif is_gha and gha_ev == "workflow_dispatch":
+        run_origin = "GitHub Actions manual dispatch"
+    elif is_gha:
+        run_origin = f"GitHub Actions ({gha_ev or 'ci'} build)"
+    else:
+        run_origin = "Repository build from current CSV release"
+    closing_mon = (dt.date.fromisoformat(wk_end) + dt.timedelta(days=1)).isoformat()
+    next_closing_mon = (dt.date.fromisoformat(wk_end) + dt.timedelta(days=8)).isoformat()
+    ongoing_wk_start = closing_mon
+    ongoing_wk_end = (dt.date.fromisoformat(closing_mon) + dt.timedelta(days=6)).isoformat()
 
     return {
         "dataset_version": "2.3.5",
@@ -437,6 +449,10 @@ def build_report_payload(repo_root: str) -> dict:
         "schedule_note": "Scheduled weekly append runs Mondays at 08:00 ICT (01:00 UTC)",
         "run_origin": run_origin,
         "generated_at_ict": generated_ict,
+        "closing_monday_cycle": closing_mon,
+        "ongoing_week_start": ongoing_wk_start,
+        "ongoing_week_end": ongoing_wk_end,
+        "next_scheduled_monday": next_closing_mon,
         "automation_disclosure_vi": DISCLOSURE_VI,
         "automation_disclosure_en": DISCLOSURE_EN,
         "disclaimer_vi": DISCLAIMER_VI,

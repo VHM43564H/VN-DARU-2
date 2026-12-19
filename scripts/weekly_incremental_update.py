@@ -26,6 +26,7 @@ import pickle
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 import numpy as np
@@ -166,8 +167,16 @@ def within_outlet_dedup(papers: list[str], titles: list[str], urls: list[str]) -
     return keep
 
 
+RE_BODY_CONTAINER = re.compile(
+    r"(detail[-_]?content|article[-_]?body|cms[-_]?body|fck_detail|maincontent|"
+    r"singular[-_]?content|content[-_]?detail|entry[-_]?content|post[-_]?content|"
+    r"detail__content|article__body|detail-cmain|vnn-content-detail)",
+    re.I,
+)
+
+
 def fetch_article_and_true_pubdate(url: str) -> tuple[str, str, str, dt.date | None]:
-    """Fetches clean `<article>` title, lead, body, and true HTML publication date (F5)."""
+    """Fetches clean main article title, lead, full body, and true HTML publication date (F5)."""
     try:
         r = requests.get(url, headers=HEADERS, timeout=12)
         if r.status_code != 200:
@@ -205,12 +214,27 @@ def fetch_article_and_true_pubdate(url: str) -> tuple[str, str, str, dt.date | N
         if md and md.get("content"):
             lead = str(md["content"]).strip()[:500]
 
-        for tag in soup(["script", "style", "aside", "nav", "footer", "header", "iframe"]):
+        for tag in soup(["script", "style", "noscript", "aside", "nav", "footer", "header", "iframe"]):
             tag.decompose()
         h1 = soup.find("h1")
         title = h1.get_text(" ", strip=True) if h1 else (soup.title.get_text(" ", strip=True) if soup.title else "")
-        art = soup.find("article") or soup.find("div", class_=re.compile(r"(detail|content|article|fck_detail|maincontent)", re.I))
-        body = art.get_text(" ", strip=True) if art else " ".join(p.get_text(" ", strip=True) for p in soup.find_all("p")[:25])
+
+        # Pick longest verified main-body container (avoids 60-100 char topbar <article class="story"> cards)
+        cands = []
+        for sel in soup.find_all(["article", "div"], class_=RE_BODY_CONTAINER):
+            ps = [p.get_text(" ", strip=True) for p in sel.find_all("p") if len(p.get_text(" ", strip=True)) >= 35]
+            txt = " ".join(ps) if ps else sel.get_text(" ", strip=True)
+            if len(txt) >= 220:
+                cands.append(txt)
+        if cands:
+            body = max(cands, key=len)
+        else:
+            ps = [p.get_text(" ", strip=True) for p in soup.find_all("p") if len(p.get_text(" ", strip=True)) >= 40]
+            body = " ".join(ps[:30])
+            if len(body) < 160:
+                art_all = [a.get_text(" ", strip=True) for a in soup.find_all("article") if len(a.get_text(" ", strip=True)) >= 220]
+                if art_all:
+                    body = max(art_all, key=len)
         return title[:400], lead[:500], body[:4000], pub_dt
     except Exception:
         return "", "", "", extract_url_date(url)
@@ -584,8 +608,8 @@ def main():
     latest_complete_monday = current_week_monday - dt.timedelta(days=7)
 
     if latest_complete_monday <= last_week_dt:
-        print(f"[VN-DARU v2.3.5 Monday Cron] Dataset up to date through {last_week_str}. Refreshing weekly monitoring report...")
-        subprocess.check_call([sys.executable, os.path.join(repo_root, "scripts", "generate_weekly_report.py")])
+        print(f"[VN-DARU v2.3.5 Monday Cron] Dataset up to date through {last_week_str}. Refreshing portal bundle & weekly monitoring report...")
+        subprocess.check_call([sys.executable, os.path.join(repo_root, "scripts", "build_portal_bundle.py"), "--verify-only-source"])
         return
 
     target_weeks = []
@@ -602,7 +626,7 @@ def main():
         ym_needed.add((d1.year, d1.month))
 
     tot_counts = {w: {p: 0 for p in PAPERS_10} for w in target_weeks}
-    raw_cands = []
+    cand_queue = []
     for paper, sm_url in NEWSPAPER_SITEMAPS:
         try:
             r = requests.get(sm_url, headers=HEADERS, timeout=12)
@@ -618,19 +642,32 @@ def main():
                     if w_xml in tot_counts:
                         tot_counts[w_xml][paper] += 1
                     if RE_DA_SLUG.search(u):
-                        # Fetch HTML & verify TRUE publication date (`article:published_time`) before assigning week! (F5 i)
-                        ttl, ld, bd, true_dt = fetch_article_and_true_pubdate(u)
-                        final_dt = true_dt or d_xml
-                        w_true = iso_monday(final_dt)
-                        if w_true in tot_counts:
-                            raw_cands.append({
-                                "pub_date": final_dt.isoformat(),
-                                "week": w_true, "sitemap_paper": paper, "url": u,
-                                "title": ttl, "lead": ld, "body": bd,
-                                "date_source": "article_html_or_url" if true_dt else d_src,
-                            })
+                        # Queue candidate if XML date is within +/- 7 days of target window so true HTML pubdate decides
+                        if (dt.date.fromisoformat(target_weeks[0]) - dt.timedelta(days=7)) <= d_xml <= (dt.date.fromisoformat(target_weeks[-1]) + dt.timedelta(days=13)):
+                            cand_queue.append((paper, u, d_xml, d_src))
         except Exception as e:
             print(f"  [WARN] {paper} harvest warning: {e}")
+
+    def _fetch_one(item):
+        paper, u, d_xml, d_src = item
+        ttl, ld, bd, true_dt = fetch_article_and_true_pubdate(u)
+        final_dt = true_dt or d_xml
+        w_true = iso_monday(final_dt)
+        if w_true in tot_counts:
+            return {
+                "pub_date": final_dt.isoformat(),
+                "week": w_true, "sitemap_paper": paper, "url": u,
+                "title": ttl, "lead": ld, "body": bd,
+                "date_source": "article_html_or_url" if true_dt else d_src,
+            }
+        return None
+
+    raw_cands = []
+    if cand_queue:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for res in pool.map(_fetch_one, cand_queue):
+                if res is not None:
+                    raw_cands.append(res)
 
     cand_all_df = pd.DataFrame(raw_cands) if raw_cands else pd.DataFrame(columns=["pub_date", "week", "sitemap_paper", "url", "title", "lead", "body"])
     new_wk_rows, new_p10_rows, new_man_rows = [], [], []
