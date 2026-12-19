@@ -1414,7 +1414,7 @@ ER  - `,
       ];
     }
 
-    const pad = { l: 54, r: 22, t: 24, b: 34 };
+    const pad = { l: 54, r: 22, t: 32, b: 34 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
@@ -1479,11 +1479,13 @@ ER  - `,
     }
 
     const evMap = {};
+    const evRowRight = [-Infinity, -Infinity];
     (d.events || []).forEach((ev) => {
       const idx = weeks.indexOf(ev.week);
       if (idx >= 0) {
         evMap[idx] = ev;
         const xx = xOf(idx);
+        const evLbl = STATE.lang === "vi" ? ev.code : (ev.code_en || ev.code);
         ctx.save();
         ctx.setLineDash([3, 3]);
         ctx.strokeStyle = isDark ? "rgba(248, 113, 113, 0.45)" : "rgba(185, 28, 28, 0.45)";
@@ -1492,9 +1494,17 @@ ER  - `,
         ctx.lineTo(xx, pad.t + ph);
         ctx.stroke();
         ctx.fillStyle = isDark ? "#fca5a5" : "#991b1b";
-        ctx.font = "bold 10px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(STATE.lang === "vi" ? ev.code : (ev.code_en || ev.code), xx, pad.t - 6);
+        ctx.font = "bold 9.8px sans-serif";
+        const hw = ctx.measureText(evLbl).width / 2;
+        let rowSlot = 0;
+        if (xx - hw < evRowRight[0] + 6) {
+          rowSlot = xx - hw >= evRowRight[1] + 6 ? 1 : -1;
+        }
+        if (rowSlot >= 0) {
+          ctx.textAlign = "center";
+          ctx.fillText(evLbl, xx, rowSlot === 0 ? pad.t - 15 : pad.t - 4);
+          evRowRight[rowSlot] = xx + hw;
+        }
         ctx.restore();
       }
     });
@@ -1576,13 +1586,7 @@ ER  - `,
       if (p1[1] === p2[1]) return `${p1[2]}–${p2[2]}/${p2[1]}`;
       return `${p1[2]}/${p1[1]}–${p2[2]}/${p2[1]}`;
     };
-    const step = Math.max(1, Math.floor(weeks.length / 7));
-    ctx.textAlign = "center";
-    for (let i = 0; i < lastWIdx; i += step) {
-      if (xRightEdge - xOf(i) < 74) continue;
-      const tickLbl = weeks.length <= 26 ? fmtShortWin(weeks[i]) : addDaysIso(weeks[i], 6).slice(0, 7);
-      ctx.fillText(tickLbl, xOf(i), H - 10);
-    }
+    let lastTickLeft = Infinity;
     if (lastWIdx >= 0) {
       const endSunLast = addDaysIso(weeks[lastWIdx], 6);
       const lastTickLbl = weeks.length <= 26
@@ -1590,6 +1594,18 @@ ER  - `,
         : (isViAxis ? `đến ${fmtDmyVi(endSunLast)}` : `to ${endSunLast}`);
       ctx.textAlign = "right";
       ctx.fillText(lastTickLbl, xRightEdge, H - 10);
+      lastTickLeft = xRightEdge - ctx.measureText(lastTickLbl).width - 14;
+    }
+    const step = Math.max(1, Math.floor(weeks.length / 7));
+    ctx.textAlign = "center";
+    let prevTickRight = -Infinity;
+    for (let i = 0; i < lastWIdx; i += step) {
+      const tickLbl = weeks.length <= 26 ? fmtShortWin(weeks[i]) : addDaysIso(weeks[i], 6).slice(0, 7);
+      const cx = xOf(i);
+      const hw = ctx.measureText(tickLbl).width / 2;
+      if (cx + hw > lastTickLeft || cx - hw < prevTickRight + 10) continue;
+      ctx.fillText(tickLbl, cx, H - 10);
+      prevTickRight = cx + hw;
     }
 
     let legHtml = "";
@@ -2144,19 +2160,7 @@ ER  - `,
     ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
     ctx.font = "10.5px sans-serif";
     const lastBIdx = buckets.length - 1;
-    const lastBCx = pad.l + lastBIdx * slotW + slotW * 0.5;
-    const step = Math.max(1, Math.ceil(buckets.length / 6));
-    ctx.textAlign = "center";
-    for (let i = 0; i < lastBIdx; i += step) {
-      const cx = pad.l + i * slotW + slotW * 0.5;
-      if (lastBCx - cx < 64) continue;
-      let lbl = buckets[i].key;
-      if (STATE.pbi.gran !== "quarter") {
-        const sunK = buckets[i].sunKey || addDaysIso(buckets[i].key, 6);
-        lbl = buckets.length <= 26 ? fmtWinVi(buckets[i].key, sunK).slice(0, -5) : sunK.slice(0, 7);
-      }
-      ctx.fillText(lbl, cx, H - 8);
-    }
+    let pbiLastLeft = Infinity;
     if (lastBIdx >= 0) {
       const bLast = buckets[lastBIdx];
       let lastLbl = bLast.key === "2026Q4" ? "2026Q4*" : bLast.key;
@@ -2166,6 +2170,22 @@ ER  - `,
       }
       ctx.textAlign = "right";
       ctx.fillText(lastLbl, pad.l + pw, H - 8);
+      pbiLastLeft = pad.l + pw - ctx.measureText(lastLbl).width - 14;
+    }
+    const step = Math.max(1, Math.ceil(buckets.length / 6));
+    ctx.textAlign = "center";
+    let pbiPrevRight = -Infinity;
+    for (let i = 0; i < lastBIdx; i += step) {
+      const cx = pad.l + i * slotW + slotW * 0.5;
+      let lbl = buckets[i].key;
+      if (STATE.pbi.gran !== "quarter") {
+        const sunK = buckets[i].sunKey || addDaysIso(buckets[i].key, 6);
+        lbl = buckets.length <= 26 ? fmtWinVi(buckets[i].key, sunK).slice(0, -5) : sunK.slice(0, 7);
+      }
+      const hw = ctx.measureText(lbl).width / 2;
+      if (cx + hw > pbiLastLeft || cx - hw < pbiPrevRight + 10) continue;
+      ctx.fillText(lbl, cx, H - 8);
+      pbiPrevRight = cx + hw;
     }
 
     PBI_TREND_GEOM = { pad, pw, slotW, buckets };
