@@ -35,8 +35,8 @@ concurrency:
 
 jobs:
   pr-verify:
-    name: Pull Request Offline Tests, Clean Build & Preview Artifact
-    if: github.event_name == 'pull_request'
+    name: Pull Request & Non-Main Offline Tests, Clean Build & Preview Artifact
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -67,27 +67,41 @@ jobs:
       - name: Upload preview site artifact for PR inspection
         uses: actions/upload-artifact@v4
         with:
-          name: vndaru-pr-${{ github.event.pull_request.number }}-preview
+          name: vndaru-preview-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
           path: docs/
           retention-days: 14
 
-      - name: Write PR Verification Summary
+      - name: Write PR Verification Summary (including Monday Note Approval Fingerprints)
         run: |
           python - <<'PY'
-          import json, os, pathlib
+          import json, os, pathlib, sys
+          sys.path.insert(0, "scripts")
+          from notes_engine import load_notes_catalog
+
           rep = json.loads(pathlib.Path("docs/data/vndaru_weekly_report.json").read_text(encoding="utf-8"))
-          pm = json.loads(pathlib.Path("docs/data/vndaru_portal_data.json").read_text(encoding="utf-8"))["meta"]
-          notes_n = len(json.loads(pathlib.Path("docs/data/vndaru_portal_data.json").read_text(encoding="utf-8")).get("approved_notes", []))
+          portal_obj = json.loads(pathlib.Path("docs/data/vndaru_portal_data.json").read_text(encoding="utf-8"))
+          pm = portal_obj["meta"]
+          notes_cat = load_notes_catalog(".")
+          notes_n = len(notes_cat.get("approved_notes", []))
           summary = (
-              f"## ✅ VN-DARU Pull Request Verification Passed\n\n"
+              f"## ✅ VN-DARU Read-Only Branch / Pull Request Verification Passed\n\n"
               f"| Field | Value |\n|---|---|\n"
-              f"| PR Head SHA | `{os.environ.get('GITHUB_SHA', '')[:12]}` |\n"
+              f"| Head SHA / Ref | `{os.environ.get('GITHUB_SHA', '')[:12]}` (`{os.environ.get('GITHUB_REF', '')}`) |\n"
               f"| Data Period | `{rep['week_start']}` → `{rep['week_end']}` (`{rep['n_total_weeks']}` weeks) |\n"
               f"| 13-Week Mean / Pooled | `{rep['metrics']['ma13_daru']:.2f}` / `{rep['metrics']['pooled13_daru']:.2f}` (`[{rep['metrics']['ci13_lo']:.2f}, {rep['metrics']['ci13_hi']:.2f}]`) |\n"
               f"| Legal Review (`{pm.get('legal_ledger_vn_reviewed_date')}`) | `{pm['open_questions_now']}/{pm['total_questions_now']}` OPEN (`{', '.join(pm['open_question_ids_now'])}`) |\n"
               f"| Approved Signed Notes | `{notes_n}` |\n"
-              f"| Write / Deploy Permissions | `None (read-only PR gate)` |\n"
+              f"| Write / Deploy Permissions | `None (non-main / PR read-only gate)` |\n"
           )
+          non_tmpl = [x for x in notes_cat.get("audit_summary", []) if not str(x.get("file_name", "")).startswith("_")]
+          if non_tmpl:
+              summary += "\n### 📝 Monday Note Governance & Approval Fingerprints\n\n"
+              summary += "| File | Effective Status | `expected_data_fingerprint_sha256` | `computed_note_fingerprint_sha256` |\n|---|---|---|---|\n"
+              for item in non_tmpl:
+                  summary += (
+                      f"| `{item['file_name']}` | `{item['status_effective']}` ({item.get('hold_reason') or 'publishable'}) "
+                      f"| `{item.get('expected_data_fingerprint_sha256') or '—'}` | `{item.get('computed_note_fingerprint_sha256') or '—'}` |\n"
+                  )
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
               f.write(summary)
           PY
@@ -225,13 +239,14 @@ jobs:
           python -u tools/audit_vndaru.py .
           python -u scripts/build_portal_bundle.py --check-only
 
-      - name: Commit verified crawl updates safely (re-verifying if main advanced; PR fallback if protected)
+      - name: Commit verified updates only on unchanged main (PR fallback if protected)
         id: commit_step
         if: steps.plan.outputs.skip_all != 'true' && steps.plan.outputs.need_crawl == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BASE_SHA: ${{ steps.init_sha.outputs.base_sha }}
         run: |
+          test "$GITHUB_REF" = "refs/heads/main" || exit 1
           git config user.name "vn-daru-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -254,6 +269,8 @@ jobs:
           if git push origin HEAD:main; then
             echo "push_mode=direct_main" >> "$GITHUB_OUTPUT"
           else
+            git fetch origin main
+            test "$(git rev-parse FETCH_HEAD)" = "$BASE_SHA" || { echo "::error::main changed before push. Please rerun."; exit 1; }
             BR_NAME="auto/monday-update-${LAST_WEEK}-${GITHUB_RUN_ID}"
             echo "[BRANCH-PROTECTION FALLBACK] Direct push to main declined; proposing verified update via branch ${BR_NAME} and Pull Request."
             git push origin "HEAD:refs/heads/${BR_NAME}"

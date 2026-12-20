@@ -1106,7 +1106,7 @@ def render_automated_narrative(
     )
 
     if stats["denominator_mode"] == "provisional_onesided":
-        prov_vi_sent = f"Số liệu tuần {wk_range_vi} đang ở diện tạm tính và có thể thay đổi."
+        prov_vi_sent = f"Số liệu tạm tính của tuần {wk_range_vi} có thể thay đổi."
         status_lbl_en = "provisional one-sided live extension (is_provisional = 1)"
     elif stats["is_provisional_week"]:
         prov_vi_sent = f"Tuần {wk_range_vi} thuộc 4 tuần cuối còn tạm tính của bản v2.3.5."
@@ -1116,7 +1116,7 @@ def render_automated_narrative(
         status_lbl_en = "fixed research release v2.3.5 (is_provisional = 0)"
 
     p4_vi = (
-        f"{prov_vi_sent} Trên mẫu kiểm tra 150 bài, trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, "
+        f"{prov_vi_sent} Hai tác giả đã kiểm tra 150 bài. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, "
         "khoảng 55,5% được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, "
         "mô hình tìm được khoảng 21,3% (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). "
         "Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót."
@@ -1310,7 +1310,7 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 - **Kỳ công bố:** `{close_vi}` · **Phạm vi dữ liệu:** `{payload['n_total_weeks']}` tuần (`{payload['n_baseline_weeks']}` tuần trong bản nghiên cứu cố định `v2.3.5` và `{payload['n_appended_weeks']}` tuần bổ sung)
 - **Nguồn dữ liệu:** Huỳnh Tấn Tới (`0009-0008-2542-6645`) và Trần Thị Mỹ Hướng (`0009-0000-8579-680X`, Tác giả liên hệ)
 - **DOI bản nghiên cứu cố định (`v2.3.5` · 308 tuần):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **Trang bản tin:** `https://vhm43564h.github.io/VN-DARU-2/ban-tin/{payload['week_start']}/`
-- **Thông tin tạo tệp:** `{payload['generated_at_ict']}` (`{payload['run_origin']}`)
+- **Thời điểm tạo bản tin** · {payload['generated_at_ict']}
 
 *{payload['disclaimer_vi']}*
 """
@@ -1569,7 +1569,7 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
 
       <details style="margin-top:18px;font-size:12.8px;color:#455e69;">
         <summary style="cursor:pointer;font-weight:600;color:#102e49;">Thông tin bản dựng kỹ thuật và bản tóm tắt tiếng Anh (English Summary)</summary>
-        <p style="margin:8px 0;">Bản dựng: <code>{payload['generated_at_ict']}</code> ({payload['run_origin']}).</p>
+        <p style="margin:8px 0;">Bản tin được tạo lúc <code>{payload['generated_at_ict']}</code>.</p>
         <p style="margin:6px 0;">{n_en['p1_exec']}</p>
         <p style="margin:6px 0;">{n_en['p3_regime_context']}</p>
       </details>
@@ -1981,7 +1981,7 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
         for sec_t, body_s in [
             (sig_head_pdf, sig_body),
             ("LỜI CHIA SẺ MẪU", n_vi["share_draft"]),
-            ("THÔNG TIN BẢN TIN VÀ LƯU Ý", f"Kỳ công bố: {close_vi_pdf} · Bản dựng: {payload['generated_at_ict']} ({payload['run_origin']}). {DISCLAIMER_VI}"),
+            ("THÔNG TIN BẢN TIN VÀ LƯU Ý", f"Kỳ công bố: {close_vi_pdf} · Tạo lúc {payload['generated_at_ict']}. {DISCLAIMER_VI}"),
         ]:
             ax_p2.text(0.0, y2, sec_t, color="#102e49", fontsize=7.6, fontweight="bold", va="top", transform=ax_p2.transAxes)
             y2 -= 0.024

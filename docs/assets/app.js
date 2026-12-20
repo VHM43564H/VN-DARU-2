@@ -121,7 +121,7 @@
       rep_title: "Bản tin tuần và tóm tắt chính sách",
       rep_btn_permalink: "Mở trang bản tin tuần này",
       rep_btn_pb01: "Tóm tắt chính sách số 01 (PDF)",
-      rep_btn_pb01_erratum: "Đính chính Policy Brief EN: Q16 → Q12",
+      rep_btn_pb01_erratum: "Đính chính bản tiếng Anh (trang 2) · Q16 → Q12",
       rep_btn_html: "Xem bản đầy đủ (HTML)",
       rep_btn_pdf: "Tải bản PDF",
       rep_disclosure_static: "Bản tin được tạo tự động từ số liệu hằng tuần. Nhận định của tác giả được đăng riêng trong mục Ghi chú thứ Hai.",

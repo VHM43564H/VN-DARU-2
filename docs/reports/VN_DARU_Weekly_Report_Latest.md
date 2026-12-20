@@ -42,7 +42,7 @@ Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản 
 
 ## Số liệu có thể sai ở đâu?
 
-Số liệu tuần 7–13/12/2026 đang ở diện tạm tính và có thể thay đổi. Trên mẫu kiểm tra 150 bài, trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng 55,5% được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng 21,3% (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót.
+Số liệu tạm tính của tuần 7–13/12/2026 có thể thay đổi. Hai tác giả đã kiểm tra 150 bài. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng 55,5% được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng 21,3% (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót.
 
 ## Bài báo để đối chiếu
 
@@ -84,6 +84,6 @@ Số liệu tuần 7–13/12/2026 đang ở diện tạm tính và có thể tha
 - **Kỳ công bố:** `14/12/2026` · **Phạm vi dữ liệu:** `310` tuần (`308` tuần trong bản nghiên cứu cố định `v2.3.5` và `2` tuần bổ sung)
 - **Nguồn dữ liệu:** Huỳnh Tấn Tới (`0009-0008-2542-6645`) và Trần Thị Mỹ Hướng (`0009-0000-8579-680X`, Tác giả liên hệ)
 - **DOI bản nghiên cứu cố định (`v2.3.5` · 308 tuần):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **Trang bản tin:** `https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/`
-- **Thông tin tạo tệp:** `2026-12-20 14:56 ICT` (`Repository build from current CSV release`)
+- **Thời điểm tạo bản tin** · 2026-12-20 14:56 ICT
 
 *Các tác giả trình bày quan điểm cá nhân. Nội dung trên trang không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM và không thay thế tư vấn pháp lý hoặc đầu tư.*
