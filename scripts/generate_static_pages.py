@@ -96,22 +96,42 @@ th{background:#eff5f3;color:#102e49;font-weight:700;white-space:nowrap}
 .copy-fallback{width:100%;margin-top:10px;padding-top:10px;border-top:1px dashed #9bb3b0}
 .copy-fallback p{margin:0 0 6px;font-size:13.5px;color:#92400e;font-weight:600}
 .copy-fallback textarea{width:100%;min-height:66px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.2px/1.45 'Segoe UI',sans-serif;background:#fff;color:#102e49}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font:600 13.8px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 15px;border-radius:6px;font:600 14px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
 .btn:hover{background:#005246;color:#fff}
 .btn-sec{background:#fff;color:#102e49;border-color:#9bb3b0}
 .btn-sec:hover{background:#e9f3ef;color:#102e49}
-select.utm-sel{padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+select.utm-sel{min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
 pre.cite{background:#102e49;color:#f1f5f9;padding:13px 15px;border-radius:7px;overflow-x:auto;white-space:pre-wrap;font-size:13px;line-height:1.5}
 details.fold{margin-top:12px;border:1px solid #d5dede;border-radius:7px;padding:10px 14px;background:#f8fbfa}
-details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.2px}
+details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.5px;min-height:36px;display:flex;align-items:center}
+.delta-line{font-size:16.5px;font-weight:700;color:#102e49;margin:8px 0 4px}
+.reason-short{font-size:15px;color:#233d4d;margin:4px 0 10px}
+.change-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.change-pair-box{background:#fff;border:1px solid #c4d7d1;border-radius:7px;padding:12px 14px;font-size:14.5px}
+.change-pair-role{font-size:12.2px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#455e69;margin-bottom:4px}
+.next-q-card{background:#fff8e7;border:1px solid #e5dec6;border-left:4px solid #8a6116}
+.next-q-card .eyebrow{color:#76520a}
+.followup-box{background:#f2f8f6;border:1px solid #c4d7d1;border-left:4px solid #006859;border-radius:7px;padding:13px 16px;margin:0 0 16px}
+.period-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f3f7f6;border:1px solid #c9d7d3;border-radius:8px;padding:14px 18px;margin:20px 0}
+.follow-card{background:#f4f9f7;border:1px solid #bfd4ce}
+.follow-card summary.btn{list-style:none}
+.follow-card summary.btn::-webkit-details-marker{display:none}
+.follow-panel{margin-top:14px;padding-top:14px;border-top:1px solid #c9d7d3}
+.feed-url-code{display:inline-block;padding:5px 9px;background:#fff;border:1px solid #bfd4ce;border-radius:5px;font-size:13px;word-break:break-all}
+.copy-fallback input[type=text]{width:100%;min-height:42px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+.sig-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.sig-filter-btn{min-height:40px;padding:6px 12px;border-radius:6px;border:1px solid #9bb3b0;background:#fff;color:#102e49;font:600 13.2px 'Segoe UI',sans-serif;cursor:pointer}
+.sig-filter-btn[aria-pressed="true"]{background:#006859;border-color:#006859;color:#fff}
+.latest-note-link{margin:12px 0;font-size:14.2px;color:#374f5d}
 footer.sub-foot{border-top:1px solid #ccd5d6;padding:22px 0 32px;margin-top:32px;font-size:14px;color:#455e69}
 footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
 @media(max-width:760px){
+  html,body{overflow-x:hidden;max-width:100%}
   body{font-size:15.5px}
   .brand-lnk em{display:none}
-  .stats-band,.grid-2{grid-template-columns:1fr}
+  .stats-band,.grid-2,.change-pair{grid-template-columns:1fr}
   .stats-band{padding:16px}
-  .big-score{font-size:46px}
+  .big-score{font-size:44px}
   .chart-col{border-left:0;border-top:1px solid #c4d7d1;padding:16px 0 0}
 }
 """.strip()
@@ -141,7 +161,12 @@ def _render_shell(
         if json_ld_obj
         else ""
     )
-    return f"""<!DOCTYPE html>
+    feed_url = (
+        canonical_url.split(base_path, 1)[0] + base_path + "feed.xml"
+        if base_path in canonical_url
+        else f"{base_path}feed.xml"
+    )
+    raw_shell = f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
@@ -149,6 +174,7 @@ def _render_shell(
   {gsc_meta}<title>{_esc(title)}</title>
   <meta name="description" content="{_esc(description)}" />
   <link rel="canonical" href="{_esc(canonical_url)}" />
+  <link rel="alternate" type="application/atom+xml" title="VN-DARU — Bản tin theo tuần (Atom)" href="{_esc(feed_url)}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VN-DARU Dữ liệu mở" />
   <meta property="og:locale" content="vi_VN" />
@@ -204,50 +230,160 @@ def _render_shell(
 </body>
 </html>
 """
+    return "\n".join(ln.rstrip() for ln in raw_shell.splitlines()) + "\n"
 
 
-def _share_widget_js() -> str:
-    return """<script>
-function buildPeriodShareUrl(baseUrl) {
+def _share_widget_js(*, analytics_enabled: bool = False, period_week: str = "") -> str:
+    analytics_js = "true" if analytics_enabled else "false"
+    wk_js = json.dumps(str(period_week or ""), ensure_ascii=False)
+    return f"""<script>
+var VNDARU_SUBPAGE_ANALYTICS = {analytics_js};
+var VNDARU_SUBPAGE_WEEK = {wk_js};
+function trackSubpageEvent(eventName, locationName) {{
+  if (!VNDARU_SUBPAGE_ANALYTICS) return;
+  if (typeof window.vndaruCustomAnalyticsSink === 'function') {{
+    try {{
+      window.vndaruCustomAnalyticsSink(String(eventName), {{ week: VNDARU_SUBPAGE_WEEK, location: String(locationName || 'bulletin_page') }});
+    }} catch (_) {{}}
+  }}
+}}
+function buildPeriodShareUrl(baseUrl) {{
   var sel = document.getElementById('utmChannelSelect');
   var ch = sel ? sel.value : '';
   if (!ch) return baseUrl;
   var sep = baseUrl.indexOf('?') >= 0 ? '&' : '?';
   return baseUrl + sep + 'utm_source=' + encodeURIComponent(ch) + '&utm_medium=academic_share&utm_campaign=vndaru_weekly';
-}
-function showSubpageCopyFallback(textVal) {
+}}
+function showSubpageCopyFallback(textVal) {{
   var wrap = document.getElementById('shareCopyFallback');
   var inp = document.getElementById('shareCopyFallbackInput');
-  if (wrap && inp) {
+  if (wrap && inp) {{
     wrap.style.display = 'block';
     inp.value = textVal;
     inp.focus();
     inp.select();
-  }
-}
-function writeSubpageClipboard(textVal, btn, okMsg) {
+  }}
+}}
+function writeSubpageClipboard(textVal, btn, okMsg) {{
   var wrap = document.getElementById('shareCopyFallback');
   if (wrap) wrap.style.display = 'none';
-  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {{
     showSubpageCopyFallback(textVal);
     return;
-  }
-  navigator.clipboard.writeText(textVal).then(function() {
+  }}
+  navigator.clipboard.writeText(textVal).then(function() {{
     var old = btn.textContent;
     btn.textContent = okMsg;
-    setTimeout(function(){ btn.textContent = old; }, 1900);
-  }).catch(function() {
+    setTimeout(function(){{ btn.textContent = old; }}, 1900);
+  }}).catch(function() {{
     showSubpageCopyFallback(textVal);
-  });
-}
-function copyPeriodLink(baseUrl, btn) {
+  }});
+}}
+function copyPeriodLink(baseUrl, btn) {{
   writeSubpageClipboard(buildPeriodShareUrl(baseUrl), btn, 'Đã sao chép liên kết.');
-}
-function copyPeriodDraft(draftPrefix, baseUrl, btn) {
+}}
+function copyPeriodDraft(draftPrefix, baseUrl, btn) {{
   var u = buildPeriodShareUrl(baseUrl);
   writeSubpageClipboard(draftPrefix + ' ' + u, btn, 'Đã sao chép kết quả.');
-}
+}}
+function copySubpageFeedUrl(feedUrl, btn) {{
+  var fb = document.getElementById('subpageFeedFallback');
+  var inp = document.getElementById('subpageFeedFallbackInput');
+  if (fb) fb.style.display = 'none';
+  function showFb() {{
+    if (fb && inp) {{
+      fb.style.display = 'block';
+      inp.value = feedUrl;
+      inp.focus();
+      inp.select();
+    }}
+  }}
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {{
+    showFb();
+    return;
+  }}
+  navigator.clipboard.writeText(feedUrl).then(function() {{
+    trackSubpageEvent('copy_weekly_feed', 'bulletin_follow_box');
+    var old = btn.textContent;
+    btn.textContent = 'Đã sao chép địa chỉ RSS/Atom.';
+    setTimeout(function(){{ btn.textContent = old; }}, 2000);
+  }}).catch(function() {{
+    showFb();
+  }});
+}}
+function filterSubpageSignals(mode, btn) {{
+  var wrap = document.getElementById('bai-bao-doi-chieu');
+  if (!wrap) return;
+  wrap.querySelectorAll('.sig-filter-btn').forEach(function(b) {{
+    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+  }});
+  wrap.querySelectorAll('tbody tr[data-dara]').forEach(function(tr) {{
+    if (mode === 'dara') {{
+      tr.hidden = tr.getAttribute('data-dara') !== '1';
+    }} else {{
+      tr.hidden = false;
+    }}
+  }});
+}}
+document.addEventListener('DOMContentLoaded', function() {{
+  var chgDet = document.getElementById('changeDetails');
+  if (chgDet) {{
+    chgDet.addEventListener('toggle', function() {{
+      if (chgDet.open) trackSubpageEvent('open_change_explanation', 'bulletin_change_details');
+    }});
+  }}
+  var lastQ = document.querySelector('#lastQuestionAnswer a');
+  if (lastQ) {{
+    lastQ.addEventListener('click', function() {{
+      trackSubpageEvent('open_previous_answer', 'bulletin_followup');
+    }});
+  }}
+  document.querySelectorAll('a[data-track-next-period="1"]').forEach(function(a) {{
+    a.addEventListener('click', function() {{
+      trackSubpageEvent('open_next_period', a.getAttribute('data-track-loc') || 'period_nav');
+    }});
+  }});
+}});
 </script>"""
+
+
+def _render_follow_weekly_card(
+    *,
+    site_base: str,
+    base_path: str,
+    is_latest: bool,
+    next_scheduled_monday: str | None = None,
+) -> str:
+    feed_u = f"{site_base}feed.xml"
+    ics_block = ""
+    if is_latest and next_scheduled_monday:
+        next_mon_vi = fmt_date_natural_vi(next_scheduled_monday)
+        ics_block = f"""
+          <p style="margin:12px 0 0;font-size:13.8px;color:#374f5d;">
+            <a class="btn btn-sec" href="{base_path}data/vn-daru-monday-reminder.ics" download="vn-daru-thu-hai.ics">Thêm lịch nhắc (.ics)</a>
+            <span style="display:block;margin-top:6px;">Lịch nhắc đọc một lần lúc 09:00 sáng thứ Hai, <strong>{_esc(next_mon_vi)}</strong> (giờ Việt Nam). Đây là lịch nhắc đọc, không cam kết giờ dữ liệu sẵn sàng và không yêu cầu tài khoản.</span>
+          </p>"""
+    return f"""
+    <section class="card follow-card" id="followWeekly" aria-label="Theo dõi bản tin thứ Hai">
+      <details class="follow-details">
+        <summary class="btn">Theo dõi bản tin thứ Hai</summary>
+        <div class="follow-panel">
+          <p style="margin:0 0 10px;">Bản tin mới dự kiến cập nhật vào sáng thứ Hai hằng tuần trên trang tĩnh GitHub Pages (không thu thập email hay cài công cụ theo dõi):</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+            <a class="btn btn-sec" href="{base_path}ban-tin/">Xem các kỳ đã đăng</a>
+            <button type="button" class="btn" onclick="copySubpageFeedUrl('{_esc(feed_u)}', this)">Sao chép địa chỉ nhận tin qua RSS/Atom</button>
+          </div>
+          <p style="margin:0;font-size:14px;color:#233d4d;">Dán liên kết này vào ứng dụng đọc tin để nhận bản mới: <code class="feed-url-code">{_esc(feed_u)}</code></p>
+          <div id="subpageFeedFallback" class="copy-fallback" style="display:none;">
+            <p>Trình duyệt chặn sao chép tự động. Hãy chọn và sao chép địa chỉ bên dưới:</p>
+            <input id="subpageFeedFallbackInput" type="text" readonly value="{_esc(feed_u)}" aria-label="Địa chỉ RSS/Atom để sao chép thủ công" />
+          </div>{ics_block}
+        </div>
+      </details>
+      <noscript>
+        <p style="margin:10px 0 0;font-size:14px;">Xem <a href="{base_path}ban-tin/">các kỳ đã đăng</a> hoặc dán địa chỉ Atom/RSS <code>{_esc(feed_u)}</code> vào ứng dụng đọc tin.</p>
+      </noscript>
+    </section>"""
 
 
 def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
@@ -296,8 +432,14 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
     sitemap_entries.append((site_base, latest_period_end))
 
     # 1. Per-period bulletin pages: /VN-DARU-2/ban-tin/<week_start>/
+    toi_all_vi_notes = [n for n in approved_notes if n["author"]["id"] == "huynh-tan-toi" and n["language"] == "vi"]
     periods_by_year: dict[str, list[dict[str, Any]]] = {}
-    for snap in snapshots:
+    for idx_snap, snap in enumerate(snapshots):
+        is_latest_snap = idx_snap == 0
+        newer_snap = snapshots[idx_snap - 1] if idx_snap > 0 else None
+        older_snap = snapshots[idx_snap + 1] if (idx_snap + 1) < len(snapshots) else None
+        latest_snap = snapshots[0]
+
         wk_start = snap["week_start"]
         wk_end = snap["week_end"]
         yr = wk_start[:4]
@@ -356,6 +498,8 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         tot_reg_sp = int((snap.get("week_signals_meta") or {}).get("total_week_reg_candidates", len(all_sigs_sp)))
         sigs = all_sigs_sp[:16]
         is_partial_sp = len(sigs) < tot_reg_sp
+        shown_dara_sp = sum(1 for s in sigs if int(s.get("is_vn_reg", 0)) == 1)
+        has_non_dara_sp = any(int(s.get("is_vn_reg", 0)) != 1 for s in sigs)
         sig_sec_heading_sp = (
             f"Một số bài để đối chiếu (hiển thị {len(sigs)} / {tot_reg_sp} bài)"
             if is_partial_sp
@@ -363,7 +507,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         )
         if sigs:
             sig_rows_sp = "".join(
-                f"<tr><td><strong>{_esc(s['outlet_vi'])}</strong></td>"
+                f"<tr data-dara=\"{1 if int(s.get('is_vn_reg', 0)) == 1 else 0}\"><td><strong>{_esc(s['outlet_vi'])}</strong></td>"
                 f"<td style=\"white-space:nowrap;\">{_esc(fmt_date_natural_vi(s['pub_date']))}</td>"
                 f"<td style=\"text-align:center;font-weight:700;\">{_esc(s.get('in_dara_vi', 'Có' if s.get('is_vn_reg') == 1 else 'Không'))}</td>"
                 f"<td style=\"text-align:center;font-weight:700;\">{_esc(s.get('in_daru_vi', 'Có' if s.get('is_daru') == 1 else 'Không'))}</td>"
@@ -372,21 +516,41 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
                 f"<a href=\"{_esc(s['url'])}\" target=\"_blank\" rel=\"noopener\">Mở bài báo ↗</a></small></td></tr>"
                 for s in sigs
             )
+            filter_bar_sp = ""
+            count_explain_sp = ""
+            if has_non_dara_sp and shown_dara_sp > 0:
+                count_explain_sp = (
+                    f" Bảng dưới đây xếp <strong>{shown_dara_sp} bài thuộc nhóm chính sách (VN-DARA)</strong> lên đầu; "
+                    f"{len(sigs) - shown_dara_sp} dòng còn lại là bài có từ khóa liên quan nhưng mô hình xếp ngoài nhóm chính sách trong nước."
+                )
+                filter_bar_sp = (
+                    f"<div class=\"sig-filter-bar\" role=\"group\" aria-label=\"Lọc bảng bài báo đối chiếu\">"
+                    f"<button type=\"button\" class=\"sig-filter-btn\" aria-pressed=\"true\" onclick=\"filterSubpageSignals('all', this)\">Tất cả ({len(sigs)} dòng)</button>"
+                    f"<button type=\"button\" class=\"sig-filter-btn\" aria-pressed=\"false\" onclick=\"filterSubpageSignals('dara', this)\">Riêng nhóm chính sách VN-DARA ({shown_dara_sp} bài)</button>"
+                    f"</div>"
+                )
             sigs_html = (
-                "<p style='margin:0 0 8px;font-size:13.8px;color:#455e69;'>Hai cột chỉ số phản ánh đúng nhãn của mô hình; phần gợi ý chủ đề lấy tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.</p>"
+                f"<p style='margin:0 0 8px;font-size:13.8px;color:#455e69;'>Hai cột chỉ số phản ánh đúng nhãn của mô hình; phần gợi ý chủ đề lấy tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.{count_explain_sp}</p>"
+                f"{filter_bar_sp}"
                 f"<div class=\"table-scroll\"><table><thead><tr><th>Báo</th><th>Ngày đăng</th><th style=\"text-align:center;\">VN-DARA</th><th style=\"text-align:center;\">VN-DARU</th><th>Kết quả phân loại và đường dẫn</th></tr></thead><tbody>{sig_rows_sp}</tbody></table></div>"
             )
         else:
             sigs_html = "<p style='margin:0;color:#455e69;'>Tuần này không có bài báo nào trong danh sách đối chiếu.</p>"
 
         if note_vi:
-            note_sources = note_vi.get("statutory_Refs") or note_vi.get("references") or []
+            note_sources = note_vi.get("sources") or note_vi.get("statutory_Refs") or note_vi.get("references") or []
             src_links_html = ""
             if isinstance(note_sources, list) and note_sources:
-                src_links_html = " · Nguồn dẫn: " + ", ".join(_esc(str(x)) for x in note_sources)
+                rendered_srcs = []
+                for idx_src, raw_s in enumerate(note_sources, 1):
+                    s_str = str(raw_s).strip()
+                    href_s = s_str if s_str.startswith(("http://", "https://", "/")) else (base_path + s_str.lstrip("/"))
+                    ext_a = ' target="_blank" rel="noopener"' if href_s.startswith(("http://", "https://")) else ""
+                    rendered_srcs.append(f'<a href="{_esc(href_s)}"{ext_a}>Nguồn #{idx_src}</a>')
+                src_links_html = " · Nguồn dẫn: " + ", ".join(rendered_srcs)
             signed_block = f"""
     <section class="card card-signed" data-signed-note="true" id="ghi-chu-thu-hai">
-      <div class="eyebrow">Ghi chú thứ Hai · Ngày {_esc(fmt_date_natural_vi(note_vi['published_on']))}</div>
+      <div class="eyebrow">Ghi chú thứ Hai · {_esc(note_vi['author']['name_vi'])} · Ngày {_esc(fmt_date_natural_vi(note_vi['published_on']))}</div>
       <h2>{_esc(note_vi['title'])}</h2>
       {note_vi['body_html']}
       <div class="meta-line" style="margin-top:14px;padding-top:10px;border-top:1px solid #dfe7e7;">
@@ -413,11 +577,18 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
                 "isBasedOn": "https://doi.org/10.5281/zenodo.24855725",
             }
         else:
-            signed_block = f"""
-    <section class="card" id="ghi-chu-thu-hai">
-      <div class="eyebrow">Ghi chú thứ Hai</div>
-      <p style="margin:6px 0 0;color:#374f5d;"><strong>Tuần này chưa có ghi chú của tác giả.</strong> Bản tin trên trang này được tạo tự động từ số liệu hằng tuần và không gắn chữ ký cá nhân vào nội dung tự sinh. Xem hồ sơ của <a href="{base_path}tac-gia/huynh-tan-toi/">Huỳnh Tấn Tới</a>.</p>
-    </section>"""
+            older_toi_notes = [n for n in toi_all_vi_notes if n["week_start"] < wk_start]
+            if older_toi_notes:
+                prev_n = older_toi_notes[0]
+                signed_block = (
+                    f'<p class="latest-note-link">'
+                    f'<a href="{base_path}ban-tin/{_esc(prev_n["week_start"])}/#ghi-chu-thu-hai">'
+                    f'Đọc ghi chú gần nhất của Huỳnh Tấn Tới</a> '
+                    f'(ngày {_esc(fmt_date_natural_vi(prev_n["published_on"]))}, tuần {_esc(fmt_week_natural_vi(prev_n["week_start"], prev_n["week_end"]))}).'
+                    f'</p>'
+                )
+            else:
+                signed_block = ""
             ld_page = None
 
         erratum_banner = ""
@@ -439,6 +610,125 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         eyebrow_sp = nar_vi.get("eyebrow_line") or (
             f"Bản tin tự động · Tuần {wk_range_vi} · " + ("Số liệu tạm tính" if snap.get("is_provisional_week") else "Bản nghiên cứu cố định")
         )
+
+        # 13-week change block & expandable 2-row/2-column math breakdown
+        delta_line_sp_html = ""
+        short_reason_sp_html = ""
+        change_details_sp_html = ""
+        if nar_vi.get("change_available") and nar_vi.get("change_math"):
+            cm_sp = nar_vi["change_math"]
+            r_out_sp, r_in_sp = cm_sp["rows"][0], cm_sp["rows"][1]
+            delta_line_sp_html = f'<p class="delta-line" id="periodDelta13w">{_esc(nar_vi["change_line"])}</p>'
+            short_reason_sp_html = f'<p class="reason-short" id="periodReason13w">{_esc(nar_vi["change_short_reason"])}</p>'
+            extra_sp_notes = " ".join(x for x in (cm_sp.get("rounding_note", ""), cm_sp.get("revision_note", "")) if x).strip()
+            extra_sp_html = f'<p style="margin:8px 0 0;font-size:13.5px;color:#455e69;">{_esc(extra_sp_notes)}</p>' if extra_sp_notes else ""
+            change_details_sp_html = f"""
+        <details class="fold" id="changeDetails">
+          <summary>{_esc(nar_vi['change_title'])} · {_esc(cm_sp['toggle_label'])}</summary>
+          <p style="margin:10px 0 8px;">{_esc(nar_vi['change_reason'])}</p>
+          <p style="margin:0 0 10px;"><strong>{_esc(nar_vi['change_meaning_heading'])}</strong> {_esc(nar_vi['change_meaning'])}</p>
+          <p style="margin:0 0 8px;font-size:14.2px;color:#233d4d;">{_esc(cm_sp['intro'])}</p>
+          <div class="change-pair">
+            <div class="change-pair-box">
+              <div class="change-pair-role">{_esc(r_out_sp['role'])}</div>
+              <strong>Tuần {_esc(r_out_sp['week_label'])}</strong><br/>
+              Điểm tuần: <strong>{_esc(r_out_sp['score_fmt'])}</strong> · Bài nêu vướng mắc: <strong>{r_out_sp['daru']}</strong>
+            </div>
+            <div class="change-pair-box">
+              <div class="change-pair-role">{_esc(r_in_sp['role'])}</div>
+              <strong>Tuần {_esc(r_in_sp['week_label'])}</strong><br/>
+              Điểm tuần: <strong>{_esc(r_in_sp['score_fmt'])}</strong> · Bài nêu vướng mắc: <strong>{r_in_sp['daru']}</strong>
+            </div>
+          </div>
+          <p style="margin:6px 0 0;font-weight:700;">{_esc(cm_sp['formula'])}</p>
+          {extra_sp_html}
+        </details>"""
+
+        # Previous-week question answer (`#lastQuestionAnswer`)
+        followup_sp_html = ""
+        if nar_vi.get("followup"):
+            fu_sp = nar_vi["followup"]
+            prev_wk_u = f"{base_path}ban-tin/{_esc(fu_sp['previous_week_start'])}/#nextWeekQuestion"
+            followup_sp_html = f"""
+      <div class="followup-box" id="lastQuestionAnswer">
+        <div class="eyebrow">{_esc(fu_sp['eyebrow'])} · {_esc(fu_sp['heading'])}</div>
+        <p style="margin:6px 0 0;">{_esc(fu_sp['answer_text'])} <a href="{prev_wk_u}"><strong>{_esc(fu_sp['link_label'])} →</strong></a></p>
+      </div>"""
+
+        # Dynamic cross-check CTA: "Đối chiếu [N] bài về chính sách" when n_dara > 0, else "Xem số liệu 10 báo"
+        n_dara_sp = int(m.get("n_dara_stories", 0))
+        if n_dara_sp > 0:
+            second_cta_href = "#bai-bao-doi-chieu"
+            second_cta_lbl = nar_vi.get("articles_cta_label") or f"Đối chiếu {n_dara_sp} bài về chính sách"
+        else:
+            second_cta_href = "#so-bai-tung-bao"
+            second_cta_lbl = "Xem số liệu 10 báo"
+
+        # Next-week question (`#nextWeekQuestion`): never present a past Monday date as an upcoming schedule!
+        next_q_sp_html = ""
+        if nar_vi.get("next_question"):
+            nq_sp = nar_vi["next_question"]
+            q_body_sp = f'<p style="margin:8px 0 10px;">{_esc(nq_sp["question_text"])}</p>' if nq_sp.get("question_text") else ""
+            if is_latest_snap:
+                sched_or_next_html = f'<p style="margin:8px 0 0;font-size:14px;color:#455e69;">{_esc(nq_sp["schedule_line"])}</p>'
+            elif newer_snap is not None:
+                newer_rng = fmt_week_natural_vi(newer_snap["week_start"], newer_snap["week_end"], include_year=True)
+                sched_or_next_html = (
+                    f'<p style="margin:8px 0 0;font-size:14px;">Kỳ tiếp theo đã được công bố: '
+                    f'<a href="{base_path}ban-tin/{_esc(newer_snap["week_start"])}/" data-track-next-period="1" data-track-loc="next_question_box"><strong>Đọc kỳ tuần {_esc(newer_rng)} →</strong></a></p>'
+                )
+            else:
+                sched_or_next_html = ""
+            next_q_sp_html = f"""
+    <section class="card next-q-card" id="nextWeekQuestion">
+      <div class="eyebrow">{_esc(nq_sp['eyebrow'])}</div>
+      <h2>{_esc(nq_sp['heading'])}</h2>
+      {q_body_sp}
+      <details class="fold" style="background:#fffdf6;border-color:#e5dec6;">
+        <summary>{_esc(nq_sp['try_zero_toggle'])}</summary>
+        <p style="margin:8px 0 0;font-size:14.2px;">{_esc(nq_sp['try_zero_body'])}</p>
+      </details>
+      {sched_or_next_html}
+    </section>"""
+
+        # Adjacent period navigation bar
+        nav_left_html = ""
+        if older_snap is not None:
+            old_rng = fmt_week_natural_vi(older_snap["week_start"], older_snap["week_end"], include_year=True)
+            nav_left_html = f'<a class="btn btn-sec" href="{base_path}ban-tin/{_esc(older_snap["week_start"])}/">← Kỳ trước ({_esc(old_rng)})</a>'
+        else:
+            nav_left_html = f'<a class="btn btn-sec" href="{base_path}ban-tin/">← Danh sách các kỳ đã đăng</a>'
+
+        if is_latest_snap:
+            next_mon_sp = snap.get("next_scheduled_monday") or pm.get("next_scheduled_monday")
+            nav_right_html = (
+                f'<span style="font-size:14px;color:#374f5d;">Kỳ kế tiếp dự kiến cập nhật sáng thứ Hai, '
+                f'<strong>{_esc(fmt_date_natural_vi(next_mon_sp))}</strong> (giờ Việt Nam).</span>'
+            )
+        else:
+            right_btns = []
+            if newer_snap is not None:
+                new_rng = fmt_week_natural_vi(newer_snap["week_start"], newer_snap["week_end"], include_year=True)
+                right_btns.append(f'<a class="btn" href="{base_path}ban-tin/{_esc(newer_snap["week_start"])}/" data-track-next-period="1" data-track-loc="period_nav">Đọc kỳ tiếp theo ({_esc(new_rng)}) →</a>')
+            if latest_snap["week_start"] != wk_start:
+                right_btns.append(f'<a class="btn btn-sec" href="{base_path}ban-tin/{_esc(latest_snap["week_start"])}/">Về bản tin mới nhất</a>')
+            nav_right_html = f'<div style="display:flex;flex-wrap:wrap;gap:8px;">{"".join(right_btns)}</div>'
+
+        period_nav_html = f"""
+    <nav class="period-nav" aria-label="Điều hướng giữa các kỳ bản tin">
+      <div>{nav_left_html}</div>
+      <div>{nav_right_html}</div>
+    </nav>"""
+
+        follow_sp_html = _render_follow_weekly_card(
+            site_base=site_base,
+            base_path=base_path,
+            is_latest=is_latest_snap,
+            next_scheduled_monday=snap.get("next_scheduled_monday") if is_latest_snap else None,
+        )
+
+        prov_tag_sp = " · Có số liệu tạm tính" if snap.get("is_provisional_week") or int(pm.get("latest_13w_provisional_weeks", 0)) > 0 else ""
+
         body = f"""
     <section class="intro">
       <div class="eyebrow">{_esc(eyebrow_sp)}</div>
@@ -452,26 +742,19 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
 
     {erratum_banner}
 
-    <section class="card card-auto" id="ban-tin-tu-dong" aria-label="Tóm tắt bản tin tuần trong một phút">
-      <p style="margin:0 0 12px;font-size:14px;color:#455e69;">{_esc(snap.get('automation_disclosure_vi') or 'Bản tin này được tổng hợp tự động từ dữ liệu của kỳ. Đây không phải nhận định riêng của tác giả.')}</p>
-      <p style="margin-top:0;">{_esc(nar_vi.get('week_story_para', ''))}</p>
-      <p>{_esc(nar_vi.get('four_week_para', ''))}</p>
-      <h2 style="margin-top:18px;">{_esc(nar_vi.get('legal_why_heading', 'Câu hỏi pháp lý cần làm rõ'))}</h2>
-      <p>{_esc(nar_vi.get('legal_why_para', ''))}</p>
-      {legal_example_html}
-      <p style="margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px;">
-        <a class="btn" href="{legal_href}">{_esc(nar_vi.get('legal_cta_label', 'Xem bảng câu hỏi pháp lý'))}</a>
-        <a class="btn btn-sec" href="#so-bai-tung-bao">Xem số bài của từng báo</a>
-      </p>
-    </section>
-
     <section class="stats-band" aria-label="Điểm 13 tuần và biểu đồ số bài">
       <div>
-        <div class="eyebrow">VN-DARU trung bình 13 tuần, {_esc(w13_span_vi)}</div>
+        <div class="eyebrow">VN-DARU trung bình 13 tuần</div>
         <div class="big-score">{_esc(fmt_num_vi(m['ma13_daru']))} <small>điểm</small></div>
-        <p style="margin:8px 0 4px;"><strong>Điểm gộp cả kỳ:</strong> {_esc(fmt_num_vi(m['pooled13_daru']))} điểm<br/>
-        <span style="font-size:14.5px;color:#374f5d;">Khoảng hậu nghiệm 95% của điểm gộp: từ <strong>{_esc(fmt_num_vi(m['ci13_lo']))}</strong> đến <strong>{_esc(fmt_num_vi(m['ci13_hi']))}</strong> điểm ({m['n_daru_13w']} bài nêu điểm chưa rõ trong {m['n_dara_13w']} bài về chính sách).</span></p>
-        <p style="margin:6px 0 0;font-size:14.2px;color:#374f5d;">Mốc 100 là mức trung bình của 308 tuần gốc. Điểm riêng tuần {_esc(wk_range_vi)}: <strong>{_esc(fmt_num_vi(m['vn_daru']))} điểm</strong>.</p>
+        <p style="margin:4px 0 6px;font-size:14.5px;color:#374f5d;">{_esc(w13_span_vi[:1].upper() + w13_span_vi[1:])}{_esc(prov_tag_sp)}</p>
+        {delta_line_sp_html}
+        {short_reason_sp_html}
+        {change_details_sp_html}
+        <details class="fold">
+          <summary>Vì sao có hai cách tính?</summary>
+          <p style="margin:8px 0 4px;"><strong>Điểm gộp cả kỳ:</strong> {_esc(fmt_num_vi(m['pooled13_daru']))} điểm (khoảng hậu nghiệm 95% của điểm gộp: từ <strong>{_esc(fmt_num_vi(m['ci13_lo']))}</strong> đến <strong>{_esc(fmt_num_vi(m['ci13_hi']))}</strong> điểm; {m['n_daru_13w']} bài nêu điểm chưa rõ trong {m['n_dara_13w']} bài về chính sách).</p>
+          <p style="margin:4px 0 0;font-size:14px;color:#374f5d;">Mốc 100 là mức trung bình của 308 tuần gốc. Điểm riêng tuần {_esc(wk_range_vi)}: <strong>{_esc(fmt_num_vi(m['vn_daru']))} điểm</strong>.</p>
+        </details>
       </div>
       <div class="chart-col">
         <strong>Trong 13 tuần qua, mỗi tuần có bao nhiêu bài nêu điểm chưa rõ?</strong>
@@ -481,7 +764,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
           <span>13 tuần · {m['n_daru_13w']} bài</span>
           <span>{_esc(fmt_date_natural_vi(wk_end))}</span>
         </div>
-      <details class="fold">
+        <details class="fold">
           <summary>Xem số liệu từng tuần</summary>
           <div class="table-scroll">
             <table>
@@ -493,7 +776,26 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
       </div>
     </section>
 
+    <section class="card card-auto" id="ban-tin-tu-dong" aria-label="Tóm tắt bản tin tuần trong một phút">
+      <p style="margin:0 0 12px;font-size:14px;color:#455e69;">{_esc(snap.get('automation_disclosure_vi') or 'Bản tin này được tổng hợp tự động từ dữ liệu của kỳ. Đây không phải nhận định riêng của tác giả.')}</p>
+      {followup_sp_html}
+      <p style="margin-top:0;">{_esc(nar_vi.get('week_story_para', ''))}</p>
+      <p>{_esc(nar_vi.get('four_week_para', ''))}</p>
+      <h2 style="margin-top:18px;">{_esc(nar_vi.get('legal_why_heading', 'Câu hỏi pháp lý cần làm rõ'))}</h2>
+      <p>{_esc(nar_vi.get('legal_why_para', ''))}</p>
+      {legal_example_html}
+      <p style="margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn" href="{second_cta_href}">{_esc(second_cta_lbl)}</a>
+        <a class="btn btn-sec" href="{legal_href}">{_esc(nar_vi.get('legal_cta_label', 'Xem bảng câu hỏi pháp lý'))}</a>
+      </p>
+    </section>
+
     {signed_block}
+
+    <section class="card" id="bai-bao-doi-chieu">
+      <h2>{_esc(sig_sec_heading_sp)}</h2>
+      {sigs_html}
+    </section>
 
     <section class="card" id="bon-nhom-chu-de">
       <h2>Bốn nhóm chủ đề</h2>
@@ -526,11 +828,6 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
       <a class="btn btn-sec" href="{base_path}phuong-phap/">Xem phương pháp và giới hạn</a>
     </section>
 
-    <section class="card" id="bai-bao-doi-chieu">
-      <h2>{_esc(sig_sec_heading_sp)}</h2>
-      {sigs_html}
-    </section>
-
     <section class="card" id="so-bai-tung-bao">
       <h2>Số bài của từng báo (tuần {_esc(wk_range_vi)})</h2>
       <div class="table-scroll">
@@ -540,6 +837,10 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         </table>
       </div>
     </section>
+
+    {next_q_sp_html}
+    {period_nav_html}
+    {follow_sp_html}
 
     <div class="share-box" aria-label="Chia sẻ bản tin tuần này">
       <div>
@@ -582,12 +883,18 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
                 breadcrumb_html=f'<a href="{base_path}">VN-DARU</a> / <a href="{base_path}ban-tin/">Bản tin theo tuần</a> / Tuần {_esc(wk_range_vi)}',
                 body_html=body,
                 footer_disclaimer_vi=inst_disclaimer_vi,
-                extra_js=_share_widget_js(),
+                extra_js=_share_widget_js(
+                    analytics_enabled=bool((site_cfg.get("analytics") or {}).get("enabled", False)),
+                    period_week=wk_start,
+                ),
             ),
             encoding="utf-8",
             newline="\n",
         )
-        lastmod_d = note_vi["published_on"] if (note_vi and note_vi.get("published_on")) else close_mon
+        lastmod_d = max(
+            dt.date.fromisoformat(str(close_mon)),
+            dt.date.fromisoformat(str(note_vi["published_on"])) if (note_vi and note_vi.get("published_on")) else dt.date.fromisoformat(str(close_mon)),
+        ).isoformat()
         sitemap_entries.append((canon_u, lastmod_d))
 
     # 2. Bulletin Archive (/ban-tin/ & /ban-tin/<year>/)
@@ -636,6 +943,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
       </div>
       <p style="margin-top:12px;font-size:14px;color:#455e69;"><a href="{base_path}{ERRATUM_REL_HREF}">Xem đính chính ngày {ERRATUM_DATE_VI}</a> đối với các bản lưu trữ Markdown trước đó.</p>
     </section>
+    {_render_follow_weekly_card(site_base=site_base, base_path=base_path, is_latest=True, next_scheduled_monday=pm.get("next_scheduled_monday"))}
 """
     (docs_dir / "ban-tin" / "index.html").write_text(
         _render_shell(
@@ -649,6 +957,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
             breadcrumb_html=f'<a href="{base_path}">VN-DARU</a> / Bản tin theo tuần',
             body_html=arch_body,
             footer_disclaimer_vi=inst_disclaimer_vi,
+            extra_js=_share_widget_js(),
         ),
         encoding="utf-8",
         newline="\n",
@@ -698,8 +1007,16 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
     if toi_notes:
         notes_items_li = []
         for n in toi_notes:
-            refs = n.get("statutory_Refs") or n.get("references") or []
-            ref_txt = f" · Văn bản dẫn chiếu: {', '.join(_esc(str(x)) for x in refs)}" if isinstance(refs, list) and refs else ""
+            refs = n.get("sources") or n.get("statutory_Refs") or n.get("references") or []
+            ref_txt = ""
+            if isinstance(refs, list) and refs:
+                ref_links = []
+                for idx_r, r_raw in enumerate(refs, 1):
+                    rs = str(r_raw).strip()
+                    rh = rs if rs.startswith(("http://", "https://", "/")) else (base_path + rs.lstrip("/"))
+                    ext_r = ' target="_blank" rel="noopener"' if rh.startswith(("http://", "https://")) else ""
+                    ref_links.append(f'<a href="{_esc(rh)}"{ext_r}>Nguồn #{idx_r}</a>')
+                ref_txt = f" · Nguồn dẫn: {', '.join(ref_links)}"
             notes_items_li.append(
                 f'<li><a href="{base_path}ban-tin/{_esc(n["week_start"])}/#ghi-chu-thu-hai"><strong>{_esc(n["title"])}</strong></a> '
                 f'— Ngày {_esc(fmt_date_natural_vi(n["published_on"]))} · Tác giả: {_esc(n["author"]["name_vi"])} '
@@ -1209,21 +1526,32 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
     sm_lines.append("</urlset>\n")
     (docs_dir / "sitemap.xml").write_text("\n".join(sm_lines), encoding="utf-8", newline="\n")
 
-    # 9. Write Atom 1.0 docs/feed.xml
-    feed_updated = f"{latest_period_end}T08:00:00+07:00"
+    # 9. Write Atom 1.0 docs/feed.xml (timezone-aware ICT timestamps; feed.updated == max entry.updated)
+    ict_tz = dt.timezone(dt.timedelta(hours=7))
     entry_blocks: list[str] = []
+    entry_dts: list[dt.datetime] = []
     for snap in snapshots[:20]:
         ws, we = snap["week_start"], snap["week_end"]
         cm = snap.get("closing_monday_cycle") or (dt.date.fromisoformat(we) + dt.timedelta(days=1)).isoformat()
+        cm_d = dt.date.fromisoformat(str(cm))
+        entry_dt = dt.datetime(cm_d.year, cm_d.month, cm_d.day, 8, 0, 0, tzinfo=ict_tz)
         nar_v = snap["narrative"]["vi"]
         eu = f"{site_base}ban-tin/{ws}/"
         note_v = notes_by_week_vi.get(ws)
+        if note_v and note_v.get("published_on"):
+            nd = dt.date.fromisoformat(str(note_v["published_on"]))
+            note_dt = dt.datetime(nd.year, nd.month, nd.day, 8, 0, 0, tzinfo=ict_tz)
+            if note_dt > entry_dt:
+                entry_dt = note_dt
+        entry_dts.append(entry_dt)
+        upd_iso = entry_dt.isoformat()
+
         base_share_t = nar_v.get("share_title") or f"VN-DARU tuần {fmt_week_natural_vi(ws, we)}"
         e_title = f"{base_share_t} · Ghi chú: {note_v['title']}" if note_v else base_share_t
-        e_sum = nar_v.get("lead_brief", "")
+        delta_prefix = f"{nar_v['change_line']} " if nar_v.get("change_line") else ""
+        e_sum = f"{delta_prefix}{nar_v.get('lead_brief', '')}".strip()
         if note_v:
             e_sum = f"[Ghi chú thứ Hai — {note_v['author']['name_vi']}]: {note_v['excerpt']} | {e_sum}"
-        upd_iso = f"{(note_v['published_on'] if (note_v and note_v.get('published_on')) else cm)}T08:00:00+07:00"
         entry_blocks.append(
             f"""  <entry>
     <id>{_esc(eu)}</id>
@@ -1234,6 +1562,12 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
     <summary>{_esc(e_sum)}</summary>
   </entry>"""
         )
+
+    if entry_dts:
+        feed_updated = max(entry_dts).isoformat()
+    else:
+        lp_d = dt.date.fromisoformat(str(latest_period_end))
+        feed_updated = dt.datetime(lp_d.year, lp_d.month, lp_d.day, 8, 0, 0, tzinfo=ict_tz).isoformat()
 
     feed_xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="vi">

@@ -10,6 +10,20 @@
 ## Quick Summary
 > During the week of 2026-12-07 to 2026-12-13, the system recorded 4 domestic digital-asset policy article(s). No article was labeled as mentioning regulatory uncertainty. The 13-week average of weekly VN-DARU scores is 41.01, compared with the 100.00 baseline. Over the trailing 4 weeks (2026-11-16 to 2026-12-13), only 1 article was labeled in this category (4-week weekly-score mean 14.92). Evidence is insufficient to conclude that the trend has changed.
 
+### Two consecutive weeks scored 0. Why did the 13-week average still fall?
+**Down 9.44 points from the previous period (50.45 points).** Across 4 policy articles this week, the model did not find any article mentioning regulatory obstacles. Both of the two most recent weeks scored 0 points. When recalculating the 13-week average, the new week replaced week 2026-09-07 to 2026-09-13 (122.751 points), so the 13-week average decreased.
+
+**What does this mean?** The 13-week count of articles mentioning regulatory obstacles decreased from 11 to 9. The classifier can miss articles. From these numbers alone, one cannot conclude that regulatory obstacles have been resolved.
+
+| Window Role | Week | Weekly Score | Obstacle Articles |
+|---|---|---:|---:|
+| Outgoing week (dropped) | 2026-09-07 to 2026-09-13 | 122.751 | 2 |
+| Incoming week (added) | 2026-12-07 to 2026-12-13 | 0.000 | 0 |
+
+> The two 13-week windows share 12 weeks. Subtract the outgoing week's score from the new week's score and divide by 13.
+>
+> (0 − 122.751) ÷ 13 ≈ −9.44 points.
+
 ## 1. Primary Index & Sub-Index Readout
 For data week 2026-12-07 to 2026-12-13 (310 total ISO weeks: 308 fixed baseline weeks plus 2 live update week(s)), the system recorded 4 domestic policy-attention article(s) (weekly VN-DARA = 35.39; 13-week weekly mean = 97.76 across 138 articles) and 0 article(s) labeled as mentioning regulatory uncertainty (weekly VN-DARU = 0.00; single-week 95% Jeffreys posterior interval: [0.00, 140.83]; outlet(s): none) over a stabilized 10-newspaper denominator of 14,316 articles. Across the 13-week window 2026-09-14 to 2026-12-13 (9 labeled uncertainty articles), the two distinct 13-week quantities are: (1) the unweighted 13-week weekly-score average of 41.01 (sum of 13 weekly scores divided by 13, baseline = 100.00); and (2) the 13-week pooled rate index of 40.36, paired with its 95% Jeffreys posterior interval for the scaled pooled rate [19.97, 73.66]. Over the trailing 4 weeks (2026-11-16 to 2026-12-13), only 1 article was labeled in this category (4-week weekly-score mean 14.92). Evidence is insufficient to conclude that the trend has changed. Recorded domestic policy articles (VN-DARA) during the week include: Dan Tri (2026-12-13) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: regulatory notice and warning on digital currencies); CafeF (2026-12-13) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: digital financial center and crypto-asset policy); Nhan Dan (2026-12-13) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: digital financial center and crypto-asset policy); Dan Tri (2026-12-10) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: warning or case involving virtual-currency investment schemes).
 
@@ -44,6 +58,13 @@ Model limits & data status: Week 2026-12-07 to 2026-12-13 belongs to the provisi
 | `DanTri` | Dan Tri | 2,043 | 2 | **0** |
 | `VietNamNet` | VietNamNet | 1,461 | 0 | **0** |
 | `VTV` | VTV News | 1,008 | 0 | **0** |
+
+## 4. What to watch next Monday *(From weekly data)*
+Of the 9 articles mentioning regulatory obstacles over the past 13 weeks, 5 appeared in week 2026-09-14 to 2026-09-20, which leaves the window next period. How many obstacle articles will the new week record, and how will the 13-week average shift?
+
+Expected update: Monday morning, 2026-12-21 (ICT).
+
+- *Illustrative check if next week scores 0:* If week 2026-12-14 to 2026-12-20 scores 0 points and the remaining weeks stay unchanged, the 13-week average would be 17.60 points. This is an example to illustrate the calculation.
 
 ---
 

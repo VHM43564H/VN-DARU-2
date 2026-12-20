@@ -10,9 +10,26 @@ Tuần này, 10 báo được theo dõi có 4 bài về chính sách tài sản 
 
 Tính cả 4 tuần từ 16/11 đến 13/12, mô hình chỉ ghi nhận một bài nêu vướng mắc. Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi.
 
+## Hai tuần cùng 0 điểm. Vì sao trung bình vẫn giảm?
+
+**Giảm 9,44 điểm so với kỳ trước (50,45 điểm).**
+
+Trong 4 bài về chính sách tuần này, mô hình chưa tìm thấy bài nào nêu vướng mắc. Hai tuần gần nhất đều có điểm 0. Khi tính lại trung bình 13 tuần, tuần mới thay cho tuần 7–13/9 từng đạt 122,751 điểm. Vì vậy, mức trung bình giảm.
+
+**Điều này có ý nghĩa gì?** Số bài nêu vướng mắc trong 13 tuần giảm từ 11 xuống 9. Mô hình có thể bỏ sót bài. Chỉ từ những con số này, chưa thể kết luận các vướng mắc pháp lý đã được giải quyết.
+
+| Vai trò | Tuần | Điểm tuần | Bài nêu vướng mắc |
+|---|---|---:|---:|
+| Tuần không còn tính | 7–13/9/2026 | 122,751 | 2 |
+| Tuần vừa thêm | 7–13/12/2026 | 0,000 | 0 |
+
+> Hai kỳ có chung 12 tuần. Chỉ cần lấy điểm tuần mới trừ điểm tuần cũ rồi chia cho 13.
+>
+> (0 − 122,751) ÷ 13 ≈ −9,44 điểm.
+
 ### Tin báo chí trong tuần và rà soát văn bản pháp luật
 
-Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026 cho thấy 7 trong 19 câu hỏi vẫn còn mở.
+Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026 cho thấy 7 trong 19 câu hỏi vẫn còn mở.
 
 Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản vay, người cho vay đăng ký biện pháp bảo đảm bằng cách nào?
 
@@ -76,6 +93,14 @@ Số liệu tạm tính của tuần 7–13/12/2026 có thể thay đổi. Hai t
 ## Lời chia sẻ mẫu
 
 > Tuần 7–13/12, mô hình ghi nhận 4 bài về chính sách tài sản số, nhưng không bài nào được xếp vào nhóm nêu điểm chưa rõ. Vì sao VN-DARU bằng 0 mà vẫn còn 7 câu hỏi pháp lý? Xem bản tin và căn cứ của từng câu hỏi tại https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/
+
+## Điều đáng xem vào thứ Hai tới *(Từ số liệu tuần)*
+
+Trong 9 bài nêu vướng mắc của 13 tuần qua, có 5 bài xuất hiện ở tuần 14–20/9. Sang kỳ tới, tuần này sẽ ra khỏi phép tính. Tuần mới có bao nhiêu bài nêu vướng mắc, và trung bình 13 tuần sẽ thay đổi ra sao?
+
+Dự kiến cập nhật sáng thứ Hai, 21/12/2026.
+
+- *Thử tính nếu tuần tới vẫn 0 điểm:* Nếu điểm tuần 14–20/12 bằng 0 và các tuần còn lại giữ nguyên, trung bình 13 tuần sẽ là 17,60 điểm. Đây là ví dụ để hiểu cách tính.
 
 ---
 

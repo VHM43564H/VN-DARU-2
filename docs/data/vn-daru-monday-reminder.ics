@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//VN-DARU Open Data//Monday Bulletin Reminder//VI
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vndaru-monday-read-20261221@vhm43564h.github.io
+DTSTAMP:20261214T010000Z
+DTSTART:20261221T020000Z
+DTEND:20261221T021500Z
+SUMMARY:VN-DARU · Xem bản tin thứ Hai (21/12/2026)
+DESCRIPTION:Lịch nhắc đọc bản tin tuần VN-DARU lúc 09:00 sáng thứ Hai (giờ Việt Nam) tại https://vhm43564h.github.io/VN-DARU-2/ban-tin/ (đây là lịch nhắc đọc một lần, không cam kết giờ dữ liệu sẵn sàng).
+URL:https://vhm43564h.github.io/VN-DARU-2/ban-tin/
+END:VEVENT
+END:VCALENDAR

@@ -43,6 +43,48 @@
     "change_summary_vi": "Rà soát thủ công và phân xử độc lập của hai đồng tác giả trên 19 câu hỏi pháp lý qua 16 văn bản quy phạm chính thức: 12 câu hỏi ở trạng thái RESOLVED, 7 câu hỏi ở trạng thái OPEN (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c).",
     "change_summary_en": "Manual co-author review and adjudication across 19 atomic statutory questions and 16 official Vietnamese legal instruments: 12 RESOLVED and 7 OPEN (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c)."
   },
+  "change_13w": {
+    "available": true,
+    "previous_mean_raw": 68.42284615384615,
+    "current_mean_raw": 50.45276923076923,
+    "delta_raw": -17.970076923076924,
+    "display": "down",
+    "previous_publication": "same_display",
+    "previous_published_ma13": 68.42,
+    "incoming": {
+      "week": "2026-11-30",
+      "end": "2026-12-06",
+      "score": 0.0,
+      "daru": 0,
+      "dara": 18
+    },
+    "previous_week": {
+      "week": "2026-11-23",
+      "end": "2026-11-29",
+      "score": 59.665,
+      "daru": 1,
+      "dara": 4
+    },
+    "outgoing": {
+      "week": "2026-08-31",
+      "end": "2026-09-06",
+      "score": 233.611,
+      "daru": 3,
+      "dara": 14
+    },
+    "next_outgoing": {
+      "week": "2026-09-07",
+      "end": "2026-09-13",
+      "score": 122.751,
+      "daru": 2,
+      "dara": 9
+    },
+    "current_daru": 11,
+    "previous_daru": 14,
+    "next_if_zero_raw": 41.010384615384616
+  },
+  "followup_question": null,
+  "next_week_question": null,
   "metrics": {
     "vn_daru": 0.0,
     "ci95_lo": 0.0,
@@ -1711,8 +1753,46 @@
       "week_story_para": "Tuần này, 10 báo được theo dõi có 18 bài về chính sách tài sản số. Mô hình không tìm thấy bài nào trong số đó đề cập đến vướng mắc trong cách hiểu hoặc áp dụng quy định.",
       "four_week_para": "Tính cả 4 tuần từ 9/11 đến 6/12, mô hình chỉ ghi nhận 3 bài nêu điểm chưa rõ. Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi.",
       "lead_brief": "Tuần này, 10 báo được theo dõi có 18 bài về chính sách tài sản số. Mô hình không tìm thấy bài nào trong số đó đề cập đến vướng mắc trong cách hiểu hoặc áp dụng quy định. Tính cả 4 tuần từ 9/11 đến 6/12, mô hình chỉ ghi nhận 3 bài nêu điểm chưa rõ. Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi.",
+      "change_available": true,
+      "article_line": "Trong 18 bài về chính sách tuần này, mô hình chưa tìm thấy bài nào nêu vướng mắc.",
+      "change_line": "Giảm 17,97 điểm so với kỳ trước (68,42 điểm).",
+      "change_short_reason": "Tuần mới có 0 điểm, thay cho tuần 31/8–6/9 từng đạt 233,611 điểm.",
+      "change_cta_label": "Xem hai tuần làm thay đổi điểm",
+      "change_title": "Có 18 bài về chính sách, điểm tuần bằng 0. Vì sao trung bình giảm?",
+      "change_reason": "Trong 18 bài về chính sách tuần này, mô hình chưa tìm thấy bài nào nêu vướng mắc. Điểm tuần mới là 0 điểm. Khi tính lại trung bình 13 tuần, tuần mới thay cho tuần 31/8–6/9 từng đạt 233,611 điểm, nên mức trung bình giảm 17,97 điểm.",
+      "change_meaning_heading": "Điều này có ý nghĩa gì?",
+      "change_meaning": "Số bài nêu vướng mắc trong 13 tuần giảm từ 14 xuống 11. Mô hình có thể bỏ sót bài. Chỉ từ những con số này, chưa thể kết luận các vướng mắc pháp lý đã được giải quyết.",
+      "change_math": {
+        "toggle_label": "Xem cách tính",
+        "intro": "Hai kỳ có chung 12 tuần. Chỉ cần lấy điểm tuần mới trừ điểm tuần cũ rồi chia cho 13.",
+        "formula": "(0 − 233,611) ÷ 13 ≈ −17,97 điểm.",
+        "rounding_note": "",
+        "revision_note": "",
+        "rows": [
+          {
+            "role": "Tuần không còn tính",
+            "week_label": "31/8–6/9/2026",
+            "week_iso": "2026-08-31",
+            "score_fmt": "233,611",
+            "daru": 3,
+            "dara": 14
+          },
+          {
+            "role": "Tuần vừa thêm",
+            "week_label": "30/11–6/12/2026",
+            "week_iso": "2026-11-30",
+            "score_fmt": "0,000",
+            "daru": 0,
+            "dara": 18
+          }
+        ]
+      },
+      "followup": null,
+      "next_question": null,
+      "articles_cta_label": "Đối chiếu 18 bài về chính sách",
+      "articles_cta_mode": "signals",
       "legal_why_heading": "Tin báo chí trong tuần và rà soát văn bản pháp luật",
-      "legal_why_para": "Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026 cho thấy 7 trong 19 câu hỏi vẫn còn mở.",
+      "legal_why_para": "Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026 cho thấy 7 trong 19 câu hỏi vẫn còn mở.",
       "legal_example_qid": "Q03",
       "legal_example_topic_vi": "Đăng ký biện pháp bảo đảm và thi hành án dân sự",
       "legal_example_para": "Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản vay, người cho vay đăng ký biện pháp bảo đảm bằng cách nào?",
@@ -1763,6 +1843,44 @@
     "en": {
       "lead_brief": "During the week of 2026-11-30 to 2026-12-06, the system recorded 18 domestic digital-asset policy article(s). No article was labeled as mentioning regulatory uncertainty. The 13-week average of weekly VN-DARU scores is 50.45, compared with the 100.00 baseline. Over the trailing 4 weeks (2026-11-09 to 2026-12-06), only 3 articles were labeled in this category (4-week weekly-score mean 43.26). Evidence is insufficient to conclude that the trend has changed.",
       "headline": "Automated data readout (2026-11-30 to 2026-12-06 • Mon 2026-12-07 cycle): 13-week mean 50.45 • 13-week pooled index 49.67 (n = 11, 95% Jeffreys: [26.39, 85.97]) • Single week: 0.00 (n = 0 DARU / 18 policy)",
+      "change_available": true,
+      "article_line": "Across 18 policy articles this week, the model did not find any article mentioning regulatory obstacles.",
+      "change_line": "Down 17.97 points from the previous period (68.42 points).",
+      "change_short_reason": "The new week scored 0 points, replacing week 2026-08-31 to 2026-09-06 (233.611 points).",
+      "change_cta_label": "See which two weeks shifted the average",
+      "change_title": "18 policy articles, weekly score 0. Why did the 13-week average fall?",
+      "change_reason": "Across 18 policy articles this week, the model did not find any article mentioning regulatory obstacles. The new week's score is 0 points. When recalculating the 13-week average, the new week replaced week 2026-08-31 to 2026-09-06 (233.611 points), so the 13-week average decreased by 17.97 points.",
+      "change_meaning_heading": "What does this mean?",
+      "change_meaning": "The 13-week count of articles mentioning regulatory obstacles decreased from 14 to 11. The classifier can miss articles. From these numbers alone, one cannot conclude that regulatory obstacles have been resolved.",
+      "change_math": {
+        "toggle_label": "See how this change is calculated",
+        "intro": "The two 13-week windows share 12 weeks. Subtract the outgoing week's score from the new week's score and divide by 13.",
+        "formula": "(0 − 233.611) ÷ 13 ≈ −17.97 points.",
+        "rounding_note": "",
+        "revision_note": "",
+        "rows": [
+          {
+            "role": "Outgoing week (dropped)",
+            "week_label": "2026-08-31 to 2026-09-06",
+            "week_iso": "2026-08-31",
+            "score_fmt": "233.611",
+            "daru": 3,
+            "dara": 14
+          },
+          {
+            "role": "Incoming week (added)",
+            "week_label": "2026-11-30 to 2026-12-06",
+            "week_iso": "2026-11-30",
+            "score_fmt": "0.000",
+            "daru": 0,
+            "dara": 18
+          }
+        ]
+      },
+      "followup": null,
+      "next_question": null,
+      "articles_cta_label": "Cross-check 18 policy articles",
+      "articles_cta_mode": "signals",
       "p1_exec": "For data week 2026-11-30 to 2026-12-06 (309 total ISO weeks: 308 fixed baseline weeks plus 1 live update week(s)), the system recorded 18 domestic policy-attention article(s) (weekly VN-DARA = 160.56; 13-week weekly mean = 101.74 across 143 articles) and 0 article(s) labeled as mentioning regulatory uncertainty (weekly VN-DARU = 0.00; single-week 95% Jeffreys posterior interval: [0.00, 141.99]; outlet(s): none) over a stabilized 10-newspaper denominator of 14,199 articles. Across the 13-week window 2026-09-07 to 2026-12-06 (11 labeled uncertainty articles), the two distinct 13-week quantities are: (1) the unweighted 13-week weekly-score average of 50.45 (sum of 13 weekly scores divided by 13, baseline = 100.00); and (2) the 13-week pooled rate index of 49.67, paired with its 95% Jeffreys posterior interval for the scaled pooled rate [26.39, 85.97]. Over the trailing 4 weeks (2026-11-09 to 2026-12-06), only 3 articles were labeled in this category (4-week weekly-score mean 43.26). Evidence is insufficient to conclude that the trend has changed. Recorded domestic policy articles (VN-DARA) during the week include: VnEconomy (2026-12-06) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: article matching digital-asset or crypto keywords); Bao Chinh phu (2026-12-05) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: article matching digital-asset or crypto keywords); Tuoi Tre (2026-12-05) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: article matching digital-asset or crypto keywords); CafeF (2026-12-04) — Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU). (URL slug topic hint: article matching digital-asset or crypto keywords).",
       "p2_sub_and_ledger": "Single-week topic sub-index readings (reported for reference; monthly or quarterly aggregation is recommended): Firm-excluded licensing (SUB_licensing_Exo) = 91.26 (13-week weekly mean: 88.09); AML/FATF & supervision (SUB_aml_fatf) = 378.33 (13-week weekly mean: 100.67); Tax & accounting (SUB_tax_accounting) = 0.00 (13-week weekly mean: 35.25); Civil property & payment (SUB_property_payment) = 64.80 (13-week weekly mean: 41.40).",
       "p3_regime_context": "Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled 5 this week (3.52 per 10,000 articles; 13-week mean: 3.72 per 10,000 articles; excluded by construction from VN-DARU). Across the 19 tracked legal questions spanning 16 statutory instruments (latest confirmed manual legal review dated 2026-11-29, separate from news data week 2026-11-30 to 2026-12-06), 12/19 items are coded RESOLVED and 7/19 items remain OPEN (codes Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c). Low weekly press volume does not imply that open statutory questions have been resolved.",
@@ -1770,5 +1888,6 @@
     }
   },
   "data_fingerprint_sha256": "72926c92f82e60d89deea670c7e278ff148faf59bde8ab669ea4add13578fe18",
-  "first_recorded_at_ict": "2026-12-20 13:26 ICT"
+  "first_recorded_at_ict": "2026-12-20 13:26 ICT",
+  "first_published_ma13_daru": 50.45
 }

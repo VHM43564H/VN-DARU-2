@@ -883,25 +883,31 @@ def main() -> None:
             "(lịch rà soát văn bản tách riêng với tuần báo chí)"
         )
 
-        ex_open = select_open_question_example(pm["open_question_ids_now"], editorial_doc, preferred_qid="Q03")
-        if open_q > 0 and ex_open:
+        if open_q > 0:
             aside_p1_vi = (
-                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong>, còn <strong>{open_q}</strong> trong {tot_q} câu hỏi cần làm rõ "
-                f"(<code>{_html_lib.escape(', '.join(pm['open_question_ids_now']))}</code>). "
-                f"{_html_lib.escape(ex_open['short_example_vi'])}"
-            )
-        elif open_q == 0:
-            aside_p1_vi = (
-                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong>, cả {tot_q} câu hỏi trong phạm vi theo dõi đều đã có quy định."
+                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong> "
+                f"(tách riêng với tuần báo chí {_html_lib.escape(wk_win_vi)}), có {res_q} câu hỏi đã có quy định và "
+                f"<strong>{open_q}</strong> câu hỏi còn cần làm rõ "
+                f"(<code>{_html_lib.escape(', '.join(pm['open_question_ids_now']))}</code>)."
             )
         else:
             aside_p1_vi = (
-                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong>, còn <strong>{open_q}</strong> trong {tot_q} câu hỏi cần làm rõ."
+                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong> "
+                f"(tách riêng với tuần báo chí {_html_lib.escape(wk_win_vi)}), cả {tot_q} câu hỏi trong phạm vi theo dõi đều đã có quy định."
             )
 
         def _set_by_id(src_html: str, elem_id: str, val_html: str) -> str:
             pat = rf'(<([a-zA-Z0-9]+)\b[^>]*\bid="{_re.escape(elem_id)}"[^>]*>)(.*?)(</\2>)'
             return _re.sub(pat, lambda m: f"{m.group(1)}{val_html}{m.group(4)}", src_html, flags=_re.S)
+
+        def _set_hidden_by_id(src_html: str, elem_id: str, is_hidden: bool) -> str:
+            def _repl(m: _re.Match[str]) -> str:
+                tag_open = _re.sub(r"\s+\bhidden\b(?:=\"[^\"]*\")?", "", m.group(1))
+                if is_hidden:
+                    tag_open = tag_open[:-1] + " hidden>"
+                return tag_open
+
+            return _re.sub(rf'(<[a-zA-Z0-9]+\b[^>]*\bid="{_re.escape(elem_id)}"[^>]*>)', _repl, src_html, count=1)
 
         html_txt = _set_by_id(html_txt, "heroBigScore", kpi1_val_s)
         html_txt = _set_by_id(html_txt, "kpi13wMean", kpi1_val_s)
@@ -909,6 +915,208 @@ def main() -> None:
         html_txt = _set_by_id(html_txt, "heroBaselineExplain", _html_lib.escape(baseline_explain_vi))
         html_txt = _set_by_id(html_txt, "heroInlineCaveat", _html_lib.escape(hero_caveat_vi))
         html_txt = _set_by_id(html_txt, "kpi13wSub", _html_lib.escape(kpi1_sub_s))
+
+        # 13-week change explanation static synchronization (zero-JS parity)
+        chg_ok = bool(rep_vi.get("change_available") and rep_vi.get("change_math"))
+        html_txt = _set_hidden_by_id(html_txt, "heroDelta13w", not chg_ok)
+        html_txt = _set_hidden_by_id(html_txt, "heroReasonWrap", not chg_ok)
+        html_txt = _set_hidden_by_id(html_txt, "changeDetails", not chg_ok)
+        if chg_ok:
+            cm_vi = rep_vi["change_math"]
+            r_out_v, r_in_v = cm_vi["rows"][0], cm_vi["rows"][1]
+            html_txt = _set_by_id(html_txt, "heroDelta13w", _html_lib.escape(rep_vi.get("change_line", "")))
+            html_txt = _set_by_id(html_txt, "heroReason13w", _html_lib.escape(rep_vi.get("change_short_reason", "")))
+            html_txt = _set_by_id(html_txt, "btnHeroWhyChange", _html_lib.escape(rep_vi.get("change_cta_label", "Xem cách tính")))
+            html_txt = _set_by_id(html_txt, "changeDetailsTitle", _html_lib.escape(rep_vi.get("change_title", "")))
+            html_txt = _set_by_id(html_txt, "changeDetailsToggleLbl", _html_lib.escape(cm_vi.get("toggle_label", "Xem cách tính")))
+            html_txt = _set_by_id(html_txt, "changeDetailsReason", _html_lib.escape(rep_vi.get("change_reason", "")))
+            html_txt = _set_by_id(html_txt, "changeDetailsMeaningHead", _html_lib.escape(rep_vi.get("change_meaning_heading", "Điều này có ý nghĩa gì?")))
+            html_txt = _set_by_id(html_txt, "changeDetailsMeaning", _html_lib.escape(rep_vi.get("change_meaning", "")))
+            html_txt = _set_by_id(html_txt, "changeMathIntro", _html_lib.escape(cm_vi.get("intro", "")))
+            html_txt = _set_by_id(html_txt, "changeOutRole", _html_lib.escape(r_out_v["role"]))
+            html_txt = _set_by_id(html_txt, "changeOutWeek", _html_lib.escape(r_out_v["week_label"]))
+            html_txt = _set_by_id(html_txt, "changeOutScore", _html_lib.escape(r_out_v["score_fmt"]))
+            html_txt = _set_by_id(html_txt, "changeOutDaru", str(r_out_v["daru"]))
+            html_txt = _set_by_id(html_txt, "changeInRole", _html_lib.escape(r_in_v["role"]))
+            html_txt = _set_by_id(html_txt, "changeInWeek", _html_lib.escape(r_in_v["week_label"]))
+            html_txt = _set_by_id(html_txt, "changeInScore", _html_lib.escape(r_in_v["score_fmt"]))
+            html_txt = _set_by_id(html_txt, "changeInDaru", str(r_in_v["daru"]))
+            html_txt = _set_by_id(html_txt, "changeMathFormula", _html_lib.escape(cm_vi.get("formula", "")))
+            extra_math_note = " ".join(x for x in (cm_vi.get("rounding_note", ""), cm_vi.get("revision_note", "")) if x).strip()
+            html_txt = _set_hidden_by_id(html_txt, "changeMathNote", not bool(extra_math_note))
+            html_txt = _set_by_id(html_txt, "changeMathNote", _html_lib.escape(extra_math_note))
+        else:
+            html_txt = _set_by_id(html_txt, "heroDelta13w", "")
+            html_txt = _set_by_id(html_txt, "heroReason13w", "")
+
+        # Previous-week followup & next-week question static synchronization
+        fu_vi = rep_vi.get("followup")
+        html_txt = _set_hidden_by_id(html_txt, "lastQuestionAnswer", not bool(fu_vi))
+        if fu_vi:
+            html_txt = _set_by_id(html_txt, "lastQEyebrow", _html_lib.escape(fu_vi.get("eyebrow", "Từ số liệu tuần")))
+            html_txt = _set_by_id(html_txt, "lastQHeading", _html_lib.escape(fu_vi.get("heading", "Nhìn lại câu hỏi kỳ trước")))
+            html_txt = _set_by_id(html_txt, "lastQBody", _html_lib.escape(fu_vi.get("answer_text", "")))
+            html_txt = _set_by_id(html_txt, "lastQLink", _html_lib.escape(fu_vi.get("link_label", "Xem câu hỏi tuần trước")))
+            html_txt = _re.sub(
+                r'(<a\b[^>]*\bid="lastQLink"[^>]*\bhref=")([^"]*)(")',
+                rf"\g<1>{_html_lib.escape(fu_vi.get('previous_rel_href', 'ban-tin/'), quote=True)}\g<3>",
+                html_txt,
+            )
+        else:
+            html_txt = _set_by_id(html_txt, "lastQBody", "")
+
+        nq_vi = rep_vi.get("next_question")
+        html_txt = _set_hidden_by_id(html_txt, "nextWeekQuestion", not bool(nq_vi))
+        if nq_vi:
+            html_txt = _set_by_id(html_txt, "nextQEyebrow", _html_lib.escape(nq_vi.get("eyebrow", "Từ số liệu tuần")))
+            html_txt = _set_by_id(html_txt, "nextQHeading", _html_lib.escape(nq_vi.get("heading", "Điều đáng xem vào thứ Hai tới")))
+            has_q_body = bool(nq_vi.get("question_text"))
+            html_txt = _set_hidden_by_id(html_txt, "nextQBody", not has_q_body)
+            html_txt = _set_by_id(html_txt, "nextQBody", _html_lib.escape(nq_vi.get("question_text", "")))
+            html_txt = _set_by_id(html_txt, "nextQSchedule", _html_lib.escape(nq_vi.get("schedule_line", "")))
+            html_txt = _set_by_id(html_txt, "nextQTryZeroToggle", _html_lib.escape(nq_vi.get("try_zero_toggle", "Thử tính nếu tuần tới vẫn 0 điểm")))
+            html_txt = _set_by_id(html_txt, "nextQTryZeroBody", _html_lib.escape(nq_vi.get("try_zero_body", "")))
+
+        # Dynamic cross-check CTA & static article cross-check table for no-JS readers
+        if rep_vi.get("articles_cta_label"):
+            html_txt = _set_by_id(html_txt, "btnRepArticlesCta", _html_lib.escape(rep_vi["articles_cta_label"]))
+        if rep_vi.get("legal_cta_label"):
+            html_txt = _set_by_id(html_txt, "btnRepOpenExampleQ", _html_lib.escape(rep_vi["legal_cta_label"]))
+
+        static_sig_cap = max(16, int((rep_obj.get("metrics") or {}).get("n_dara_stories", 0)))
+        wk_sigs_static = (rep_obj.get("week_signals") or [])[:static_sig_cap]
+        tot_wk_reg_static = int((rep_obj.get("week_signals_meta") or {}).get("total_week_reg_candidates", len(wk_sigs_static)))
+        if wk_sigs_static and "<!-- REP_SIGNALS_START -->" in html_txt and "<!-- REP_SIGNALS_END -->" in html_txt:
+            shown_dara_st = sum(1 for s in wk_sigs_static if int(s.get("is_vn_reg", 0)) == 1)
+            has_non_dara_st = any(int(s.get("is_vn_reg", 0)) != 1 for s in wk_sigs_static)
+            sig_head_st = (
+                f"Một số bài để đối chiếu (tuần {wk_win_vi} · hiển thị {len(wk_sigs_static)}/{tot_wk_reg_static})"
+                if len(wk_sigs_static) < tot_wk_reg_static
+                else f"Bài báo để đối chiếu (tuần {wk_win_vi})"
+            )
+            extra_st_note = (
+                f" — {shown_dara_st} bài đầu thuộc nhóm chính sách (VN-DARA), {len(wk_sigs_static) - shown_dara_st} dòng còn lại nằm ngoài nhóm chính sách trong nước"
+                if (has_non_dara_st and shown_dara_st > 0)
+                else ""
+            )
+            rows_st_html = "".join(
+                f'<tr><td style="white-space:nowrap;"><strong>{_html_lib.escape(s["outlet_vi"])}</strong> · {_html_lib.escape(fmt_date_natural_vi(s["pub_date"]))}</td>'
+                f'<td class="num"><span class="{"badge-pass" if int(s.get("is_vn_reg", 0)) == 1 else "badge-neutral"}">{_html_lib.escape(s.get("in_dara_vi", "Có" if int(s.get("is_vn_reg", 0)) == 1 else "Không"))}</span></td>'
+                f'<td class="num"><span class="{"badge-orange" if int(s.get("is_daru", 0)) == 1 else "badge-neutral"}">{_html_lib.escape(s.get("in_daru_vi", "Có" if int(s.get("is_daru", 0)) == 1 else "Không"))}</span></td>'
+                f'<td>{_html_lib.escape(s.get("index_status_vi", s.get("category_vi", "")))}<br/><span style="font-size:11.8px;color:var(--ink-muted);">{_html_lib.escape(s.get("topic_hint_vi", s.get("headline_vi", "")))} · <a href="{_html_lib.escape(s["url"], quote=True)}" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr>'
+                for s in wk_sigs_static
+            )
+            static_sigs_block = (
+                f'<div class="rep-sig-head"><span>{_html_lib.escape(sig_head_st)}</span>'
+                f'<span style="font-weight:500;color:var(--ink-muted);">Hai cột chỉ số phản ánh đúng nhãn của mô hình; gợi ý chủ đề lấy từ đường dẫn{_html_lib.escape(extra_st_note)}</span></div>'
+                f'<div class="table-scroll" style="margin-top:8px;"><table class="data-table"><thead><tr><th>Báo và ngày</th><th class="num">Nhóm chính sách (VN-DARA)</th><th class="num">Nhóm nêu điểm chưa rõ (VN-DARU)</th><th>Kết quả phân loại và đường dẫn</th></tr></thead><tbody>{rows_st_html}</tbody></table></div>'
+            )
+            html_txt = _re.sub(
+                r"(<!-- REP_SIGNALS_START -->)(.*?)(<!-- REP_SIGNALS_END -->)",
+                lambda m: f"{m.group(1)}{static_sigs_block}{m.group(3)}",
+                html_txt,
+                count=1,
+                flags=_re.S,
+            )
+
+        # Follow feed URL & Monday Notes two-mode static HTML synchronization
+        feed_full_u = f"{portal_url}feed.xml"
+        html_txt = _set_by_id(html_txt, "weeklyFeedUrlText", _html_lib.escape(feed_full_u))
+        html_txt = _re.sub(
+            r'(<input\b[^>]*\bid="feedCopyFallbackInput"[^>]*\bvalue=")([^"]*)(")',
+            rf"\g<1>{_html_lib.escape(feed_full_u, quote=True)}\g<3>",
+            html_txt,
+        )
+
+        def _replace_marker_slot(src_html: str, start_mk: str, end_mk: str, inner_html: str) -> str:
+            if start_mk not in src_html or end_mk not in src_html:
+                raise RuntimeError(f"docs/index.html is missing {start_mk} / {end_mk} markers")
+            return _re.sub(
+                rf"({_re.escape(start_mk)})(.*?)({_re.escape(end_mk)})",
+                lambda m: f"{m.group(1)}{inner_html}{m.group(3)}",
+                src_html,
+                count=1,
+                flags=_re.S,
+            )
+
+        app_notes_all = notes_cat["approved_notes"]
+        cur_note_vi = next(
+            (n for n in app_notes_all if n["week_start"] == pm["period_end_monday"] and n["language"] == "vi"),
+            None,
+        )
+        older_note_vi = next(
+            (
+                n
+                for n in app_notes_all
+                if n["week_start"] < pm["period_end_monday"] and n["language"] == "vi" and n["author"]["id"] == "huynh-tan-toi"
+            ),
+            None,
+        )
+        if cur_note_vi is not None:
+            html_txt = _re.sub(
+                r'(<article\b[^>]*\bclass=")([^"]*)("[^>]*\bid="monday-notes")',
+                r"\g<1>editorial-split panel\g<3>",
+                html_txt,
+                count=1,
+            )
+            html_txt = _set_hidden_by_id(html_txt, "mondayNoteCol", False)
+            html_txt = _set_hidden_by_id(html_txt, "mondayNoteTeaser", False)
+            pub_vi_lbl = fmt_date_natural_vi(cur_note_vi["published_on"])
+            wk_note_lbl = fmt_week_natural_vi(cur_note_vi["week_start"], cur_note_vi["week_end"])
+            note_href = f"ban-tin/{_html_lib.escape(cur_note_vi['week_start'], quote=True)}/#ghi-chu-thu-hai"
+            teaser_html = (
+                f'<div class="editorial-eyebrow">Ghi chú thứ Hai · {_html_lib.escape(cur_note_vi["author"]["name_vi"])} · Ngày {_html_lib.escape(pub_vi_lbl)}</div>'
+                f'<h3>{_html_lib.escape(cur_note_vi["title"])}</h3>'
+                f'<p>{_html_lib.escape(cur_note_vi["excerpt"])}</p>'
+                f'<a href="{note_href}" class="btn btn-outline btn-sm">Đọc ghi chú →</a>'
+            )
+            html_txt = _replace_marker_slot(html_txt, "<!-- MONDAY_NOTE_TEASER_START -->", "<!-- MONDAY_NOTE_TEASER_END -->", teaser_html)
+            full_note_static = (
+                f'<h2 class="editorial-h2">{_html_lib.escape(cur_note_vi["title"])}</h2>'
+                f'<div class="editorial-note-body">{cur_note_vi["body_html"]}</div>'
+                f'<div class="monday-byline"><span class="monday-avatar">{_html_lib.escape(cur_note_vi["author"].get("initials", "TT"))}</span>'
+                f'<div><a href="{_html_lib.escape(cur_note_vi["author"]["profile_path"], quote=True)}" class="author-link">{_html_lib.escape(cur_note_vi["author"]["name_vi"])}</a>'
+                f' · Ngày {_html_lib.escape(pub_vi_lbl)} (tuần {_html_lib.escape(wk_note_lbl)})</div></div>'
+            )
+            html_txt = _re.sub(
+                r'(<div\b[^>]*\bid="mondayNoteContainer")([^>]*>)',
+                lambda m: m.group(1) + _re.sub(r'\s+data-signed-note="true"', "", m.group(2)[:-1]) + ' data-signed-note="true">',
+                html_txt,
+                count=1,
+            )
+            html_txt = _replace_marker_slot(html_txt, "<!-- MONDAY_NOTE_BODY_START -->", "<!-- MONDAY_NOTE_BODY_END -->", full_note_static)
+            html_txt = _set_hidden_by_id(html_txt, "latestOlderNoteWrap", True)
+            html_txt = _set_by_id(html_txt, "latestOlderNoteWrap", "")
+        else:
+            html_txt = _re.sub(
+                r'(<article\b[^>]*\bclass=")([^"]*)("[^>]*\bid="monday-notes")',
+                r"\g<1>editorial-split panel single-col\g<3>",
+                html_txt,
+                count=1,
+            )
+            html_txt = _set_hidden_by_id(html_txt, "mondayNoteCol", True)
+            html_txt = _set_hidden_by_id(html_txt, "mondayNoteTeaser", True)
+            html_txt = _replace_marker_slot(html_txt, "<!-- MONDAY_NOTE_TEASER_START -->", "<!-- MONDAY_NOTE_TEASER_END -->", "")
+            html_txt = _re.sub(
+                r'(<div\b[^>]*\bid="mondayNoteContainer"[^>]*?)\s+data-signed-note="true"([^>]*>)',
+                r"\1\2",
+                html_txt,
+                count=1,
+            )
+            html_txt = _replace_marker_slot(html_txt, "<!-- MONDAY_NOTE_BODY_START -->", "<!-- MONDAY_NOTE_BODY_END -->", "")
+            if older_note_vi is not None:
+                old_pub_vi = fmt_date_natural_vi(older_note_vi["published_on"])
+                old_wk_vi = fmt_week_natural_vi(older_note_vi["week_start"], older_note_vi["week_end"])
+                older_lnk_html = (
+                    f'<a href="ban-tin/{_html_lib.escape(older_note_vi["week_start"], quote=True)}/#ghi-chu-thu-hai" class="author-link">'
+                    f'<strong>Đọc ghi chú gần nhất của Huỳnh Tấn Tới</strong></a> '
+                    f'(ngày {_html_lib.escape(old_pub_vi)}, tuần {_html_lib.escape(old_wk_vi)}).'
+                )
+                html_txt = _set_hidden_by_id(html_txt, "latestOlderNoteWrap", False)
+                html_txt = _set_by_id(html_txt, "latestOlderNoteWrap", older_lnk_html)
+            else:
+                html_txt = _set_hidden_by_id(html_txt, "latestOlderNoteWrap", True)
+                html_txt = _set_by_id(html_txt, "latestOlderNoteWrap", "")
         html_txt = _set_by_id(html_txt, "kpiPeak", kpi_pk_val_s)
         html_txt = _set_by_id(html_txt, "kpiPeakSub", _html_lib.escape(kpi_pk_sub_s))
         html_txt = _set_by_id(html_txt, "kpiOpenQ", f"{open_q} / {tot_q}")

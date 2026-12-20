@@ -6,6 +6,7 @@
   <title>Bản tin theo tuần — VN-DARU | Huỳnh Tấn Tới và Trần Thị Mỹ Hướng</title>
   <meta name="description" content="Chọn một tuần để xem số liệu và bài báo của kỳ đó. Khi trích dẫn, hãy dùng liên kết của chính bản tin." />
   <link rel="canonical" href="https://vhm43564h.github.io/VN-DARU-2/ban-tin/" />
+  <link rel="alternate" type="application/atom+xml" title="VN-DARU — Bản tin theo tuần (Atom)" href="https://vhm43564h.github.io/VN-DARU-2/feed.xml" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VN-DARU Dữ liệu mở" />
   <meta property="og:locale" content="vi_VN" />
@@ -72,25 +73,45 @@ th{background:#eff5f3;color:#102e49;font-weight:700;white-space:nowrap}
 .copy-fallback{width:100%;margin-top:10px;padding-top:10px;border-top:1px dashed #9bb3b0}
 .copy-fallback p{margin:0 0 6px;font-size:13.5px;color:#92400e;font-weight:600}
 .copy-fallback textarea{width:100%;min-height:66px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.2px/1.45 'Segoe UI',sans-serif;background:#fff;color:#102e49}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font:600 13.8px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 15px;border-radius:6px;font:600 14px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
 .btn:hover{background:#005246;color:#fff}
 .btn-sec{background:#fff;color:#102e49;border-color:#9bb3b0}
 .btn-sec:hover{background:#e9f3ef;color:#102e49}
-select.utm-sel{padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+select.utm-sel{min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
 pre.cite{background:#102e49;color:#f1f5f9;padding:13px 15px;border-radius:7px;overflow-x:auto;white-space:pre-wrap;font-size:13px;line-height:1.5}
 details.fold{margin-top:12px;border:1px solid #d5dede;border-radius:7px;padding:10px 14px;background:#f8fbfa}
-details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.2px}
+details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.5px;min-height:36px;display:flex;align-items:center}
+.delta-line{font-size:16.5px;font-weight:700;color:#102e49;margin:8px 0 4px}
+.reason-short{font-size:15px;color:#233d4d;margin:4px 0 10px}
+.change-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.change-pair-box{background:#fff;border:1px solid #c4d7d1;border-radius:7px;padding:12px 14px;font-size:14.5px}
+.change-pair-role{font-size:12.2px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#455e69;margin-bottom:4px}
+.next-q-card{background:#fff8e7;border:1px solid #e5dec6;border-left:4px solid #8a6116}
+.next-q-card .eyebrow{color:#76520a}
+.followup-box{background:#f2f8f6;border:1px solid #c4d7d1;border-left:4px solid #006859;border-radius:7px;padding:13px 16px;margin:0 0 16px}
+.period-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f3f7f6;border:1px solid #c9d7d3;border-radius:8px;padding:14px 18px;margin:20px 0}
+.follow-card{background:#f4f9f7;border:1px solid #bfd4ce}
+.follow-card summary.btn{list-style:none}
+.follow-card summary.btn::-webkit-details-marker{display:none}
+.follow-panel{margin-top:14px;padding-top:14px;border-top:1px solid #c9d7d3}
+.feed-url-code{display:inline-block;padding:5px 9px;background:#fff;border:1px solid #bfd4ce;border-radius:5px;font-size:13px;word-break:break-all}
+.copy-fallback input[type=text]{width:100%;min-height:42px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+.sig-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.sig-filter-btn{min-height:40px;padding:6px 12px;border-radius:6px;border:1px solid #9bb3b0;background:#fff;color:#102e49;font:600 13.2px 'Segoe UI',sans-serif;cursor:pointer}
+.sig-filter-btn[aria-pressed="true"]{background:#006859;border-color:#006859;color:#fff}
+.latest-note-link{margin:12px 0;font-size:14.2px;color:#374f5d}
 footer.sub-foot{border-top:1px solid #ccd5d6;padding:22px 0 32px;margin-top:32px;font-size:14px;color:#455e69}
 footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
 @media(max-width:760px){
+  html,body{overflow-x:hidden;max-width:100%}
   body{font-size:15.5px}
   .brand-lnk em{display:none}
-  .stats-band,.grid-2{grid-template-columns:1fr}
+  .stats-band,.grid-2,.change-pair{grid-template-columns:1fr}
   .stats-band{padding:16px}
-  .big-score{font-size:46px}
+  .big-score{font-size:44px}
   .chart-col{border-left:0;border-top:1px solid #c4d7d1;padding:16px 0 0}
 }</style>
-  
+
 </head>
 <body>
   <header class="sub-top">
@@ -109,7 +130,7 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
   </header>
   <main class="wrap">
     <div class="breadcrumb"><a href="/VN-DARU-2/">VN-DARU</a> / Bản tin theo tuần</div>
-    
+
     <section class="intro">
       <div class="eyebrow">Cập nhật vào sáng thứ Hai</div>
       <h1>Bản tin theo tuần</h1>
@@ -132,6 +153,31 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       <p style="margin-top:12px;font-size:14px;color:#455e69;"><a href="/VN-DARU-2/reports/archive/errata/ERRATUM_2026-12-20_Archive_Ledger_and_Interval.md">Xem đính chính ngày 20/12/2026</a> đối với các bản lưu trữ Markdown trước đó.</p>
     </section>
 
+    <section class="card follow-card" id="followWeekly" aria-label="Theo dõi bản tin thứ Hai">
+      <details class="follow-details">
+        <summary class="btn">Theo dõi bản tin thứ Hai</summary>
+        <div class="follow-panel">
+          <p style="margin:0 0 10px;">Bản tin mới dự kiến cập nhật vào sáng thứ Hai hằng tuần trên trang tĩnh GitHub Pages (không thu thập email hay cài công cụ theo dõi):</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+            <a class="btn btn-sec" href="/VN-DARU-2/ban-tin/">Xem các kỳ đã đăng</a>
+            <button type="button" class="btn" onclick="copySubpageFeedUrl('https://vhm43564h.github.io/VN-DARU-2/feed.xml', this)">Sao chép địa chỉ nhận tin qua RSS/Atom</button>
+          </div>
+          <p style="margin:0;font-size:14px;color:#233d4d;">Dán liên kết này vào ứng dụng đọc tin để nhận bản mới: <code class="feed-url-code">https://vhm43564h.github.io/VN-DARU-2/feed.xml</code></p>
+          <div id="subpageFeedFallback" class="copy-fallback" style="display:none;">
+            <p>Trình duyệt chặn sao chép tự động. Hãy chọn và sao chép địa chỉ bên dưới:</p>
+            <input id="subpageFeedFallbackInput" type="text" readonly value="https://vhm43564h.github.io/VN-DARU-2/feed.xml" aria-label="Địa chỉ RSS/Atom để sao chép thủ công" />
+          </div>
+          <p style="margin:12px 0 0;font-size:13.8px;color:#374f5d;">
+            <a class="btn btn-sec" href="/VN-DARU-2/data/vn-daru-monday-reminder.ics" download="vn-daru-thu-hai.ics">Thêm lịch nhắc (.ics)</a>
+            <span style="display:block;margin-top:6px;">Lịch nhắc đọc một lần lúc 09:00 sáng thứ Hai, <strong>21/12/2026</strong> (giờ Việt Nam). Đây là lịch nhắc đọc, không cam kết giờ dữ liệu sẵn sàng và không yêu cầu tài khoản.</span>
+          </p>
+        </div>
+      </details>
+      <noscript>
+        <p style="margin:10px 0 0;font-size:14px;">Xem <a href="/VN-DARU-2/ban-tin/">các kỳ đã đăng</a> hoặc dán địa chỉ Atom/RSS <code>https://vhm43564h.github.io/VN-DARU-2/feed.xml</code> vào ứng dụng đọc tin.</p>
+      </noscript>
+    </section>
+
     <footer class="sub-foot">
       <nav aria-label="Liên kết nhanh chân trang">
         <a href="/VN-DARU-2/">Trang chủ VN-DARU</a>
@@ -149,6 +195,114 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       <p>Các tác giả trình bày quan điểm cá nhân. Nội dung trên trang không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM và không thay thế tư vấn pháp lý hoặc đầu tư.</p>
     </footer>
   </main>
-  
+  <script>
+var VNDARU_SUBPAGE_ANALYTICS = false;
+var VNDARU_SUBPAGE_WEEK = "";
+function trackSubpageEvent(eventName, locationName) {
+  if (!VNDARU_SUBPAGE_ANALYTICS) return;
+  if (typeof window.vndaruCustomAnalyticsSink === 'function') {
+    try {
+      window.vndaruCustomAnalyticsSink(String(eventName), { week: VNDARU_SUBPAGE_WEEK, location: String(locationName || 'bulletin_page') });
+    } catch (_) {}
+  }
+}
+function buildPeriodShareUrl(baseUrl) {
+  var sel = document.getElementById('utmChannelSelect');
+  var ch = sel ? sel.value : '';
+  if (!ch) return baseUrl;
+  var sep = baseUrl.indexOf('?') >= 0 ? '&' : '?';
+  return baseUrl + sep + 'utm_source=' + encodeURIComponent(ch) + '&utm_medium=academic_share&utm_campaign=vndaru_weekly';
+}
+function showSubpageCopyFallback(textVal) {
+  var wrap = document.getElementById('shareCopyFallback');
+  var inp = document.getElementById('shareCopyFallbackInput');
+  if (wrap && inp) {
+    wrap.style.display = 'block';
+    inp.value = textVal;
+    inp.focus();
+    inp.select();
+  }
+}
+function writeSubpageClipboard(textVal, btn, okMsg) {
+  var wrap = document.getElementById('shareCopyFallback');
+  if (wrap) wrap.style.display = 'none';
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    showSubpageCopyFallback(textVal);
+    return;
+  }
+  navigator.clipboard.writeText(textVal).then(function() {
+    var old = btn.textContent;
+    btn.textContent = okMsg;
+    setTimeout(function(){ btn.textContent = old; }, 1900);
+  }).catch(function() {
+    showSubpageCopyFallback(textVal);
+  });
+}
+function copyPeriodLink(baseUrl, btn) {
+  writeSubpageClipboard(buildPeriodShareUrl(baseUrl), btn, 'Đã sao chép liên kết.');
+}
+function copyPeriodDraft(draftPrefix, baseUrl, btn) {
+  var u = buildPeriodShareUrl(baseUrl);
+  writeSubpageClipboard(draftPrefix + ' ' + u, btn, 'Đã sao chép kết quả.');
+}
+function copySubpageFeedUrl(feedUrl, btn) {
+  var fb = document.getElementById('subpageFeedFallback');
+  var inp = document.getElementById('subpageFeedFallbackInput');
+  if (fb) fb.style.display = 'none';
+  function showFb() {
+    if (fb && inp) {
+      fb.style.display = 'block';
+      inp.value = feedUrl;
+      inp.focus();
+      inp.select();
+    }
+  }
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+    showFb();
+    return;
+  }
+  navigator.clipboard.writeText(feedUrl).then(function() {
+    trackSubpageEvent('copy_weekly_feed', 'bulletin_follow_box');
+    var old = btn.textContent;
+    btn.textContent = 'Đã sao chép địa chỉ RSS/Atom.';
+    setTimeout(function(){ btn.textContent = old; }, 2000);
+  }).catch(function() {
+    showFb();
+  });
+}
+function filterSubpageSignals(mode, btn) {
+  var wrap = document.getElementById('bai-bao-doi-chieu');
+  if (!wrap) return;
+  wrap.querySelectorAll('.sig-filter-btn').forEach(function(b) {
+    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+  });
+  wrap.querySelectorAll('tbody tr[data-dara]').forEach(function(tr) {
+    if (mode === 'dara') {
+      tr.hidden = tr.getAttribute('data-dara') !== '1';
+    } else {
+      tr.hidden = false;
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var chgDet = document.getElementById('changeDetails');
+  if (chgDet) {
+    chgDet.addEventListener('toggle', function() {
+      if (chgDet.open) trackSubpageEvent('open_change_explanation', 'bulletin_change_details');
+    });
+  }
+  var lastQ = document.querySelector('#lastQuestionAnswer a');
+  if (lastQ) {
+    lastQ.addEventListener('click', function() {
+      trackSubpageEvent('open_previous_answer', 'bulletin_followup');
+    });
+  }
+  document.querySelectorAll('a[data-track-next-period="1"]').forEach(function(a) {
+    a.addEventListener('click', function() {
+      trackSubpageEvent('open_next_period', a.getAttribute('data-track-loc') || 'period_nav');
+    });
+  });
+});
+</script>
 </body>
 </html>

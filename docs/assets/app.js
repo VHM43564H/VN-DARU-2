@@ -27,6 +27,7 @@
       preset: "frozen308",
       initialized: false,
     },
+    signalsFilter: "all",
     data: window.VNDARU_DATA || null,
     report: window.VNDARU_WEEKLY_REPORT || null,
   };
@@ -109,10 +110,16 @@
       th_labeled_u_short: "Bài nêu điểm chưa rõ",
       th_open_q_col: "Câu hỏi mở",
       mn_eyebrow: "Ghi chú thứ Hai",
-      mn_empty_title: "Tuần này chưa có ghi chú của tác giả.",
-      mn_empty_body: "Bản tin phía trên được tạo tự động từ số liệu hằng tuần. Nhận định có chữ ký của tác giả được đăng riêng khi có bài mới.",
-      mn_btn_author: "Trang tác giả Huỳnh Tấn Tới",
+      mn_btn_author: "Hồ sơ Huỳnh Tấn Tới",
       mn_btn_archive: "Xem các bản tin trước",
+      chg_lbl_wk_score: "Điểm tuần",
+      chg_lbl_u_cnt: "Bài nêu vướng mắc",
+      btn_follow_weekly: "Theo dõi bản tin thứ Hai",
+      btn_follow_archive: "Xem các kỳ đã đăng",
+      btn_copy_feed_url: "Sao chép địa chỉ nhận tin qua RSS/Atom",
+      btn_download_ics: "Thêm lịch nhắc (.ics)",
+      follow_feed_hint: "Dán liên kết này vào ứng dụng đọc tin để nhận bản mới.",
+      follow_ics_note: "Lịch nhắc đọc một lần lúc 09:00 sáng thứ Hai tới (giờ Việt Nam). Đây là lịch nhắc đọc, không cam kết giờ dữ liệu sẵn sàng.",
       aside_eyebrow: "Theo dõi văn bản pháp luật",
       aside_open_heading: "7 trong 19 câu hỏi còn cần làm rõ",
       aside_open_p2: "Tuần nào ít tin trên báo không có nghĩa là vấn đề pháp lý đó đã được giải quyết.",
@@ -419,10 +426,16 @@
       th_labeled_u_short: "Uncertainty articles",
       th_open_q_col: "Open Qs",
       mn_eyebrow: "Monday Notes",
-      mn_empty_title: "No author note published for this week yet.",
-      mn_empty_body: "The bulletin above is generated automatically from weekly counts. Signed author commentary is published separately when a new note is approved.",
-      mn_btn_author: "Huynh Tan Toi author page",
+      mn_btn_author: "Huynh Tan Toi profile",
       mn_btn_archive: "Browse past bulletins",
+      chg_lbl_wk_score: "Weekly score",
+      chg_lbl_u_cnt: "Obstacle articles",
+      btn_follow_weekly: "Follow Monday bulletins",
+      btn_follow_archive: "Browse past bulletins",
+      btn_copy_feed_url: "Copy RSS/Atom feed URL",
+      btn_download_ics: "Add reading reminder (.ics)",
+      follow_feed_hint: "Paste this link into any feed reader to receive new bulletins.",
+      follow_ics_note: "One-time reading reminder for 09:00 next Monday (ICT). This is a reading reminder and does not guarantee data readiness time.",
       aside_eyebrow: "Statutory review tracker",
       aside_open_heading: "7 of 19 legal questions remain open",
       aside_open_p2: "Low newspaper volume in a single week does not imply that an underlying legal question has been resolved.",
@@ -762,20 +775,20 @@ ER  - `,
     const rounded = Number(Number(scoreVal).toFixed(2));
     if (rounded < 100.0) {
       return isVi
-        ? "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ thấp hơn mức trung bình của giai đoạn gốc. Nhóm tác giả quy mức trung bình đó về 100 điểm."
-        : "Over these 13 weeks, the rate of articles mentioning unresolved points is lower than the baseline period average, which the authors normalize to 100 points.";
+        ? "100 là mức trung bình của 308 tuần gốc. Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ thấp hơn mức trung bình của giai đoạn gốc."
+        : "100 is the mean across the 308 baseline weeks. Over these 13 weeks, the rate of articles mentioning unresolved points is lower than the baseline period average.";
     }
     if (rounded > 100.0) {
       return isVi
-        ? "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ cao hơn mức trung bình của giai đoạn gốc. Nhóm tác giả quy mức trung bình đó về 100 điểm."
-        : "Over these 13 weeks, the rate of articles mentioning unresolved points is higher than the baseline period average, which the authors normalize to 100 points.";
+        ? "100 là mức trung bình của 308 tuần gốc. Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ cao hơn mức trung bình của giai đoạn gốc."
+        : "100 is the mean across the 308 baseline weeks. Over these 13 weeks, the rate of articles mentioning unresolved points is higher than the baseline period average.";
     }
     return isVi
-      ? "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ bằng mức gốc. Nhóm tác giả quy mức trung bình của giai đoạn gốc về 100 điểm."
-      : "Over these 13 weeks, the rate of articles mentioning unresolved points equals the 100-point baseline average.";
+      ? "100 là mức trung bình của 308 tuần gốc. Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ bằng mức trung bình của giai đoạn gốc."
+      : "100 is the mean across the 308 baseline weeks. Over these 13 weeks, the rate of articles mentioning unresolved points equals the baseline period average.";
   }
 
-  function copyWithFallback(textToCopy, btnEl, successVi, successEn, fallbackBoxId, fallbackInputId) {
+  function copyWithFallback(textToCopy, btnEl, successVi, successEn, fallbackBoxId, fallbackInputId, onSuccess) {
     const fbBox = fallbackBoxId ? document.getElementById(fallbackBoxId) : null;
     const fbInp = fallbackInputId ? document.getElementById(fallbackInputId) : null;
     if (fbBox) fbBox.style.display = "none";
@@ -796,6 +809,11 @@ ER  - `,
     navigator.clipboard
       .writeText(textToCopy)
       .then(() => {
+        if (typeof onSuccess === "function") {
+          try {
+            onSuccess();
+          } catch (_) {}
+        }
         if (!btnEl) return;
         const orig = btnEl.textContent;
         btnEl.textContent = STATE.lang === "vi" ? successVi : successEn;
@@ -806,6 +824,13 @@ ER  - `,
       .catch(() => {
         revealFallback();
       });
+  }
+
+  function getAlignedReport() {
+    const rep = STATE.report;
+    const endMon = STATE.data?.meta?.period_end_monday;
+    if (!rep || !endMon || rep.week_start !== endMon) return null;
+    return rep;
   }
 
   function syncLocalizedFileLinks() {
@@ -908,7 +933,7 @@ ER  - `,
       ? "VN-DARU – Chỉ số bất định pháp lý về tài sản số tại Việt Nam"
       : "Digital-Asset Regulatory Uncertainty Index for Vietnam — VN-DARU Open Data";
 
-    ["homeShareFallback", "verCopyFallback", "citeCopyFallback"].forEach((id) => {
+    ["homeShareFallback", "verCopyFallback", "citeCopyFallback", "feedCopyFallback"].forEach((id) => {
       const fb = document.getElementById(id);
       if (fb) fb.style.display = "none";
     });
@@ -1085,6 +1110,39 @@ ER  - `,
     } else {
       document.getElementById("statutory-ledger")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  };
+
+  window.openReportArticlesOrOutlets = function () {
+    const alignedRep = getAlignedReport();
+    const nDara = Number((alignedRep || STATE.report)?.metrics?.n_dara_stories || 0);
+    const sigBox = document.getElementById("repSignalsBox");
+    if (nDara > 0 && sigBox && sigBox.style.display !== "none") {
+      sigBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+    window.revealReportOutletsTable();
+  };
+
+  window.setReportSignalsFilter = function (mode) {
+    STATE.signalsFilter = mode === "dara" ? "dara" : "all";
+    renderWeeklyReport();
+  };
+
+  window.copyWeeklyFeedUrl = function () {
+    const base = (STATE.data?.meta?.portal_url || "https://vhm43564h.github.io/VN-DARU-2/").replace(/\/?$/, "/");
+    const feedUrl = `${base}feed.xml`;
+    const wk = STATE.data?.meta?.period_end_monday || "";
+    copyWithFallback(
+      feedUrl,
+      document.getElementById("btnCopyFeedUrl"),
+      "Đã sao chép địa chỉ RSS/Atom.",
+      "RSS/Atom feed URL copied.",
+      "feedCopyFallback",
+      "feedCopyFallbackInput",
+      () => {
+        window.trackPortalEvent("copy_weekly_feed", { week: wk, location: "weekly_report" });
+      }
+    );
   };
 
   window.revealReportOutletsTable = function () {
@@ -1325,6 +1383,40 @@ ER  - `,
         ? capSpanVi
         : `From ${w13Mon} to ${endSun}`;
     }
+
+    // 13-week change line & short reason directly below score (strictly from aligned report, never recalculated from rounded arrays)
+    const alignedRepHero = getAlignedReport();
+    const repHeroNar = alignedRepHero?.narrative?.[isVi ? "vi" : "en"] || null;
+    const heroChgOk = Boolean(has13Weeks && repHeroNar && repHeroNar.change_available && repHeroNar.change_math);
+    const heroDeltaEl = document.getElementById("heroDelta13w");
+    const heroReasonWrapEl = document.getElementById("heroReasonWrap");
+    const heroReasonEl = document.getElementById("heroReason13w");
+    const heroWhyBtnEl = document.getElementById("btnHeroWhyChange");
+    if (heroDeltaEl) {
+      heroDeltaEl.hidden = !heroChgOk;
+      heroDeltaEl.textContent = heroChgOk ? (repHeroNar.change_line || "") : "";
+    }
+    if (heroReasonWrapEl) {
+      heroReasonWrapEl.hidden = !heroChgOk;
+    }
+    if (heroReasonEl) {
+      heroReasonEl.textContent = heroChgOk ? (repHeroNar.change_short_reason || "") : "";
+    }
+    if (heroWhyBtnEl && heroChgOk) {
+      heroWhyBtnEl.textContent = repHeroNar.change_cta_label || (isVi ? "Xem cách tính" : "See calculation");
+    }
+
+    const portalBaseUrl = (m.portal_url || "https://vhm43564h.github.io/VN-DARU-2/").replace(/\/?$/, "/");
+    const feedFullUrl = `${portalBaseUrl}feed.xml`;
+    const feedTxtEl = document.getElementById("weeklyFeedUrlText");
+    if (feedTxtEl) feedTxtEl.textContent = feedFullUrl;
+    const feedFbInp = document.getElementById("feedCopyFallbackInput");
+    if (feedFbInp) feedFbInp.value = feedFullUrl;
+    setI18nDynamic(
+      "follow_ics_note",
+      `Lịch nhắc đọc một lần lúc 09:00 sáng thứ Hai, ${escHtml(nextCronVi)} (giờ Việt Nam). Đây là lịch nhắc đọc, không cam kết giờ dữ liệu sẵn sàng.`,
+      `One-time reading reminder for 09:00 on Monday, ${escHtml(nextCronIso)} (ICT). This is a reading reminder and does not guarantee data readiness time.`
+    );
     if (baseExpEl) {
       baseExpEl.textContent = compareScoreToBaseline100(has13Weeks ? m.latest_13w_mean : null, isVi);
     }
@@ -1449,21 +1541,26 @@ ER  - `,
       }
     }
 
-    // Signed Monday Notes (`Ghi chú thứ Hai`) & Open Legal Questions Aside
+    // Signed Monday Notes (`Ghi chú thứ Hai` — strict two-mode display, never showing empty placeholder card)
+    const mnSection = document.getElementById("monday-notes");
+    const mnCol = document.getElementById("mondayNoteCol");
     const mnBox = document.getElementById("mondayNoteContainer");
+    const mnTeaser = document.getElementById("mondayNoteTeaser");
+    const olderNoteWrap = document.getElementById("latestOlderNoteWrap");
     const appNotes = Array.isArray(d.approved_notes) ? d.approved_notes : [];
-    const curNote =
-      appNotes.find((n) => n.week_start === endMon && n.language === STATE.lang) ||
-      appNotes.find((n) => n.language === STATE.lang) ||
-      null;
-    if (mnBox) {
-      if (curNote) {
-        const authNm = isVi ? curNote.author.name_vi : curNote.author.name_en;
-        const pubLbl = isVi ? fmtDmyVi(curNote.published_on) : curNote.published_on;
-        const wkNoteLbl = isVi ? fmtWinVi(curNote.week_start, curNote.week_end) : `${curNote.week_start} to ${curNote.week_end}`;
-        const srcLinks = (curNote.sources || [])
-          .map((su, si) => `<a href="${escHtml(su)}" target="_blank" rel="noopener">${isVi ? `Tài liệu #${si + 1}` : `Source #${si + 1}`}</a>`)
-          .join(" · ");
+    const curNote = appNotes.find((n) => n.week_start === endMon && n.language === STATE.lang) || null;
+    const curNoteViOnly = !isVi ? (appNotes.find((n) => n.week_start === endMon && n.language === "vi") || null) : null;
+
+    if (curNote) {
+      const authNm = isVi ? curNote.author.name_vi : curNote.author.name_en;
+      const pubLbl = isVi ? fmtDmyVi(curNote.published_on) : curNote.published_on;
+      const wkNoteLbl = isVi ? fmtWinVi(curNote.week_start, curNote.week_end) : `${curNote.week_start} to ${curNote.week_end}`;
+      const srcLinks = (curNote.sources || [])
+        .map((su, si) => `<a href="${escHtml(su)}" target="_blank" rel="noopener">${isVi ? `Tài liệu #${si + 1}` : `Source #${si + 1}`}</a>`)
+        .join(" · ");
+      if (mnSection) mnSection.classList.remove("single-col");
+      if (mnCol) mnCol.hidden = false;
+      if (mnBox) {
         mnBox.setAttribute("data-signed-note", "true");
         mnBox.innerHTML = `
           <h2 class="editorial-h2">${escHtml(curNote.title)}</h2>
@@ -1478,15 +1575,66 @@ ER  - `,
               </span>
             </div>
           </div>`;
-      } else {
+      }
+      if (mnTeaser) {
+        const noteHref = `ban-tin/${escHtml(curNote.week_start)}/#ghi-chu-thu-hai`;
+        mnTeaser.hidden = false;
+        mnTeaser.innerHTML = `
+          <div class="editorial-eyebrow">${isVi ? "Ghi chú thứ Hai" : "Monday Notes"} · ${escHtml(authNm)} · ${isVi ? `Ngày ${escHtml(pubLbl)}` : `Dated ${escHtml(pubLbl)}`}</div>
+          <h3>${escHtml(curNote.title)}</h3>
+          <p>${escHtml(curNote.excerpt || "")}</p>
+          <a href="${noteHref}" class="btn btn-outline btn-sm">${isVi ? "Đọc ghi chú →" : "Read note →"}</a>`;
+      }
+      if (olderNoteWrap) {
+        olderNoteWrap.hidden = true;
+        olderNoteWrap.innerHTML = "";
+      }
+    } else {
+      if (mnSection) mnSection.classList.add("single-col");
+      if (mnCol) mnCol.hidden = true;
+      if (mnBox) {
         mnBox.removeAttribute("data-signed-note");
-        mnBox.innerHTML = `
-          <h2 class="editorial-h2">${I18N[STATE.lang].mn_empty_title}</h2>
-          <p class="editorial-p">${I18N[STATE.lang].mn_empty_body}</p>
-          <div class="monday-note-links">
-            <a href="tac-gia/huynh-tan-toi/" class="btn btn-outline btn-sm" onclick="trackPortalEvent('view_author_profile',{source:'monday_notes'})">${escHtml(I18N[STATE.lang].mn_btn_author)}</a>
-            <a href="ban-tin/" class="btn btn-outline btn-sm">${escHtml(I18N[STATE.lang].mn_btn_archive)}</a>
-          </div>`;
+        mnBox.innerHTML = "";
+      }
+      if (curNoteViOnly && mnTeaser) {
+        const authEn = curNoteViOnly.author.name_en || "Huynh Tan Toi";
+        const noteHrefVi = `ban-tin/${escHtml(curNoteViOnly.week_start)}/#ghi-chu-thu-hai`;
+        mnTeaser.hidden = false;
+        mnTeaser.innerHTML = `
+          <div class="editorial-eyebrow">Monday Notes (Vietnamese / Tiếng Việt) · ${escHtml(authEn)} · ${escHtml(curNoteViOnly.published_on)}</div>
+          <h3>${escHtml(curNoteViOnly.title)}</h3>
+          <p>An approved author-signed note for this week is published in Vietnamese (no machine translation is attached to the author's name).</p>
+          <a href="${noteHrefVi}" class="btn btn-outline btn-sm">Read Vietnamese note (Tiếng Việt) →</a>`;
+        if (olderNoteWrap) {
+          olderNoteWrap.hidden = true;
+          olderNoteWrap.innerHTML = "";
+        }
+      } else {
+        if (mnTeaser) {
+          mnTeaser.hidden = true;
+          mnTeaser.innerHTML = "";
+        }
+        const olderCandidates = appNotes
+          .filter((n) => String(n.week_start) < String(endMon) && (!n.author?.id || n.author.id === "huynh-tan-toi"))
+          .slice()
+          .sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)));
+        const olderNote = olderCandidates.find((n) => n.language === STATE.lang) || olderCandidates[0] || null;
+        if (olderNoteWrap) {
+          if (olderNote) {
+            const oldHref = `ban-tin/${escHtml(olderNote.week_start)}/#ghi-chu-thu-hai`;
+            olderNoteWrap.hidden = false;
+            if (isVi) {
+              const langNoteVi = olderNote.language !== "vi" ? ", bản tiếng Anh" : "";
+              olderNoteWrap.innerHTML = `<a href="${oldHref}" class="author-link"><strong>Đọc ghi chú gần nhất của Huỳnh Tấn Tới</strong></a> (ngày ${escHtml(fmtDmyVi(olderNote.published_on))}, tuần ${escHtml(fmtWinVi(olderNote.week_start, olderNote.week_end))}${langNoteVi}).`;
+            } else {
+              const langNoteEn = olderNote.language === "vi" ? ", in Vietnamese" : "";
+              olderNoteWrap.innerHTML = `<a href="${oldHref}" class="author-link"><strong>Read the latest signed note by Huynh Tan Toi</strong></a> (dated ${escHtml(olderNote.published_on)}, week ${escHtml(olderNote.week_start)} to ${escHtml(olderNote.week_end)}${langNoteEn}).`;
+            }
+          } else {
+            olderNoteWrap.hidden = true;
+            olderNoteWrap.innerHTML = "";
+          }
+        }
       }
     }
 
@@ -1495,19 +1643,17 @@ ER  - `,
       openQ > 0 ? `${openQ} trong ${totQ} câu hỏi còn cần làm rõ` : `Cả ${totQ} câu hỏi đã có quy định`,
       openQ > 0 ? `${openQ} of ${totQ} legal questions remain open` : `All ${totQ} tracked questions codified`
     );
-    const exOpenRow = selectIllustrativeOpenQuestion(d);
-    if (openQ > 0 && exOpenRow) {
-      const exVi = exOpenRow.short_example_vi || exOpenRow.question_vi || exOpenRow.sub_question;
+    if (openQ > 0) {
       setI18nDynamic(
         "aside_open_p1",
-        `Ở lần rà soát văn bản ngày <strong>${escHtml(legalRevVi)}</strong>, còn <strong>${openQ}</strong> trong ${totQ} câu hỏi cần làm rõ (<code>${escHtml(openIds.join(", "))}</code>). ${escHtml(exVi)}`,
-        `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review, <strong>${openQ}</strong> of ${totQ} questions remain open (<code>${escHtml(openIds.join(", "))}</code>). Example (<strong>${escHtml(exOpenRow.question_id)}</strong>): ${escHtml(exOpenRow.sub_question)}`
+        `Ở lần rà soát văn bản ngày <strong>${escHtml(legalRevVi)}</strong> (tách riêng với tuần báo chí ${escHtml(wkWinVi)}), có ${resQ} câu hỏi đã có quy định và <strong>${openQ}</strong> câu hỏi còn cần làm rõ (<code>${escHtml(openIds.join(", "))}</code>).`,
+        `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review (separate from news week ${escHtml(endMon)} to ${escHtml(endSun)}), ${resQ} questions are codified and <strong>${openQ}</strong> remain open (<code>${escHtml(openIds.join(", "))}</code>).`
       );
-    } else if (openQ === 0) {
+    } else {
       setI18nDynamic(
         "aside_open_p1",
-        `Ở lần rà soát văn bản ngày <strong>${escHtml(legalRevVi)}</strong>, cả ${totQ} câu hỏi trong phạm vi theo dõi đều đã có quy định.`,
-        `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review, all ${totQ} tracked questions have enacted rules within their defined scope.`
+        `Ở lần rà soát văn bản ngày <strong>${escHtml(legalRevVi)}</strong> (tách riêng với tuần báo chí ${escHtml(wkWinVi)}), cả ${totQ} câu hỏi trong phạm vi theo dõi đều đã có quy định.`,
+        `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review (separate from news week ${escHtml(endMon)} to ${escHtml(endSun)}), all ${totQ} tracked questions have enacted rules within their defined scope.`
       );
     }
     setI18nDynamic(
@@ -1897,13 +2043,21 @@ ER  - `,
 
   /* --- 1-Minute Automated Weekly Bulletin --- */
   function renderWeeklyReport() {
-    const rep = STATE.report;
+    const rep = STATE.data ? getAlignedReport() : STATE.report;
     const grid = document.getElementById("repNarrativeGrid");
-    if (!rep || !grid) return;
+    if (!grid) return;
+    if (!rep) {
+      ["lastQuestionAnswer", "changeDetails", "nextWeekQuestion"].forEach((hid) => {
+        const el = document.getElementById(hid);
+        if (el) el.hidden = true;
+      });
+      return;
+    }
 
     const isVi = STATE.lang === "vi";
     const narVi = rep.narrative?.vi || {};
     const narEn = rep.narrative?.en || {};
+    const nar = isVi ? narVi : narEn;
     const m = rep.metrics || {};
     const wkRangeVi = fmtWinVi(rep.week_start, rep.week_end, true);
     const closeMonIso = rep.closing_monday_cycle || addDaysIso(rep.week_end, 1);
@@ -1929,13 +2083,43 @@ ER  - `,
             : "What did newspapers cover on digital-asset policy this week?");
     }
 
+    // Followup on previous period's published question (`#lastQuestionAnswer`)
+    const lastQBox = document.getElementById("lastQuestionAnswer");
+    const fu = nar.followup || null;
+    if (lastQBox) {
+      lastQBox.hidden = !fu;
+      if (fu) {
+        const lqEye = document.getElementById("lastQEyebrow");
+        const lqHead = document.getElementById("lastQHeading");
+        const lqBody = document.getElementById("lastQBody");
+        const lqLnk = document.getElementById("lastQLink");
+        if (lqEye) lqEye.textContent = fu.eyebrow || (isVi ? "Từ số liệu tuần" : "From weekly data");
+        if (lqHead) lqHead.textContent = fu.heading || (isVi ? "Nhìn lại câu hỏi kỳ trước" : "Looking back at last week's question");
+        if (lqBody) lqBody.textContent = fu.answer_text || "";
+        if (lqLnk) {
+          lqLnk.textContent = fu.link_label || (isVi ? "Xem câu hỏi tuần trước" : "View last week's question");
+          lqLnk.setAttribute("href", fu.previous_rel_href || "ban-tin/");
+        }
+      }
+    }
+
     // 1-minute story box (shown once, never repeating headline verbatim in body)
     const wsEl = document.getElementById("repWeekStoryStatic");
     const fwEl = document.getElementById("repFourWeekStatic");
     const lhEl = document.getElementById("repLegalWhyHeadingStatic");
     const lpEl = document.getElementById("repLegalWhyParaStatic");
     const leEl = document.getElementById("repLegalExampleStatic");
+    const btnArtEl = document.getElementById("btnRepArticlesCta");
     const btnExEl = document.getElementById("btnRepOpenExampleQ");
+
+    if (btnArtEl) {
+      const nDaraCta = Number(m.n_dara_stories || 0);
+      btnArtEl.textContent =
+        nar.articles_cta_label ||
+        (nDaraCta > 0
+          ? (isVi ? `Đối chiếu ${nDaraCta} bài về chính sách` : `Cross-check ${nDaraCta} policy article${nDaraCta !== 1 ? "s" : ""}`)
+          : (isVi ? "Xem số liệu 10 báo" : "View 10-newspaper counts"));
+    }
 
     if (isVi) {
       if (wsEl) wsEl.textContent = narVi.week_story_para || "";
@@ -1972,6 +2156,69 @@ ER  - `,
       }
       if (btnExEl) {
         btnExEl.textContent = exRowEn && Number(m.open_questions) > 0 ? `Inspect ${exRowEn.question_id} & statutory basis` : "View 19 legal questions";
+      }
+    }
+
+    // Expandable 13-week change explanation & incoming/outgoing 2-week math (`#changeDetails`)
+    const chgDet = document.getElementById("changeDetails");
+    const chgOk = Boolean(nar.change_available && nar.change_math && Array.isArray(nar.change_math.rows) && nar.change_math.rows.length === 2);
+    if (chgDet) {
+      chgDet.hidden = !chgOk;
+      if (chgOk) {
+        const cm = nar.change_math;
+        const rOut = cm.rows[0];
+        const rIn = cm.rows[1];
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val ?? "";
+        };
+        setTxt("changeDetailsTitle", nar.change_title || "");
+        setTxt("changeDetailsToggleLbl", cm.toggle_label || (isVi ? "Xem cách tính" : "See calculation"));
+        setTxt("changeDetailsReason", nar.change_reason || "");
+        setTxt("changeDetailsMeaningHead", nar.change_meaning_heading || (isVi ? "Điều này có ý nghĩa gì?" : "What does this mean?"));
+        setTxt("changeDetailsMeaning", nar.change_meaning || "");
+        setTxt("changeMathIntro", cm.intro || "");
+        setTxt("changeOutRole", rOut.role);
+        setTxt("changeOutWeek", rOut.week_label);
+        setTxt("changeOutScore", rOut.score_fmt);
+        setTxt("changeOutDaru", String(rOut.daru));
+        setTxt("changeInRole", rIn.role);
+        setTxt("changeInWeek", rIn.week_label);
+        setTxt("changeInScore", rIn.score_fmt);
+        setTxt("changeInDaru", String(rIn.daru));
+        setTxt("changeMathFormula", cm.formula || "");
+        const extraNote = [cm.rounding_note, cm.revision_note].filter(Boolean).join(" ").trim();
+        const noteEl = document.getElementById("changeMathNote");
+        if (noteEl) {
+          noteEl.hidden = !extraNote;
+          noteEl.textContent = extraNote;
+        }
+      }
+    }
+
+    // Next-Monday verifiable question & illustrative zero-score check (`#nextWeekQuestion`)
+    const nextQBox = document.getElementById("nextWeekQuestion");
+    const nq = nar.next_question || null;
+    if (nextQBox) {
+      nextQBox.hidden = !nq;
+      if (nq) {
+        const nqEye = document.getElementById("nextQEyebrow");
+        const nqHead = document.getElementById("nextQHeading");
+        const nqBody = document.getElementById("nextQBody");
+        const nqSched = document.getElementById("nextQSchedule");
+        const nqDet = document.getElementById("nextQTryZeroDetails");
+        const nqTog = document.getElementById("nextQTryZeroToggle");
+        const nqTry = document.getElementById("nextQTryZeroBody");
+        if (nqEye) nqEye.textContent = nq.eyebrow || (isVi ? "Từ số liệu tuần" : "From weekly data");
+        if (nqHead) nqHead.textContent = nq.heading || (isVi ? "Điều đáng xem vào thứ Hai tới" : "What to watch next Monday");
+        if (nqBody) {
+          nqBody.hidden = !nq.question_text;
+          nqBody.textContent = nq.question_text || "";
+        }
+        if (nqSched) nqSched.textContent = nq.schedule_line || "";
+        if (nqDet) nqDet.hidden = !nq.try_zero_body;
+        if (nqTog) nqTog.textContent = nq.try_zero_toggle || (isVi ? "Thử tính nếu tuần tới vẫn 0 điểm" : "Illustrative check if next week scores 0");
+        if (nqTry) nqTry.textContent = nq.try_zero_body || "";
       }
     }
 
@@ -2039,11 +2286,20 @@ ER  - `,
         <p>${escHtml(guardTxt)} <a href="#methodology" style="font-weight:600;">${isVi ? "Xem phương pháp và giới hạn →" : "Read methodology & limitations →"}</a></p>
       </div>`;
 
-    // Articles for cross-checking (`Bài báo để đối chiếu` / `Một số bài để đối chiếu` when truncated)
+    // Articles for cross-checking (`Bài báo để đối chiếu` — VN-DARA rows sorted first, with filter when non-DARA rows are also present)
     const sigBox = document.getElementById("repSignalsBox");
-    const allWkSigs = Array.isArray(rep.week_signals) ? rep.week_signals : [];
-    const totWkReg = Number(rep.week_signals_meta?.total_week_reg_candidates ?? allWkSigs.length);
-    const wkSigs = allWkSigs.slice(0, 16);
+    const allWkSigsRaw = Array.isArray(rep.week_signals) ? rep.week_signals : [];
+    const daraAll = allWkSigsRaw.filter((s) => Number(s.is_vn_reg) === 1);
+    const nonDaraAll = allWkSigsRaw.filter((s) => Number(s.is_vn_reg) !== 1);
+    const orderedWkSigs = daraAll.concat(nonDaraAll);
+    const totWkReg = Number(rep.week_signals_meta?.total_week_reg_candidates ?? orderedWkSigs.length);
+    const capRows = Math.max(16, daraAll.length);
+    const wkSigs = orderedWkSigs.slice(0, capRows);
+    const shownDaraRows = wkSigs.filter((s) => Number(s.is_vn_reg) === 1);
+    const shownNonDaraCount = wkSigs.length - shownDaraRows.length;
+    const hasMixedGroups = shownDaraRows.length > 0 && shownNonDaraCount > 0;
+    const activeFilter = hasMixedGroups && STATE.signalsFilter === "dara" ? "dara" : "all";
+    const visibleRows = activeFilter === "dara" ? shownDaraRows : wkSigs;
     const isPartialWk = wkSigs.length < totWkReg;
     if (sigBox) {
       if (wkSigs.length > 0) {
@@ -2053,12 +2309,30 @@ ER  - `,
         const headEn = isPartialWk
           ? `Selected articles for reference (${rep.week_start} – ${rep.week_end} · ${wkSigs.length}/${totWkReg})`
           : `Articles for reference (${rep.week_start} – ${rep.week_end})`;
+        const groupNoteVi = hasMixedGroups
+          ? ` — ${shownDaraRows.length} bài đầu thuộc nhóm chính sách trong nước (VN-DARA), ${shownNonDaraCount} dòng còn lại nằm ngoài nhóm chính sách trong nước`
+          : "";
+        const groupNoteEn = hasMixedGroups
+          ? ` — first ${shownDaraRows.length} row(s) belong to domestic policy (VN-DARA), remaining ${shownNonDaraCount} row(s) are outside domestic policy`
+          : "";
+        const filterHtml = hasMixedGroups
+          ? `<div class="rep-sig-filters" role="group" aria-label="${isVi ? "Lọc danh sách bài đối chiếu" : "Filter reference articles"}">
+              <button type="button" class="sig-filter-btn ${activeFilter === "all" ? "active" : ""}" aria-pressed="${activeFilter === "all" ? "true" : "false"}" onclick="setReportSignalsFilter('all')">${isVi ? `Tất cả (${wkSigs.length})` : `All (${wkSigs.length})`}</button>
+              <button type="button" class="sig-filter-btn ${activeFilter === "dara" ? "active" : ""}" aria-pressed="${activeFilter === "dara" ? "true" : "false"}" onclick="setReportSignalsFilter('dara')">${isVi ? `Riêng nhóm chính sách VN-DARA (${shownDaraRows.length})` : `Policy group VN-DARA only (${shownDaraRows.length})`}</button>
+            </div>`
+          : "";
         sigBox.style.display = "block";
         sigBox.innerHTML = `
           <div class="rep-sig-head">
             <span>${escHtml(isVi ? headVi : headEn)}</span>
-            <span style="font-weight:500;color:var(--ink-muted);">${isVi ? "Hai cột chỉ số phản ánh đúng nhãn của mô hình; gợi ý chủ đề lấy từ đường dẫn, không phải tiêu đề gốc" : "Index columns show exact model flags; topic hint is derived from URL slug"}</span>
+            <span style="font-weight:500;color:var(--ink-muted);">${escHtml(
+              (isVi
+                ? "Hai cột chỉ số phản ánh đúng nhãn của mô hình; gợi ý chủ đề lấy từ đường dẫn, không phải tiêu đề gốc"
+                : "Index columns show exact model flags; topic hint is derived from URL slug") +
+                (isVi ? groupNoteVi : groupNoteEn)
+            )}</span>
           </div>
+          ${filterHtml}
           <div class="table-scroll" style="margin-top:8px;">
             <table class="data-table">
               <thead>
@@ -2070,7 +2344,7 @@ ER  - `,
                 </tr>
               </thead>
               <tbody>
-                ${wkSigs
+                ${visibleRows
                   .map((s) => {
                     const outTxt = isVi ? s.outlet_vi : s.outlet_en;
                     const dtTxt = isVi ? fmtDmyVi(s.pub_date) : s.pub_date;
@@ -4429,11 +4703,59 @@ ER  - `,
         if (txtEl) txtEl.textContent = getCurrentPeriodPermalinkWithUtm();
       });
     }
+    // One-time retention interaction listeners (registered once in init, never duplicated on VI -> EN -> VI)
+    let suppressNextChangeToggleTrack = false;
+    const heroWhyBtn = document.getElementById("btnHeroWhyChange");
+    const changeDetEl = document.getElementById("changeDetails");
+    if (heroWhyBtn && changeDetEl) {
+      heroWhyBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        if (changeDetEl.hidden) return;
+        if (!changeDetEl.open) {
+          suppressNextChangeToggleTrack = true;
+          changeDetEl.open = true;
+        }
+        window.trackPortalEvent("open_change_explanation", {
+          week: STATE.data?.meta?.period_end_monday || "",
+          location: "hero_why_button",
+        });
+        changeDetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const sumEl = changeDetEl.querySelector("summary");
+        if (sumEl) sumEl.focus({ preventScroll: true });
+      });
+    }
+    if (changeDetEl) {
+      changeDetEl.addEventListener("toggle", () => {
+        if (suppressNextChangeToggleTrack) {
+          suppressNextChangeToggleTrack = false;
+          return;
+        }
+        if (changeDetEl.open) {
+          window.trackPortalEvent("open_change_explanation", {
+            week: STATE.data?.meta?.period_end_monday || "",
+            location: "weekly_report_details",
+          });
+        }
+      });
+    }
+    const lastQLnkEl = document.getElementById("lastQLink");
+    if (lastQLnkEl) {
+      lastQLnkEl.addEventListener("click", () => {
+        window.trackPortalEvent("open_previous_answer", {
+          week: STATE.data?.meta?.period_end_monday || "",
+          location: "weekly_report_followup",
+        });
+      });
+    }
+
     const ensureExtOpenForHash = () => {
       const h = (window.location.hash || "").toLowerCase();
       if (h === "#ongoing-research" || h === "#firm-simulator" || h === "#asean-mica") {
         const det = document.getElementById("ongoingResearchDetails");
         if (det) det.open = true;
+      } else if (h === "#changedetails") {
+        const cdet = document.getElementById("changeDetails");
+        if (cdet && !cdet.hidden) cdet.open = true;
       }
     };
     ensureExtOpenForHash();
@@ -4451,7 +4773,7 @@ ER  - `,
         .then((rep) => {
           if (rep) {
             STATE.report = rep;
-            renderWeeklyReport();
+            populateMetaAndTables();
             renderPbiStudio();
           }
         })

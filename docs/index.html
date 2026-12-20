@@ -15,8 +15,8 @@
   <meta property="og:title" content="VN-DARU – Chỉ số bất định pháp lý về tài sản số tại Việt Nam" />
   <meta property="og:description" content="VN-DARU theo dõi mức độ báo chí đề cập đến những điểm chưa rõ trong quy định về tài sản số tại Việt Nam. Chỉ số được tính từ tin, bài của 10 báo trong nước." />
   <meta property="og:url" content="https://vhm43564h.github.io/VN-DARU-2/" />
-  <meta property="og:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_9fe2bf03_310" />
-  <meta property="og:image:secure_url" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_9fe2bf03_310" />
+  <meta property="og:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_07dc3373_310" />
+  <meta property="og:image:secure_url" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_07dc3373_310" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -24,8 +24,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="VN-DARU – Chỉ số bất định pháp lý về tài sản số tại Việt Nam" />
   <meta name="twitter:description" content="VN-DARU theo dõi mức độ báo chí đề cập đến những điểm chưa rõ trong quy định về tài sản số tại Việt Nam. Chỉ số được tính từ tin, bài của 10 báo trong nước." />
-  <meta name="twitter:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_9fe2bf03_310" />
-  <link rel="stylesheet" href="assets/style.css?v=0a59ecaf_310" />
+  <meta name="twitter:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_07dc3373_310" />
+  <link rel="stylesheet" href="assets/style.css?v=ee45260a_310" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -132,12 +132,17 @@
             <span class="hero-score-unit" data-i18n="hero_pts_unit">điểm</span>
           </div>
           <div class="hero-date-range" id="hero13wSpan">Từ 14/9 đến 13/12/2026</div>
-          <p class="hero-baseline-explain" id="heroBaselineExplain">Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ thấp hơn mức trung bình của giai đoạn gốc. Nhóm tác giả quy mức trung bình đó về 100 điểm.</p>
+          <div class="hero-delta-line" id="heroDelta13w">Giảm 9,44 điểm so với kỳ trước (50,45 điểm).</div>
+          <div class="hero-reason-wrap" id="heroReasonWrap">
+            <p class="hero-reason-text" id="heroReason13w">Tuần mới có 0 điểm, thay cho tuần 7–13/9 từng đạt 122,751 điểm.</p>
+            <a href="#changeDetails" class="hero-why-btn" id="btnHeroWhyChange">Vì sao hai tuần cùng 0 điểm mà trung bình vẫn giảm?</a>
+          </div>
           <details class="hero-two-ways" id="heroTwoWaysDetails">
             <summary data-i18n="hero_two_ways_toggle">Vì sao có hai cách tính?</summary>
             <div class="hero-two-ways-body">
               <div class="kpi-sub hero-pooled-line" id="kpi13wSub">Điểm gộp 13 tuần: 40,36 điểm (khoảng hậu nghiệm 95% của điểm gộp: từ 19,97 đến 73,66 điểm · 9 bài nêu điểm chưa rõ trong 138 bài về chính sách)</div>
               <p class="hero-two-ways-note"><span data-i18n="hero_two_ways_explain">Trung bình 13 tuần cộng điểm của từng tuần rồi chia cho 13 nên mỗi tuần có trọng số như nhau. Điểm gộp cộng số bài của cả 13 tuần rồi tính trên tổng lượng tin đã điều chỉnh của 10 báo trong cả kỳ.</span> <a href="phuong-phap/#hai-con-so-13-tuan" data-i18n="hero_two_ways_link">Xem chi tiết</a></p>
+              <p class="hero-baseline-explain" id="heroBaselineExplain">100 là mức trung bình của 308 tuần gốc. Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ thấp hơn mức trung bình của giai đoạn gốc.</p>
             </div>
           </details>
           <p class="hero-inline-caveat"><span id="heroInlineCaveat">Số liệu tạm tính có thể thay đổi. Mô hình có thể bỏ sót hoặc xếp nhầm bài. Điểm số phản ánh cách báo chí đưa tin, không cho biết xác suất gặp rủi ro pháp lý.</span> <a href="#methodology" data-i18n="hero_limits_link">Xem giới hạn của chỉ số</a></p>
@@ -213,24 +218,92 @@
         </div>
       </div>
 
+      <!-- Nhìn lại câu hỏi kỳ trước (chỉ hiện khi kỳ trước đã có câu hỏi công bố) -->
+      <div class="rep-followup-box" id="lastQuestionAnswer" hidden>
+        <div class="editorial-eyebrow"><span id="lastQEyebrow">Từ số liệu tuần</span> · <span id="lastQHeading">Nhìn lại câu hỏi kỳ trước</span></div>
+        <p class="rep-followup-text"><span id="lastQBody"></span> <a href="ban-tin/" id="lastQLink" class="rep-followup-link">Xem câu hỏi tuần trước</a></p>
+      </div>
+
       <!-- Khung đọc 1 phút (chỉ hiển thị một lần, không lặp tóm tắt bên dưới) -->
       <div class="rep-story-box" id="repStoryBox">
         <p id="repWeekStoryStatic">Tuần này, 10 báo được theo dõi có 4 bài về chính sách tài sản số. Mô hình không tìm thấy bài nào trong số đó đề cập đến vướng mắc trong cách hiểu hoặc áp dụng quy định.</p>
         <p id="repFourWeekStatic">Tính cả 4 tuần từ 16/11 đến 13/12, mô hình chỉ ghi nhận một bài nêu vướng mắc. Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi.</p>
         <h3 id="repLegalWhyHeadingStatic">Tin báo chí trong tuần và rà soát văn bản pháp luật</h3>
-        <p id="repLegalWhyParaStatic">Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026 cho thấy 7 trong 19 câu hỏi vẫn còn mở.</p>
+        <p id="repLegalWhyParaStatic">Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026 cho thấy 7 trong 19 câu hỏi vẫn còn mở.</p>
         <p id="repLegalExampleStatic">Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản vay, người cho vay đăng ký biện pháp bảo đảm bằng cách nào?</p>
         <div class="rep-story-actions" id="repStoryActions">
-          <button type="button" class="btn btn-primary btn-sm" id="btnRepOpenExampleQ" onclick="openExampleQuestionFromReport()">Xem câu hỏi Q03 và căn cứ pháp lý</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="revealReportOutletsTable()" data-i18n="rep_outlets_toggle">Xem số bài của từng báo</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnRepArticlesCta" onclick="openReportArticlesOrOutlets()">Đối chiếu 4 bài về chính sách</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnRepOpenExampleQ" onclick="openExampleQuestionFromReport()">Xem câu hỏi Q03 và căn cứ pháp lý</button>
         </div>
       </div>
+
+      <!-- Giới thiệu ngắn Ghi chú thứ Hai ngay sau tóm tắt tuần (chỉ hiển thị khi có bài đã duyệt đúng kỳ) -->
+      <div class="rep-note-teaser" id="mondayNoteTeaser" hidden><!-- MONDAY_NOTE_TEASER_START --><!-- MONDAY_NOTE_TEASER_END --></div>
+
+      <!-- Phần mở rộng giải thích biến động trung bình 13 tuần và hai tuần vào / ra -->
+      <details class="rep-change-details" id="changeDetails">
+        <summary class="rep-change-summary">
+          <span id="changeDetailsTitle">Hai tuần cùng 0 điểm. Vì sao trung bình vẫn giảm?</span>
+          <span class="rep-change-toggle-tag" id="changeDetailsToggleLbl">Xem cách tính</span>
+        </summary>
+        <div class="rep-change-body">
+          <p id="changeDetailsReason">Trong 4 bài về chính sách tuần này, mô hình chưa tìm thấy bài nào nêu vướng mắc. Hai tuần gần nhất đều có điểm 0. Khi tính lại trung bình 13 tuần, tuần mới thay cho tuần 7–13/9 từng đạt 122,751 điểm. Vì vậy, mức trung bình giảm.</p>
+          <p><strong id="changeDetailsMeaningHead">Điều này có ý nghĩa gì?</strong> <span id="changeDetailsMeaning">Số bài nêu vướng mắc trong 13 tuần giảm từ 11 xuống 9. Mô hình có thể bỏ sót bài. Chỉ từ những con số này, chưa thể kết luận các vướng mắc pháp lý đã được giải quyết.</span></p>
+          <p class="rep-change-intro" id="changeMathIntro">Hai kỳ có chung 12 tuần. Chỉ cần lấy điểm tuần mới trừ điểm tuần cũ rồi chia cho 13.</p>
+          <div class="change-compare-grid">
+            <div class="change-compare-box" id="changeOutBox">
+              <div class="change-compare-role" id="changeOutRole">Tuần không còn tính</div>
+              <div class="change-compare-week" id="changeOutWeek">7–13/9/2026</div>
+              <div class="change-compare-stats"><span data-i18n="chg_lbl_wk_score">Điểm tuần</span>: <strong id="changeOutScore">122,751</strong> · <span data-i18n="chg_lbl_u_cnt">Bài nêu vướng mắc</span>: <strong id="changeOutDaru">2</strong></div>
+            </div>
+            <div class="change-compare-box" id="changeInBox">
+              <div class="change-compare-role" id="changeInRole">Tuần vừa thêm</div>
+              <div class="change-compare-week" id="changeInWeek">7–13/12/2026</div>
+              <div class="change-compare-stats"><span data-i18n="chg_lbl_wk_score">Điểm tuần</span>: <strong id="changeInScore">0,000</strong> · <span data-i18n="chg_lbl_u_cnt">Bài nêu vướng mắc</span>: <strong id="changeInDaru">0</strong></div>
+            </div>
+          </div>
+          <p class="rep-change-formula" id="changeMathFormula">(0 − 122,751) ÷ 13 ≈ −9,44 điểm.</p>
+          <p class="rep-change-note" id="changeMathNote" hidden></p>
+        </div>
+      </details>
+
+      <!-- Bài báo để đối chiếu (xếp bài thuộc nhóm chính sách VN-DARA lên đầu và cho phép lọc) -->
+      <div class="rep-signals-box" id="repSignalsBox"><!-- REP_SIGNALS_START --><div class="rep-sig-head"><span>Bài báo để đối chiếu (tuần 7–13/12/2026)</span><span style="font-weight:500;color:var(--ink-muted);">Hai cột chỉ số phản ánh đúng nhãn của mô hình; gợi ý chủ đề lấy từ đường dẫn — 4 bài đầu thuộc nhóm chính sách (VN-DARA), 3 dòng còn lại nằm ngoài nhóm chính sách trong nước</span></div><div class="table-scroll" style="margin-top:8px;"><table class="data-table"><thead><tr><th>Báo và ngày</th><th class="num">Nhóm chính sách (VN-DARA)</th><th class="num">Nhóm nêu điểm chưa rõ (VN-DARU)</th><th>Kết quả phân loại và đường dẫn</th></tr></thead><tbody><tr><td style="white-space:nowrap;"><strong>Dân Trí</strong> · 13/12/2026</td><td class="num"><span class="badge-pass">Có</span></td><td class="num"><span class="badge-neutral">Không</span></td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><span style="font-size:11.8px;color:var(--ink-muted);">Gợi ý chủ đề từ đường dẫn: thông tin quản lý và cảnh báo về tiền số · <a href="https://dantri.com.vn/phap-luat/dong-thai-cua-shark-binh-sau-khi-ngan-hang-nha-nuoc-canh-bao-ve-tien-so-20261213222713341.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr><tr><td style="white-space:nowrap;"><strong>CafeF</strong> · 13/12/2026</td><td class="num"><span class="badge-pass">Có</span></td><td class="num"><span class="badge-neutral">Không</span></td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><span style="font-size:11.8px;color:var(--ink-muted);">Gợi ý chủ đề từ đường dẫn: định hướng trung tâm tài chính số và tài sản mã hóa · <a href="https://cafef.vn/hop-tac-chien-luoc-da-nang-sacombank-scex-dong-hanh-de-da-nang-tro-thanh-trung-tam-tai-chinh-so-va-tai-san-ma-hoa-cua-khu-vuc-188261213141647395.chn" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr><tr><td style="white-space:nowrap;"><strong>Nhân Dân</strong> · 13/12/2026</td><td class="num"><span class="badge-pass">Có</span></td><td class="num"><span class="badge-neutral">Không</span></td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><span style="font-size:11.8px;color:var(--ink-muted);">Gợi ý chủ đề từ đường dẫn: định hướng trung tâm tài chính số và tài sản mã hóa · <a href="https://nhandan.vn/dong-hanh-de-da-nang-tro-thanh-trung-tam-tai-chinh-so-va-tai-san-ma-hoa-cua-khu-vuc-post1009903.html" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr><tr><td style="white-space:nowrap;"><strong>Dân Trí</strong> · 10/12/2026</td><td class="num"><span class="badge-pass">Có</span></td><td class="num"><span class="badge-neutral">Không</span></td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><span style="font-size:11.8px;color:var(--ink-muted);">Gợi ý chủ đề từ đường dẫn: cảnh báo hoặc vụ việc liên quan đến đầu tư tiền ảo · <a href="https://dantri.com.vn/phap-luat/nhom-nguoi-trung-quoc-o-tphcm-dung-app-gia-gai-du-dau-tu-tien-ao-20261210192039046.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr><tr><td style="white-space:nowrap;"><strong>Tin Nhanh Chứng Khoán</strong> · 11/12/2026</td><td class="num"><span class="badge-neutral">Không</span></td><td class="num"><span class="badge-neutral">Không</span></td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><span style="font-size:11.8px;color:var(--ink-muted);">Gợi ý chủ đề từ đường dẫn: thuế và hạch toán kế toán đối với tài sản mã hóa · <a href="https://www.tinnhanhchungkhoan.vn/hong-kong-mo-rong-uu-dai-thue-cho-cac-quy-dau-tu-tien-ma-hoa-post403036.html" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr><tr><td style="white-space:nowrap;"><strong>Tin Nhanh Chứng Khoán</strong> · 10/12/2026</td><td class="num"><span class="badge-neutral">Không</span></td><td class="num"><span class="badge-neutral">Không</span></td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><span style="font-size:11.8px;color:var(--ink-muted);">Gợi ý chủ đề từ đường dẫn: diễn biến thị trường tài chính và tài sản mã hóa · <a href="https://www.tinnhanhchungkhoan.vn/my-mo-loi-cho-tai-san-ma-hoa-vao-quy-huu-tri-hang-nghin-ty-usd-post402972.html" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr><tr><td style="white-space:nowrap;"><strong>VnEconomy</strong> · 7/12/2026</td><td class="num"><span class="badge-neutral">Không</span></td><td class="num"><span class="badge-neutral">Không</span></td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><span style="font-size:11.8px;color:var(--ink-muted);">Gợi ý chủ đề từ đường dẫn: diễn biến thị trường tài chính và tài sản mã hóa · <a href="https://vneconomy.vn/ban-thao-tren-thi-truong-tien-so-co-the-de-doa-thi-truong-trai-phieu-kho-bac-my.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></span></td></tr></tbody></table></div><!-- REP_SIGNALS_END --></div>
 
       <!-- Bốn nhóm chủ đề, Tin quốc tế / Câu hỏi pháp lý, Số liệu có thể sai ở đâu? -->
       <div class="rep-grid" id="repNarrativeGrid"></div>
 
-      <!-- Bài báo để đối chiếu -->
-      <div class="rep-signals-box" id="repSignalsBox"></div>
+      <!-- Câu hỏi cho thứ Hai tới (tự động từ số liệu tuần, không ký tên tác giả) -->
+      <div class="rep-next-question" id="nextWeekQuestion">
+        <div class="editorial-eyebrow" id="nextQEyebrow">Từ số liệu tuần</div>
+        <h3 class="rep-next-q-title" id="nextQHeading">Điều đáng xem vào thứ Hai tới</h3>
+        <p class="rep-next-q-body" id="nextQBody">Trong 9 bài nêu vướng mắc của 13 tuần qua, có 5 bài xuất hiện ở tuần 14–20/9. Sang kỳ tới, tuần này sẽ ra khỏi phép tính. Tuần mới có bao nhiêu bài nêu vướng mắc, và trung bình 13 tuần sẽ thay đổi ra sao?</p>
+        <p class="rep-next-q-sched" id="nextQSchedule">Dự kiến cập nhật sáng thứ Hai, 21/12/2026.</p>
+        <details class="rep-try-zero" id="nextQTryZeroDetails">
+          <summary id="nextQTryZeroToggle">Thử tính nếu tuần tới vẫn 0 điểm</summary>
+          <p id="nextQTryZeroBody">Nếu điểm tuần 14–20/12 bằng 0 và các tuần còn lại giữ nguyên, trung bình 13 tuần sẽ là 17,60 điểm. Đây là ví dụ để hiểu cách tính.</p>
+        </details>
+      </div>
+
+      <!-- Theo dõi bản tin thứ Hai (RSS/Atom, danh sách kỳ đã đăng và tệp lịch .ics một lần, không thu thập email) -->
+      <div class="follow-weekly-box" id="followWeekly">
+        <details class="follow-weekly-details" id="followWeeklyDetails">
+          <summary class="btn btn-outline follow-weekly-summary" data-i18n="btn_follow_weekly">Theo dõi bản tin thứ Hai</summary>
+          <div class="follow-weekly-panel">
+            <div class="follow-weekly-actions">
+              <a href="ban-tin/" class="btn btn-outline btn-sm" id="lnkFollowArchive" data-i18n="btn_follow_archive">Xem các kỳ đã đăng</a>
+              <button type="button" class="btn btn-primary btn-sm" id="btnCopyFeedUrl" onclick="copyWeeklyFeedUrl()" data-i18n="btn_copy_feed_url">Sao chép địa chỉ nhận tin qua RSS/Atom</button>
+              <a href="data/vn-daru-monday-reminder.ics" download="vn-daru-thu-hai.ics" class="btn btn-outline btn-sm" id="lnkDownloadIcs" data-i18n="btn_download_ics">Thêm lịch nhắc (.ics)</a>
+            </div>
+            <p class="follow-weekly-hint"><span data-i18n="follow_feed_hint">Dán liên kết này vào ứng dụng đọc tin để nhận bản mới.</span> <code id="weeklyFeedUrlText">https://vhm43564h.github.io/VN-DARU-2/feed.xml</code></p>
+            <p class="follow-ics-note" id="followIcsNote" data-i18n="follow_ics_note">Lịch nhắc đọc một lần lúc 09:00 sáng thứ Hai tới (giờ Việt Nam). Đây là lịch nhắc đọc, không cam kết giờ dữ liệu sẵn sàng.</p>
+            <div id="feedCopyFallback" class="copy-fallback-box" style="display:none;">
+              <p class="copy-fallback-msg" data-i18n="copy_fail_msg">Chưa sao chép được. Bạn có thể chọn và sao chép nội dung bên dưới.</p>
+              <input type="text" id="feedCopyFallbackInput" class="copy-fallback-input" readonly value="https://vhm43564h.github.io/VN-DARU-2/feed.xml" aria-label="Địa chỉ RSS/Atom để sao chép thủ công" />
+            </div>
+          </div>
+        </details>
+      </div>
 
       <!-- Chia sẻ bản tin tuần này (có ô sao chép thủ công dự phòng nếu clipboard bị chặn) -->
       <div class="share-period-bar" id="sharePeriodBar">
@@ -274,26 +347,23 @@
       </details>
     </section>
 
-    <!-- GHI CHÚ THỨ HAI CỦA TÁC GIẢ (TÁCH KHỎI BẢN TIN TỰ ĐỘNG) + TÓM TẮT CÂU HỎI PHÁP LÝ -->
-    <article class="editorial-split panel" id="monday-notes" aria-label="Ghi chú thứ Hai của tác giả và câu hỏi pháp lý đang theo dõi">
-      <div class="monday-note-col">
+    <!-- GHI CHÚ THỨ HAI CỦA TÁC GIẢ (ẨN HOÀN TOÀN KHI CHƯA CÓ BÀI ĐÃ DUYỆT ĐÚNG KỲ) + TÓM TẮT CÂU HỎI PHÁP LÝ -->
+    <article class="editorial-split panel single-col" id="monday-notes" aria-label="Câu hỏi pháp lý đang theo dõi và ghi chú chuyên môn đã duyệt">
+      <div class="monday-note-col" id="mondayNoteCol" hidden>
         <div class="editorial-eyebrow" data-i18n="mn_eyebrow">Ghi chú thứ Hai</div>
-        <div id="mondayNoteContainer">
-          <h2 class="editorial-h2" data-i18n="mn_empty_title">Tuần này chưa có ghi chú của tác giả.</h2>
-          <p class="editorial-p" data-i18n="mn_empty_body">Bản tin phía trên được tạo tự động từ số liệu hằng tuần. Nhận định có chữ ký của tác giả được đăng riêng khi có bài mới.</p>
-          <div class="monday-note-links">
-            <a href="tac-gia/huynh-tan-toi/" class="btn btn-outline btn-sm" data-i18n="mn_btn_author" onclick="trackPortalEvent('view_author_profile',{source:'monday_notes'})">Trang tác giả Huỳnh Tấn Tới</a>
-            <a href="ban-tin/" class="btn btn-outline btn-sm" data-i18n="mn_btn_archive">Xem các bản tin trước</a>
-          </div>
-        </div>
+        <div id="mondayNoteContainer"><!-- MONDAY_NOTE_BODY_START --><!-- MONDAY_NOTE_BODY_END --></div>
       </div>
 
       <aside class="open-questions-aside" id="open-questions-aside" aria-label="Tóm tắt câu hỏi pháp lý cần làm rõ">
         <div class="editorial-eyebrow" data-i18n="aside_eyebrow">Theo dõi văn bản pháp luật</div>
         <strong class="aside-big-stat" data-i18n="aside_open_heading">7 trong 19 câu hỏi còn cần làm rõ</strong>
-        <p class="editorial-p" id="asideOpenBody" data-i18n="aside_open_p1">Ở lần rà soát văn bản ngày <strong>29/11/2026</strong>, còn <strong>7</strong> trong 19 câu hỏi cần làm rõ (<code>Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c</code>). Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản vay, người cho vay đăng ký biện pháp bảo đảm bằng cách nào?</p>
+        <p class="editorial-p" id="asideOpenBody" data-i18n="aside_open_p1">Ở lần rà soát văn bản ngày <strong>29/11/2026</strong> (tách riêng với tuần báo chí 7–13/12/2026), có 12 câu hỏi đã có quy định và <strong>7</strong> câu hỏi còn cần làm rõ (<code>Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c</code>).</p>
         <p class="editorial-p aside-caution" data-i18n="aside_open_p2">Tuần nào ít tin trên báo không có nghĩa là vấn đề pháp lý đó đã được giải quyết.</p>
-        <p style="margin-top:10px;"><a href="#statutory-ledger" class="aside-jump-link" data-i18n="aside_open_link">Xem 19 câu hỏi pháp lý</a></p>
+        <p class="editorial-p" id="latestOlderNoteWrap" hidden></p>
+        <p style="margin-top:10px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+          <a href="#statutory-ledger" class="aside-jump-link" data-i18n="aside_open_link">Xem 19 câu hỏi pháp lý</a>
+          <a href="tac-gia/huynh-tan-toi/" class="aside-author-link" data-i18n="mn_btn_author" onclick="trackPortalEvent('view_author_profile',{source:'legal_aside'})">Hồ sơ Huỳnh Tấn Tới</a>
+        </p>
       </aside>
     </article>
 
@@ -1120,8 +1190,8 @@
     <div id="pbiDrawerBody" class="pbi-drawer-body"></div>
   </aside>
 
-  <script src="data/vndaru_portal_data.js?v=d8b62132_9fe2bf03_310"></script>
-  <script src="data/vndaru_weekly_report.js?v=d8b62132_9fe2bf03_310"></script>
-  <script src="assets/app.js?v=6000a91d_310"></script>
+  <script src="data/vndaru_portal_data.js?v=d8b62132_07dc3373_310"></script>
+  <script src="data/vndaru_weekly_report.js?v=d8b62132_07dc3373_310"></script>
+  <script src="assets/app.js?v=21595dfb_310"></script>
 </body>
 </html>

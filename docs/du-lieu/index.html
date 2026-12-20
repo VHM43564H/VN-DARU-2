@@ -6,6 +6,7 @@
   <title>Tải dữ liệu và trích dẫn — VN-DARU (v2.3.5 &amp; CSV cập nhật)</title>
   <meta name="description" content="Tải bản nghiên cứu cố định VN-DARU v2.3.5 (308 tuần trên Zenodo) hoặc tệp CSV cập nhật hằng tuần, kèm mã kiểm tra tệp và mẫu trích dẫn." />
   <link rel="canonical" href="https://vhm43564h.github.io/VN-DARU-2/du-lieu/" />
+  <link rel="alternate" type="application/atom+xml" title="VN-DARU — Bản tin theo tuần (Atom)" href="https://vhm43564h.github.io/VN-DARU-2/feed.xml" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VN-DARU Dữ liệu mở" />
   <meta property="og:locale" content="vi_VN" />
@@ -72,22 +73,42 @@ th{background:#eff5f3;color:#102e49;font-weight:700;white-space:nowrap}
 .copy-fallback{width:100%;margin-top:10px;padding-top:10px;border-top:1px dashed #9bb3b0}
 .copy-fallback p{margin:0 0 6px;font-size:13.5px;color:#92400e;font-weight:600}
 .copy-fallback textarea{width:100%;min-height:66px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.2px/1.45 'Segoe UI',sans-serif;background:#fff;color:#102e49}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font:600 13.8px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 15px;border-radius:6px;font:600 14px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
 .btn:hover{background:#005246;color:#fff}
 .btn-sec{background:#fff;color:#102e49;border-color:#9bb3b0}
 .btn-sec:hover{background:#e9f3ef;color:#102e49}
-select.utm-sel{padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+select.utm-sel{min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
 pre.cite{background:#102e49;color:#f1f5f9;padding:13px 15px;border-radius:7px;overflow-x:auto;white-space:pre-wrap;font-size:13px;line-height:1.5}
 details.fold{margin-top:12px;border:1px solid #d5dede;border-radius:7px;padding:10px 14px;background:#f8fbfa}
-details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.2px}
+details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.5px;min-height:36px;display:flex;align-items:center}
+.delta-line{font-size:16.5px;font-weight:700;color:#102e49;margin:8px 0 4px}
+.reason-short{font-size:15px;color:#233d4d;margin:4px 0 10px}
+.change-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.change-pair-box{background:#fff;border:1px solid #c4d7d1;border-radius:7px;padding:12px 14px;font-size:14.5px}
+.change-pair-role{font-size:12.2px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#455e69;margin-bottom:4px}
+.next-q-card{background:#fff8e7;border:1px solid #e5dec6;border-left:4px solid #8a6116}
+.next-q-card .eyebrow{color:#76520a}
+.followup-box{background:#f2f8f6;border:1px solid #c4d7d1;border-left:4px solid #006859;border-radius:7px;padding:13px 16px;margin:0 0 16px}
+.period-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f3f7f6;border:1px solid #c9d7d3;border-radius:8px;padding:14px 18px;margin:20px 0}
+.follow-card{background:#f4f9f7;border:1px solid #bfd4ce}
+.follow-card summary.btn{list-style:none}
+.follow-card summary.btn::-webkit-details-marker{display:none}
+.follow-panel{margin-top:14px;padding-top:14px;border-top:1px solid #c9d7d3}
+.feed-url-code{display:inline-block;padding:5px 9px;background:#fff;border:1px solid #bfd4ce;border-radius:5px;font-size:13px;word-break:break-all}
+.copy-fallback input[type=text]{width:100%;min-height:42px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+.sig-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.sig-filter-btn{min-height:40px;padding:6px 12px;border-radius:6px;border:1px solid #9bb3b0;background:#fff;color:#102e49;font:600 13.2px 'Segoe UI',sans-serif;cursor:pointer}
+.sig-filter-btn[aria-pressed="true"]{background:#006859;border-color:#006859;color:#fff}
+.latest-note-link{margin:12px 0;font-size:14.2px;color:#374f5d}
 footer.sub-foot{border-top:1px solid #ccd5d6;padding:22px 0 32px;margin-top:32px;font-size:14px;color:#455e69}
 footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
 @media(max-width:760px){
+  html,body{overflow-x:hidden;max-width:100%}
   body{font-size:15.5px}
   .brand-lnk em{display:none}
-  .stats-band,.grid-2{grid-template-columns:1fr}
+  .stats-band,.grid-2,.change-pair{grid-template-columns:1fr}
   .stats-band{padding:16px}
-  .big-score{font-size:46px}
+  .big-score{font-size:44px}
   .chart-col{border-left:0;border-top:1px solid #c4d7d1;padding:16px 0 0}
 }</style>
   <script type="application/ld+json">
@@ -150,7 +171,7 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
   </header>
   <main class="wrap">
     <div class="breadcrumb"><a href="/VN-DARU-2/">VN-DARU</a> / Tải dữ liệu và trích dẫn</div>
-    
+
     <section class="intro">
       <div class="eyebrow">Dữ liệu mở CC BY 4.0</div>
       <h1>Tải dữ liệu và trích dẫn</h1>
@@ -211,6 +232,6 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       <p>Các tác giả trình bày quan điểm cá nhân. Nội dung trên trang không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM và không thay thế tư vấn pháp lý hoặc đầu tư.</p>
     </footer>
   </main>
-  
+
 </body>
 </html>

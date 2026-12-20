@@ -59,6 +59,15 @@ from vndaru_stats import (
     read_and_validate_ledger,
     resolve_approved_legal_review,
 )
+from weekly_change import (
+    build_change_13w_narrative,
+    build_previous_question_followup,
+    explain_13w,
+    load_recorded_question,
+    render_monday_reminder_ics,
+    save_recorded_question,
+    select_next_week_question,
+)
 
 OUTLET_META = [
     ("BaoChinhPhu", "Bao Chinh phu", "Báo Chính phủ"),
@@ -345,6 +354,7 @@ def compute_report_statistics(
     repo_root: str,
     target_week_idx: int | None = None,
     generated_at_ict: str | None = None,
+    prior_published_snapshots: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """
     Pure statistical aggregation and validation for a completed ISO week (`target_week_idx`,
@@ -636,6 +646,52 @@ def compute_report_statistics(
     ongoing_wk_start = closing_mon
     ongoing_wk_end = (dt.date.fromisoformat(closing_mon) + dt.timedelta(days=6)).isoformat()
 
+    prev_pub_snap: dict[str, Any] | None = None
+    prev_q_rec: dict[str, Any] | None = None
+    if len(vtab) >= 14:
+        prev_wk_iso = str(vtab["week"].iloc[-2])
+        if prior_published_snapshots is not None:
+            cand_snap = prior_published_snapshots.get(prev_wk_iso)
+        else:
+            prev_snap_p = Path(repo_root) / "docs" / "data" / "period_snapshots" / f"{prev_wk_iso}.json"
+            cand_snap = json.loads(prev_snap_p.read_text(encoding="utf-8")) if prev_snap_p.is_file() else None
+        if isinstance(cand_snap, dict) and cand_snap.get("week_start") == prev_wk_iso and "ma13_daru" in (cand_snap.get("metrics") or {}):
+            prev_pub_snap = cand_snap
+        prev_q_rec = load_recorded_question(repo_root, prev_wk_iso)
+
+    change_13w = explain_13w(vtab, previous_publication=prev_pub_snap)
+    if change_13w.get("available"):
+        if abs(float(change_13w["current_mean_raw"]) - float(s13["ma13_daru_raw"])) > 1e-9:
+            raise ArithmeticError(
+                f"13-week mean mismatch on {wk_start}: explain_13w={change_13w['current_mean_raw']} vs vndaru_stats={s13['ma13_daru_raw']}"
+            )
+        if round(float(change_13w["current_mean_raw"]), 2) != float(s13["ma13_daru"]):
+            raise ArithmeticError(
+                f"Rounded 13-week mean mismatch on {wk_start}: {round(float(change_13w['current_mean_raw']), 2)} != {s13['ma13_daru']}"
+            )
+
+    is_latest_period = target_week_idx == len(wk_full) - 1
+    cur_q_rec = load_recorded_question(repo_root, wk_start)
+    if cur_q_rec is None and is_latest_period and change_13w.get("available"):
+        cur_q_rec = select_next_week_question(
+            change_13w,
+            week_start=wk_start,
+            week_end=wk_end,
+            next_scheduled_monday=next_closing_mon,
+            site_base_url=site_base,
+            current_ma13_display=s13["ma13_daru"],
+            previous_question=prev_q_rec,
+        )
+
+    followup_q = build_previous_question_followup(
+        change_13w,
+        current_week_start=wk_start,
+        current_ma13_display=s13["ma13_daru"],
+        previous_question=prev_q_rec,
+        site_base_url=site_base,
+        data_incomplete=False,
+    )
+
     return {
         "dataset_version": "2.3.5",
         "portal_version": "2.5.0-web",
@@ -673,6 +729,9 @@ def compute_report_statistics(
             "change_summary_vi": legal_rev.get("change_summary_vi", ""),
             "change_summary_en": legal_rev.get("change_summary_en", ""),
         },
+        "change_13w": change_13w,
+        "followup_question": followup_q,
+        "next_week_question": cur_q_rec,
         "metrics": {
             "vn_daru": round(val_u_raw, 2),
             "ci95_lo": round(ci_lo_raw, 2),
@@ -916,12 +975,12 @@ def render_automated_narrative(
         legal_why_heading = "Tin báo chí trong tuần và rà soát văn bản pháp luật"
         if lr.get("verified") and lr.get("reviewed_date"):
             legal_why_para = (
-                f"Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
+                f"Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
                 f"Lần rà soát ngày {rev_date_nat} cho thấy {op_q} trong {tot_q} câu hỏi vẫn còn mở."
             )
         else:
             legal_why_para = (
-                f"Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
+                f"Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
                 f"Bảng theo dõi hiện ghi nhận {op_q} trong {tot_q} câu hỏi vẫn còn mở."
             )
     elif (not data_incomplete) and op_q > 0:
@@ -1142,6 +1201,63 @@ def render_automated_narrative(
     date_status_vi = eyebrow_vi
     period_info_vi = f"Kỳ công bố: {close_cycle_vi} · Tuần dữ liệu: {wk_range_vi}"
 
+    ch_nar = build_change_13w_narrative(
+        stats.get("change_13w"),
+        current_ma13_display=float(m["ma13_daru"]),
+        data_incomplete=data_incomplete,
+    )
+    ch_vi = ch_nar["vi"]
+    ch_en = ch_nar["en"]
+
+    raw_followup = None if data_incomplete else stats.get("followup_question")
+    followup_vi = None
+    followup_en = None
+    if isinstance(raw_followup, dict) and raw_followup.get("vi") and raw_followup.get("en"):
+        followup_vi = {
+            **raw_followup["vi"],
+            "previous_week_start": raw_followup["previous_week_start"],
+            "previous_url": raw_followup["previous_url"],
+            "previous_rel_href": raw_followup["previous_rel_href"],
+            "vintage_revised": bool(raw_followup.get("vintage_revised")),
+        }
+        followup_en = {
+            **raw_followup["en"],
+            "previous_week_start": raw_followup["previous_week_start"],
+            "previous_url": raw_followup["previous_url"],
+            "previous_rel_href": raw_followup["previous_rel_href"],
+            "vintage_revised": bool(raw_followup.get("vintage_revised")),
+        }
+
+    raw_next_q = None if data_incomplete else stats.get("next_week_question")
+    next_q_vi = None
+    next_q_en = None
+    if isinstance(raw_next_q, dict) and raw_next_q.get("vi") and raw_next_q.get("en"):
+        next_q_vi = {
+            **raw_next_q["vi"],
+            "rule_id": raw_next_q["rule_id"],
+            "mode": raw_next_q["mode"],
+            "expected_answer_week": raw_next_q["expected_answer_week"],
+            "next_scheduled_monday": raw_next_q["next_scheduled_monday"],
+            "source_url": raw_next_q["source_url"],
+        }
+        next_q_en = {
+            **raw_next_q["en"],
+            "rule_id": raw_next_q["rule_id"],
+            "mode": raw_next_q["mode"],
+            "expected_answer_week": raw_next_q["expected_answer_week"],
+            "next_scheduled_monday": raw_next_q["next_scheduled_monday"],
+            "source_url": raw_next_q["source_url"],
+        }
+
+    if (not data_incomplete) and n_dara > 0:
+        articles_cta_vi = f"Đối chiếu {n_dara} bài về chính sách"
+        articles_cta_en = f"Cross-check {n_dara} policy article{'s' if n_dara != 1 else ''}"
+        articles_cta_mode = "signals"
+    else:
+        articles_cta_vi = "Xem số liệu 10 báo"
+        articles_cta_en = "View 10-newspaper counts"
+        articles_cta_mode = "outlets"
+
     narrative_vi: dict[str, Any] = {
         "headline": headline_vi,
         "short_headline": short_headline_vi,
@@ -1154,6 +1270,20 @@ def render_automated_narrative(
         "week_story_para": week_story_vi,
         "four_week_para": four_week_vi,
         "lead_brief": lead_brief_vi,
+        "change_available": bool(ch_vi["available"]),
+        "article_line": ch_vi["article_line"],
+        "change_line": ch_vi["change_line"],
+        "change_short_reason": ch_vi["change_short_reason"],
+        "change_cta_label": ch_vi["change_cta_label"],
+        "change_title": ch_vi["change_title"],
+        "change_reason": ch_vi["change_reason"],
+        "change_meaning_heading": ch_vi["change_meaning_heading"],
+        "change_meaning": ch_vi["change_meaning"],
+        "change_math": ch_vi["change_math"],
+        "followup": followup_vi,
+        "next_question": next_q_vi,
+        "articles_cta_label": articles_cta_vi,
+        "articles_cta_mode": articles_cta_mode,
         "legal_why_heading": legal_why_heading,
         "legal_why_para": legal_why_para,
         "legal_example_qid": legal_example_qid,
@@ -1178,6 +1308,20 @@ def render_automated_narrative(
             f"(n = {n_daru_13w}, 95% Jeffreys: [{fmt_num_en(m['ci13_lo'])}, {fmt_num_en(m['ci13_hi'])}]) • "
             f"Single week: {fmt_num_en(m['vn_daru'])} (n = {n_daru} DARU / {n_dara} policy)"
         ),
+        "change_available": bool(ch_en["available"]),
+        "article_line": ch_en["article_line"],
+        "change_line": ch_en["change_line"],
+        "change_short_reason": ch_en["change_short_reason"],
+        "change_cta_label": ch_en["change_cta_label"],
+        "change_title": ch_en["change_title"],
+        "change_reason": ch_en["change_reason"],
+        "change_meaning_heading": ch_en["change_meaning_heading"],
+        "change_meaning": ch_en["change_meaning"],
+        "change_math": ch_en["change_math"],
+        "followup": followup_en,
+        "next_question": next_q_en,
+        "articles_cta_label": articles_cta_en,
+        "articles_cta_mode": articles_cta_mode,
         "p1_exec": p1_en,
         "p2_sub_and_ledger": p2_en,
         "p3_regime_context": p3_en,
@@ -1190,12 +1334,14 @@ def build_report_payload(
     repo_root: str,
     target_week_idx: int | None = None,
     generated_at_ict: str | None = None,
+    prior_published_snapshots: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Computes validated statistics and attaches deterministic bilingual narrative."""
     stats = compute_report_statistics(
         repo_root=repo_root,
         target_week_idx=target_week_idx,
         generated_at_ict=generated_at_ict,
+        prior_published_snapshots=prior_published_snapshots,
     )
     ed_doc = load_editorial_vi(repo_root)
     stats["narrative"] = render_automated_narrative(stats, editorial_doc=ed_doc)
@@ -1248,6 +1394,39 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
     ex_para_md = f"\n\n{n_vi['legal_example_para']}" if n_vi.get("legal_example_para") else ""
     eyebrow_md = n_vi.get("eyebrow_line") or n_vi["date_status_line"]
 
+    followup_md = ""
+    if n_vi.get("followup"):
+        fu = n_vi["followup"]
+        followup_md = f"\n\n### {fu['heading']}\n\n{fu['answer_text']} ([{fu['link_label']}]({fu['previous_url']}))"
+
+    change_md = ""
+    if n_vi.get("change_available") and n_vi.get("change_math"):
+        cm_obj = n_vi["change_math"]
+        r_out, r_in = cm_obj["rows"][0], cm_obj["rows"][1]
+        extra_notes = " ".join(x for x in (cm_obj.get("rounding_note", ""), cm_obj.get("revision_note", "")) if x).strip()
+        extra_notes_md = f"\n\n*{extra_notes}*" if extra_notes else ""
+        change_md = (
+            f"\n\n## {n_vi['change_title']}\n\n"
+            f"**{n_vi['change_line']}**\n\n"
+            f"{n_vi['change_reason']}\n\n"
+            f"**{n_vi['change_meaning_heading']}** {n_vi['change_meaning']}\n\n"
+            f"| Vai trò | Tuần | Điểm tuần | Bài nêu vướng mắc |\n"
+            f"|---|---|---:|---:|\n"
+            f"| {r_out['role']} | {r_out['week_label']} | {r_out['score_fmt']} | {r_out['daru']} |\n"
+            f"| {r_in['role']} | {r_in['week_label']} | {r_in['score_fmt']} | {r_in['daru']} |\n\n"
+            f"> {cm_obj['intro']}\n>\n> {cm_obj['formula']}{extra_notes_md}"
+        )
+
+    next_q_md = ""
+    if n_vi.get("next_question"):
+        nq = n_vi["next_question"]
+        q_body_md = f"{nq['question_text']}\n\n" if nq.get("question_text") else ""
+        next_q_md = (
+            f"\n\n## {nq['heading']} *(Từ số liệu tuần)*\n\n"
+            f"{q_body_md}{nq['schedule_line']}\n\n"
+            f"- *{nq['try_zero_toggle']}:* {nq['try_zero_body']}"
+        )
+
     md = f"""**{eyebrow_md}**
 
 # {n_vi['headline']}
@@ -1256,9 +1435,9 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 
 ## Tuần này có gì đáng chú ý?
 
-{n_vi['week_story_para']}
+{n_vi['week_story_para']}{followup_md}
 
-{n_vi['four_week_para']}
+{n_vi['four_week_para']}{change_md}
 
 ### {n_vi['legal_why_heading']}
 
@@ -1301,7 +1480,7 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 
 ## Lời chia sẻ mẫu
 
-> {n_vi['share_draft']}
+> {n_vi['share_draft']}{next_q_md}
 
 ---
 
@@ -1315,7 +1494,7 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 *{payload['disclaimer_vi']}*
 """
     with open(out_md, "w", encoding="utf-8", newline="\n") as f:
-        f.write(md)
+        f.write("\n".join(ln.rstrip() for ln in md.splitlines()) + "\n")
 
 
 def write_english_markdown_report(payload: dict[str, Any], out_md: str) -> None:
@@ -1342,6 +1521,35 @@ def write_english_markdown_report(payload: dict[str, Any], out_md: str) -> None:
         if sig_lines
         else ""
     )
+    en_followup_md = ""
+    if n_en.get("followup"):
+        fu_e = n_en["followup"]
+        en_followup_md = f"\n\n### {fu_e['heading']}\n{fu_e['answer_text']} ([{fu_e['link_label']}]({fu_e['previous_url']}))"
+    en_change_md = ""
+    if n_en.get("change_available") and n_en.get("change_math"):
+        cm_e = n_en["change_math"]
+        r0_e, r1_e = cm_e["rows"][0], cm_e["rows"][1]
+        en_notes = " ".join(x for x in (cm_e.get("rounding_note", ""), cm_e.get("revision_note", "")) if x).strip()
+        en_notes_md = f"\n\n*{en_notes}*" if en_notes else ""
+        en_change_md = (
+            f"\n\n### {n_en['change_title']}\n"
+            f"**{n_en['change_line']}** {n_en['change_reason']}\n\n"
+            f"**{n_en['change_meaning_heading']}** {n_en['change_meaning']}\n\n"
+            f"| Window Role | Week | Weekly Score | Obstacle Articles |\n"
+            f"|---|---|---:|---:|\n"
+            f"| {r0_e['role']} | {r0_e['week_label']} | {r0_e['score_fmt']} | {r0_e['daru']} |\n"
+            f"| {r1_e['role']} | {r1_e['week_label']} | {r1_e['score_fmt']} | {r1_e['daru']} |\n\n"
+            f"> {cm_e['intro']}\n>\n> {cm_e['formula']}{en_notes_md}"
+        )
+    en_next_q_md = ""
+    if n_en.get("next_question"):
+        nq_e = n_en["next_question"]
+        qb_e = f"{nq_e['question_text']}\n\n" if nq_e.get("question_text") else ""
+        en_next_q_md = (
+            f"\n## 4. {nq_e['heading']} *(From weekly data)*\n"
+            f"{qb_e}{nq_e['schedule_line']}\n\n"
+            f"- *{nq_e['try_zero_toggle']}:* {nq_e['try_zero_body']}\n"
+        )
     md = f"""# VN-DARU Automated Weekly Data Bulletin ({payload['week_start']} to {payload['week_end']})
 
 - **Fixed Research Dataset Release:** `v2.3.5` (308 ISO weeks • Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)
@@ -1352,7 +1560,7 @@ def write_english_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 > {payload['automation_disclosure_en']}
 
 ## Quick Summary
-> {n_en['lead_brief']}
+> {n_en['lead_brief']}{en_followup_md}{en_change_md}
 
 ## 1. Primary Index & Sub-Index Readout
 {n_en['p1_exec']}
@@ -1369,13 +1577,13 @@ def write_english_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 | Code | National Newspaper | Raw XML Sitemap URLs | Policy-Attention Stories `DARA` (n) | Labeled Uncertainty Stories `DARU` (n) |
 |---|---|---:|---:|---:|
 {outlet_lines}
-
+{en_next_q_md}
 ---
 
 *{payload['disclaimer_en']}*
 """
     with open(out_md, "w", encoding="utf-8", newline="\n") as f:
-        f.write(md)
+        f.write("\n".join(ln.rstrip() for ln in md.splitlines()) + "\n")
 
 
 def write_html_report(payload: dict[str, Any], out_html: str) -> None:
@@ -1423,6 +1631,90 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
     eyebrow_h = n_vi.get("eyebrow_line") or n_vi["date_status_line"]
     close_vi_h = fmt_date_natural_vi(payload["closing_monday_cycle"])
 
+    followup_html = ""
+    if n_vi.get("followup"):
+        fu = n_vi["followup"]
+        followup_html = (
+            f"<div class='note-box' style='margin-bottom:14px;border-left:4px solid #006859;'>"
+            f"<div style='font-size:11.8px;font-weight:700;color:#006859;text-transform:uppercase;'>{fu['eyebrow']} · {fu['heading']}</div>"
+            f"<p style='margin:6px 0 0;'>{fu['answer_text']} <a href='../{fu['previous_rel_href']}' style='color:#006859;font-weight:600;'>{fu['link_label']} →</a></p></div>"
+        )
+
+    change_html = ""
+    if n_vi.get("change_available") and n_vi.get("change_math"):
+        cm_obj = n_vi["change_math"]
+        r_out, r_in = cm_obj["rows"][0], cm_obj["rows"][1]
+        extra_n = " ".join(x for x in (cm_obj.get("rounding_note", ""), cm_obj.get("revision_note", "")) if x).strip()
+        extra_n_html = f"<p style='margin:8px 0 0;font-size:12.6px;color:#455e69;'>{extra_n}</p>" if extra_n else ""
+        change_html = (
+            f"<div class='story-card'>"
+            f"<h2 style='margin-top:0;'>{n_vi['change_title']}</h2>"
+            f"<p><strong>{n_vi['change_line']}</strong></p>"
+            f"<p>{n_vi['change_reason']}</p>"
+            f"<p><strong>{n_vi['change_meaning_heading']}</strong> {n_vi['change_meaning']}</p>"
+            f"<details style='margin-top:10px;border-top:1px solid #d7e3df;padding-top:10px;'>"
+            f"<summary style='cursor:pointer;font-weight:700;color:#006859;'>{cm_obj['toggle_label']}</summary>"
+            f"<p style='margin:8px 0;'>{cm_obj['intro']}</p>"
+            f"<div class='table-wrap'><table><thead><tr><th>Vai trò</th><th>Tuần</th><th style='text-align:right'>Điểm tuần</th><th style='text-align:right'>Bài nêu vướng mắc</th></tr></thead>"
+            f"<tbody><tr><td>{r_out['role']}</td><td>{r_out['week_label']}</td><td style='text-align:right'>{r_out['score_fmt']}</td><td style='text-align:right'>{r_out['daru']}</td></tr>"
+            f"<tr><td><strong>{r_in['role']}</strong></td><td><strong>{r_in['week_label']}</strong></td><td style='text-align:right'><strong>{r_in['score_fmt']}</strong></td><td style='text-align:right'><strong>{r_in['daru']}</strong></td></tr></tbody></table></div>"
+            f"<p style='margin:8px 0 0;font-weight:700;'>{cm_obj['formula']}</p>{extra_n_html}</details></div>"
+        )
+
+    next_q_html = ""
+    if n_vi.get("next_question"):
+        nq = n_vi["next_question"]
+        q_p = f"<p style='margin:6px 0 8px;'>{nq['question_text']}</p>" if nq.get("question_text") else ""
+        next_q_html = (
+            f"<div class='story-card' style='background:#fff8e7;border-color:#e5dec6;'>"
+            f"<div style='font-size:11.8px;font-weight:700;color:#76520a;text-transform:uppercase;'>{nq['eyebrow']}</div>"
+            f"<h2 style='margin:4px 0 8px;'>{nq['heading']}</h2>"
+            f"{q_p}"
+            f"<p style='margin:0 0 8px;font-size:13.4px;color:#455e69;'>{nq['schedule_line']}</p>"
+            f"<details style='border-top:1px solid #e5dec6;padding-top:8px;'>"
+            f"<summary style='cursor:pointer;font-weight:700;color:#006859;'>{nq['try_zero_toggle']}</summary>"
+            f"<p style='margin:6px 0 0;font-size:13.8px;'>{nq['try_zero_body']}</p></details></div>"
+        )
+
+    en_change_html = ""
+    if n_en.get("change_available") and n_en.get("change_math"):
+        cm_eh = n_en["change_math"]
+        r0_eh, r1_eh = cm_eh["rows"][0], cm_eh["rows"][1]
+        en_extra = " ".join(x for x in (cm_eh.get("rounding_note", ""), cm_eh.get("revision_note", "")) if x).strip()
+        en_extra_h = f"<p style='margin:6px 0 0;font-size:12px;color:#455e69;'>{en_extra}</p>" if en_extra else ""
+        en_change_html = (
+            f"<div class='sig-box' style='margin-bottom:16px;border-left:4px solid #0b7062;'>"
+            f"<strong>{n_en['change_title']}</strong>"
+            f"<p style='margin:6px 0;'><strong>{n_en['change_line']}</strong> {n_en['change_reason']}</p>"
+            f"<p style='margin:6px 0;'><strong>{n_en['change_meaning_heading']}</strong> {n_en['change_meaning']}</p>"
+            f"<details style='margin-top:8px;'><summary style='cursor:pointer;font-weight:700;color:#006859;'>{cm_eh['toggle_label']}</summary>"
+            f"<p style='margin:6px 0;'>{cm_eh['intro']}</p>"
+            f"<div class='table-wrap'><table><thead><tr><th>Window Role</th><th>Week</th><th style='text-align:right'>Weekly Score</th><th style='text-align:right'>Obstacle Articles</th></tr></thead>"
+            f"<tbody><tr><td>{r0_eh['role']}</td><td>{r0_eh['week_label']}</td><td style='text-align:right'>{r0_eh['score_fmt']}</td><td style='text-align:right'>{r0_eh['daru']}</td></tr>"
+            f"<tr><td><strong>{r1_eh['role']}</strong></td><td><strong>{r1_eh['week_label']}</strong></td><td style='text-align:right'><strong>{r1_eh['score_fmt']}</strong></td><td style='text-align:right'><strong>{r1_eh['daru']}</strong></td></tr></tbody></table></div>"
+            f"<p style='margin:6px 0 0;font-weight:700;'>{cm_eh['formula']}</p>{en_extra_h}</details></div>"
+        )
+    en_followup_html = ""
+    if n_en.get("followup"):
+        fu_eh = n_en["followup"]
+        en_followup_html = (
+            f"<div class='sig-box' style='margin-bottom:12px;border-left:4px solid #102e49;'>"
+            f"<strong>{fu_eh['heading']}:</strong> {fu_eh['answer_text']} "
+            f"(<a href='../{fu_eh['previous_rel_href']}' style='color:#006859;font-weight:600;'>{fu_eh['link_label']} →</a>)</div>"
+        )
+    en_next_q_html = ""
+    if n_en.get("next_question"):
+        nq_eh = n_en["next_question"]
+        qp_eh = f"<p style='margin:6px 0;'>{nq_eh['question_text']}</p>" if nq_eh.get("question_text") else ""
+        en_next_q_html = (
+            f"<div class='sig-box' style='margin-top:16px;background:#fff8e7;border-color:#e5dec6;'>"
+            f"<div style='font-size:11.5px;font-weight:700;color:#76520a;text-transform:uppercase;'>{nq_eh['eyebrow']}</div>"
+            f"<strong>{nq_eh['heading']}</strong>{qp_eh}"
+            f"<p style='margin:4px 0 8px;color:#455e69;'>{nq_eh['schedule_line']}</p>"
+            f"<details><summary style='cursor:pointer;font-weight:700;color:#006859;'>{nq_eh['try_zero_toggle']}</summary>"
+            f"<p style='margin:6px 0 0;'>{nq_eh['try_zero_body']}</p></details></div>"
+        )
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -1431,6 +1723,7 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
   <title>{n_vi['share_title']}</title>
   <meta name="description" content="{n_vi['meta_description']}" />
   <link rel="canonical" href="{site_base}reports/VN_DARU_Weekly_Report_Latest.html" />
+  <link rel="alternate" type="application/atom+xml" title="VN-DARU — Bản tin theo tuần (Atom)" href="{site_base}feed.xml" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{n_vi['share_title']}" />
   <meta property="og:description" content="{n_vi['meta_description']}" />
@@ -1494,6 +1787,7 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
     </div>
     <div class="content">
       <div class="disclosure">{payload['automation_disclosure_vi']}</div>
+      {followup_html}
 
       <div class="story-card">
         <p>{n_vi['week_story_para']}</p>
@@ -1503,10 +1797,13 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
         {ex_html}
       </div>
 
+      {change_html}
+
       <div class="kpis">
         <div class="kpi">
           <div class="lbl">VN-DARU trung bình 13 tuần</div>
           <div class="val">{fmt_num_vi(m['ma13_daru'])} <span style="font-size:13.5px;font-weight:600;color:#006859;">điểm</span></div>
+          {f"<div class='sub' style='font-weight:700;color:#102e49;margin-bottom:3px;'>{n_vi['change_line']}</div>" if n_vi.get("change_line") else ""}
           <div class="sub">Điểm gộp cả kỳ: <strong>{fmt_num_vi(m['pooled13_daru'])} điểm</strong><br/>Khoảng hậu nghiệm 95% của điểm gộp: {fmt_num_vi(m['ci13_lo'])} – {fmt_num_vi(m['ci13_hi'])} ({m['n_daru_13w']} / {m['n_dara_13w']} bài)</div>
         </div>
         <div class="kpi" style="border-top-color:#0b7062;">
@@ -1567,12 +1864,16 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
         </table>
       </div>
 
+      {next_q_html}
+
       <details style="margin-top:18px;font-size:12.8px;color:#455e69;">
         <summary style="cursor:pointer;font-weight:600;color:#102e49;">Thông tin bản dựng kỹ thuật và bản tóm tắt tiếng Anh (English Summary)</summary>
         <p style="margin:8px 0;">Bản tin được tạo lúc <code>{payload['generated_at_ict']}</code>.</p>
         <p style="margin:6px 0;">{n_en['p1_exec']}</p>
         <p style="margin:6px 0;">{n_en['p3_regime_context']}</p>
       </details>
+
+      {en_next_q_html}
 
       <div class="disclaimer">
         <p style="margin:0 0 4px;">{payload['disclaimer_vi']}</p>
@@ -1584,7 +1885,7 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
 </html>
 """
     with open(out_html, "w", encoding="utf-8", newline="\n") as f:
-        f.write(html_doc)
+        f.write("\n".join(ln.rstrip() for ln in html_doc.splitlines()) + "\n")
 
 
 def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
@@ -1612,6 +1913,45 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
         for s in sigs_eh
     )
 
+    en_change_html = ""
+    if n_en.get("change_available") and n_en.get("change_math"):
+        cm_eh = n_en["change_math"]
+        r0_eh, r1_eh = cm_eh["rows"][0], cm_eh["rows"][1]
+        en_extra = " ".join(x for x in (cm_eh.get("rounding_note", ""), cm_eh.get("revision_note", "")) if x).strip()
+        en_extra_h = f"<p style='margin:6px 0 0;font-size:12px;color:#455e69;'>{en_extra}</p>" if en_extra else ""
+        en_change_html = (
+            f"<div class='sig-box' style='margin-bottom:16px;border-left:4px solid #0b7062;'>"
+            f"<strong>{n_en['change_title']}</strong>"
+            f"<p style='margin:6px 0;'><strong>{n_en['change_line']}</strong> {n_en['change_reason']}</p>"
+            f"<p style='margin:6px 0;'><strong>{n_en['change_meaning_heading']}</strong> {n_en['change_meaning']}</p>"
+            f"<details style='margin-top:8px;'><summary style='cursor:pointer;font-weight:700;color:#006859;'>{cm_eh['toggle_label']}</summary>"
+            f"<p style='margin:6px 0;'>{cm_eh['intro']}</p>"
+            f"<div class='table-wrap'><table><thead><tr><th>Window Role</th><th>Week</th><th style='text-align:right'>Weekly Score</th><th style='text-align:right'>Obstacle Articles</th></tr></thead>"
+            f"<tbody><tr><td>{r0_eh['role']}</td><td>{r0_eh['week_label']}</td><td style='text-align:right'>{r0_eh['score_fmt']}</td><td style='text-align:right'>{r0_eh['daru']}</td></tr>"
+            f"<tr><td><strong>{r1_eh['role']}</strong></td><td><strong>{r1_eh['week_label']}</strong></td><td style='text-align:right'><strong>{r1_eh['score_fmt']}</strong></td><td style='text-align:right'><strong>{r1_eh['daru']}</strong></td></tr></tbody></table></div>"
+            f"<p style='margin:6px 0 0;font-weight:700;'>{cm_eh['formula']}</p>{en_extra_h}</details></div>"
+        )
+    en_followup_html = ""
+    if n_en.get("followup"):
+        fu_eh = n_en["followup"]
+        en_followup_html = (
+            f"<div class='sig-box' style='margin-bottom:12px;border-left:4px solid #102e49;'>"
+            f"<strong>{fu_eh['heading']}:</strong> {fu_eh['answer_text']} "
+            f"(<a href='../{fu_eh['previous_rel_href']}' style='color:#006859;font-weight:600;'>{fu_eh['link_label']} →</a>)</div>"
+        )
+    en_next_q_html = ""
+    if n_en.get("next_question"):
+        nq_eh = n_en["next_question"]
+        qp_eh = f"<p style='margin:6px 0;'>{nq_eh['question_text']}</p>" if nq_eh.get("question_text") else ""
+        en_next_q_html = (
+            f"<div class='sig-box' style='margin-top:16px;background:#fff8e7;border-color:#e5dec6;'>"
+            f"<div style='font-size:11.5px;font-weight:700;color:#76520a;text-transform:uppercase;'>{nq_eh['eyebrow']}</div>"
+            f"<strong>{nq_eh['heading']}</strong>{qp_eh}"
+            f"<p style='margin:4px 0 8px;color:#455e69;'>{nq_eh['schedule_line']}</p>"
+            f"<details><summary style='cursor:pointer;font-weight:700;color:#006859;'>{nq_eh['try_zero_toggle']}</summary>"
+            f"<p style='margin:6px 0 0;'>{nq_eh['try_zero_body']}</p></details></div>"
+        )
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1620,6 +1960,7 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
   <title>VN-DARU — Automated Weekly Data Bulletin ({payload['week_start']} to {payload['week_end']})</title>
   <meta name="description" content="Automated weekly data bulletin for ISO week {payload['week_start']} to {payload['week_end']} of the Vietnam Digital-Asset Regulatory Uncertainty Index (VN-DARU, CC BY 4.0)." />
   <link rel="canonical" href="{site_base}reports/VN_DARU_Weekly_Report_Latest_EN.html" />
+  <link rel="alternate" type="application/atom+xml" title="VN-DARU — Weekly Data Bulletin (Atom)" href="{site_base}feed.xml" />
   <style>
     body {{ font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; background:#faf9f5; color:#122f48; margin:0; padding:20px; line-height:1.58; }}
     .sheet {{ max-width:980px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #c9d7d3; }}
@@ -1677,11 +2018,14 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
       </div>
 
       <div class="lead-box">{n_en['lead_brief']}</div>
+      {en_followup_html}
+      {en_change_html}
 
       <div class="kpis">
         <div class="kpi">
           <div class="lbl">13-Week Weekly Mean (vs. 100 Baseline)</div>
           <div class="val">{fmt_num_en(m['ma13_daru'])}</div>
+          {f"<div class='sub' style='font-weight:700;color:#102e49;margin-bottom:3px;'>{n_en['change_line']}</div>" if n_en.get("change_line") else ""}
           <div class="sub">13-week pooled rate index: <strong>{fmt_num_en(m['pooled13_daru'])}</strong> (n = {m['n_daru_13w']}; 95% Jeffreys: [{fmt_num_en(m['ci13_lo'])}, {fmt_num_en(m['ci13_hi'])}])</div>
         </div>
         <div class="kpi" style="border-top-color:#0b7062;">
@@ -1727,6 +2071,8 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
         </table>
       </div>
 
+      {en_next_q_html}
+
       <div class="disclaimer">
         <p style="margin:0;">{payload['disclaimer_en']}</p>
       </div>
@@ -1736,7 +2082,7 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
 </html>
 """
     with open(out_html, "w", encoding="utf-8", newline="\n") as f:
-        f.write(html_doc)
+        f.write("\n".join(ln.rstrip() for ln in html_doc.splitlines()) + "\n")
 
 
 def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
@@ -2258,11 +2604,16 @@ def _write_archive_safely(payload: dict[str, Any], arch_dir: str, is_en: bool) -
     return base_p
 
 
-def save_period_snapshot(repo_root: str, payload: dict[str, Any]) -> str:
+def save_period_snapshot(
+    repo_root: str,
+    payload: dict[str, Any],
+    prior_disk_snap: dict[str, Any] | None = None,
+) -> str:
     """
     Saves a per-period JSON snapshot (`docs/data/period_snapshots/<week_start>.json`)
     with a deterministic data fingerprint (`data_fingerprint_sha256`) so past bulletins and
-    signed Monday Notes never depend solely on `Latest`.
+    signed Monday Notes never depend solely on `Latest`. Preserves `first_published_ma13_daru`
+    from any previously published snapshot for cross-vintage revision detection.
     """
     snap_dir = Path(repo_root) / "docs" / "data" / "period_snapshots"
     snap_dir.mkdir(parents=True, exist_ok=True)
@@ -2281,14 +2632,22 @@ def save_period_snapshot(repo_root: str, payload: dict[str, Any]) -> str:
     snap_obj["data_fingerprint_sha256"] = data_sha
     snap_p = snap_dir / f"{payload['week_start']}.json"
 
-    if snap_p.is_file():
+    old_snap = prior_disk_snap
+    if old_snap is None and snap_p.is_file():
         try:
             old_snap = json.loads(snap_p.read_text(encoding="utf-8"))
-            if old_snap.get("data_fingerprint_sha256") == data_sha and old_snap.get("generated_at_ict"):
-                snap_obj["first_recorded_at_ict"] = old_snap.get("first_recorded_at_ict") or old_snap["generated_at_ict"]
         except Exception:
-            pass
+            old_snap = None
+
+    if isinstance(old_snap, dict):
+        if old_snap.get("data_fingerprint_sha256") == data_sha and old_snap.get("generated_at_ict"):
+            snap_obj["first_recorded_at_ict"] = old_snap.get("first_recorded_at_ict") or old_snap["generated_at_ict"]
+        old_first_ma13 = old_snap.get("first_published_ma13_daru", (old_snap.get("metrics") or {}).get("ma13_daru"))
+        if old_first_ma13 is not None:
+            snap_obj["first_published_ma13_daru"] = float(old_first_ma13)
+
     snap_obj.setdefault("first_recorded_at_ict", payload["generated_at_ict"])
+    snap_obj.setdefault("first_published_ma13_daru", float(payload["metrics"]["ma13_daru"]))
 
     snap_p.write_text(json.dumps(snap_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return data_sha
@@ -2307,6 +2666,18 @@ def main() -> None:
     os.makedirs(rep_dir, exist_ok=True)
     os.makedirs(arch_dir, exist_ok=True)
 
+    # Capture pre-existing published snapshots BEFORE rebuilding so cross-vintage revisions are detected reliably
+    snap_dir_p = Path(data_dir) / "period_snapshots"
+    prior_snaps_on_disk: dict[str, dict[str, Any]] = {}
+    if snap_dir_p.is_dir():
+        for sp in sorted(snap_dir_p.glob("*.json")):
+            try:
+                sobj = json.loads(sp.read_text(encoding="utf-8"))
+                if isinstance(sobj, dict) and sobj.get("week_start"):
+                    prior_snaps_on_disk[str(sobj["week_start"])] = sobj
+            except Exception:
+                pass
+
     json_p = os.path.join(data_dir, "vndaru_weekly_report.json")
     preserved_ts = None
     if args.preserve_timestamp and os.path.isfile(json_p):
@@ -2316,13 +2687,34 @@ def main() -> None:
         except Exception:
             preserved_ts = None
 
-    payload = build_report_payload(repo_root, generated_at_ict=preserved_ts)
-    data_sha = save_period_snapshot(repo_root, payload)
+    n_total_csv = len(pd.read_csv(os.path.join(repo_root, "docs", "downloads", "VN_DARU_Weekly_Index.csv")))
+    for hist_idx in range(307, n_total_csv - 1):
+        hist_p = build_report_payload(
+            repo_root,
+            target_week_idx=hist_idx,
+            generated_at_ict=preserved_ts,
+            prior_published_snapshots=prior_snaps_on_disk,
+        )
+        save_period_snapshot(repo_root, hist_p, prior_disk_snap=prior_snaps_on_disk.get(hist_p["week_start"]))
+
+    payload = build_report_payload(
+        repo_root,
+        generated_at_ict=preserved_ts,
+        prior_published_snapshots=prior_snaps_on_disk,
+    )
+    if payload.get("next_week_question") and load_recorded_question(repo_root, payload["week_start"]) is None:
+        save_recorded_question(repo_root, payload["next_week_question"])
+    data_sha = save_period_snapshot(repo_root, payload, prior_disk_snap=prior_snaps_on_disk.get(payload["week_start"]))
     payload["data_fingerprint_sha256"] = data_sha
 
-    for hist_idx in range(307, payload["n_total_weeks"] - 1):
-        hist_p = build_report_payload(repo_root, target_week_idx=hist_idx, generated_at_ict=payload["generated_at_ict"])
-        save_period_snapshot(repo_root, hist_p)
+    ics_p = os.path.join(data_dir, "vn-daru-monday-reminder.ics")
+    ics_txt = render_monday_reminder_ics(
+        next_scheduled_monday=payload["next_scheduled_monday"],
+        site_base_url=payload["site_base_url"],
+        dtstamp_utc=f"{payload['closing_monday_cycle'].replace('-', '')}T010000Z",
+    )
+    with open(ics_p, "w", encoding="utf-8", newline="") as f_ics:
+        f_ics.write(ics_txt)
 
     js_p = os.path.join(data_dir, "vndaru_weekly_report.js")
     with open(json_p, "w", encoding="utf-8", newline="\n") as f:

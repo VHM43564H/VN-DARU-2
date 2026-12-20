@@ -149,8 +149,46 @@ def verify_repository_build(repo_root: Path) -> list[str]:
 
     if int(meta_json.get("n_weeks", -1)) != len(wk_df) or int(pm.get("n_weeks", -1)) != len(wk_df) or int(rep_data.get("n_total_weeks", -1)) != len(wk_df):
         errors.append(f"Total week count mismatch across metadata/portal/report vs CSV ({len(wk_df)})")
-    if meta_json.get("period_end_monday") != period_end_monday or rep_data.get("week_start") != period_end_monday:
-        errors.append(f"Latest week_start mismatch vs CSV ({period_end_monday})")
+    if (
+        meta_json.get("period_end_monday") != period_end_monday
+        or pm.get("period_end_monday") != period_end_monday
+        or rep_data.get("week_start") != period_end_monday
+    ):
+        errors.append(f"Latest week_start mismatch across metadata/portal/report vs CSV ({period_end_monday})")
+
+    # 13-week change explanation & continuity invariants
+    ch13 = rep_data.get("change_13w") or {}
+    if len(wk_df) >= 14:
+        if not ch13.get("available"):
+            errors.append(f"vndaru_weekly_report.json change_13w unavailable despite len(wk_df)={len(wk_df)}")
+        else:
+            if abs(float(ch13.get("current_mean_raw", -1.0)) - float(s13["ma13_daru_raw"])) > 1e-9:
+                errors.append(
+                    f"change_13w.current_mean_raw ({ch13.get('current_mean_raw')}) != s13.ma13_daru_raw ({s13['ma13_daru_raw']})"
+                )
+            inc_sc = float((ch13.get("incoming") or {}).get("score", 0.0))
+            out_sc = float((ch13.get("outgoing") or {}).get("score", 0.0))
+            exp_d = (inc_sc - out_sc) / 13.0
+            got_d = float(ch13.get("current_mean_raw", 0.0)) - float(ch13.get("previous_mean_raw", 0.0))
+            if abs(exp_d - got_d) > 1e-9 or abs(float(ch13.get("delta_raw", 0.0)) - got_d) > 1e-9:
+                errors.append("change_13w incoming/outgoing identity violation > 1e-9")
+
+    # Automated narratives must never carry personal author signatures
+    rep_nar_vi = (rep_data.get("narrative") or {}).get("vi") or {}
+    rep_nar_en = (rep_data.get("narrative") or {}).get("en") or {}
+    for auto_blob in (
+        rep_nar_vi.get("change_line", ""),
+        rep_nar_vi.get("change_reason", ""),
+        rep_nar_vi.get("change_meaning", ""),
+        json.dumps(rep_nar_vi.get("followup") or {}, ensure_ascii=False),
+        json.dumps(rep_nar_vi.get("next_question") or {}, ensure_ascii=False),
+        rep_nar_en.get("change_line", ""),
+        rep_nar_en.get("change_reason", ""),
+        json.dumps(rep_nar_en.get("followup") or {}, ensure_ascii=False),
+        json.dumps(rep_nar_en.get("next_question") or {}, ensure_ascii=False),
+    ):
+        if "Huỳnh Tấn Tới" in auto_blob or "Huynh Tan Toi" in auto_blob:
+            errors.append("Automated 13w explanation or weekly question contains personal author name")
 
     # Clean-clone self-containment checks (human validation & spillover posteriors must not vanish!)
     vs = meta_json.get("validation_summary", {})
@@ -278,6 +316,32 @@ def verify_repository_build(repo_root: Path) -> list[str]:
         errors.append(
             f"docs/index.html #kpi13wMean mismatch: got {el_13w.get_text(strip=True) if el_13w else None}, expected {fmt_num_vi(s13['ma13_daru'])}"
         )
+    if len(wk_df) >= 14:
+        el_delta13 = idx_soup.find(id="heroDelta13w")
+        exp_delta13 = str(rep_nar_vi.get("change_line") or "").strip()
+        if not el_delta13 or el_delta13.has_attr("hidden") or el_delta13.get_text(strip=True) != exp_delta13:
+            errors.append(
+                f"docs/index.html #heroDelta13w mismatch: got {el_delta13.get_text(strip=True) if el_delta13 else None!r}, expected {exp_delta13!r}"
+            )
+        el_reason13 = idx_soup.find(id="heroReason13w")
+        exp_reason13 = str(rep_nar_vi.get("change_short_reason") or "").strip()
+        if not el_reason13 or el_reason13.get_text(strip=True) != exp_reason13:
+            errors.append(
+                f"docs/index.html #heroReason13w mismatch: got {el_reason13.get_text(strip=True) if el_reason13 else None!r}, expected {exp_reason13!r}"
+            )
+        el_chg_title = idx_soup.find(id="changeDetailsTitle")
+        exp_chg_title = str(rep_nar_vi.get("change_title") or "").strip()
+        if not el_chg_title or el_chg_title.get_text(strip=True) != exp_chg_title:
+            errors.append(
+                f"docs/index.html #changeDetailsTitle mismatch: got {el_chg_title.get_text(strip=True) if el_chg_title else None!r}, expected {exp_chg_title!r}"
+            )
+    ics_p = data_dir / "vn-daru-monday-reminder.ics"
+    if not ics_p.is_file():
+        errors.append("Missing docs/data/vn-daru-monday-reminder.ics")
+    else:
+        ics_txt = ics_p.read_text(encoding="utf-8")
+        if "BEGIN:VCALENDAR" not in ics_txt or "END:VCALENDAR" not in ics_txt:
+            errors.append("docs/data/vn-daru-monday-reminder.ics malformed VCALENDAR")
     el_open = idx_soup.find(id="kpiOpenQ")
     exp_open_str = f"{led_info['open_questions']} / {led_info['total_questions']}"
     if not el_open or el_open.get_text(strip=True) != exp_open_str:
@@ -290,8 +354,25 @@ def verify_repository_build(repo_root: Path) -> list[str]:
         if "Chỉ thị 05" in pk_sub_txt or "Directive 05" in pk_sub_txt:
             errors.append(f"docs/index.html #kpiPeakSub hardcoded Directive 05 onto non-matching peak week {pm.get('peak_week')}")
 
-    # 6. Editorial Draft & Unapproved Note Exclusion Check
+    # 6. Editorial Draft & Unapproved Note Exclusion + Two-Mode Empty-Block Suppression Check
     notes_cat = load_notes_catalog(repo_root)
+    approved_vi_weeks = {
+        str(n.get("week_start"))
+        for n in notes_cat.get("approved_notes", [])
+        if str(n.get("language")) == "vi"
+    }
+    if "Tuần này chưa có ghi chú của tác giả" in idx_html_p.read_text(encoding="utf-8"):
+        errors.append("docs/index.html still renders legacy empty 'Tuần này chưa có ghi chú của tác giả' placeholder")
+    if period_end_monday not in approved_vi_weeks:
+        el_mn_col = idx_soup.find(id="mondayNoteCol")
+        el_mn_teaser = idx_soup.find(id="mondayNoteTeaser")
+        el_mn_cont = idx_soup.find(id="mondayNoteContainer")
+        if el_mn_col and not el_mn_col.has_attr("hidden"):
+            errors.append("docs/index.html #mondayNoteCol must have hidden attribute when no note is approved for current week")
+        if el_mn_teaser and not el_mn_teaser.has_attr("hidden"):
+            errors.append("docs/index.html #mondayNoteTeaser must have hidden attribute when no note is approved for current week")
+        if el_mn_cont and el_mn_cont.get("data-signed-note") == "true":
+            errors.append("docs/index.html #mondayNoteContainer must not carry data-signed-note=true without an approved note")
     authors_map = load_authors_registry(repo_root)
     withheld_titles: list[str] = []
     notes_dir = repo_root / "content" / "notes"
@@ -360,12 +441,34 @@ def verify_repository_build(repo_root: Path) -> list[str]:
                     errors.append(f"{rel_hp}: og:image {local_og.name} is {(w_i, h_i)}, expected (1200, 630)")
 
         # Root-domain link escape guard (`/foo` without `/VN-DARU-2/` breaks on GitHub Project Pages!)
+        # plus non-existent future `/ban-tin/YYYY-MM-DD/` permalink guard
         for a_tag in sp.find_all(["a", "link"], href=True):
             href = str(a_tag["href"]).strip()
             if href.startswith("/") and not href.startswith(base_path) and not href.startswith("//"):
                 errors.append(f"{rel_hp}: root-relative URL {href!r} escapes project base_path {base_path!r}")
             if href.startswith(site_origin + "/") and not href.startswith(site_base):
                 errors.append(f"{rel_hp}: absolute URL {href!r} points to github.io root instead of {site_base!r}")
+            m_bt = re.search(r"(?:^|/)ban-tin/(\d{4}-\d{2}-\d{2})(?:/|$|#|\?)", href)
+            if m_bt:
+                bt_wk = m_bt.group(1)
+                if not (docs_dir / "ban-tin" / bt_wk / "index.html").is_file():
+                    errors.append(f"{rel_hp}: links to non-existent bulletin period {bt_wk!r} ({href!r})")
+
+        # Bulletin page-specific governance checks (empty Monday Note suppression, past-date schedule guard, Atom autodiscovery)
+        hp_raw_txt = hp.read_text(encoding="utf-8")
+        if "Tuần này chưa có ghi chú của tác giả" in hp_raw_txt:
+            errors.append(f"{rel_hp}: contains removed empty-note placeholder 'Tuần này chưa có ghi chú của tác giả'")
+        if hp == idx_html_p or hp.parent.name == "ban-tin" or hp.parent.parent.name == "ban-tin":
+            atom_alt = sp.find("link", attrs={"rel": "alternate", "type": "application/atom+xml"})
+            atom_href = str(atom_alt.get("href") or "").strip() if atom_alt else ""
+            if atom_href != f"{site_base}feed.xml":
+                errors.append(f"{rel_hp}: missing or mismatched Atom autodiscovery <link> (got {atom_href!r})")
+        if hp.parent.parent.name == "ban-tin" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", hp.parent.name):
+            bt_wk_name = hp.parent.name
+            if bt_wk_name not in approved_vi_weeks and sp.find(attrs={"data-signed-note": "true"}):
+                errors.append(f"{rel_hp}: carries data-signed-note='true' without approved Vietnamese note for {bt_wk_name}")
+            if bt_wk_name != period_end_monday and "Dự kiến cập nhật sáng thứ Hai" in hp_raw_txt:
+                errors.append(f"{rel_hp}: archival period page presents past Monday as an upcoming schedule")
 
         # hreflang discipline: only valid when distinct language URLs exist
         hreflangs = sp.find_all("link", attrs={"rel": "alternate", "hreflang": True})
@@ -428,6 +531,49 @@ def verify_repository_build(repo_root: Path) -> list[str]:
             for lk in links:
                 if not lk.startswith(site_base):
                     errors.append(f"feed.xml link outside {site_base}: {lk}")
+            feed_upd_el = fd_root.find("a:updated", atom_ns)
+            if feed_upd_el is None or not (feed_upd_el.text or "").strip():
+                errors.append("docs/feed.xml missing <feed><updated>")
+            else:
+                feed_upd_dt = dt.datetime.fromisoformat(feed_upd_el.text.strip())
+                if feed_upd_dt.tzinfo is None:
+                    errors.append("docs/feed.xml <feed><updated> must include explicit timezone offset")
+                entries = fd_root.findall("a:entry", atom_ns)
+                if not entries:
+                    errors.append("docs/feed.xml contains zero <entry> elements")
+                seen_ids: set[str] = set()
+                entry_dts: list[dt.datetime] = []
+                for ent in entries:
+                    id_el = ent.find("a:id", atom_ns)
+                    e_upd_el = ent.find("a:updated", atom_ns)
+                    e_lnk_el = ent.find("a:link", atom_ns)
+                    eid = (id_el.text or "").strip() if id_el is not None else ""
+                    ehref = (e_lnk_el.attrib.get("href", "") if e_lnk_el is not None else "").strip()
+                    if not eid or eid in seen_ids:
+                        errors.append(f"docs/feed.xml missing or duplicate <entry><id>: {eid!r}")
+                    seen_ids.add(eid)
+                    if eid != ehref or not eid.startswith(f"{site_base}ban-tin/"):
+                        errors.append(f"docs/feed.xml entry id/link permalink mismatch: id={eid!r}, href={ehref!r}")
+                    else:
+                        mapped_ent = map_site_url_to_local_path(eid, site_base, docs_dir)
+                        if not mapped_ent or not mapped_ent.is_file():
+                            errors.append(f"docs/feed.xml entry URL does not resolve to built period page: {eid}")
+                    if e_upd_el is None or not (e_upd_el.text or "").strip():
+                        errors.append(f"docs/feed.xml entry {eid!r} missing <updated>")
+                    else:
+                        e_dt = dt.datetime.fromisoformat(e_upd_el.text.strip())
+                        if e_dt.tzinfo is None:
+                            errors.append(f"docs/feed.xml entry {eid!r} <updated> missing timezone offset")
+                        else:
+                            entry_dts.append(e_dt)
+                            if feed_upd_dt.tzinfo is not None and feed_upd_dt < e_dt:
+                                errors.append(
+                                    f"docs/feed.xml <feed><updated> ({feed_upd_el.text.strip()}) is earlier than entry {eid} ({e_upd_el.text.strip()})"
+                                )
+                if entry_dts and feed_upd_dt.tzinfo is not None and feed_upd_dt != max(entry_dts):
+                    errors.append(
+                        f"docs/feed.xml <feed><updated> ({feed_upd_dt.isoformat()}) != max entry <updated> ({max(entry_dts).isoformat()})"
+                    )
         except Exception as exc:
             errors.append(f"Invalid docs/feed.xml: {exc}")
 

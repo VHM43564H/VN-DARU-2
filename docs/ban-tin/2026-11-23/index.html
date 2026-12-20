@@ -6,6 +6,7 @@
   <title>VN-DARU tuần 23–29/11/2026 | 1 trong 4 bài về chính sách nêu điểm chưa rõ</title>
   <meta name="description" content="Trong 4 bài về chính sách tài sản số, mô hình xác định 1 bài có nêu điểm chưa rõ trong quy định." />
   <link rel="canonical" href="https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-11-23/" />
+  <link rel="alternate" type="application/atom+xml" title="VN-DARU — Bản tin theo tuần (Atom)" href="https://vhm43564h.github.io/VN-DARU-2/feed.xml" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VN-DARU Dữ liệu mở" />
   <meta property="og:locale" content="vi_VN" />
@@ -72,25 +73,45 @@ th{background:#eff5f3;color:#102e49;font-weight:700;white-space:nowrap}
 .copy-fallback{width:100%;margin-top:10px;padding-top:10px;border-top:1px dashed #9bb3b0}
 .copy-fallback p{margin:0 0 6px;font-size:13.5px;color:#92400e;font-weight:600}
 .copy-fallback textarea{width:100%;min-height:66px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.2px/1.45 'Segoe UI',sans-serif;background:#fff;color:#102e49}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font:600 13.8px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 15px;border-radius:6px;font:600 14px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
 .btn:hover{background:#005246;color:#fff}
 .btn-sec{background:#fff;color:#102e49;border-color:#9bb3b0}
 .btn-sec:hover{background:#e9f3ef;color:#102e49}
-select.utm-sel{padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+select.utm-sel{min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
 pre.cite{background:#102e49;color:#f1f5f9;padding:13px 15px;border-radius:7px;overflow-x:auto;white-space:pre-wrap;font-size:13px;line-height:1.5}
 details.fold{margin-top:12px;border:1px solid #d5dede;border-radius:7px;padding:10px 14px;background:#f8fbfa}
-details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.2px}
+details.fold summary{cursor:pointer;font-weight:600;color:#006859;font-size:14.5px;min-height:36px;display:flex;align-items:center}
+.delta-line{font-size:16.5px;font-weight:700;color:#102e49;margin:8px 0 4px}
+.reason-short{font-size:15px;color:#233d4d;margin:4px 0 10px}
+.change-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.change-pair-box{background:#fff;border:1px solid #c4d7d1;border-radius:7px;padding:12px 14px;font-size:14.5px}
+.change-pair-role{font-size:12.2px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#455e69;margin-bottom:4px}
+.next-q-card{background:#fff8e7;border:1px solid #e5dec6;border-left:4px solid #8a6116}
+.next-q-card .eyebrow{color:#76520a}
+.followup-box{background:#f2f8f6;border:1px solid #c4d7d1;border-left:4px solid #006859;border-radius:7px;padding:13px 16px;margin:0 0 16px}
+.period-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f3f7f6;border:1px solid #c9d7d3;border-radius:8px;padding:14px 18px;margin:20px 0}
+.follow-card{background:#f4f9f7;border:1px solid #bfd4ce}
+.follow-card summary.btn{list-style:none}
+.follow-card summary.btn::-webkit-details-marker{display:none}
+.follow-panel{margin-top:14px;padding-top:14px;border-top:1px solid #c9d7d3}
+.feed-url-code{display:inline-block;padding:5px 9px;background:#fff;border:1px solid #bfd4ce;border-radius:5px;font-size:13px;word-break:break-all}
+.copy-fallback input[type=text]{width:100%;min-height:42px;padding:8px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+.sig-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.sig-filter-btn{min-height:40px;padding:6px 12px;border-radius:6px;border:1px solid #9bb3b0;background:#fff;color:#102e49;font:600 13.2px 'Segoe UI',sans-serif;cursor:pointer}
+.sig-filter-btn[aria-pressed="true"]{background:#006859;border-color:#006859;color:#fff}
+.latest-note-link{margin:12px 0;font-size:14.2px;color:#374f5d}
 footer.sub-foot{border-top:1px solid #ccd5d6;padding:22px 0 32px;margin-top:32px;font-size:14px;color:#455e69}
 footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
 @media(max-width:760px){
+  html,body{overflow-x:hidden;max-width:100%}
   body{font-size:15.5px}
   .brand-lnk em{display:none}
-  .stats-band,.grid-2{grid-template-columns:1fr}
+  .stats-band,.grid-2,.change-pair{grid-template-columns:1fr}
   .stats-band{padding:16px}
-  .big-score{font-size:46px}
+  .big-score{font-size:44px}
   .chart-col{border-left:0;border-top:1px solid #c4d7d1;padding:16px 0 0}
 }</style>
-  
+
 </head>
 <body>
   <header class="sub-top">
@@ -109,7 +130,7 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
   </header>
   <main class="wrap">
     <div class="breadcrumb"><a href="/VN-DARU-2/">VN-DARU</a> / <a href="/VN-DARU-2/ban-tin/">Bản tin theo tuần</a> / Tuần 23–29/11/2026</div>
-    
+
     <section class="intro">
       <div class="eyebrow">Bản tin tự động · Tuần 23–29/11/2026 · Số liệu tạm tính</div>
       <h1>Báo chí viết gì về chính sách tài sản số tuần này?</h1>
@@ -120,31 +141,44 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       </div>
     </section>
 
-    
+
     <div class="card card-erratum">
       <strong>Đính chính bản lưu trữ:</strong> Bản lưu trữ Markdown cũ của kỳ này đã có đính chính về mã câu hỏi pháp lý còn mở (<code>Q12</code> thay cho <code>Q16</code>) và cách tách điểm gộp 13 tuần. <a href="/VN-DARU-2/reports/archive/errata/ERRATUM_2026-12-20_Archive_Ledger_and_Interval.md">Xem đính chính ngày 20/12/2026</a>.
     </div>
 
-    <section class="card card-auto" id="ban-tin-tu-dong" aria-label="Tóm tắt bản tin tuần trong một phút">
-      <p style="margin:0 0 12px;font-size:14px;color:#455e69;">Bản tin này được tổng hợp tự động từ dữ liệu của kỳ. Đây không phải nhận định riêng của tác giả.</p>
-      <p style="margin-top:0;">Trong 4 bài về chính sách tài sản số, mô hình xác định 1 bài có nêu điểm chưa rõ trong quy định.</p>
-      <p>Tính cả 4 tuần từ 2/11 đến 29/11, mô hình chỉ ghi nhận 3 bài nêu điểm chưa rõ. Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi.</p>
-      <h2 style="margin-top:18px;">Số bài trên báo và 7 câu hỏi pháp lý cần làm rõ</h2>
-      <p>Điểm chỉ số phản ánh lượng tin trên 10 báo trong tuần, tách riêng với việc rà soát văn bản pháp luật. Ở lần rà soát ngày 29/11/2026, vẫn còn 7 trong 19 câu hỏi cần làm rõ.</p>
-      <p>Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản vay, người cho vay đăng ký biện pháp bảo đảm bằng cách nào?</p>
-      <p style="margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px;">
-        <a class="btn" href="/VN-DARU-2/?q=Q03#statutory-ledger">Xem câu hỏi Q03 và căn cứ pháp lý</a>
-        <a class="btn btn-sec" href="#so-bai-tung-bao">Xem số bài của từng báo</a>
-      </p>
-    </section>
-
     <section class="stats-band" aria-label="Điểm 13 tuần và biểu đồ số bài">
       <div>
-        <div class="eyebrow">VN-DARU trung bình 13 tuần, từ 31/8 đến 29/11/2026</div>
+        <div class="eyebrow">VN-DARU trung bình 13 tuần</div>
         <div class="big-score">68,42 <small>điểm</small></div>
-        <p style="margin:8px 0 4px;"><strong>Điểm gộp cả kỳ:</strong> 64,63 điểm<br/>
-        <span style="font-size:14.5px;color:#374f5d;">Khoảng hậu nghiệm 95% của điểm gộp: từ <strong>37,04</strong> đến <strong>105,54</strong> điểm (14 bài nêu điểm chưa rõ trong 139 bài về chính sách).</span></p>
-        <p style="margin:6px 0 0;font-size:14.2px;color:#374f5d;">Mốc 100 là mức trung bình của 308 tuần gốc. Điểm riêng tuần 23–29/11/2026: <strong>59,66 điểm</strong>.</p>
+        <p style="margin:4px 0 6px;font-size:14.5px;color:#374f5d;">Từ 31/8 đến 29/11/2026 · Có số liệu tạm tính</p>
+        <p class="delta-line" id="periodDelta13w">Giảm 0,17 điểm so với 13 tuần liền trước (68,60 điểm).</p>
+        <p class="reason-short" id="periodReason13w">Điểm tuần tăng từ 0 lên 59,665 điểm, nhưng thấp hơn tuần 24–30/8 (61,915 điểm) vừa ra khỏi phép tính.</p>
+
+        <details class="fold" id="changeDetails">
+          <summary>Điểm tuần tăng. Vì sao trung bình 13 tuần vẫn giảm? · Xem cách tính</summary>
+          <p style="margin:10px 0 8px;">Trong 4 bài về chính sách tuần này, mô hình nhận diện 1 bài nêu vướng mắc. So với tuần liền trước (16–22/11), điểm tuần tăng từ 0 lên 59,665 điểm. Tuy nhiên, tuần 24–30/8 với 61,915 điểm vừa ra khỏi phép tính; tuần mới thấp hơn tuần được thay thế nên trung bình 13 tuần vẫn giảm nhẹ.</p>
+          <p style="margin:0 0 10px;"><strong>Điều này có ý nghĩa gì?</strong> Số bài nêu vướng mắc trong 13 tuần giữ ở mức 14 bài. Mô hình có thể bỏ sót bài. Chỉ từ những con số này, chưa thể kết luận các vướng mắc pháp lý đã được giải quyết.</p>
+          <p style="margin:0 0 8px;font-size:14.2px;color:#233d4d;">Hai kỳ có chung 12 tuần. Chỉ cần lấy điểm tuần mới trừ điểm tuần cũ rồi chia cho 13.</p>
+          <div class="change-pair">
+            <div class="change-pair-box">
+              <div class="change-pair-role">Tuần không còn tính</div>
+              <strong>Tuần 24–30/8/2026</strong><br/>
+              Điểm tuần: <strong>61,915</strong> · Bài nêu vướng mắc: <strong>1</strong>
+            </div>
+            <div class="change-pair-box">
+              <div class="change-pair-role">Tuần vừa thêm</div>
+              <strong>Tuần 23–29/11/2026</strong><br/>
+              Điểm tuần: <strong>59,665</strong> · Bài nêu vướng mắc: <strong>1</strong>
+            </div>
+          </div>
+          <p style="margin:6px 0 0;font-weight:700;">(59,665 − 61,915) ÷ 13 ≈ −0,17 điểm.</p>
+          <p style="margin:8px 0 0;font-size:13.5px;color:#455e69;">Chênh lệch 0,17 điểm được tính từ số gốc trước khi làm tròn; hiệu trực tiếp giữa hai số hiển thị (68,42 và 68,60) lệch 0,01 điểm do làm tròn.</p>
+        </details>
+        <details class="fold">
+          <summary>Vì sao có hai cách tính?</summary>
+          <p style="margin:8px 0 4px;"><strong>Điểm gộp cả kỳ:</strong> 64,63 điểm (khoảng hậu nghiệm 95% của điểm gộp: từ <strong>37,04</strong> đến <strong>105,54</strong> điểm; 14 bài nêu điểm chưa rõ trong 139 bài về chính sách).</p>
+          <p style="margin:4px 0 0;font-size:14px;color:#374f5d;">Mốc 100 là mức trung bình của 308 tuần gốc. Điểm riêng tuần 23–29/11/2026: <strong>59,66 điểm</strong>.</p>
+        </details>
       </div>
       <div class="chart-col">
         <strong>Trong 13 tuần qua, mỗi tuần có bao nhiêu bài nêu điểm chưa rõ?</strong>
@@ -154,7 +188,7 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
           <span>13 tuần · 14 bài</span>
           <span>29/11/2026</span>
         </div>
-      <details class="fold">
+        <details class="fold">
           <summary>Xem số liệu từng tuần</summary>
           <div class="table-scroll">
             <table>
@@ -166,10 +200,25 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       </div>
     </section>
 
-    
-    <section class="card" id="ghi-chu-thu-hai">
-      <div class="eyebrow">Ghi chú thứ Hai</div>
-      <p style="margin:6px 0 0;color:#374f5d;"><strong>Tuần này chưa có ghi chú của tác giả.</strong> Bản tin trên trang này được tạo tự động từ số liệu hằng tuần và không gắn chữ ký cá nhân vào nội dung tự sinh. Xem hồ sơ của <a href="/VN-DARU-2/tac-gia/huynh-tan-toi/">Huỳnh Tấn Tới</a>.</p>
+    <section class="card card-auto" id="ban-tin-tu-dong" aria-label="Tóm tắt bản tin tuần trong một phút">
+      <p style="margin:0 0 12px;font-size:14px;color:#455e69;">Bản tin này được tổng hợp tự động từ dữ liệu của kỳ. Đây không phải nhận định riêng của tác giả.</p>
+
+      <p style="margin-top:0;">Trong 4 bài về chính sách tài sản số, mô hình xác định 1 bài có nêu điểm chưa rõ trong quy định.</p>
+      <p>Tính cả 4 tuần từ 2/11 đến 29/11, mô hình chỉ ghi nhận 3 bài nêu điểm chưa rõ. Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi.</p>
+      <h2 style="margin-top:18px;">Số bài trên báo và 7 câu hỏi pháp lý cần làm rõ</h2>
+      <p>Điểm chỉ số phản ánh lượng tin trên 10 báo trong tuần, tách riêng với việc rà soát văn bản pháp luật. Ở lần rà soát ngày 29/11/2026, vẫn còn 7 trong 19 câu hỏi cần làm rõ.</p>
+      <p>Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản vay, người cho vay đăng ký biện pháp bảo đảm bằng cách nào?</p>
+      <p style="margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn" href="#bai-bao-doi-chieu">Đối chiếu 4 bài về chính sách</a>
+        <a class="btn btn-sec" href="/VN-DARU-2/?q=Q03#statutory-ledger">Xem câu hỏi Q03 và căn cứ pháp lý</a>
+      </p>
+    </section>
+
+
+
+    <section class="card" id="bai-bao-doi-chieu">
+      <h2>Bài báo để đối chiếu</h2>
+      <p style='margin:0 0 8px;font-size:13.8px;color:#455e69;'>Hai cột chỉ số phản ánh đúng nhãn của mô hình; phần gợi ý chủ đề lấy tự động từ đường dẫn, không phải tiêu đề gốc của bài báo. Bảng dưới đây xếp <strong>4 bài thuộc nhóm chính sách (VN-DARA)</strong> lên đầu; 4 dòng còn lại là bài có từ khóa liên quan nhưng mô hình xếp ngoài nhóm chính sách trong nước.</p><div class="sig-filter-bar" role="group" aria-label="Lọc bảng bài báo đối chiếu"><button type="button" class="sig-filter-btn" aria-pressed="true" onclick="filterSubpageSignals('all', this)">Tất cả (8 dòng)</button><button type="button" class="sig-filter-btn" aria-pressed="false" onclick="filterSubpageSignals('dara', this)">Riêng nhóm chính sách VN-DARA (4 bài)</button></div><div class="table-scroll"><table><thead><tr><th>Báo</th><th>Ngày đăng</th><th style="text-align:center;">VN-DARA</th><th style="text-align:center;">VN-DARU</th><th>Kết quả phân loại và đường dẫn</th></tr></thead><tbody><tr data-dara="1"><td><strong>VTV News</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Có</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA) và nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://vtv.vn/han-quoc-lap-khuon-kho-phap-ly-cho-tai-san-ma-hoa-100261123160817852.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr data-dara="1"><td><strong>VnEconomy</strong></td><td style="white-space:nowrap;">27/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tiến độ chuẩn bị thí điểm thị trường tài sản mã hóa · <a href="https://vneconomy.vn/thi-truong-thi-diem-tai-san-ma-hoa-co-kip-khoi-dong-trong-thang-cuoi-nam.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr data-dara="1"><td><strong>VnEconomy</strong></td><td style="white-space:nowrap;">26/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: mức xử phạt hành chính liên quan đến tài sản mã hóa · <a href="https://vneconomy.vn/vi-pham-ve-tai-san-ma-hoa-phap-nhan-thuong-mai-co-the-bi-phat-toi-20-ty-dong.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr data-dara="1"><td><strong>Tuổi Trẻ</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: đề xuất quy định tội danh liên quan đến tài sản mã hóa · <a href="https://tuoitre.vn/tang-an-phat-tu-voi-toi-lam-nhuc-nguoi-khac-bo-sung-toi-danh-ve-tai-san-ma-hoa-100261123100458652.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr data-dara="0"><td><strong>VnEconomy</strong></td><td style="white-space:nowrap;">26/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://vneconomy.vn/cha-de-dogecoin-ly-giai-nguyen-nhan-kho-du-doan-chinh-xac-gia-tien-ma-hoa.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr data-dara="0"><td><strong>Dân Trí</strong></td><td style="white-space:nowrap;">24/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://dantri.com.vn/kinh-doanh/bitcoin-hut-hoi-sau-cu-hich-tu-nvidia-ap-luc-len-thi-truong-tien-so-20261124121329803.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr data-dara="0"><td><strong>Tin Nhanh Chứng Khoán</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: phòng, chống rửa tiền đối với giao dịch tài sản mã hóa · <a href="https://www.tinnhanhchungkhoan.vn/han-quoc-siet-kiem-soat-chong-rua-tien-voi-giao-dich-tien-ma-hoa-qua-san-nuoc-ngoai-va-vi-ca-nhan-post401959.html" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr data-dara="0"><td><strong>CafeF</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://cafef.vn/mot-san-tien-so-sup-do-nha-dau-tu-doi-mat-nguy-co-mat-trang-hang-trieu-usd-188261123200049323.chn" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr></tbody></table></div>
     </section>
 
     <section class="card" id="bon-nhom-chu-de">
@@ -203,11 +252,6 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       <a class="btn btn-sec" href="/VN-DARU-2/phuong-phap/">Xem phương pháp và giới hạn</a>
     </section>
 
-    <section class="card" id="bai-bao-doi-chieu">
-      <h2>Bài báo để đối chiếu</h2>
-      <p style='margin:0 0 8px;font-size:13.8px;color:#455e69;'>Hai cột chỉ số phản ánh đúng nhãn của mô hình; phần gợi ý chủ đề lấy tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.</p><div class="table-scroll"><table><thead><tr><th>Báo</th><th>Ngày đăng</th><th style="text-align:center;">VN-DARA</th><th style="text-align:center;">VN-DARU</th><th>Kết quả phân loại và đường dẫn</th></tr></thead><tbody><tr><td><strong>VTV News</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Có</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA) và nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://vtv.vn/han-quoc-lap-khuon-kho-phap-ly-cho-tai-san-ma-hoa-100261123160817852.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr><td><strong>VnEconomy</strong></td><td style="white-space:nowrap;">27/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tiến độ chuẩn bị thí điểm thị trường tài sản mã hóa · <a href="https://vneconomy.vn/thi-truong-thi-diem-tai-san-ma-hoa-co-kip-khoi-dong-trong-thang-cuoi-nam.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr><td><strong>VnEconomy</strong></td><td style="white-space:nowrap;">26/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: mức xử phạt hành chính liên quan đến tài sản mã hóa · <a href="https://vneconomy.vn/vi-pham-ve-tai-san-ma-hoa-phap-nhan-thuong-mai-co-the-bi-phat-toi-20-ty-dong.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr><td><strong>Tuổi Trẻ</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Có</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: đề xuất quy định tội danh liên quan đến tài sản mã hóa · <a href="https://tuoitre.vn/tang-an-phat-tu-voi-toi-lam-nhuc-nguoi-khac-bo-sung-toi-danh-ve-tai-san-ma-hoa-100261123100458652.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr><td><strong>VnEconomy</strong></td><td style="white-space:nowrap;">26/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://vneconomy.vn/cha-de-dogecoin-ly-giai-nguyen-nhan-kho-du-doan-chinh-xac-gia-tien-ma-hoa.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr><td><strong>Dân Trí</strong></td><td style="white-space:nowrap;">24/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://dantri.com.vn/kinh-doanh/bitcoin-hut-hoi-sau-cu-hich-tu-nvidia-ap-luc-len-thi-truong-tien-so-20261124121329803.htm" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr><td><strong>Tin Nhanh Chứng Khoán</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: phòng, chống rửa tiền đối với giao dịch tài sản mã hóa · <a href="https://www.tinnhanhchungkhoan.vn/han-quoc-siet-kiem-soat-chong-rua-tien-voi-giao-dich-tien-ma-hoa-qua-san-nuoc-ngoai-va-vi-ca-nhan-post401959.html" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr><tr><td><strong>CafeF</strong></td><td style="white-space:nowrap;">23/11/2026</td><td style="text-align:center;font-weight:700;">Không</td><td style="text-align:center;font-weight:700;">Không</td><td>Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU).<br/><small style="color:#455e69;">Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa · <a href="https://cafef.vn/mot-san-tien-so-sup-do-nha-dau-tu-doi-mat-nguy-co-mat-trang-hang-trieu-usd-188261123200049323.chn" target="_blank" rel="noopener">Mở bài báo ↗</a></small></td></tr></tbody></table></div>
-    </section>
-
     <section class="card" id="so-bai-tung-bao">
       <h2>Số bài của từng báo (tuần 23–29/11/2026)</h2>
       <div class="table-scroll">
@@ -216,6 +260,34 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
           <tbody><tr><td><strong>Báo Chính phủ</strong></td><td class="num">370</td><td class="num">0</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>Nhân Dân</strong></td><td class="num">1.563</td><td class="num">0</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>CafeF</strong></td><td class="num">2.842</td><td class="num">0</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>VnEconomy</strong></td><td class="num">418</td><td class="num">2</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>Tin Nhanh Chứng Khoán</strong></td><td class="num">344</td><td class="num">0</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>Tuổi Trẻ</strong></td><td class="num">1.715</td><td class="num">1</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>Thanh Niên</strong></td><td class="num">1.869</td><td class="num">0</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>Dân Trí</strong></td><td class="num">1.721</td><td class="num">0</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>VietNamNet</strong></td><td class="num">1.673</td><td class="num">0</td><td class="num"><strong>0</strong></td></tr><tr><td><strong>VTV News</strong></td><td class="num">937</td><td class="num">1</td><td class="num"><strong>1</strong></td></tr></tbody>
         </table>
       </div>
+    </section>
+
+
+
+    <nav class="period-nav" aria-label="Điều hướng giữa các kỳ bản tin">
+      <div><a class="btn btn-sec" href="/VN-DARU-2/ban-tin/">← Danh sách các kỳ đã đăng</a></div>
+      <div><div style="display:flex;flex-wrap:wrap;gap:8px;"><a class="btn" href="/VN-DARU-2/ban-tin/2026-11-30/" data-track-next-period="1" data-track-loc="period_nav">Đọc kỳ tiếp theo (30/11–6/12/2026) →</a><a class="btn btn-sec" href="/VN-DARU-2/ban-tin/2026-12-07/">Về bản tin mới nhất</a></div></div>
+    </nav>
+
+    <section class="card follow-card" id="followWeekly" aria-label="Theo dõi bản tin thứ Hai">
+      <details class="follow-details">
+        <summary class="btn">Theo dõi bản tin thứ Hai</summary>
+        <div class="follow-panel">
+          <p style="margin:0 0 10px;">Bản tin mới dự kiến cập nhật vào sáng thứ Hai hằng tuần trên trang tĩnh GitHub Pages (không thu thập email hay cài công cụ theo dõi):</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+            <a class="btn btn-sec" href="/VN-DARU-2/ban-tin/">Xem các kỳ đã đăng</a>
+            <button type="button" class="btn" onclick="copySubpageFeedUrl('https://vhm43564h.github.io/VN-DARU-2/feed.xml', this)">Sao chép địa chỉ nhận tin qua RSS/Atom</button>
+          </div>
+          <p style="margin:0;font-size:14px;color:#233d4d;">Dán liên kết này vào ứng dụng đọc tin để nhận bản mới: <code class="feed-url-code">https://vhm43564h.github.io/VN-DARU-2/feed.xml</code></p>
+          <div id="subpageFeedFallback" class="copy-fallback" style="display:none;">
+            <p>Trình duyệt chặn sao chép tự động. Hãy chọn và sao chép địa chỉ bên dưới:</p>
+            <input id="subpageFeedFallbackInput" type="text" readonly value="https://vhm43564h.github.io/VN-DARU-2/feed.xml" aria-label="Địa chỉ RSS/Atom để sao chép thủ công" />
+          </div>
+        </div>
+      </details>
+      <noscript>
+        <p style="margin:10px 0 0;font-size:14px;">Xem <a href="/VN-DARU-2/ban-tin/">các kỳ đã đăng</a> hoặc dán địa chỉ Atom/RSS <code>https://vhm43564h.github.io/VN-DARU-2/feed.xml</code> vào ứng dụng đọc tin.</p>
+      </noscript>
     </section>
 
     <div class="share-box" aria-label="Chia sẻ bản tin tuần này">
@@ -263,6 +335,16 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
     </footer>
   </main>
   <script>
+var VNDARU_SUBPAGE_ANALYTICS = false;
+var VNDARU_SUBPAGE_WEEK = "2026-11-23";
+function trackSubpageEvent(eventName, locationName) {
+  if (!VNDARU_SUBPAGE_ANALYTICS) return;
+  if (typeof window.vndaruCustomAnalyticsSink === 'function') {
+    try {
+      window.vndaruCustomAnalyticsSink(String(eventName), { week: VNDARU_SUBPAGE_WEEK, location: String(locationName || 'bulletin_page') });
+    } catch (_) {}
+  }
+}
 function buildPeriodShareUrl(baseUrl) {
   var sel = document.getElementById('utmChannelSelect');
   var ch = sel ? sel.value : '';
@@ -302,6 +384,64 @@ function copyPeriodDraft(draftPrefix, baseUrl, btn) {
   var u = buildPeriodShareUrl(baseUrl);
   writeSubpageClipboard(draftPrefix + ' ' + u, btn, 'Đã sao chép kết quả.');
 }
+function copySubpageFeedUrl(feedUrl, btn) {
+  var fb = document.getElementById('subpageFeedFallback');
+  var inp = document.getElementById('subpageFeedFallbackInput');
+  if (fb) fb.style.display = 'none';
+  function showFb() {
+    if (fb && inp) {
+      fb.style.display = 'block';
+      inp.value = feedUrl;
+      inp.focus();
+      inp.select();
+    }
+  }
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+    showFb();
+    return;
+  }
+  navigator.clipboard.writeText(feedUrl).then(function() {
+    trackSubpageEvent('copy_weekly_feed', 'bulletin_follow_box');
+    var old = btn.textContent;
+    btn.textContent = 'Đã sao chép địa chỉ RSS/Atom.';
+    setTimeout(function(){ btn.textContent = old; }, 2000);
+  }).catch(function() {
+    showFb();
+  });
+}
+function filterSubpageSignals(mode, btn) {
+  var wrap = document.getElementById('bai-bao-doi-chieu');
+  if (!wrap) return;
+  wrap.querySelectorAll('.sig-filter-btn').forEach(function(b) {
+    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+  });
+  wrap.querySelectorAll('tbody tr[data-dara]').forEach(function(tr) {
+    if (mode === 'dara') {
+      tr.hidden = tr.getAttribute('data-dara') !== '1';
+    } else {
+      tr.hidden = false;
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var chgDet = document.getElementById('changeDetails');
+  if (chgDet) {
+    chgDet.addEventListener('toggle', function() {
+      if (chgDet.open) trackSubpageEvent('open_change_explanation', 'bulletin_change_details');
+    });
+  }
+  var lastQ = document.querySelector('#lastQuestionAnswer a');
+  if (lastQ) {
+    lastQ.addEventListener('click', function() {
+      trackSubpageEvent('open_previous_answer', 'bulletin_followup');
+    });
+  }
+  document.querySelectorAll('a[data-track-next-period="1"]').forEach(function(a) {
+    a.addEventListener('click', function() {
+      trackSubpageEvent('open_next_period', a.getAttribute('data-track-loc') || 'period_nav');
+    });
+  });
+});
 </script>
 </body>
 </html>

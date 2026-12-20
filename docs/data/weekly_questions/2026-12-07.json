@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "week_start": "2026-12-07",
+  "week_end": "2026-12-13",
+  "expected_answer_week": "2026-12-14",
+  "next_scheduled_monday": "2026-12-21",
+  "published": true,
+  "rule_id": "outgoing_half_cluster",
+  "mode": "question",
+  "source_url": "https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/#nextWeekQuestion",
+  "facts": {
+    "current_daru_13w": 9,
+    "shared_12w_daru": 4,
+    "next_outgoing_week": "2026-09-14",
+    "next_outgoing_end": "2026-09-20",
+    "next_outgoing_daru": 5,
+    "next_outgoing_score": 304.273,
+    "incoming_daru": 0,
+    "incoming_dara": 4,
+    "incoming_score": 0.0,
+    "current_ma13_display": 41.01,
+    "next_if_zero_display": 17.6
+  },
+  "vi": {
+    "eyebrow": "Từ số liệu tuần",
+    "heading": "Điều đáng xem vào thứ Hai tới",
+    "question_text": "Trong 9 bài nêu vướng mắc của 13 tuần qua, có 5 bài xuất hiện ở tuần 14–20/9. Sang kỳ tới, tuần này sẽ ra khỏi phép tính. Tuần mới có bao nhiêu bài nêu vướng mắc, và trung bình 13 tuần sẽ thay đổi ra sao?",
+    "schedule_line": "Dự kiến cập nhật sáng thứ Hai, 21/12/2026.",
+    "try_zero_toggle": "Thử tính nếu tuần tới vẫn 0 điểm",
+    "try_zero_body": "Nếu điểm tuần 14–20/12 bằng 0 và các tuần còn lại giữ nguyên, trung bình 13 tuần sẽ là 17,60 điểm. Đây là ví dụ để hiểu cách tính."
+  },
+  "en": {
+    "eyebrow": "From weekly data",
+    "heading": "What to watch next Monday",
+    "question_text": "Of the 9 articles mentioning regulatory obstacles over the past 13 weeks, 5 appeared in week 2026-09-14 to 2026-09-20, which leaves the window next period. How many obstacle articles will the new week record, and how will the 13-week average shift?",
+    "schedule_line": "Expected update: Monday morning, 2026-12-21 (ICT).",
+    "try_zero_toggle": "Illustrative check if next week scores 0",
+    "try_zero_body": "If week 2026-12-14 to 2026-12-20 scores 0 points and the remaining weeks stay unchanged, the 13-week average would be 17.60 points. This is an example to illustrate the calculation."
+  }
+}
