@@ -45,6 +45,27 @@ def verify_pdf_file(pdf_path: Path) -> list[str]:
         errs.append(f"PDF {pdf_path.name} missing %PDF- header")
     if b"%%EOF" not in raw[-2048:]:
         errs.append(f"PDF {pdf_path.name} missing %%EOF trailer")
+    # Inspect lines individually. PDF extractors may group colliding body and footer lines.
+    import pymupdf
+
+    with pymupdf.open(str(pdf_path)) as doc:
+        if len(doc) != 2:
+            errs.append(f"PDF {pdf_path.name} expected 2 pages, got {len(doc)}")
+        for pno, page in enumerate(doc, 1):
+            lines = []
+            for block in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]:
+                for line in block.get("lines", []):
+                    text = "".join(span["text"] for span in line["spans"]).strip()
+                    if text:
+                        lines.append((line["bbox"], text))
+            footer = [item for item in lines if re.match(rf"^(Trang|Page)\s+{pno}\s*/\s*2\b", item[1])]
+            if len(footer) != 1:
+                errs.append(f"PDF {pdf_path.name} page {pno} missing or duplicate footer")
+                continue
+            footer_y = footer[0][0][1]
+            for box, text in lines:
+                if (box, text) != footer[0] and box[3] > footer_y + 0.5:
+                    errs.append(f"PDF {pdf_path.name} page {pno} body text overlaps footer: {text[:60]!r}")
     return errs
 
 
@@ -410,7 +431,7 @@ def verify_repository_build(repo_root: Path) -> list[str]:
         except Exception as exc:
             errors.append(f"Invalid docs/feed.xml: {exc}")
 
-    # 9. Vietnamese Editorial Quality, Banned-Jargon & Unresolved-Placeholder Guards
+    # 9. Vietnamese Editorial Quality, Banned-Jargon, Non-Duplication & Article Reconciliation Guards
     banned_vi_phrases = (
         "mẫu câu định sẵn có kiểm thử",
         "mẫu câu định sẵn đã kiểm thử",
@@ -422,7 +443,50 @@ def verify_repository_build(repo_root: Path) -> list[str]:
         "URL ứng viên",
         "Lưu ý ngay cạnh số liệu",
         "Không đủ N",
+        "đạt độ chính xác khoảng 55,5%",
+        "mang cờ tạm tính ở biên phải",
     )
+    if "Automated data bulletin disclosure" in md_vi:
+        errors.append("VN_DARU_Weekly_Report_Latest.md still contains English 'Automated data bulletin disclosure' block")
+
+    el_rep_hl = idx_soup.find(id="repHeadline")
+    el_rep_sub_hl = idx_soup.find(id="repLegalWhyHeadingStatic")
+    if el_rep_hl and el_rep_sub_hl:
+        if el_rep_hl.get_text(strip=True) == el_rep_sub_hl.get_text(strip=True):
+            errors.append("docs/index.html repeats #repHeadline verbatim inside #repLegalWhyHeadingStatic")
+
+    # Reconcile week_signals against VN_DARU_Article_Manifest_Public.csv
+    man_p = dl_dir / "VN_DARU_Article_Manifest_Public.csv"
+    if not man_p.is_file():
+        errors.append("Missing public article manifest")
+    else:
+        df_man = pd.read_csv(man_p, low_memory=False)
+        in_sm = df_man["in_sitemap_10"].astype(str).str.lower().isin(["true", "1"])
+        uniq_m = df_man["is_unique_paper_story_week"].astype(float) == 1.0
+        wk_man = df_man[in_sm & uniq_m & (df_man["week"].astype(str) == period_end_monday)]
+        by_story = {(str(r["sitemap_paper"]), str(r["url"])): r for _, r in wk_man.iterrows()}
+        seen = set()
+        wk_sigs = rep_data.get("week_signals", [])
+        for s in wk_sigs:
+            u_s = str(s.get("url", ""))
+            key = (str(s.get("outlet_code", "")), u_s)
+            if key in seen:
+                errors.append(f"Duplicate week_signals article: {key}")
+            seen.add(key)
+            if key not in by_story:
+                errors.append(f"week_signals URL not found in manifest for {period_end_monday}: {u_s}")
+                continue
+            mr = by_story[key]
+            if int(s.get("is_vn_reg", -1)) != int(mr["pred_2_is_vn_reg"]):
+                errors.append(f"week_signals.is_vn_reg diverged from pred_2_is_vn_reg for {u_s}")
+            if int(s.get("is_daru", -1)) != int(mr["pred_3_is_vn_strict_u"]):
+                errors.append(f"week_signals.is_daru diverged from pred_3_is_vn_strict_u for {u_s}")
+            if int(s.get("is_vn_reg", 0)) == 1 and "ngoài chỉ số" in str(s.get("category_vi", "")).lower():
+                errors.append(f"week_signals labeled VN-DARA article as 'ngoài chỉ số': {u_s}")
+        expected_dara_n = int(rm.get("n_dara_stories", 0))
+        shown_dara_n = sum(1 for s in wk_sigs if int(s.get("is_vn_reg", 0)) == 1)
+        if shown_dara_n != expected_dara_n:
+            errors.append(f"week_signals contains {shown_dara_n} VN-DARA articles, expected all {expected_dara_n}")
     editorial_scan_files = [
         docs_dir / "assets" / "app.js",
         data_dir / "vndaru_weekly_report.json",

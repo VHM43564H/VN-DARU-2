@@ -1969,25 +1969,26 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
         sigs = all_sigs_pdf[:5]
         sig_head_pdf = "MỘT SỐ BÀI ĐỂ ĐỐI CHIẾU" if len(sigs) < tot_reg_pdf else "BÀI BÁO ĐỂ ĐỐI CHIẾU"
         if sigs:
-            sig_body = "; ".join(
-                f"{s['outlet_vi']} · {fmt_date_natural_vi(s['pub_date'])} · {s.get('index_status_vi', s['category_vi'])}"
-                for s in sigs
-            )
+            sig_lines = []
+            for s in sigs:
+                st_txt = str(s.get("index_status_vi", s["category_vi"])).rstrip(".")
+                sig_lines.append(f"• {s['outlet_vi']} · {fmt_date_natural_vi(s['pub_date'])} · {st_txt}.")
+            sig_body = "\n".join(sig_lines)
         else:
             sig_body = "Tuần này không có bài báo nào trong danh sách đối chiếu."
 
         close_vi_pdf = fmt_date_natural_vi(payload["closing_monday_cycle"])
-        y2 = 0.475
-        for sec_t, body_s in [
+        y2 = 0.478
+        for idx_s2, (sec_t, body_s) in enumerate([
             (sig_head_pdf, sig_body),
             ("LỜI CHIA SẺ MẪU", n_vi["share_draft"]),
             ("THÔNG TIN BẢN TIN VÀ LƯU Ý", f"Kỳ công bố: {close_vi_pdf} · Tạo lúc {payload['generated_at_ict']}. {DISCLAIMER_VI}"),
-        ]:
+        ]):
             ax_p2.text(0.0, y2, sec_t, color="#102e49", fontsize=7.6, fontweight="bold", va="top", transform=ax_p2.transAxes)
             y2 -= 0.024
-            wrapped2 = _wrap(body_s, 111)
-            ax_p2.text(0.0, y2, wrapped2, color="#1e293b", fontsize=6.95, va="top", linespacing=1.22, transform=ax_p2.transAxes)
-            y2 -= 0.020 * (wrapped2.count("\n") + 1.9)
+            wrapped2 = "\n".join(_wrap(ln, 111) for ln in body_s.split("\n")) if idx_s2 == 0 else _wrap(body_s, 111)
+            ax_p2.text(0.0, y2, wrapped2, color="#1e293b", fontsize=6.9, va="top", linespacing=1.20, transform=ax_p2.transAxes)
+            y2 -= 0.0185 * (wrapped2.count("\n") + 1.9)
 
         fig2.text(
             0.5,
@@ -2127,7 +2128,6 @@ def write_english_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
             ("AUTOMATED DATA BULLETIN DISCLOSURE", payload["automation_disclosure_en"]),
             ("QUICK SUMMARY", n_en["lead_brief"]),
             ("1. PRIMARY INDEX READOUT (13-WEEK & SINGLE-WEEK)", n_en["p1_exec"]),
-            ("2. TOPIC SUB-INDEX READINGS (MONTHLY/QUARTERLY AGGREGATION RECOMMENDED)", n_en["p2_sub_and_ledger"]),
         ]:
             ax_txt1.text(0.0, y_cur, sec_t, color="#102e49", fontsize=7.6, fontweight="bold", va="top", transform=ax_txt1.transAxes)
             y_cur -= 0.034
@@ -2155,9 +2155,30 @@ def write_english_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
         ax_p2.text(
             0.0,
             0.992,
+            "2. TOPIC SUB-INDEX READINGS (MONTHLY/QUARTERLY AGGREGATION RECOMMENDED)",
+            color="#102e49",
+            fontsize=7.8,
+            fontweight="bold",
+            va="top",
+            transform=ax_p2.transAxes,
+        )
+        wrapped_s2 = _wrap(n_en["p2_sub_and_ledger"], 113)
+        ax_p2.text(
+            0.0,
+            0.967,
+            wrapped_s2,
+            color="#1e293b",
+            fontsize=7.0,
+            va="top",
+            linespacing=1.22,
+            transform=ax_p2.transAxes,
+        )
+        ax_p2.text(
+            0.0,
+            0.880,
             f"3. 10-NEWSPAPER WEEKLY ARTICLE COUNTS ({payload['week_start']} TO {payload['week_end']})",
             color="#102e49",
-            fontsize=8.4,
+            fontsize=8.2,
             fontweight="bold",
             va="top",
             transform=ax_p2.transAxes,
@@ -2171,7 +2192,7 @@ def write_english_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
             cellText=tbl_data[1:],
             colLabels=tbl_data[0],
             colWidths=[0.14, 0.40, 0.16, 0.15, 0.15],
-            bbox=[0.0, 0.720, 1.0, 0.248],
+            bbox=[0.0, 0.602, 1.0, 0.252],
             cellLoc="center",
         )
         tbl.auto_set_font_size(False)
@@ -2188,7 +2209,7 @@ def write_english_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
                     cell.get_text().set_ha("left")
                     cell.PAD = 0.03
 
-        y2 = 0.680
+        y2 = 0.562
         for sec_t, body_s in [
             (f"4. EXCLUDED FOREIGN COVERAGE & {m['total_questions']} TRACKED LEGAL QUESTIONS", n_en["p3_regime_context"]),
             ("5. CLASSIFIER VALIDATION LIMITS & DATA VERSION STATUS", n_en["p4_method_guard"]),
