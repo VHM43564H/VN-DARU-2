@@ -43,59 +43,97 @@
 
   const I18N = {
     vi: {
-      site_title: "Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở",
-      site_sub: "310 tuần ISO (04/01/2021 – 13/12/2026) • Rà soát pháp lý: 29/11/2026 • DOI: 10.5281/zenodo.24855725",
-      nav_primer: "Hiểu nhanh & ví dụ",
+      brand_open_tag: "DỮ LIỆU MỞ",
+      nav_menu_btn: "Danh mục",
+      nav_notes: "Ghi chú",
+      nav_primer: "Cách đọc",
       nav_method: "Phương pháp",
-      nav_chart: "Biểu đồ tuần",
-      nav_verify: "✓ Kiểm chứng theo kỳ",
+      nav_chart: "Biểu đồ",
+      nav_verify: "Kiểm chứng",
       nav_data: "Tải dữ liệu",
-      nav_cite: "❝ Cách trích dẫn",
-      nav_ledger: "Sổ cái pháp lý",
-      nav_ongoing: "Nghiên cứu đang thực hiện",
-      nav_report: "Báo cáo số liệu",
-      hero_h1: "VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở",
-      doi_rel_lbl: "DOI bản phát hành (v2.3.5 · 308 tuần):",
+      nav_cite: "❝ Trích dẫn",
+      nav_ledger: "19 câu hỏi pháp lý",
+      nav_ongoing: "Nghiên cứu mở rộng",
+      nav_report: "Bản tin số",
+      nav_author_profile: "Huỳnh Tấn Tới",
+      site_title: "Chỉ số bất định pháp lý về tài sản số tại Việt Nam — VN-DARU",
+      site_sub: "Dự kiến cập nhật sáng thứ Hai • Kỳ 14/12/2026 (310 tuần: 04/01/2021 – 13/12/2026) • Rà soát pháp lý: 29/11/2026",
+      hero_h1: "Chỉ số bất định pháp lý về tài sản số tại Việt Nam",
+      hero_desc: "VN-DARU theo dõi mức độ báo chí trong nước đề cập đến những điểm còn chưa rõ trong quy định về tài sản số.",
+      auth_coauthors_prefix: "Đồng tác giả bộ dữ liệu:",
+      author_1_display: "Huỳnh Tấn Tới",
+      auth_and: "và",
+      author_2_display: "Trần Thị Mỹ Hướng",
+      doi_rel_lbl: "Bản nghiên cứu cố định v2.3.5:",
       doi_con_lbl: "DOI khái niệm:",
-      doi_cov_lbl: "310 tuần ISO, tuần đầu 04/01/2021, tuần cuối 07/12–13/12/2026",
-      hero_legal_rev_lbl: "Rà soát sổ cái pháp lý:",
-      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Đã chốt kỳ Thứ Hai 14/12/2026</span> Đã xuất bản <strong>Tuần ISO #310 (07–13/12/2026</strong>, mã dòng <code>week = 2026-12-07</code>). • <span class=\"sched-pill-next\">⏳ Tuần đang diễn ra #311 (14–20/12/2026)</span> Mã dòng <code>week = 2026-12-14</code> chỉ khóa sổ khi kết thúc đủ 7 ngày (Chủ Nhật) — tự động cập nhật lúc <strong>08:00 ICT Thứ Hai 21/12/2026</strong>.",
-      hero_desc: "VN-DARU đo mức độ báo chí trong nước đưa tin có nêu bất định pháp lý đối với tài sản số ở Việt Nam từ tháng 1/2021 (tách biệt với tổng số tin chú ý chính sách VN-DARA), xây dựng từ 3,57 triệu mục sitemap của 10 báo quốc gia và chuẩn hóa trung bình giai đoạn gốc = 100. Dữ liệu mở CC-BY 4.0, kèm công cụ kiểm chứng theo kỳ và sổ cái 19 câu hỏi pháp lý.",
-      btn_dl_v235: "↓ Tải bản nghiên cứu v2.3.5 · 308 tuần",
-      btn_dl_live_csv: "↓ Tải dữ liệu mới nhất · 310 tuần, có tuần tạm tính",
+      doi_cov_lbl: "310 tuần ISO, tuần đầu 04/01/2021, tuần cuối 07–13/12/2026",
+      hero_legal_rev_lbl: "Rà soát pháp lý:",
+      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Kỳ 14/12/2026</span> Tuần dữ liệu <strong>07–13/12/2026</strong> (Tuần #310, có dữ liệu tạm tính) • <span class=\"sched-pill-next\">Dự kiến cập nhật sáng thứ Hai 21/12/2026</span> (khi tuần 14–20/12/2026 kết thúc đủ 7 ngày)",
+      hero_pts_unit: "điểm (so với mức gốc 100)",
+      hero_inline_caveat: "Lưu ý ngay cạnh số liệu: Điểm chỉ số là tỷ suất chuẩn hóa (trung bình 308 tuần gốc = 100), không phải thang điểm rủi ro; số bài tuần lẻ rất thưa (152/308 tuần gốc bằng 0) và bộ phân loại có sai số (precision 0,555; độ nhạy 0,213 trên mẫu đối chứng N = 150).",
+      btn_dl_v235: "↓ Bản nghiên cứu cố định v2.3.5 (308 tuần)",
+      btn_dl_live_csv: "↓ CSV cập nhật (310 tuần · có dữ liệu tạm tính)",
+      btn_open_period_page: "Trang tĩnh kỳ này ↗",
+      btn_jump_cite: "❝ Trích dẫn & DOI",
       btn_open_dict: "Từ điển dữ liệu (Markdown)",
       btn_dl_brief: "Policy Brief số 01 (PDF)",
-      cite_title_inline: "❝ Cách trích dẫn bộ dữ liệu mở (Zenodo v2.3.5 • CC-BY 4.0)",
+      cite_title_inline: "❝ Cách trích dẫn bộ dữ liệu mở (Zenodo v2.3.5 • DOI: 10.5281/zenodo.24855725 • CC BY 4.0)",
       btn_repo: "Kho mã nguồn GitHub ↗",
-      auth_heading: "Tác giả bộ dữ liệu",
+      auth_heading: "Đồng tác giả bộ dữ liệu",
       corr_badge: "Tác giả liên hệ",
-      hero_disclaimer_short: "Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý.",
-      kpi1_lbl: "Trung bình 13 tuần gần nhất (07/09–06/12/2026)",
+      hero_disclaimer_short: "Quan điểm học thuật trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý.",
+      kpi1_lbl: "VN-DARU / Trung bình 13 tuần (14/09–13/12/2026)",
       kpi2_lbl: "Đỉnh lịch sử chuỗi quan sát (2021–2026)",
-      kpi3_lbl: "Sổ cái 19 câu hỏi pháp lý (rà soát pháp lý: 29/11/2026)",
-      primer_title: "Hiểu nhanh trong 1 phút: Khác biệt DARA vs. DARU, ví dụ thực tế và biểu đồ tháng",
-      primer_sub: "Đọc nhanh 3 quy tắc cốt lõi và xu hướng gộp theo tháng (2021–2026) trước khi đi vào chi tiết phương pháp và công cụ kiểm chứng theo tuần.",
-      primer_r1: "<strong>Khi nói về số đếm tin bài (<code>n</code>):</strong> <strong>DARA</strong> là số tin báo chí trong nước <em>chú ý đến chính sách</em> tài sản số; <strong>DARU</strong> là tập con số tin được bộ phân loại gắn nhãn <em>có nêu bất định chính sách</em> (đang dự thảo, chưa rõ tiêu chí cấp phép, thuế, thời điểm vận hành...; luôn có <code>n_DARU ≤ n_DARA</code>).",
-      primer_r2: "<strong>Khi nói về điểm chỉ số (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Điểm chỉ số là <strong>giá trị tỷ suất đã chuẩn hóa</strong> (chia cho tổng lượng bài của 10 báo và quy chuẩn để mức trung bình giai đoạn gốc 308 tuần <code>= 100,00</code>) — <strong>không phải số bài báo tuyệt đối</strong> và <strong>không phải thang điểm rủi ro 0–100</strong>.",
-      primer_ex_h: "Ví dụ thực tế từ dữ liệu gốc (so sánh 2 tuần năm 2025)",
-      primer_ex_1: "<strong>• Tuần 03–09/03/2025 (Chỉ thị 05 giao soạn khung pháp lý — chưa có quy định chi tiết):</strong> 10 báo đăng <strong>39 tin</strong> chú ý chính sách (<code>DARA = 39</code>, điểm <code>VN-DARA = 417,83</code>), trong đó có <strong>14 tin</strong> nêu câu hỏi mở về khung sắp ban hành (<code>DARU = 14</code> trên <code>11.822</code> bài chuẩn hóa → điểm <code>VN-DARU = 950,48</code>, gấp 9,5 lần mức trung bình).",
-      primer_ex_2: "<strong>• Tuần 08–14/09/2025 (ban hành Nghị quyết 05/2025/NQ-CP chốt khung thí điểm):</strong> Tin chú ý chính sách tăng vọt lên <strong>72 tin</strong> (<code>DARA = 72</code>, điểm <code>VN-DARA = 724,15</code>), nhưng phần lớn là tin thông báo quy định đã ban hành; chỉ <strong>6 tin</strong> nêu vướng mắc thực thi còn mở (<code>DARU = 6</code> → điểm <code>VN-DARU = 382,41</code>).",
-      primer_chart_h: "Biểu đồ xu hướng theo tháng: VN-DARU vs. VN-DARA (01/2021 – nay)",
-      primer_chart_note: "Gộp theo tháng giúp khử nhiễu các tuần lẻ 0 bài • Trung bình gốc = 100",
-      primer_leg_u: "VN-DARU tháng (tin có nêu bất định)",
-      primer_leg_a: "VN-DARA tháng (tổng tin chú ý chính sách)",
-      primer_leg_m: "Mức trung bình = 100 (* tháng có tuần tạm tính)",
-      meth_title: "1. Phương pháp xây dựng, giới hạn đo lường và chính sách phiên bản",
-      meth_sub: "Người sử dụng dữ liệu cần nắm rõ định nghĩa biến số, sai số phân loại và độ thưa theo tuần trước khi khai thác biểu đồ hoặc chạy mô hình định lượng.",
-      m_b1_h: "Định nghĩa chỉ số và giải thích thuật ngữ",
-      m_b1_p: "<strong>VN-DARU</strong> đo tỷ lệ bài báo trong nước được phân loại là phản ánh bất định pháp lý đối với tài sản số trên mẫu số trung vị trượt 13 tuần của 10 báo quốc gia (<em>Báo Chính phủ, Nhân Dân, CafeF, VnEconomy, Tin Nhanh Chứng Khoán, Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VTV News</em>), chuẩn hóa để trung bình 308 tuần bằng <code>100,00</code>. <strong>VN-DARA</strong> đo tỷ lệ bài chú ý chính sách nội địa (dù tạo ra hay giải quyết bất định). <strong>Khoảng Jeffreys 95%</strong> là khoảng hậu nghiệm Bayes với prior <code>Gamma(Y + 0,5)</code> trên số đếm quan sát. <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) là chỉ số con về cấp phép đã loại trừ bài viết nêu tên 85 doanh nghiệp trong mẫu nghiên cứu. <strong>ROPE</strong> (vùng tương đương thực tiễn, ví dụ <code>±0,10 SD</code>) chỉ dùng để đánh giá hệ số hồi quy, không áp dụng cho mức điểm của chỉ số.",
-      m_b2_h: "Khai báo sử dụng AI và sai số bộ phân loại",
-      m_b2_p: "Bộ phân loại vận hành hàng tuần là mô hình hồi quy logistic đa nhiệm hiệu chuẩn xác suất trên đặc trưng văn bản cục bộ (không gọi mô hình ngôn ngữ lớn đám mây khi chạy tự động). Tập huấn luyện <code>N = 400</code> bài được gán nhãn theo quy tắc mã hóa bằng <em>Gemini 4</em>; đối chiếu ngoài mẫu được thực hiện trên <strong>mẫu có gợi ý AI, được đồng tác giả rà soát</strong> (<code>N = 150</code> bài chọn hai pha, có nhãn gợi ý sơ bộ từ <em>ChatGPT</em> và được hai đồng tác giả trực tiếp rà soát, phân xử). Trên mẫu <code>N = 150</code> này, <strong>tỷ lệ đúng trong các bài được gắn nhãn DARU</strong> đạt <code>P = 0,56</code> (56%), độ nhạy <code>Se = 0,21</code> (khoảng hậu nghiệm 95% <code>[0,09; 0,43]</code>) và tỷ lệ dương tính giả <code>g = 0,070</code> (trên tập <code>N = 400</code>: tỷ lệ đúng trong các bài được gắn nhãn DARU đạt <code>0,61</code>; <code>Se = 0,41</code>). Vì vậy, chỉ số phản ánh <em>biến động tương đối theo thời gian</em> của lượng bài được phân loại, không đo số lượng tuyệt đối.",
+      kpi3_lbl: "19 câu hỏi pháp lý cần theo dõi (rà soát: 29/11/2026)",
+      hero_13w_chart_title: "Số bài được gắn nhãn nêu bất định mỗi tuần (13 tuần)",
+      hero_13w_tbl_toggle: "Bảng số liệu 13 tuần tương ứng biểu đồ",
+      th_policy_n: "Bài viết về chính sách",
+      th_labeled_u_n: "Bài gắn nhãn bất định",
+      mn_eyebrow: "Ghi chú thứ Hai • Nhận định có chữ ký tác giả",
+      mn_empty_title: "Chưa có ghi chú ký tên riêng cho kỳ này",
+      mn_empty_body: "VN-DARU tách bạch hoàn toàn giữa <strong>bản tin dữ liệu tự động</strong> (do máy tính xuất từ số đếm đã kiểm định) và <strong>Ghi chú thứ Hai</strong> (nhận định ngắn 100–200 chữ do tác giả trực tiếp đối chiếu văn bản quy phạm, ký duyệt và hợp nhất qua GitHub). Khi chưa có ghi chú đã duyệt cho kỳ hiện tại, hệ thống chỉ xuất bản bản tin số tự động bên dưới và tuyệt đối không gắn chữ ký tác giả vào lời bình tự động.",
+      mn_btn_author: "Hồ sơ & ghi chú của Huỳnh Tấn Tới →",
+      mn_btn_archive: "Kho lưu trữ bản tin theo kỳ ↗",
+      aside_eyebrow: "Từ bảng theo dõi pháp lý",
+      aside_open_heading: "7 trong 19 câu hỏi còn mở",
+      aside_open_p2: "Việc báo chí ít đề cập đến một vấn đề trong vài tuần lẻ chưa đủ để kết luận vấn đề pháp lý đó đã được giải quyết.",
+      aside_open_link: "Xem đầy đủ 19 câu hỏi pháp lý cần theo dõi ↓",
+      rep_eyebrow: "Bản tin dữ liệu tự động • Mẫu câu định sẵn có kiểm thử",
+      rep_btn_permalink: "Đường dẫn tĩnh kỳ này ↗",
+      share_bar_lbl: "Chia sẻ đường dẫn ổn định kỳ này:",
+      share_utm_lbl: "Kênh UTM tùy chọn",
+      utm_none: "Không gắn UTM",
+      btn_copy_period_url: "🔗 Sao chép liên kết kỳ",
+      btn_copy_share_draft: "📝 Sao chép nội dung nháp",
+      primer_title: "Cách đọc VN-DARU và VN-DARA qua hai tuần năm 2025 và xu hướng theo tháng",
+      primer_sub: "Phân biệt bài viết về chính sách (DARA) với bài được gắn nhãn nêu bất định (DARU), kèm xu hướng gộp theo tháng (2021–2026).",
+      primer_r1: "<strong>Về số đếm bài báo (<code>n</code>):</strong> <strong>DARA</strong> là số bài viết về chính sách tài sản số trong nước; <strong>DARU</strong> là tập con số bài được bộ phân loại gắn nhãn nêu bất định pháp lý (đang dự thảo, chưa rõ điều kiện cấp phép, thuế, lưu ký...; luôn có <code>0 ≤ n_DARU ≤ n_DARA</code>).",
+      primer_r2: "<strong>Về điểm chỉ số (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Điểm chỉ số là <strong>tỷ suất bài viết đã chuẩn hóa</strong> trên tổng lượng bài của 10 báo (mức trung bình giai đoạn gốc 308 tuần <code>= 100,00</code>) — không phải số bài tuyệt đối và không phải thang điểm rủi ro 0–100.",
+      primer_ex_h: "Đối chiếu hai tuần tiêu biểu năm 2025 từ dữ liệu gốc",
+      primer_ex_1: "<strong>• Tuần 03–09/03/2025 (Chỉ thị 05/CT-TTg giao soạn khung pháp lý — chưa có quy định chi tiết):</strong> Hệ thống ghi nhận <strong>39 bài viết về chính sách</strong> (<code>VN-DARA = 417,83</code>), trong đó có <strong>14 bài được gắn nhãn nêu bất định</strong> trên mẫu số <code>11.822</code> bài → <code>VN-DARU = 950,48</code>.",
+      primer_ex_2: "<strong>• Tuần 08–14/09/2025 (ban hành Nghị quyết 05/2025/NQ-CP thiết lập khung thí điểm):</strong> Số bài viết về chính sách tăng lên <strong>72 bài</strong> (<code>VN-DARA = 724,15</code>), nhưng phần lớn thông tin quy định vừa ban hành; chỉ <strong>6 bài nêu điểm còn chưa rõ</strong> → <code>VN-DARU = 382,41</code>.",
+      primer_chart_h: "Biểu đồ xu hướng theo tháng: VN-DARU và VN-DARA (01/2021 – nay)",
+      primer_chart_note: "Hỗ trợ di chuột hoặc chạm • Trung bình gốc = 100",
+      primer_leg_u: "VN-DARU tháng (bài gắn nhãn nêu bất định)",
+      primer_leg_a: "VN-DARA tháng (bài viết về chính sách)",
+      primer_leg_m: "Mức gốc = 100 (* tháng có dữ liệu tạm tính)",
+      monthly_tbl_toggle: "Bảng số liệu theo tháng tương ứng (12 tháng gần nhất)",
+      th_month_ym: "Tháng",
+      meth_title: "Phương pháp xây dựng, giới hạn đo lường và chính sách phiên bản",
+      meth_sub: "Người sử dụng dữ liệu cần xem rõ định nghĩa đại lượng, sai số phân loại và độ thưa theo tuần trước khi diễn giải biểu đồ hoặc ước lượng mô hình định lượng.",
+      meth_btn_static_page: "Trang phương pháp tĩnh ↗",
+      vsep_web_lbl: "Phiên bản website:",
+      vsep_data_lbl: "Phiên bản dữ liệu cố định:",
+      vsep_legal_lbl: "Ngày rà soát pháp lý thủ công:",
+      m_b1_h: "Định nghĩa chỉ số và phân biệt tiên nghiệm – hậu nghiệm Jeffreys",
+      m_b1_p: "<strong>VN-DARU</strong> đo tỷ suất bài được gắn nhãn nêu bất định pháp lý về tài sản số trên mẫu số trung vị trượt 13 tuần của 10 báo trong nước (<em>Báo Chính phủ, Nhân Dân, CafeF, VnEconomy, Tin Nhanh Chứng Khoán, Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VTV News</em>), quy chuẩn để trung bình 308 tuần gốc bằng <code>100,00</code>. <strong>VN-DARA</strong> đo tỷ suất bài viết về chính sách tài sản số trong nước. <strong>Khoảng hậu nghiệm Jeffreys 95%</strong> được suy ra từ tiên nghiệm không thông tin Jeffreys <code>Gamma(0,5; 0)</code> trên cường độ Poisson, dẫn đến phân phối hậu nghiệm <code>Gamma(Y + 0,5; scale = 1)</code> trên số đếm quan sát <code>Y</code> (với quy ước đặt cận dưới bằng <code>0</code> khi <code>Y = 0</code>). <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) là chỉ số con về cấp phép đã loại trừ bài nêu tên 85 doanh nghiệp mẫu. <strong>ROPE</strong> (<code>±0,10 SD</code>) chỉ dùng cho hệ số hồi quy, không áp dụng cho mức điểm chỉ số.",
+      m_b2_h: "Khai báo sử dụng AI và sai số bộ phân loại trên mẫu đối chứng",
+      m_b2_p: "Bộ phân loại vận hành hàng tuần là mô hình hồi quy logistic đa nhiệm hiệu chuẩn xác suất chạy cục bộ (không gọi LLM đám mây khi cập nhật tự động). Tập huấn luyện <code>N = 400</code> bài được gán nhãn theo codebook bằng <em>Gemini 4</em>; đối chiếu ngoài mẫu thực hiện trên mẫu phân tầng hai pha <code>N = 150</code> bài có gợi ý AI và được hai đồng tác giả trực tiếp chấm, phân xử. Trên mẫu <code>N = 150</code> này, ước lượng precision đối với nhãn DARU đạt <code>0,555</code> và độ nhạy (recall) đạt <code>0,213</code> (khoảng hậu nghiệm 95% <code>[0,09; 0,43]</code>; tỷ lệ dương tính giả <code>g = 0,070</code>). Không suy rộng con số này thành độ chính xác của toàn bộ báo chí ngoài khung từ khóa hay suy ra số bài thật bị bỏ sót mỗi tuần.",
       m_b3_h: "Độ thưa theo tuần, điểm gãy năm 2024 và đối chiếu GDELT",
-      m_b3_p: "<strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rất rộng. Người đọc nên dùng trung bình 13 tuần, tháng hoặc quý.<br /><strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ lệ bài được phân loại sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>); ngày gãy nằm trong khoảng <code>15/07–25/11/2024</code> (khoảng hậu nghiệm 95%). Tuy nhiên, khi ước lượng tự do tỷ lệ dương tính giả <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>), chiều hướng và độ lớn trở nên bất định.<br /><strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với chuỗi GDELT ngoài 10 báo đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần có dữ liệu). Do 47 miền báo chí GDELT được chấm bằng <em>cùng bộ phân loại</em>, đây là kiểm tra độ phủ nguồn tin chứ không phải đánh giá sai số phân loại bằng bộ nhãn riêng.",
-      m_b4_h: "Chính sách sửa đổi dữ liệu và quản lý phiên bản",
-      m_b4_p: "Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi) và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code>. Bản đóng băng mới được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>.",
-      rev_log_toggle: "Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật (v2.4.2)",
+      m_b3_p: "<strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần gốc nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rộng. Người đọc nên ưu tiên bình quân 13 tuần, tháng hoặc quý.<br /><strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ suất bài được gắn nhãn sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>, ngày gãy <code>15/07–25/11/2024</code>); khi ước lượng tự do <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>).<br /><strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với 47 miền báo chí GDELT ngoài 10 báo chính đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần). Vì được chấm bằng cùng bộ phân loại, đây là kiểm tra độ phủ nguồn tin chứ không phải kiểm định sai số phân loại độc lập.",
+      m_b4_h: "Tách biệt bản nghiên cứu cố định và dữ liệu tạm tính nối tiếp",
+      m_b4_p: "Dữ liệu tách thành hai lớp: <strong>(1) Bản nghiên cứu cố định <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>) và <strong>(2) Dữ liệu tạm tính nối tiếp sau ngày <code>29/11/2026</code></strong> dự kiến cập nhật sáng thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code>.",
+      rev_log_toggle: "Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật",
       rl_th_cyc: "Kỳ lịch Thứ Hai",
       rl_th_dt: "Ngày tạo bản ghi",
       rl_th_ver: "Phiên bản dữ liệu",
@@ -104,19 +142,20 @@
       rl_th_app: "Tuần nối tiếp mới",
       rl_th_rng: "Tuần ISO đã khóa sổ",
       rl_th_sha: "Mã băm SHA-256 (VN_DARU_Weekly_Index.csv)",
-      chart_title: "2. Biểu đồ chuỗi thời gian chỉ số VN-DARU (2021–2026)",
-      chart_sub: "Di chuột trên biểu đồ để xem giá trị từng tuần ISO, số bài được phân loại và khoảng Jeffreys 95%. Các đường gióng thẳng đứng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm quy về tuần ISO tương ứng.",
+      chart_title: "Biểu đồ chuỗi thời gian theo tuần (2021–2026)",
+      chart_sub: "Di chuột hoặc chạm trên biểu đồ để xem điểm tuần ISO, số bài được gắn nhãn và khoảng hậu nghiệm Jeffreys 95%. Các đường gióng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm.",
       rng_pilot: "2025–2026",
       rng_custom: "Khoảng tự chọn",
-      rng_all: "Toàn bộ 308 tuần (2021–2026)",
-      ver_title: "2.1. Kiểm chứng số liệu theo khoảng thời gian tùy chọn (Từ ngày / tuần → Đến ngày / tuần)",
-      ver_sub: "Chọn bất kỳ ngày dương lịch hoặc tuần ISO nào để tính trực tiếp từ dữ liệu gốc: trung bình, độ lệch chuẩn, trung vị, khoảng tứ phân vị, khoảng hậu nghiệm Jeffreys 95% gộp toàn kỳ, độ thưa, tương quan GDELT, 4 chỉ số thành phần, phân rã 10 đầu báo và tải tệp CSV của đúng giai đoạn đó.",
+      rng_all: "Toàn bộ 310 tuần (2021–2026)",
+      ver_title: "Công cụ kiểm chứng số liệu theo khoảng thời gian tùy chọn (Từ ngày / tuần → Đến ngày / tuần)",
+      ver_sub: "Chọn bất kỳ ngày dương lịch hoặc tuần ISO nào để tính trực tiếp từ dữ liệu gốc: trung bình điểm tuần, độ lệch chuẩn, trung vị, khoảng hậu nghiệm Jeffreys 95% cho tỷ suất gộp toàn kỳ, độ thưa, tương quan GDELT, phân rã 10 báo và xuất tệp CSV.",
+      ver_btn_static_page: "Bảng kiểm chứng tĩnh ↗",
       ver_lbl_start_date: "Từ ngày (tự quy về tuần ISO):",
       ver_lbl_start_week: "Tuần ISO bắt đầu (Thứ Hai):",
       ver_lbl_end_date: "Đến ngày (tự quy về tuần ISO):",
       ver_lbl_end_week: "Tuần ISO kết thúc (Chủ Nhật):",
       ver_preset_lbl: "Mốc kiểm chứng nhanh:",
-      ver_p_308: "Mẫu bài báo v2.3.5 (308 tuần)",
+      ver_p_308: "Bản nghiên cứu cố định v2.3.5 (308 tuần)",
       ver_p_all: "Toàn bộ chuỗi",
       ver_p_pre: "Trước điểm gãy (01/2021–07/2024)",
       ver_p_post: "Từ điểm gãy (07/2024–11/2026)",
@@ -127,7 +166,7 @@
       ver_btn_copy: "📋 Sao chép thống kê",
       ver_btn_csv: "↓ Tải CSV kỳ đã chọn",
       ver_tbl_series_title: "Bảng A. Thống kê mô tả đầy đủ của 7 chuỗi chỉ số trong khoảng thời gian đã chọn",
-      ver_tbl_outlets_title: "Bảng B. Phân rã số đếm trên 10 đầu báo quốc gia trong khoảng đã chọn",
+      ver_tbl_outlets_title: "Bảng B. Phân rã số đếm trên 10 báo trong nước trong khoảng đã chọn",
       ver_th_ser: "Chuỗi chỉ số",
       ver_th_n: "Tuần hợp lệ",
       ver_th_mean: "Trung bình",
@@ -142,94 +181,101 @@
       tab_head: "1. VN-DARU & khoảng Jeffreys 95%",
       tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
       tab_sub: "3. Bốn chỉ số thành phần",
-      tab_open_q: "4. Số câu hỏi pháp lý còn mở (0–19)",
-      tab_spill: "5. Hệ số hồi quy hậu nghiệm (chuỗi quan sát)",
+      tab_open_q: "4. Câu hỏi pháp lý còn mở (0–19)",
+      tab_spill: "5. Hệ số hồi quy hậu nghiệm",
       lbl_ma13: "Làm mượt trung bình trượt 13 tuần (13W-MA)",
-      eq_table_toggle: "Bảng số liệu tương đương theo quý (2025Q1–2026Q4*, phục vụ tra cứu nhanh và khả năng truy cập)",
+      eq_table_toggle: "Bảng số liệu tương đương theo quý (2025Q1–2026Q4*, phục vụ tra cứu và khả năng truy cập)",
       th_q: "Quý",
       th_lic: "Lic-Excl",
       th_tax: "Thuế/KT*",
-      dash_badge: "Bảng phân tích tương tác",
-      pbi_title: "Lọc chéo số đếm bài viết theo năm, giai đoạn pháp lý, 10 đầu báo quốc gia và 4 nhóm chủ đề",
+      dash_badge: "Bảng lọc chéo tương tác",
+      pbi_title: "Lọc chéo số đếm bài viết theo năm, giai đoạn pháp lý, 10 báo trong nước và 4 nhóm chủ đề",
       pbi_reset: "↺ Đặt lại bộ lọc",
       pbi_sl_yr: "Năm:",
       pbi_sl_gran: "Đơn vị gộp:",
       pbi_gr_q: "Theo quý",
       pbi_gr_w: "Theo tuần",
       pbi_sl_reg: "Giai đoạn:",
-      pbi_v1_sub: "Chọn một cột để lọc chéo bảng 10 đầu báo và xem phân rã số bài của kỳ đó.",
-      pbi_v2_title: "2. Số bài phân loại theo 10 đầu báo quốc gia",
+      pbi_v1_sub: "Di chuột, chạm hoặc chọn cột để lọc chéo bảng 10 báo và xem phân rã số bài.",
+      pbi_v2_title: "2. Số bài được gắn nhãn theo 10 báo trong nước",
       pbi_v2_sub: "Chọn một đầu báo để lọc riêng chuỗi thời gian của tờ báo đó.",
       pbi_v3_title: "3. Cơ cấu tương đối 4 chỉ số thành phần",
       pbi_v3_sub: "Chọn một nhóm chủ đề để lọc bảng câu hỏi pháp lý bên phải.",
       pbi_v4_title: "4. Bảng tham chiếu chi tiết (chọn dòng để xem chi tiết)",
-      pbi_v4_sub: "Tra cứu nhanh Sổ cái 19 câu hỏi pháp lý hoặc danh mục URL ứng viên gần nhất.",
-      pbi_mt_led: "Sổ cái 19 câu hỏi",
+      pbi_v4_sub: "Tra cứu nhanh 19 câu hỏi pháp lý cần theo dõi hoặc danh mục URL ứng viên gần nhất.",
+      pbi_mt_led: "19 câu hỏi pháp lý",
       pbi_mt_news: "URL ứng viên gần nhất",
-      dl_title: "3. Tải dữ liệu mở và từ điển biến số (v2.3.5)",
-      dl_sub: "Tất cả tệp CSV mã hóa UTF-8 (dòng kết thúc LF), mã băm SHA-256 được ghi trực tiếp trong HTML tĩnh và đối kiểm tự động qua GitHub Actions.",
-      btn_full_dict: "Mở toàn văn từ điển dữ liệu (DATA_DICTIONARY.md) ↗",
-      dl1_desc: "308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi.",
-      dl2_desc: "Bảng số đếm cấp đầu báo (10 báo quốc gia × 308 tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía & một phía, số bài VN-DARA và VN-DARU.",
-      dl3_desc: "38.089 URL ứng viên (26 cột) kèm cờ phân tầng văn bản và xác suất hiệu chuẩn; không chứa bất kỳ cột tiêu đề hay nội dung văn bản bài báo có bản quyền nào.",
-      dl4_led_desc: "Sổ cái 19 câu hỏi pháp lý nguyên tử độc lập truyền thông qua 16 văn bản quy phạm pháp luật Việt Nam (12 đã quy định, 7 đang mở tính đến 29/11/2026).",
-      dl6_title: "5. Bảng doanh nghiệp niêm yết (đang nghiên cứu)",
-      dl6_desc: "Chỉ tiêu tóm tắt BCTC quý 3/2024 (Vietcap IQ-Insight & Simplize, truy xuất 01/12/2026) và ghi chú công bố công khai có ngày; không cấp lại CC-BY cho số liệu BCTC bên thứ ba.",
-      dl5_title: "6. Sổ cái pháp lý so sánh ASEAN (thí điểm)",
-      dl5_desc: "Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (nhập thủ công bởi nhóm tác giả; kiểm tra gốc 05/12/2026, đính chính mục thuế Indonesia theo PMK 50/2025 ngày 11/12/2026).",
-      dl_btn_zen308: "↓ Bản v2.3.5 · 308 tuần (Zenodo)",
-      dl_btn_csv: "↓ Bản mới nhất · CSV cập nhật",
+      dl_title: "Tải dữ liệu mở, từ điển biến số và cách trích dẫn",
+      dl_sub: "Tất cả tệp CSV mã hóa UTF-8 (dòng kết thúc LF), kiểm tra bất biến mã băm SHA-256 tự động qua GitHub Actions.",
+      dl_btn_catalog_page: "Danh mục dữ liệu tĩnh ↗",
+      btn_full_dict: "Từ điển dữ liệu (DATA_DICTIONARY.md) ↗",
+      dl1_desc: "310 tuần ISO (04/01/2021 – 13/12/2026): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và 19 câu hỏi pháp lý.",
+      dl2_desc: "Bảng số đếm cấp đầu báo (10 báo trong nước × 310 tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía & một phía, số bài viết về chính sách và bài được gắn nhãn nêu bất định.",
+      dl3_desc: "38.089 URL ứng viên (26 cột) kèm cờ phân tầng văn bản và xác suất hiệu chuẩn; không chứa bất kỳ tiêu đề hay nội dung văn bản bài báo có bản quyền nào.",
+      dl4_led_title: "4. Bảng 19 câu hỏi pháp lý (Bản theo dõi & Bản cố định v2.3.5)",
+      dl4_led_desc: "Tách riêng bảng theo dõi đang cập nhật theo các đợt rà soát có ngày xác nhận với bản cố định gắn DOI v2.3.5 ngày 29/11/2026.",
+      dl6_title: "5. Bảng doanh nghiệp niêm yết (nghiên cứu mở rộng)",
+      dl6_desc: "Chỉ tiêu tóm tắt BCTC quý 3/2024 (Vietcap IQ-Insight & Simplize, truy xuất 01/12/2026) và ghi chú công bố công khai có ngày; không cấp lại CC BY cho số liệu BCTC bên thứ ba.",
+      dl5_title: "6. Bảng đối chiếu pháp lý ASEAN – EU MiCA (thí điểm)",
+      dl5_desc: "Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (kiểm tra gốc 05/12/2026, đính chính mục thuế Indonesia theo PMK 50/2025 ngày 11/12/2026).",
+      dl_btn_zen308: "↓ Bản cố định v2.3.5 (Zenodo)",
+      dl_btn_csv: "↓ CSV cập nhật",
       dl_btn_panel: "↓ Tải bảng 10 báo CSV",
       dl_btn_man: "↓ Tải Manifest CSV",
-      dl_btn_led19: "↓ Tải Sổ cái 19 câu hỏi CSV",
+      dl_btn_led19: "↓ Bản theo dõi CSV",
+      dl_btn_led19_frozen: "↓ Bản cố định v2.3.5",
       dl_btn_firms: "↓ Tải bảng 85 DN CSV",
       dl_btn_asean: "↓ Tải bảng so sánh CSV",
       lbl_col_dict: "Từ điển cột",
-      dict_inline_toggle: "Tra cứu nhanh từ điển cột chính của VN_DARU_Weekly_Index.csv và trích dẫn nguồn dữ liệu bên thứ ba",
+      dict_inline_toggle: "Tra cứu nhanh từ điển cột chính của VN_DARU_Weekly_Index.csv và trích dẫn nguồn bên thứ ba",
       dict_th_col: "Tên cột",
       dict_th_unit: "Đơn vị",
       dict_th_def: "Định nghĩa & cách tính",
       dict_th_miss: "Giá trị thiếu",
       dict_r1_d: "Ngày Thứ Hai đầu tuần ISO (ví dụ <code>2026-11-23</code> là tuần <code>23–29/11/2026</code>).",
-      dict_r2_d: "Chuỗi chính (quan sát): tỷ lệ bài bất định nội địa trên mẫu số trung vị 13 tuần hai phía, chuẩn hóa trung bình 308 tuần = 100,00.",
-      dict_r3_d: "Khoảng hậu nghiệm Jeffreys 95% với prior <code>Gamma(Y + 0,5)</code> trên số đếm quan sát từng tuần.",
-      dict_r4_d: "Chuỗi quan sát tính trên mẫu số trung vị 13 tuần một phía, dùng cho các dòng cập nhật tạm tính sáng Thứ Hai.",
-      dict_r5_d: "Chỉ số chú ý pháp lý nội địa (tỷ lệ bài thảo luận chính sách/pháp lý tài sản số nội địa, chuẩn hóa Mean = 100,00).",
-      dict_r6_d: "Số câu chuyện báo chí đã khử trùng lặp trên 10 báo quốc gia được gán nhãn bất định (DARU) và chú ý (DARA).",
-      dict_r7_d: "Chỉ số thành phần về cấp phép & cơ chế thử nghiệm (<code>Lic-Excl</code>), đã loại trừ bài viết nêu tên 85 doanh nghiệp mẫu.",
+      dict_r2_d: "Chuỗi chính (bản nghiên cứu cố định): tỷ suất bài được gắn nhãn nêu bất định trên mẫu số trung vị 13 tuần hai phía, chuẩn hóa trung bình 308 tuần = 100,00.",
+      dict_r3_d: "Khoảng hậu nghiệm Jeffreys 95% theo phân phối hậu nghiệm <code>Gamma(Y + 0,5; 1)</code> suy từ tiên nghiệm Jeffreys <code>Gamma(0,5; 0)</code> trên số đếm quan sát từng tuần.",
+      dict_r4_d: "Chuỗi quan sát tính trên mẫu số trung vị 13 tuần một phía, dùng cho dữ liệu tạm tính cập nhật sáng thứ Hai.",
+      dict_r5_d: "Chỉ số bài viết về chính sách tài sản số trong nước (chuẩn hóa mức gốc = 100,00).",
+      dict_r6_d: "Số bài báo đã khử trùng lặp trên 10 báo trong nước được gắn nhãn nêu bất định (DARU) và viết về chính sách (DARA).",
+      dict_r7_d: "Chỉ số thành phần về cấp phép & cơ chế thí điểm (<code>Lic-Excl</code>), đã loại trừ bài viết nêu tên 85 doanh nghiệp mẫu.",
       dict_r8_d: "Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 báo chính, chấm bằng cùng bộ phân loại văn bản.",
-      dict_r9_d: "Số câu hỏi pháp lý đang mở (<code>OPEN</code>) trong tuần theo Sổ cái 19 câu hỏi.",
+      dict_r9_d: "Số câu hỏi pháp lý còn mở (<code>OPEN</code>) kế thừa từ đợt rà soát pháp lý đã xác nhận gần nhất.",
       dict_r10_d: "Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của <code>g</code>; không dùng làm chuỗi chính).",
       dict_m_none: "Không",
       dict_m_prov: "<code>NaN</code> ở tuần nối tiếp",
       dict_m_gdelt: "<code>NaN</code> ở 7 tuần thiếu GDELT",
       dict_u_cnt: "Số bài (n)",
       dict_u_aux: "Chỉ số phụ",
-      third_party_note: "<strong>Nguồn bên thứ ba & điều khoản bản quyền:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> cho các miền báo chí Việt Nam giai đoạn <code>2021-01-04</code> – <code>2026-11-29</code> (ngày truy xuất cuối <code>02/12/2026</code>). (2) <em>Số liệu BCTC quý 3/2024 của 85 doanh nghiệp:</em> tổng hợp từ báo cáo tài chính công khai qua cổng dữ liệu <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày <code>01/12/2026</code>; nhóm tác giả chỉ cung cấp chỉ tiêu tóm tắt phục vụ đối chiếu học thuật và không cấp lại giấy phép CC-BY 4.0 cho dữ liệu thuộc sở hữu của bên thứ ba. (3) <em>Báo chí trong nước:</em> tuyệt đối không phân phối lại tiêu đề hay nội dung văn bản bài báo.",
+      third_party_note: "<strong>Nguồn bên thứ ba & điều khoản bản quyền:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> giai đoạn <code>2021-01-04</code> – <code>2026-11-29</code> (truy xuất cuối <code>02/12/2026</code>). (2) <em>Số liệu BCTC quý 3/2024 của 85 doanh nghiệp:</em> tổng hợp từ công bố công khai qua <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày <code>01/12/2026</code>; không cấp lại giấy phép CC BY 4.0 cho dữ liệu bên thứ ba. (3) <em>Báo chí trong nước:</em> tuyệt đối không phân phối lại tiêu đề hay nội dung văn bản bài báo.",
       btn_copy: "Sao chép trích dẫn",
       btn_dl_bib: "↓ .bib",
       btn_dl_ris: "↓ .ris",
       btn_dl_cff: "↓ CITATION.cff",
       cite_tab_press: "Ghi nguồn ngắn",
-      led_sec_title: "4. Sổ cái 19 câu hỏi pháp lý tài sản số tại Việt Nam (2021–2026)",
-      led_sec_sub: "Mã hóa thủ công 19 câu hỏi pháp lý nguyên tử độc lập truyền thông qua 16 văn bản quy phạm pháp luật chính thức: 12 câu hỏi đã được quy định cụ thể và 7 câu hỏi thực thi đang mở.",
-      led_date_legal_badge: "Ngày rà soát pháp lý thủ công gần nhất: 29/11/2026",
-      led_date_news_badge: "Tuần dữ liệu tin tức mới nhất: 30/11–06/12/2026 (Tuần #309)",
-      led_date_note: "Sổ cái pháp lý chỉ cập nhật khi nhóm tác giả rà soát văn bản quy phạm mới, tách biệt hoàn toàn với lịch quét tin tức tự động sáng Thứ Hai.",
+      led_sec_title: "19 câu hỏi pháp lý cần theo dõi",
+      led_sec_sub: "Theo dõi thủ công các câu hỏi pháp lý cụ thể độc lập với tần suất báo chí qua 16 văn bản quy phạm pháp luật chính thức của Việt Nam.",
+      led_date_legal_badge: "Ngày rà soát pháp lý thủ công: 29/11/2026",
+      led_date_news_badge: "Tuần dữ liệu tin tức mới nhất: 07–13/12/2026 (Tuần #310 • kỳ 14/12/2026)",
+      led_date_note: "Bảng câu hỏi pháp lý chỉ cập nhật khi nhóm tác giả đối chiếu văn bản quy phạm chính thức mới ban hành, không tự cập nhật theo tin báo chí.",
       lf_all: "Tất cả (19)",
-      lf_open: "Đang mở — OPEN (7)",
-      lf_res: "Đã quy định — RESOLVED (12)",
+      lf_open: "Còn mở — OPEN (7)",
+      lf_res: "Đã có quy định — RESOLVED (12)",
       l19_th_id: "Mã",
-      l19_th_q: "Câu hỏi pháp lý nguyên tử & chủ thể chịu tác động",
+      l19_th_q: "Câu hỏi pháp lý & chủ thể chịu tác động",
       l19_th_pil: "Nhóm chủ đề",
       l19_th_open: "Mốc phát sinh",
       l19_th_res: "Văn bản giải quyết / ghi chú phạm vi",
       l19_th_st: "Trạng thái",
-      badge_ongoing_1: "Nghiên cứu đang thực hiện — bảng dữ liệu phụ trợ",
-      sim_title: "5.1. Dữ liệu doanh nghiệp niêm yết: minh họa giả định về quy mô vốn điều lệ quý 3/2024",
-      sim_sub: "Phép minh họa giả định dưới đây đối chiếu vốn điều lệ của công ty mẹ niêm yết trên báo cáo tài chính quý 3/2024 với mức vốn pháp định của pháp nhân vận hành sàn (lưu ý: các ngân hàng, công ty chứng khoán và doanh nghiệp công nghệ không tự động trở thành sàn giao dịch, mà phải thành lập pháp nhân độc lập đáp ứng cơ cấu cổ đông tổ chức theo Điều 8 Nghị quyết 05/2025/NQ-CP). Trong phép đối chiếu giả định này, 24/67 doanh nghiệp thuộc ba ngành ngân hàng, chứng khoán và công nghệ (35,8%) có vốn điều lệ từ 10.000 tỷ đồng trở lên, trong đó có 3/28 công ty chứng khoán (10,7%). Khác biệt thiết kế pháp lý cốt lõi nằm ở cơ chế tiếp cận: Việt Nam sàng lọc trước bằng mức vốn điều lệ tối thiểu cao và cơ cấu cổ đông định chế, trong khi EU (MiCA Điều 67, 70, 75) và Singapore kết hợp yêu cầu vốn theo quy mô chi phí hoạt động với cơ chế tách biệt tài sản khách hàng.",
+      badge_ongoing_1: "Nghiên cứu mở rộng — bảng dữ liệu phụ trợ",
+      ext_sec_title: "Nghiên cứu mở rộng: Minh họa vốn điều lệ 85 doanh nghiệp niêm yết & Đối chiếu pháp lý ASEAN – EU MiCA",
+      ext_sec_sub: "Phần dữ liệu phụ trợ này đã được tách thêm trang riêng để trang chủ gọn nhẹ, đồng thời giữ nguyên toàn bộ bộ lọc tương tác và đường dẫn neo cũ ngay bên dưới.",
+      ext_btn_page: "Mở trang Nghiên cứu mở rộng ↗",
+      ext_toggle_lbl: "Ẩn / hiện bảng tương tác 85 doanh nghiệp niêm yết và bảng so sánh pháp lý ASEAN – EU MiCA",
+      sim_title: "1. Dữ liệu doanh nghiệp niêm yết: minh họa giả định về quy mô vốn điều lệ quý 3/2024",
+      sim_sub: "Phép minh họa giả định dưới đây đối chiếu vốn điều lệ công ty mẹ niêm yết trên báo cáo tài chính quý 3/2024 với mức vốn pháp định của pháp nhân vận hành sàn (lưu ý: Điều 8 Nghị quyết 05/2025/NQ-CP yêu cầu thành lập pháp nhân độc lập đáp ứng cơ cấu cổ đông tổ chức). Trong phép đối chiếu này, 24/67 doanh nghiệp thuộc ba ngành ngân hàng, chứng khoán và công nghệ (35,8%) có vốn điều lệ từ 10.000 tỷ đồng trở lên, trong đó có 3/28 công ty chứng khoán (10,7%).",
       btn_dl_85firms: "↓ Tải bảng 85 DN CSV",
-      firm_disclaimer_box: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.",
+      firm_disclaimer_box: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào.",
       sec_all: "Tất cả (85)",
       sec_bank: "Ngân hàng (27)",
       sec_brok: "Chứng khoán (28)",
@@ -244,12 +290,12 @@
       f_th_prof: "LNST 4 quý (tỷ VND)",
       f_th_note: "Thông tin công bố công khai có dẫn nguồn & ngày (đến 29/11/2026)",
       f_th_pass: "Đối chiếu giả định vốn 24Q3",
-      firm_source_foot: "Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (bản quyền dữ liệu gốc thuộc về các đơn vị cung cấp, không áp dụng giấy phép CC-BY 4.0 cho dữ liệu BCTC bên thứ ba).",
-      badge_ongoing_2: "Sổ cái pháp lý thí điểm — nhập liệu thủ công",
-      asean_sec_title: "5.2. Sổ cái pháp lý so sánh ASEAN và tham chiếu EU MiCA (thí điểm)",
-      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra gốc ngày 05/12/2026; đính chính có ngày 11/12/2026 tại dòng Indonesia theo PMK 50/2025 hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng bản thân tài sản mã hóa không chịu VAT). Lưu ý: 6 quốc gia ASEAN ngoài Việt Nam hiện chỉ có sổ cái văn bản pháp lý và nhật ký vụ việc thực thi, chưa có chỉ số tin tức báo chí. Các số quy đổi USD dưới đây dùng tỷ giá quy ước để minh họa (không phải tỷ giá chính thức của thị trường: 1 USD = 25.000 VND; 1 EUR = 1,08 USD; 1 SGD = 0,745 USD; 1 THB = 0,029 USD; 1 PHP = 0,0172 USD; 1 IDR = 0,000063 USD; 1 MYR = 0,226 USD); tại EU, Điều 67 MiCA quy định vốn tối thiểu lấy mức cao hơn giữa mức sàn cố định và 25% chi phí cố định của năm liền trước.",
+      firm_source_foot: "Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (không áp dụng giấy phép CC BY 4.0 cho dữ liệu BCTC bên thứ ba).",
+      badge_ongoing_2: "Bảng đối chiếu pháp lý thí điểm — nhập liệu thủ công",
+      asean_sec_title: "2. Bảng đối chiếu quy định pháp lý ASEAN và tham chiếu EU MiCA (thí điểm)",
+      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra gốc ngày 05/12/2026; đính chính có ngày 11/12/2026 tại dòng Indonesia theo PMK 50/2025 hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng tài sản mã hóa không chịu VAT). Sáu quốc gia ASEAN ngoài Việt Nam hiện chỉ có bảng văn bản pháp lý và vụ việc thực thi công khai, chưa có chỉ số tin tức báo chí.",
       btn_dl_asean_mat: "↓ Tải bảng so sánh 7 khu vực CSV",
-      btn_dl_asean_led: "↓ Tải sổ cái 36 mục CSV",
+      btn_dl_asean_led: "↓ Tải bảng 36 mục CSV",
       atab_comp: "1. Bảng đối chiếu quy định vốn, lưu ký, thuế & chế tài",
       atab_enf: "2. Nhật ký 11 văn bản / vụ việc thực thi công khai",
       atab_nodes: "3. Phạm vi & phương pháp cập nhật theo nước",
@@ -267,74 +313,120 @@
       th_country: "Quốc gia / khu vực",
       th_regime: "Văn bản pháp lý chính được mã hóa",
       th_status: "Loại dữ liệu & phương thức cập nhật",
-      rep_title: "6. Báo cáo số liệu tuần tự động và tài liệu tóm tắt chính sách",
-      rep_btn_pb01: "Policy Brief số 01 (PDF đã rà soát) ↗",
-      rep_btn_html: "Bản HTML song ngữ ↗",
-      rep_btn_pdf: "↓ Báo cáo số liệu tuần (PDF)",
-      rep_disclosure_static: "<strong>Khai báo tự động hóa:</strong> Văn bản và bảng số liệu dưới đây được tạo tự động bằng quy tắc định sẵn từ tệp dữ liệu và bộ phân loại văn bản, chưa qua biên tập thủ công của nhóm tác giả. Do chuỗi theo tuần có độ thưa cao (152/308 tuần bằng 0), người đọc nên sử dụng trung bình 13 tuần hoặc số liệu gộp theo tháng, quý.",
-      rep_outlets_toggle: "Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần cuối",
-      rep_th_outlet: "Đầu báo quốc gia",
+      rep_title: "Bản tin dữ liệu tuần tự động và tài liệu tóm tắt chính sách",
+      rep_btn_pb01: "Policy Brief số 01 (PDF) ↗",
+      rep_btn_html: "Bản HTML đầy đủ ↗",
+      rep_btn_pdf: "↓ Bản tin PDF",
+      rep_disclosure_static: "<strong>Khai báo bản tin dữ liệu tự động:</strong> Số liệu và câu mô tả dưới đây được tạo tự động bằng mẫu câu định sẵn đã kiểm thử từ tệp dữ liệu và bộ phân loại văn bản, <strong>không gắn chữ ký tác giả</strong>. Do số bài theo tuần lẻ rất thưa (152/308 tuần gốc bằng 0), người đọc nên ưu tiên bình quân 13 tuần hoặc số liệu gộp theo tháng, quý.",
+      rep_outlets_toggle: "Xem bảng số đếm trên 10 báo trong nước trong tuần cuối",
+      rep_th_outlet: "Đầu báo trong nước",
       rep_th_raw: "Tổng mục XML Sitemap",
-      rep_th_dara: "Số bài VN-DARA (n)",
-      rep_th_daru: "Số bài VN-DARU (n)",
-      footer_disclaimer: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.",
-      footer_lic: "Bộ dữ liệu chỉ số chính và sổ cái pháp lý phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).",
+      rep_th_dara: "Bài viết về chính sách (n)",
+      rep_th_daru: "Bài gắn nhãn nêu bất định (n)",
+      ft_lnk_bulletins: "Kho bản tin theo kỳ",
+      ft_lnk_toi: "Hồ sơ Huỳnh Tấn Tới (ORCID)",
+      ft_lnk_authors: "Nhóm tác giả",
+      ft_lnk_method: "Phương pháp & giới hạn",
+      ft_lnk_verify: "Kiểm chứng số liệu",
+      ft_lnk_data: "Danh mục dữ liệu & DOI",
+      ft_lnk_ext: "Nghiên cứu mở rộng",
+      ft_authors_names: "Huỳnh Tấn Tới & Trần Thị Mỹ Hướng",
+      footer_disclaimer: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm học thuật trên trang này là của cá nhân các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP. Hồ Chí Minh. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và bản tin tự động được cung cấp nguyên trạng và có thể có sai sót phân loại.",
+      footer_lic: "Bộ dữ liệu chỉ số chính và bảng 19 câu hỏi pháp lý phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC BY 4.0).",
       footer_contact_lbl: "Liên hệ:",
     },
     en: {
-      site_title: "Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
-      site_sub: "310 ISO weeks (2021-01-04 to 2026-12-13) • Legal review: 2026-11-29 • DOI: 10.5281/zenodo.24855725",
-      nav_primer: "1-Min Primer",
+      brand_open_tag: "OPEN DATA",
+      nav_menu_btn: "Menu",
+      nav_notes: "Notes",
+      nav_primer: "How to read",
       nav_method: "Methodology",
-      nav_chart: "Weekly charts",
-      nav_verify: "✓ Range verifier",
-      nav_data: "Download data",
-      nav_cite: "❝ How to cite",
-      nav_ledger: "Legal ledger",
-      nav_ongoing: "Ongoing research",
-      nav_report: "Statistical summary",
-      hero_h1: "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data",
-      doi_rel_lbl: "Release DOI (v2.3.5 · 308w):",
+      nav_chart: "Charts",
+      nav_verify: "Verifier",
+      nav_data: "Data",
+      nav_cite: "❝ Cite",
+      nav_ledger: "19 legal questions",
+      nav_ongoing: "Extended research",
+      nav_report: "Data bulletin",
+      nav_author_profile: "Huynh Tan Toi",
+      site_title: "Digital-Asset Regulatory Uncertainty Index for Vietnam — VN-DARU",
+      site_sub: "Expected update: Monday mornings • 2026-12-14 cycle (310 weeks: 2021-01-04 to 2026-12-13) • Legal review: 2026-11-29",
+      hero_h1: "Digital-Asset Regulatory Uncertainty Index for Vietnam",
+      hero_desc: "VN-DARU tracks how domestic newspapers cover unresolved points in Vietnam's digital-asset regulations.",
+      auth_coauthors_prefix: "Dataset co-authors:",
+      author_1_display: "Huynh Tan Toi",
+      auth_and: "and",
+      author_2_display: "Tran Thi My Huong",
+      doi_rel_lbl: "Fixed research release v2.3.5:",
       doi_con_lbl: "Concept DOI:",
       doi_cov_lbl: "310 ISO weeks, first week starting 2021-01-04, final week 2026-12-07 to 2026-12-13",
-      hero_legal_rev_lbl: "Legal ledger reviewed:",
-      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Closed Monday 2026-12-14 cycle</span> Published complete <strong>ISO Week #310 (2026-12-07 to 2026-12-13</strong>, row key <code>week = 2026-12-07</code>). • <span class=\"sched-pill-next\">⏳ Ongoing Week #311 (2026-12-14 to 2026-12-20)</span> Row key <code>week = 2026-12-14</code> appends only after all 7 days finish on Sunday — next scheduled crawl: <strong>Monday 2026-12-21 at 08:00 ICT</strong>.",
-      hero_desc: "VN-DARU measures domestic press coverage classified as reflecting digital-asset regulatory uncertainty in Vietnam since January 2021 (distinct from total domestic policy-attention stories VN-DARA), built from 3.57 million sitemap entries across ten national newspapers and normalized to a baseline mean of 100. Open data (CC-BY 4.0) with a custom range verifier and a 19-question legal ledger.",
-      btn_dl_v235: "↓ Research release v2.3.5 · 308 weeks",
-      btn_dl_live_csv: "↓ Latest data · 310 weeks, incl. provisional",
+      hero_legal_rev_lbl: "Legal review:",
+      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Cycle 2026-12-14</span> Data week <strong>2026-12-07 to 2026-12-13</strong> (Week #310, provisional data) • <span class=\"sched-pill-next\">Expected Monday update: 2026-12-21</span> (after ongoing 7-day week closes)",
+      hero_pts_unit: "points (baseline = 100)",
+      hero_inline_caveat: "Key reading note: Index points are normalized coverage rates (308-week baseline mean = 100), not a risk scale; single-week counts are sparse (152/308 baseline weeks equal zero) and the classifier has bounded error (precision 0.555; recall 0.213 on the N = 150 reviewed sample).",
+      btn_dl_v235: "↓ Fixed research release v2.3.5 (308w)",
+      btn_dl_live_csv: "↓ Rolling CSV (310w · incl. provisional)",
+      btn_open_period_page: "Period permalink ↗",
+      btn_jump_cite: "❝ Cite & DOI",
       btn_open_dict: "Data dictionary (EN Markdown)",
       btn_dl_brief: "Policy Brief No. 01 (PDF, EN)",
-      cite_title_inline: "❝ How to cite this open dataset (Zenodo v2.3.5 • CC-BY 4.0)",
+      cite_title_inline: "❝ How to cite this open dataset (Zenodo v2.3.5 • DOI: 10.5281/zenodo.24855725 • CC BY 4.0)",
       btn_repo: "GitHub repository ↗",
-      auth_heading: "Dataset authors",
+      auth_heading: "Dataset co-authors",
       corr_badge: "Corresponding author",
-      hero_disclaimer_short: "The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice.",
-      kpi1_lbl: "Trailing 13-week mean (2026-09-07 to 2026-12-06)",
+      hero_disclaimer_short: "Academic views on this site belong solely to the individual authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing herein constitutes investment or legal advice.",
+      kpi1_lbl: "VN-DARU / 13-week average (2026-09-14 to 2026-12-13)",
       kpi2_lbl: "Historical peak in observed series (2021–2026)",
-      kpi3_lbl: "19-question legal ledger (legal review: 2026-11-29)",
-      primer_title: "1-Minute Primer: DARA vs. DARU, Concrete Example, and Monthly Trend",
-      primer_sub: "Grasp the 3 core rules and the monthly trajectory (2021–2026) before diving into technical methodology and weekly verification tools.",
-      primer_r1: "<strong>When talking about article counts (<code>n</code>):</strong> <strong>DARA</strong> is the count of domestic news stories paying <em>attention to digital-asset policy</em>; <strong>DARU</strong> is the subset classified as <em>mentioning policy uncertainty</em> (pending drafts, unresolved licensing, tax, or timeline rules; always <code>n_DARU ≤ n_DARA</code>).",
-      primer_r2: "<strong>When talking about index points (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Index scores are <strong>normalized coverage rates</strong> (divided by 10-newspaper stabilized total output and scaled so the 308-week baseline mean <code>= 100.00</code>) — <strong>not raw article counts</strong> and <strong>not a 0–100 risk score</strong>.",
-      primer_ex_h: "Concrete example from the dataset (two contrasting weeks in 2025)",
-      primer_ex_1: "<strong>• Week of 3–9 Mar 2025 (Directive 05 orders draft framework — rules not yet written):</strong> The 10 newspapers published <strong>39 policy-attention stories</strong> (<code>DARA = 39</code>, index <code>VN-DARA = 417.83</code>), of which <strong>14 stories</strong> highlighted open regulatory questions (<code>DARU = 14</code> over <code>11,822</code> standardized articles → <code>VN-DARU = 950.48</code>, 9.5× the baseline mean).",
-      primer_ex_2: "<strong>• Week of 8–14 Sep 2025 (Resolution 05/2025/NQ-CP enacted, fixing pilot rules):</strong> Policy attention surged to <strong>72 stories</strong> (<code>DARA = 72</code>, index <code>VN-DARA = 724.15</code>), mostly announcing the enacted rules; only <strong>6 stories</strong> raised unresolved implementation questions (<code>DARU = 6</code> → <code>VN-DARU = 382.41</code>).",
-      primer_chart_h: "Monthly Trend: VN-DARU vs. VN-DARA (2021-01 to present)",
-      primer_chart_note: "Monthly aggregation smooths single-week zeros • Baseline mean = 100",
-      primer_leg_u: "Monthly VN-DARU (uncertainty coverage)",
-      primer_leg_a: "Monthly VN-DARA (total policy attention)",
-      primer_leg_m: "Baseline mean = 100 (* includes provisional weeks)",
-      meth_title: "1. Methodology, measurement limits, and revision policy",
-      meth_sub: "Users should review variable definitions, classifier error rates, and weekly sparsity before interpreting charts or estimating econometric models.",
-      m_b1_h: "Index definitions and inline glossary",
-      m_b1_p: "<strong>VN-DARU</strong> measures the rate of domestic articles classified as reflecting digital-asset regulatory uncertainty over the 13-week centered rolling median denominator of 10 national newspapers, normalized so the 308-week sample mean equals <code>100.00</code>. <strong>VN-DARA</strong> tracks domestic regulatory-attention coverage regardless of uncertainty. The <strong>Jeffreys 95% interval</strong> is a Bayesian posterior interval under a <code>Gamma(Y + 0.5)</code> prior on observed counts. <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) is the licensing sub-index excluding articles naming any of the 85 sample firms. <strong>ROPE</strong> (region of practical equivalence, e.g. <code>±0.10 SD</code>) applies solely to regression slopes, never to index levels.",
-      m_b2_h: "AI disclosure and classifier error rates",
-      m_b2_p: "Weekly classification uses a local calibrated multi-task logistic regression over lexical features (zero cloud LLM calls during scheduled updates). The <code>N = 400</code> training set was labeled against our codebook using <em>Gemini 4</em>; out-of-sample evaluation uses an <strong>AI-assisted, co-author-reviewed sample</strong> (<code>N = 150</code> two-phase stratified articles pre-filled by <em>ChatGPT</em> and reviewed and adjudicated by both co-authors). On this <code>N = 150</code> sample, the <strong>share of true positives among articles labeled DARU</strong> (precision) is <code>P = 0.56</code> (56%), sensitivity is <code>Se = 0.21</code> (95% posterior interval <code>[0.09, 0.43]</code>), and false-positive rate is <code>g = 0.070</code> (on <code>N = 400</code>: <code>P = 0.61, Se = 0.41</code>). Consequently, VN-DARU measures <em>relative over-time variation</em> in classified coverage rather than absolute counts.",
+      kpi3_lbl: "19 tracked legal questions (reviewed: 2026-11-29)",
+      hero_13w_chart_title: "Weekly articles labeled as mentioning uncertainty (13 weeks)",
+      hero_13w_tbl_toggle: "Companion 13-week data table",
+      th_policy_n: "Policy articles",
+      th_labeled_u_n: "Labeled uncertainty",
+      mn_eyebrow: "Monday Notes • Signed author commentary",
+      mn_empty_title: "No separate signed author note for this period",
+      mn_empty_body: "VN-DARU strictly separates the <strong>automated data bulletin</strong> (computed deterministically from audited counts) from <strong>Monday Notes</strong> (short 100–200-word notes manually verified against statutory texts, signed, and merged via GitHub by an author). When no signed note is published for a period, only the unsigned automated data bulletin below appears.",
+      mn_btn_author: "Huynh Tan Toi profile & signed notes →",
+      mn_btn_archive: "Period bulletin archive ↗",
+      aside_eyebrow: "From the legal tracker",
+      aside_open_heading: "7 of 19 legal questions remain open",
+      aside_open_p2: "Low newspaper coverage over a few weeks does not imply that an underlying legal question has been resolved.",
+      aside_open_link: "View all 19 tracked legal questions ↓",
+      rep_eyebrow: "Automated data bulletin • Tested deterministic templates",
+      rep_btn_permalink: "Period permalink ↗",
+      share_bar_lbl: "Share stable permalink for this period:",
+      share_utm_lbl: "Optional UTM channel",
+      utm_none: "No UTM",
+      btn_copy_period_url: "🔗 Copy period link",
+      btn_copy_share_draft: "📝 Copy draft share text",
+      primer_title: "Reading VN-DARU and VN-DARA via two 2025 weeks and monthly trends",
+      primer_sub: "Distinguishing policy articles (DARA) from articles labeled as mentioning uncertainty (DARU), alongside monthly aggregates (2021–2026).",
+      primer_r1: "<strong>On article counts (<code>n</code>):</strong> <strong>DARA</strong> counts domestic policy articles on digital assets; <strong>DARU</strong> is the subset labeled as mentioning regulatory uncertainty (pending drafts, unclear licensing, tax, or custody rules; always <code>0 ≤ n_DARU ≤ n_DARA</code>).",
+      primer_r2: "<strong>On index points (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Index scores are <strong>normalized coverage rates</strong> over 10-newspaper stabilized output (308-week baseline mean <code>= 100.00</code>) — not raw counts and not a 0–100 risk score.",
+      primer_ex_h: "Two contrasting weeks in 2025 from the baseline dataset",
+      primer_ex_1: "<strong>• Week of 3–9 Mar 2025 (Directive 05/CT-TTg orders draft framework — rules unwritten):</strong> The system recorded <strong>39 policy articles</strong> (<code>VN-DARA = 417.83</code>), including <strong>14 articles labeled as mentioning uncertainty</strong> over <code>11,822</code> standardized articles → <code>VN-DARU = 950.48</code>.",
+      primer_ex_2: "<strong>• Week of 8–14 Sep 2025 (Resolution 05/2025/NQ-CP enacted, establishing pilot rules):</strong> Policy articles rose to <strong>72 stories</strong> (<code>VN-DARA = 724.15</code>), mostly reporting enacted rules; only <strong>6 stories mentioned unresolved points</strong> → <code>VN-DARU = 382.41</code>.",
+      primer_chart_h: "Monthly Trend: VN-DARU and VN-DARA (2021-01 to present)",
+      primer_chart_note: "Hover or tap • Baseline mean = 100",
+      primer_leg_u: "Monthly VN-DARU (articles labeled as mentioning uncertainty)",
+      primer_leg_a: "Monthly VN-DARA (policy articles)",
+      primer_leg_m: "Baseline = 100 (* month includes provisional data)",
+      monthly_tbl_toggle: "Companion monthly data table (trailing 12 months)",
+      th_month_ym: "Month",
+      meth_title: "Methodology, measurement limits, and versioning policy",
+      meth_sub: "Users should review estimator definitions, classifier error bounds, and weekly sparsity before interpreting charts or estimating models.",
+      meth_btn_static_page: "Static methodology page ↗",
+      vsep_web_lbl: "Website version:",
+      vsep_data_lbl: "Fixed dataset version:",
+      vsep_legal_lbl: "Manual legal review date:",
+      m_b1_h: "Estimator definitions and Jeffreys prior vs. posterior",
+      m_b1_p: "<strong>VN-DARU</strong> measures the rate of domestic articles labeled as mentioning digital-asset regulatory uncertainty over the 13-week rolling median denominator of 10 national newspapers, normalized so the 308-week baseline mean equals <code>100.00</code>. <strong>VN-DARA</strong> tracks domestic digital-asset policy articles. The <strong>95% Jeffreys posterior interval</strong> derives from the non-informative Jeffreys prior <code>Gamma(0.5, 0)</code> on the Poisson intensity, yielding a <code>Gamma(Y + 0.5, scale = 1)</code> posterior distribution on observed counts <code>Y</code> (with the lower bound clipped to <code>0</code> when <code>Y = 0</code>). <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) excludes articles naming any of the 85 sample firms. <strong>ROPE</strong> (<code>±0.10 SD</code>) applies solely to regression slopes, never to index levels.",
+      m_b2_h: "AI disclosure and classifier error bounds on reviewed sample",
+      m_b2_p: "Weekly classification runs a local calibrated multi-task logistic regression (zero cloud LLM calls during scheduled runs). The <code>N = 400</code> training pool was coded using <em>Gemini 4</em>; out-of-sample evaluation uses a two-phase stratified <code>N = 150</code> AI-assisted sample reviewed and adjudicated by both co-authors. On this <code>N = 150</code> sample, estimated DARU precision is <code>0.555</code> and sensitivity (recall) is <code>0.213</code> (95% posterior interval <code>[0.09, 0.43]</code>; false-positive rate <code>g = 0.070</code>). Do not extrapolate these figures to overall press accuracy outside the keyword frame or infer exact missed counts per week.",
       m_b3_h: "Weekly sparsity, 2024 break model, and GDELT comparison",
-      m_b3_p: "<strong>High weekly sparsity:</strong> Exactly <code>152/308</code> weeks equal <code>0</code>; a single classified article yields an index reading around <code>50–70</code> with a wide posterior interval. Users should prefer 13-week, monthly, or quarterly averages.<br /><strong>2024 break model:</strong> On observed counts, the post-break classified article rate is <code>3.61</code> times the pre-break rate (95% posterior interval <code>[2.68, 4.89]</code>), with break date <code>15 July – 25 November 2024</code> (95% posterior interval). When the false-positive rate <code>g</code> is estimated freely from aggregate counts, the ratio becomes <code>0.91</code> (<code>[0.14, 7.08]</code>), leaving direction and magnitude uncertain.<br /><strong>GDELT comparison:</strong> Monthly correlation with non-10-outlet GDELT domains is <code>r = 0.885</code> (weekly <code>r = 0.702</code> across <code>301</code> non-missing weeks). Because the 47 GDELT domains are scored by the <em>same classifier</em>, this evaluates source coverage rather than independent classifier accuracy.",
-      m_b4_h: "Data revision and versioning policy",
-      m_b4_p: "We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo at DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered) and <strong>(2) Post-<code>2026-11-29</code> weekly extensions</strong> appended every Monday at <code>08:00 ICT</code> into <code>VN_DARU_Realtime_OneSided</code> so historical weeks never shift. Quarterly consolidated releases resolve via Concept DOI <code>10.5281/zenodo.24855724</code>.",
-      rev_log_toggle: "View SHA-256 verification history and public errata / changelog (v2.4.2)",
+      m_b3_p: "<strong>High weekly sparsity:</strong> Exactly <code>152/308</code> baseline weeks equal <code>0</code>; a single article yields ~<code>50–70</code> points with a wide interval. Prefer 13-week, monthly, or quarterly aggregates.<br /><strong>2024 break model:</strong> On observed counts, post-break rates are <code>3.61</code>× pre-break rates (95% interval <code>[2.68, 4.89]</code>, break date <code>15 July – 25 November 2024</code>); when <code>g</code> is estimated freely from aggregate counts, the ratio becomes <code>0.91</code> (<code>[0.14, 7.08]</code>).<br /><strong>GDELT comparison:</strong> Monthly correlation across 47 non-panel GDELT domains is <code>r = 0.885</code> (weekly <code>r = 0.702</code> across <code>301</code> weeks); scored with the same classifier, testing source coverage rather than independent label accuracy.",
+      m_b4_h: "Separating fixed research release from provisional extensions",
+      m_b4_p: "We separate two layers: <strong>(1) Fixed research release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, immutable on Zenodo at DOI <code>10.5281/zenodo.24855725</code>) and <strong>(2) Post-<code>2026-11-29</code> provisional data</strong> expected on Monday mornings in <code>VN_DARU_Realtime_OneSided</code>.",
+      rev_log_toggle: "View SHA-256 verification log and academic errata / changelog",
       rl_th_cyc: "Monday schedule cycle",
       rl_th_dt: "Build date",
       rl_th_ver: "Dataset version",
@@ -343,20 +435,21 @@
       rl_th_app: "Appended new weeks",
       rl_th_rng: "Closed ISO week window",
       rl_th_sha: "SHA-256 (VN_DARU_Weekly_Index.csv)",
-      chart_title: "2. Time-series chart of VN-DARU (2021–2026)",
-      chart_sub: "Hover over the chart to view weekly values, classified article counts, and Jeffreys 95% intervals. Vertical dashed lines denote official signing (or National Assembly passage) dates mapped to ISO weeks.",
+      chart_title: "Weekly time-series chart (2021–2026)",
+      chart_sub: "Hover or tap on the chart to inspect weekly ISO scores, labeled article counts, and 95% Jeffreys posterior intervals. Vertical lines mark official signing or National Assembly passage dates.",
       rng_pilot: "2025–2026",
       rng_custom: "Custom slice",
-      rng_all: "All 308 weeks (2021–2026)",
-      ver_title: "2.1. Custom Date & ISO-Week Range Statistical Verifier (From Date / Week → To Date / Week)",
-      ver_sub: "Select any calendar dates or ISO weeks to compute directly from the raw series: mean, standard deviation, median, interquartile range, pooled full-window Jeffreys 95% interval, sparsity, GDELT correlation, 4 topic sub-indices, 10-newspaper breakdown, and CSV slice export.",
+      rng_all: "All 310 weeks (2021–2026)",
+      ver_title: "Custom Date & ISO-Week Statistical Verifier (From Date / Week → To Date / Week)",
+      ver_sub: "Select any calendar dates or ISO weeks to compute directly from source CSV data: weekly mean, SD, median, pooled full-window 95% Jeffreys posterior interval, sparsity, GDELT correlation, 10-newspaper breakdown, and CSV slice export.",
+      ver_btn_static_page: "Static verification table ↗",
       ver_lbl_start_date: "From date (maps to ISO week):",
       ver_lbl_start_week: "Start ISO week (Monday):",
       ver_lbl_end_date: "To date (maps to ISO week):",
       ver_lbl_end_week: "End ISO week (Sunday):",
       ver_preset_lbl: "Quick audit presets:",
-      ver_p_308: "Paper v2.3.5 sample (308w)",
-      ver_p_all: "Full live series",
+      ver_p_308: "Fixed research release v2.3.5 (308w)",
+      ver_p_all: "Full series",
       ver_p_pre: "Pre-break (2021-01 to 2024-07)",
       ver_p_post: "Post-break (2024-07 to 2026-11)",
       ver_p_law71: "Law 71 & Res. 05 (2025-06 to now)",
@@ -382,13 +475,13 @@
       tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
       tab_sub: "3. Four topic sub-indices",
       tab_open_q: "4. Open legal questions (0–19)",
-      tab_spill: "5. Posterior regression slopes (observed series)",
+      tab_spill: "5. Posterior regression slopes",
       lbl_ma13: "Show 13-week moving average (13W-MA)",
-      eq_table_toggle: "Equivalent quarterly data table (2025Q1–2026Q4*, for accessibility and quick lookup)",
+      eq_table_toggle: "Equivalent quarterly data table (2025Q1–2026Q4*, for accessibility and lookup)",
       th_q: "Quarter",
       th_lic: "Lic-Excl",
       th_tax: "Tax/Acct*",
-      dash_badge: "Interactive dashboard",
+      dash_badge: "Interactive cross-filter",
       pbi_title: "Cross-filter article counts by year, legal period, 10 national newspapers, and 4 topic pillars",
       pbi_reset: "↺ Reset filters",
       pbi_sl_yr: "Year:",
@@ -396,31 +489,34 @@
       pbi_gr_q: "Quarterly",
       pbi_gr_w: "Weekly",
       pbi_sl_reg: "Period:",
-      pbi_v1_sub: "Select a bar to cross-filter the 10-newspaper breakdown and view period details.",
-      pbi_v2_title: "2. Classified article counts across 10 national newspapers",
+      pbi_v1_sub: "Hover, tap, or select a bar to cross-filter the 10-newspaper breakdown.",
+      pbi_v2_title: "2. Labeled article counts across 10 national newspapers",
       pbi_v2_sub: "Select a newspaper bar to filter the chart to that outlet's stream.",
       pbi_v3_title: "3. Relative composition of 4 topic sub-indices",
-      pbi_v3_sub: "Select a topic slice to filter the 19-question legal ledger on the right.",
+      pbi_v3_sub: "Select a topic slice to filter the legal questions table on the right.",
       pbi_v4_title: "4. Reference table (select any row for details)",
-      pbi_v4_sub: "Browse the 19-question legal ledger or recent candidate URLs.",
-      pbi_mt_led: "19-question ledger",
+      pbi_v4_sub: "Browse the 19 tracked legal questions or recent candidate URLs.",
+      pbi_mt_led: "19 legal questions",
       pbi_mt_news: "Recent candidate URLs",
-      dl_title: "3. Open data downloads and variable dictionary (v2.3.5)",
-      dl_sub: "UTF-8 LF CSV files with static SHA-256 checksums embedded in HTML and verified automatically via GitHub Actions.",
-      btn_full_dict: "Open full column dictionary (DATA_DICTIONARY_EN.md) ↗",
-      dl1_desc: "308 complete ISO weeks (2021-01-04 to 2026-11-29): primary observed VN-DARU (Mean=100), Jeffreys 95% intervals, VN-DARA, sub-indices, GDELT, and 19-question ledger.",
-      dl2_desc: "Newspaper-level weekly counts (10 outlets × 308 weeks): raw sitemap counts, centered & one-sided 13-week medians, VN-DARA, and VN-DARU counts.",
+      dl_title: "Open data downloads, variable dictionary, and citation",
+      dl_sub: "UTF-8 LF CSV files with immutable SHA-256 checksums verified automatically via GitHub Actions.",
+      dl_btn_catalog_page: "Static data catalog ↗",
+      btn_full_dict: "Data dictionary (DATA_DICTIONARY_EN.md) ↗",
+      dl1_desc: "310 ISO weeks (2021-01-04 to 2026-12-13): primary observed VN-DARU (Baseline = 100), 95% Jeffreys posterior intervals, VN-DARA, sub-indices, GDELT, and 19 tracked legal questions.",
+      dl2_desc: "Newspaper-level weekly counts (10 outlets × 310 weeks): raw sitemap counts, centered & one-sided 13-week medians, policy articles, and uncertainty-labeled articles.",
       dl3_desc: "38,089 candidate URLs (26 columns) with content-tier flags and calibrated probabilities; zero copyrighted newspaper titles or article text.",
-      dl4_led_desc: "Media-independent ledger of 19 atomic legal questions across 16 Vietnamese legal instruments (12 resolved, 7 open as of 2026-11-29).",
-      dl6_title: "5. Listed-firm data table (ongoing research)",
-      dl6_desc: "Summary 2024Q3 VAS balance-sheet items (via Vietcap IQ-Insight & Simplize, accessed 2026-12-01) and dated public disclosures; third-party financial data not relicensed under CC-BY.",
-      dl5_title: "6. Comparative ASEAN legal ledger (pilot)",
-      dl5_desc: "Descriptive statutory rules on capital, custody, tax, and sanctions across 6 ASEAN jurisdictions and EU MiCA (manually coded; baseline check 2026-12-05, dated erratum on Indonesia PMK 50/2025 on 2026-12-11).",
-      dl_btn_zen308: "↓ v2.3.5 · 308w (Zenodo)",
-      dl_btn_csv: "↓ Latest rolling CSV",
+      dl4_led_title: "4. 19 Tracked Legal Questions (Active Tracker & Fixed v2.3.5 Copy)",
+      dl4_led_desc: "Separates the versioned active legal tracker from the immutable DOI-linked v2.3.5 release snapshot (2026-11-29).",
+      dl6_title: "5. Listed-firm data table (extended research)",
+      dl6_desc: "Summary 2024Q3 VAS balance-sheet items (via Vietcap IQ-Insight & Simplize, accessed 2026-12-01) and dated public disclosures; third-party financial data not relicensed under CC BY.",
+      dl5_title: "6. Comparative ASEAN – EU MiCA legal table (pilot)",
+      dl5_desc: "Descriptive statutory rules on capital, custody, tax, and sanctions across 6 ASEAN jurisdictions and EU MiCA (checked 2026-12-05; dated erratum on Indonesia PMK 50/2025 on 2026-12-11).",
+      dl_btn_zen308: "↓ Fixed v2.3.5 (Zenodo)",
+      dl_btn_csv: "↓ Rolling CSV",
       dl_btn_panel: "↓ Download 10-outlet CSV",
       dl_btn_man: "↓ Download Manifest CSV",
-      dl_btn_led19: "↓ Download 19-Q ledger CSV",
+      dl_btn_led19: "↓ Active tracker CSV",
+      dl_btn_led19_frozen: "↓ Fixed v2.3.5 CSV",
       dl_btn_firms: "↓ Download 85-firm CSV (EN)",
       dl_btn_asean: "↓ Download comparative CSV",
       lbl_col_dict: "Column dictionary",
@@ -430,45 +526,49 @@
       dict_th_def: "Definition & formula",
       dict_th_miss: "Missing values",
       dict_r1_d: "ISO week start date (Monday; e.g., <code>2026-11-23</code> covers <code>2026-11-23</code> to <code>2026-11-29</code>).",
-      dict_r2_d: "Primary series (observed): rate of domestic uncertainty stories over the centered 13-week rolling median, normalized so the 308-week mean = 100.00.",
-      dict_r3_d: "95% uniform Jeffreys posterior interval under a <code>Gamma(Y + 0.5)</code> prior on observed weekly counts.",
-      dict_r4_d: "Observed series over the backward-looking one-sided 13-week rolling median, used for provisional Monday extensions.",
-      dict_r5_d: "Domestic regulatory-attention index (rate of domestic policy/legal coverage regardless of uncertainty, normalized to Mean = 100.00).",
-      dict_r6_d: "Weekly deduplicated story counts across the 10 national newspapers classified as uncertainty (DARU) and attention (DARA).",
+      dict_r2_d: "Primary series (fixed research release): rate of uncertainty-labeled articles over centered 13-week rolling median, normalized so 308-week mean = 100.00.",
+      dict_r3_d: "95% Jeffreys posterior interval from the <code>Gamma(Y + 0.5, scale = 1)</code> posterior derived under the Jeffreys prior <code>Gamma(0.5, 0)</code> on observed weekly counts.",
+      dict_r4_d: "Observed series over backward-looking one-sided 13-week rolling median, used for provisional Monday updates.",
+      dict_r5_d: "Domestic digital-asset policy-article index (normalized to baseline mean = 100.00).",
+      dict_r6_d: "Weekly deduplicated story counts across 10 national newspapers labeled as mentioning uncertainty (DARU) and policy coverage (DARA).",
       dict_r7_d: "Licensing & sandbox sub-index (<code>Lic-Excl</code>), excluding articles naming any of the 85 sample listed firms.",
       dict_r8_d: "Domain-matched series across 47 non-panel Vietnamese news domains in GDELT, scored with the same text classifier.",
-      dict_r9_d: "Count of unresolved (<code>OPEN</code>) statutory questions active during the week in the 19-question legal ledger.",
+      dict_r9_d: "Count of unresolved (<code>OPEN</code>) statutory questions inherited from the latest confirmed legal review.",
       dict_r10_d: "Experimental measurement-error-adjusted series under weakly identified free-<code>g</code> priors (not used as primary series).",
       dict_m_none: "None",
       dict_m_prov: "<code>NaN</code> on appended weeks",
       dict_m_gdelt: "<code>NaN</code> in 7 GDELT drop weeks",
       dict_u_cnt: "Story count (n)",
       dict_u_aux: "Auxiliary index",
-      third_party_note: "<strong>Third-party sources & licensing boundaries:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), queried from BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> for Vietnamese news domains covering <code>2021-01-04</code> to <code>2026-11-29</code> (last retrieved <code>2026-12-02</code>). (2) <em>85-firm 2024Q3 VAS summary items:</em> retrieved from public financial filings via <em>Vietcap IQ-Insight</em> and <em>Simplize</em> on <code>2026-12-01</code>; provided solely for academic replication and excluded from CC-BY 4.0 relicensing. (3) <em>Domestic newspapers:</em> zero article titles or body text are redistributed.",
+      third_party_note: "<strong>Third-party sources & licensing boundaries:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), queried from BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> covering <code>2021-01-04</code> to <code>2026-11-29</code> (retrieved <code>2026-12-02</code>). (2) <em>85-firm 2024Q3 VAS summary items:</em> retrieved from public filings via <em>Vietcap IQ-Insight</em> and <em>Simplize</em> on <code>2026-12-01</code>; excluded from CC BY 4.0 relicensing. (3) <em>Domestic newspapers:</em> zero article titles or body text redistributed.",
       btn_copy: "Copy citation",
       btn_dl_bib: "↓ .bib",
       btn_dl_ris: "↓ .ris",
       btn_dl_cff: "↓ CITATION.cff",
       cite_tab_press: "Short credit",
-      led_sec_title: "4. Ledger of 19 digital-asset legal questions in Vietnam (2021–2026)",
-      led_sec_sub: "Manual coding of 19 media-independent legal questions across 16 official Vietnamese statutory instruments: 12 items codified and 7 implementation items open.",
-      led_date_legal_badge: "Last manual legal review: 2026-11-29",
-      led_date_news_badge: "Latest news data week: 2026-11-30 to 2026-12-06 (Week #309)",
-      led_date_note: "The legal ledger updates only when the authors review newly promulgated statutory instruments, completely separate from Monday automated news crawls.",
+      led_sec_title: "19 legal questions to track",
+      led_sec_sub: "Manual tracking of concrete legal questions independent of media volume across 16 official Vietnamese statutory instruments.",
+      led_date_legal_badge: "Manual legal review date: 2026-11-29",
+      led_date_news_badge: "Latest news data week: 2026-12-07 to 2026-12-13 (Week #310 • 2026-12-14 cycle)",
+      led_date_note: "The legal questions table updates only when the authors review newly promulgated statutory instruments, never automatically from press coverage.",
       lf_all: "All (19)",
       lf_open: "Open — OPEN (7)",
       lf_res: "Codified — RESOLVED (12)",
       l19_th_id: "Code",
-      l19_th_q: "Atomic legal question & affected actor",
+      l19_th_q: "Legal question & affected actor",
       l19_th_pil: "Topic pillar",
       l19_th_open: "Opened by",
       l19_th_res: "Resolving instrument / scope note",
       l19_th_st: "Status",
-      badge_ongoing_1: "Ongoing research — auxiliary firm table",
-      sim_title: "5.1. Listed-firm data: hypothetical illustration of 2024Q3 charter capital scale",
-      sim_sub: "This hypothetical illustration compares parent-company charter capital reported in 2024Q3 VAS financial statements against statutory minimums for exchange operators (note: listed banks, brokerages, and tech firms do not automatically become exchanges; Article 8 of Resolution 05/2025/NQ-CP requires establishing a separate legal entity with ≥65% institutional ownership). In this hypothetical comparison, 24/67 firms across the banking, brokerage, and tech sectors (35.8%) reported charter capital of at least VND 10,000 billion, including 3/28 securities brokerages (10.7%). Substantively, the legal regimes differ in regulatory design: Vietnam screens entry ex ante through high paid-in charter capital and institutional shareholding rules, whereas the EU (MiCA Arts. 67, 70, 75) and Singapore rely on activity-scaled capital requirements (higher of permanent minimum floor or 25% of fixed overheads) paired with client-asset segregation.",
+      badge_ongoing_1: "Extended research — auxiliary tables",
+      ext_sec_title: "Extended research: 85 listed firms 2024Q3 charter capital & comparative ASEAN – EU MiCA rules",
+      ext_sec_sub: "These auxiliary tables are also available on a dedicated subpage while keeping all interactive filters and legacy anchor links active below.",
+      ext_btn_page: "Open Extended Research page ↗",
+      ext_toggle_lbl: "Show / hide interactive 85-firm capital table and ASEAN – EU MiCA statutory comparison",
+      sim_title: "1. Listed-firm data: hypothetical illustration of 2024Q3 charter capital scale",
+      sim_sub: "This hypothetical illustration compares parent-company charter capital reported in 2024Q3 VAS financial statements against statutory minimums for exchange operators (note: Article 8 of Resolution 05/2025/NQ-CP requires establishing a separate legal entity meeting institutional shareholding rules). Here, 24/67 banking, brokerage, and tech firms (35.8%) reported charter capital of at least VND 10,000 billion, including 3/28 brokerages (10.7%).",
       btn_dl_85firms: "↓ Download 85-firm CSV (EN)",
-      firm_disclaimer_box: "<strong>Disclaimer:</strong> The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice or a recommendation to buy or sell any security. Data and automated reports are provided as is and may contain errors. Company information is taken from public disclosures as of the dates shown.",
+      firm_disclaimer_box: "<strong>Disclaimer:</strong> Views belong solely to the authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Not investment or legal advice or a security recommendation.",
       sec_all: "All (85)",
       sec_bank: "Banks (27)",
       sec_brok: "Brokerages (28)",
@@ -483,12 +583,12 @@
       f_th_prof: "4Q net profit (B VND)",
       f_th_note: "Publicly disclosed information with source & date (as of 2026-11-29)",
       f_th_pass: "Hypothetical 24Q3 comparison",
-      firm_source_foot: "2024Q3 VAS financial summary source: public corporate filings retrieved via Vietcap IQ-Insight and Simplize on 2026-12-01 (underlying third-party financial data remain subject to original provider terms and are not relicensed under CC-BY 4.0).",
-      badge_ongoing_2: "Pilot legal ledger — manual coding",
-      asean_sec_title: "5.2. Comparative ASEAN legal ledger and EU MiCA reference (pilot)",
-      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (baseline check 2026-12-05; dated erratum 2026-12-11 updating Indonesia's tax entry to MoF Reg. PMK 50/2025 effective 2025-08-01: 0.21% final PPh 22 on domestic platforms, crypto-asset transfers exempt from VAT). Note: the six non-Vietnam ASEAN jurisdictions currently cover statutory instruments and public enforcement actions only (no news-based uncertainty index). USD equivalents use illustrative conventional FX rates (not official market spot rates: 1 USD = 25,000 VND; 1 EUR = 1.08 USD; 1 SGD = 0.745 USD; 1 THB = 0.029 USD; 1 PHP = 0.0172 USD; 1 IDR = 0.000063 USD; 1 MYR = 0.226 USD); under MiCA Article 67, CASPs must hold the higher of the permanent minimum capital floor or 25% of preceding-year fixed overheads.",
+      firm_source_foot: "2024Q3 VAS financial summary source: public corporate filings retrieved via Vietcap IQ-Insight and Simplize on 2026-12-01 (excluded from CC BY 4.0 relicensing).",
+      badge_ongoing_2: "Pilot legal table — manual coding",
+      asean_sec_title: "2. Comparative ASEAN legal rules and EU MiCA reference (pilot)",
+      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (checked 2026-12-05; dated erratum 2026-12-11 updating Indonesia's tax entry to MoF Reg. PMK 50/2025 effective 2025-08-01: 0.21% final PPh 22 on domestic platforms, crypto-asset transfers VAT-exempt). Non-Vietnam ASEAN entries cover statutory rules and public enforcement actions only.",
       btn_dl_asean_mat: "↓ Download 7-jurisdiction CSV",
-      btn_dl_asean_led: "↓ Download 36-item ledger CSV",
+      btn_dl_asean_led: "↓ Download 36-item CSV",
       atab_comp: "1. Statutory capital, custody, tax & sanctions table",
       atab_enf: "2. Log of 11 public supervisory / judicial actions",
       atab_nodes: "3. Coverage scope & update method by jurisdiction",
@@ -506,18 +606,26 @@
       th_country: "Jurisdiction",
       th_regime: "Core statutory instruments coded",
       th_status: "Data type & update method",
-      rep_title: "6. Automated weekly statistical summary and policy brief",
+      rep_title: "Automated weekly data bulletin and policy brief",
       rep_btn_pb01: "Policy Brief No. 01 (PDF, EN) ↗",
-      rep_btn_html: "English HTML report ↗",
-      rep_btn_pdf: "↓ Weekly summary PDF (EN)",
-      rep_disclosure_static: "<strong>Automation disclosure:</strong> The text and statistical tables below are generated automatically from the dataset and text classifier via deterministic templates, without manual author editing. Because weekly counts are sparse (152/308 weeks equal zero), readers should rely on 13-week averages or monthly/quarterly aggregates.",
-      rep_outlets_toggle: "View 10-newspaper article counts for the final week",
+      rep_btn_html: "Full English HTML ↗",
+      rep_btn_pdf: "↓ Bulletin PDF (EN)",
+      rep_disclosure_static: "<strong>Automated data bulletin disclosure:</strong> The figures and descriptive sentences below are generated deterministically from the dataset and text classifier via tested templates, <strong>without an author signature</strong>. Because single-week counts are sparse (152/308 baseline weeks equal zero), readers should rely on 13-week, monthly, or quarterly aggregates.",
+      rep_outlets_toggle: "View 10-newspaper article counts for the latest week",
       rep_th_outlet: "National newspaper",
       rep_th_raw: "Raw sitemap URLs",
-      rep_th_dara: "VN-DARA count (n)",
-      rep_th_daru: "VN-DARU count (n)",
-      footer_disclaimer: "<strong>Disclaimer:</strong> The views expressed here are the authors' own and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site is investment or legal advice or a recommendation to buy or sell any security. Data and automated reports are provided as is and may contain errors. Company information is taken from public disclosures as of the dates shown.",
-      footer_lic: "Primary index series and statutory ledgers are licensed under Creative Commons Attribution 4.0 International (CC-BY 4.0).",
+      rep_th_dara: "Policy articles (n)",
+      rep_th_daru: "Labeled uncertainty (n)",
+      ft_lnk_bulletins: "Bulletin archive",
+      ft_lnk_toi: "Huynh Tan Toi profile (ORCID)",
+      ft_lnk_authors: "Co-authors",
+      ft_lnk_method: "Methodology & limits",
+      ft_lnk_verify: "Data verifier",
+      ft_lnk_data: "Data catalog & DOI",
+      ft_lnk_ext: "Extended research",
+      ft_authors_names: "Huynh Tan Toi & Tran Thi My Huong",
+      footer_disclaimer: "<strong>Disclaimer:</strong> Academic views on this site belong solely to the individual authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing herein constitutes investment or legal advice or a recommendation to buy or sell any security. Data and automated bulletins are provided as is and may contain classification errors.",
+      footer_lic: "Primary index series and the 19-question statutory tracker are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).",
       footer_contact_lbl: "Contact:",
     },
   };
@@ -661,8 +769,9 @@ ER  - `,
     const srch = document.getElementById("simSearchInput");
     if (srch && dict.sim_search_ph) srch.placeholder = dict.sim_search_ph;
     document.title = STATE.lang === "vi"
-      ? "VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở"
-      : "VN-DARU: Digital-Asset Regulatory Uncertainty Index for Vietnam — Open Data";
+      ? "Chỉ số bất định pháp lý về tài sản số tại Việt Nam — VN-DARU Dữ liệu mở"
+      : "Digital-Asset Regulatory Uncertainty Index for Vietnam — VN-DARU Open Data";
+    updateHeaderScrollOffset();
     syncLocalizedFileLinks();
     populateMetaAndTables();
     renderMonthlyPrimerChart();
@@ -712,12 +821,110 @@ ER  - `,
 
   window.copyCitation = function () {
     const txt = getCitationText(STATE.citeFmt);
+    window.trackPortalEvent("copy_or_dl_citation", { fmt: STATE.citeFmt, note: "clipboard_copy_not_academic_citation" });
     navigator.clipboard.writeText(txt).then(() => {
       const b = document.getElementById("btnCopyCite");
       if (!b) return;
       const orig = b.innerHTML;
       b.innerHTML = STATE.lang === "vi" ? "✓ Đã sao chép" : "✓ Copied";
       setTimeout(() => { b.innerHTML = orig; }, 1600);
+    });
+  };
+
+  /* Opt-in privacy-preserving event hook (strictly disabled by default; zero PII, zero network calls) */
+  window.trackPortalEvent = function (eventName, props) {
+    if (!STATE.data?.meta?.analytics_enabled) return;
+    if (typeof window.vndaruCustomAnalyticsSink === "function") {
+      try {
+        window.vndaruCustomAnalyticsSink(String(eventName), props || {});
+      } catch (_) {}
+    }
+  };
+
+  function updateHeaderScrollOffset() {
+    const hdr = document.getElementById("siteHeader");
+    if (!hdr) return;
+    const isSticky = window.getComputedStyle(hdr).position === "sticky";
+    const px = isSticky ? Math.ceil(hdr.getBoundingClientRect().height + 14) : 16;
+    document.documentElement.style.setProperty("--header-offset", px + "px");
+  }
+
+  window.toggleMobileMenu = function () {
+    const nav = document.getElementById("mainNav");
+    const btn = document.getElementById("btnMobileMenu");
+    if (!nav || !btn) return;
+    const open = !nav.classList.contains("open");
+    nav.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      const firstLink = nav.querySelector("a, button");
+      if (firstLink) firstLink.focus();
+    }
+  };
+
+  window.closeMobileMenu = function (returnFocus) {
+    const nav = document.getElementById("mainNav");
+    const btn = document.getElementById("btnMobileMenu");
+    if (!nav || !btn) return;
+    if (nav.classList.contains("open")) {
+      nav.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      if (returnFocus) btn.focus();
+    }
+  };
+
+  function fmtScoreLocale(val, digits = 2) {
+    if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+    const num = Number(val);
+    return num.toLocaleString(STATE.lang === "vi" ? "vi-VN" : "en-US", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+  }
+
+  function fmtIntLocale(val) {
+    if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+    return Math.round(Number(val)).toLocaleString(STATE.lang === "vi" ? "vi-VN" : "en-US");
+  }
+
+  function getCurrentPeriodPermalinkWithUtm() {
+    const d = STATE.data;
+    const endMon = d?.meta?.period_end_monday || "2026-12-07";
+    const base = (d?.meta?.portal_url || "https://vhm43564h.github.io/VN-DARU-2/").replace(/\/?$/, "/") + "ban-tin/" + endMon + "/";
+    const ch = document.getElementById("shareUtmChannel")?.value || "";
+    if (!ch) return base;
+    return `${base}?utm_source=${encodeURIComponent(ch)}&utm_medium=academic_share&utm_campaign=vndaru_weekly`;
+  }
+
+  window.copyCurrentPeriodLink = function () {
+    const u = getCurrentPeriodPermalinkWithUtm();
+    window.trackPortalEvent("copy_period_link", { url: u });
+    navigator.clipboard.writeText(u).then(() => {
+      const btn = document.getElementById("btnCopyPeriodUrl");
+      if (!btn) return;
+      const orig = btn.textContent;
+      btn.textContent = STATE.lang === "vi" ? "✓ Đã sao chép liên kết" : "✓ Link copied";
+      setTimeout(() => { btn.textContent = orig; }, 1700);
+    });
+  };
+
+  window.copyCurrentPeriodDraft = function () {
+    const d = STATE.data;
+    if (!d) return;
+    const m = d.meta;
+    const isVi = STATE.lang === "vi";
+    const u = getCurrentPeriodPermalinkWithUtm();
+    const closeMonIso = m.closing_monday_cycle || addDaysIso(m.period_end_sunday, 1);
+    const draft = isVi
+      ? `[VN-DARU Kỳ ${fmtDmyVi(closeMonIso)} · Tuần ${fmtWinVi(m.period_end_monday, m.period_end_sunday)}] VN-DARU bình quân 13 tuần: ${fmtScoreLocale(m.latest_13w_mean)} điểm (gốc 308 tuần = 100); tuần cuối ghi nhận ${m.latest_n_dara} bài viết về chính sách, ${m.latest_n_daru} bài gắn nhãn nêu bất định. ${m.open_questions_now}/${m.total_questions_now} câu hỏi pháp lý cần theo dõi còn mở.\n${u}`
+      : `[VN-DARU Cycle ${closeMonIso} · Week ${m.period_end_monday} to ${m.period_end_sunday}] 13-week VN-DARU average: ${fmtScoreLocale(m.latest_13w_mean)} points (308-week baseline = 100); latest week recorded ${m.latest_n_dara} policy articles and ${m.latest_n_daru} uncertainty-labeled articles. ${m.open_questions_now}/${m.total_questions_now} tracked legal questions remain open.\n${u}`;
+    window.trackPortalEvent("copy_period_share_draft", { period: m.period_end_monday });
+    navigator.clipboard.writeText(draft).then(() => {
+      const btn = document.getElementById("btnCopyShareDraft");
+      if (!btn) return;
+      const orig = btn.textContent;
+      btn.textContent = isVi ? "✓ Đã sao chép nội dung nháp" : "✓ Draft copied";
+      setTimeout(() => { btn.textContent = orig; }, 1700);
     });
   };
 
@@ -804,14 +1011,21 @@ ER  - `,
       nTotProv = Number(m.n_provisional_weeks ?? (nFrzProv + nApp));
     }
     const nFrzNonProv = Math.max(0, 308 - nFrzProv);
-    const legalRevIso = m.legal_ledger_vn_reviewed_date || "2026-11-29";
-    const legalRevVi = fmtDmyVi(legalRevIso);
+    const legalVerified = m.legal_ledger_vn_verified !== false && Boolean(m.legal_ledger_vn_reviewed_date);
+    const legalRevIso = legalVerified ? m.legal_ledger_vn_reviewed_date : "unverified";
+    const legalRevVi = legalVerified ? fmtDmyVi(legalRevIso) : "chưa xác minh";
+    const totQ = Number(m.total_questions_now || (d.ledger_19?.length || 19));
+    const openQ = Number(m.open_questions_now ?? 7);
+    const resQ = Number(m.resolved_questions_now ?? (totQ - openQ));
+    const openIds = Array.isArray(m.open_question_ids_now) ? m.open_question_ids_now : [];
+    const portalVer = m.portal_version || "2.5.0-web";
+
     const endMon = m.period_end_monday || d.weekly?.week?.[nWeeks - 1] || "2026-11-23";
     const endSun = m.period_end_sunday || "2026-11-29";
     const w13Mon = m.period_13w_start_monday || d.weekly?.week?.[Math.max(0, nWeeks - 13)] || "2026-08-31";
     const endSunVi = fmtDmyVi(endSun);
     const wkWinVi = fmtWinVi(endMon, endSun);
-    const w13WinVi = `${w13Mon.slice(8, 10)}/${w13Mon.slice(5, 7)}–${endSunVi}`;
+    const w13WinVi = fmtWinVi(w13Mon, endSun);
     const closeMonIso = m.closing_monday_cycle || addDaysIso(endSun, 1);
     const ongoingSunIso = m.ongoing_week_sunday || addDaysIso(closeMonIso, 6);
     const nextCronIso = m.next_scheduled_monday || addDaysIso(closeMonIso, 7);
@@ -821,6 +1035,19 @@ ER  - `,
 
     const heroLegalEl = document.getElementById("heroLegalRevDate");
     if (heroLegalEl) heroLegalEl.textContent = isVi ? legalRevVi : legalRevIso;
+    const vsepVerEl = document.getElementById("vsepPortalVer");
+    if (vsepVerEl) vsepVerEl.textContent = portalVer;
+    const ftVerEl = document.getElementById("footerPortalVer");
+    if (ftVerEl) ftVerEl.textContent = portalVer;
+    const vsepLegEl = document.getElementById("vsepLegalDate");
+    if (vsepLegEl) vsepLegEl.textContent = isVi ? legalRevVi : legalRevIso;
+
+    ["btnHeroPeriodLink", "btnRepPermalink"].forEach((id) => {
+      const a = document.getElementById(id);
+      if (a) a.setAttribute("href", `ban-tin/${endMon}/`);
+    });
+    const shareUrlTxt = document.getElementById("sharePeriodUrlText");
+    if (shareUrlTxt) shareUrlTxt.textContent = getCurrentPeriodPermalinkWithUtm();
 
     const setI18nDynamic = (key, viHtml, enHtml) => {
       document.querySelectorAll(`[data-i18n="${key}"]`).forEach((el) => {
@@ -830,18 +1057,29 @@ ER  - `,
 
     setI18nDynamic(
       "site_sub",
-      nApp > 0
-        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi} • Kỳ T2 ${closeMonVi} đã chốt Tuần #${nWeeks} • Kỳ kế: 08:00 T2 ${nextCronVi}) • Rà soát pháp lý: ${legalRevVi} • DOI: 10.5281/zenodo.24855725`
-        : `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi}) • Rà soát pháp lý: ${legalRevVi} • DOI: 10.5281/zenodo.24855725`,
-      nApp > 0
-        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun} • Mon ${closeMonIso} cycle closed Week #${nWeeks} • Next: Mon ${nextCronIso} 08:00 ICT) • Legal review: ${legalRevIso} • DOI: 10.5281/zenodo.24855725`
-        : `${nWeeks} ISO weeks (2021-01-04 to ${endSun}) • Legal review: ${legalRevIso} • DOI: 10.5281/zenodo.24855725`
+      `Dự kiến cập nhật sáng thứ Hai • Kỳ ${closeMonVi} (${nWeeks} tuần: 04/01/2021 – ${endSunVi}) • Rà soát pháp lý: ${legalRevVi}`,
+      `Expected Monday morning update • Cycle ${closeMonIso} (${nWeeks} weeks: 2021-01-04 to ${endSun}) • Legal review: ${legalRevIso}`
     );
     setI18nDynamic(
       "hero_sched_strip",
-      `<span class="sched-pill-ok">✓ Đã chốt kỳ Thứ Hai ${closeMonVi}</span> Đã xuất bản <strong>Tuần ISO #${nWeeks} (${wkWinVi}</strong>, mã dòng <code>week = ${endMon}</code>). • <span class="sched-pill-next">⏳ Tuần đang diễn ra #${nWeeks + 1} (${ongoingWinVi})</span> Mã dòng <code>week = ${closeMonIso}</code> chỉ khóa sổ khi kết thúc đủ 7 ngày (Chủ Nhật) — tự động cập nhật lúc <strong>08:00 ICT Thứ Hai ${nextCronVi}</strong>.`,
-      `<span class="sched-pill-ok">✓ Closed Monday ${closeMonIso} cycle</span> Published complete <strong>ISO Week #${nWeeks} (${endMon} to ${endSun}</strong>, row key <code>week = ${endMon}</code>). • <span class="sched-pill-next">⏳ Ongoing Week #${nWeeks + 1} (${closeMonIso} to ${ongoingSunIso})</span> Row key <code>week = ${closeMonIso}</code> appends only after all 7 days finish on Sunday — next scheduled crawl: <strong>Monday ${nextCronIso} at 08:00 ICT</strong>.`
+      `<span class="sched-pill-ok">✓ Kỳ ${closeMonVi}</span> Tuần dữ liệu <strong>${wkWinVi}</strong> (Tuần #${nWeeks}, ${nTotProv > 0 ? "có dữ liệu tạm tính" : "bản cố định"}) • <span class="sched-pill-next">Dự kiến cập nhật sáng thứ Hai ${nextCronVi}</span> (khi tuần ${ongoingWinVi} kết thúc đủ 7 ngày)`,
+      `<span class="sched-pill-ok">✓ Cycle ${closeMonIso}</span> Data week <strong>${endMon} to ${endSun}</strong> (Week #${nWeeks}, ${nTotProv > 0 ? "provisional data" : "fixed release"}) • <span class="sched-pill-next">Expected Monday morning update: ${nextCronIso}</span> (after ongoing week ${closeMonIso}–${ongoingSunIso} completes 7 days)`
     );
+
+    // Overdue update warning (never claims updated automatically just because schedule passed!)
+    const overdueEl = document.getElementById("overdueUpdateBanner");
+    if (overdueEl) {
+      const dueMs = Date.parse(`${nextCronIso}T08:00:00+07:00`);
+      if (Number.isFinite(dueMs) && Date.now() > dueMs + 7 * 3600 * 1000) {
+        overdueEl.style.display = "block";
+        overdueEl.innerHTML = isVi
+          ? `<strong>⚠ Cảnh báo chậm lịch dự kiến:</strong> Đã qua khung giờ dự kiến sáng thứ Hai <code>${nextCronVi}</code> nhưng kỳ mới chưa được xuất bản (có thể nguồn báo chí đang lỗi kiểm định hoặc chờ chạy bù). Trang đang phục vụ kỳ hợp lệ gần nhất: <strong>tuần ${wkWinVi}</strong>.`
+          : `<strong>⚠ Scheduled update overdue:</strong> Past the expected Monday morning window (<code>${nextCronIso}</code>) without a newly published week (one or more feeds may have failed health checks). Serving the latest verified data week: <strong>${endMon} to ${endSun}</strong>.`;
+      } else {
+        overdueEl.style.display = "none";
+      }
+    }
+
     setI18nDynamic(
       "doi_cov_lbl",
       m.period_human_vi || `${nWeeks} tuần ISO, tuần đầu 04/01/2021, tuần cuối ${wkWinVi}`,
@@ -849,13 +1087,38 @@ ER  - `,
     );
     setI18nDynamic(
       "kpi1_lbl",
-      `Trung bình 13 tuần gần nhất (${w13WinVi})`,
-      `Trailing 13-week mean (${w13Mon} to ${endSun})`
+      `VN-DARU / Trung bình 13 tuần (${w13WinVi})`,
+      `VN-DARU / 13-week average (${w13Mon} to ${endSun})`
     );
     setI18nDynamic(
       "kpi3_lbl",
-      `Sổ cái 19 câu hỏi pháp lý (rà soát pháp lý: ${legalRevVi})`,
-      `19-question legal ledger (legal review: ${legalRevIso})`
+      `${totQ} câu hỏi pháp lý cần theo dõi (rà soát: ${legalRevVi})`,
+      `${totQ} tracked legal questions (reviewed: ${legalRevIso})`
+    );
+    setI18nDynamic(
+      "nav_ledger",
+      `${totQ} câu hỏi pháp lý`,
+      `${totQ} legal questions`
+    );
+    setI18nDynamic(
+      "led_sec_title",
+      `${totQ} câu hỏi pháp lý cần theo dõi`,
+      `${totQ} legal questions to track`
+    );
+    setI18nDynamic(
+      "lf_all",
+      `Tất cả (${totQ})`,
+      `All (${totQ})`
+    );
+    setI18nDynamic(
+      "lf_open",
+      `Còn mở — OPEN (${openQ})`,
+      `Open — OPEN (${openQ})`
+    );
+    setI18nDynamic(
+      "lf_res",
+      `Đã có quy định — RESOLVED (${resQ})`,
+      `Codified — RESOLVED (${resQ})`
     );
     setI18nDynamic(
       "rng_all",
@@ -865,79 +1128,246 @@ ER  - `,
     setI18nDynamic(
       "ver_p_all",
       `Toàn bộ chuỗi (${nWeeks} tuần)`,
-      `Full live series (${nWeeks}w)`
+      `Full series (${nWeeks}w)`
     );
     setI18nDynamic(
       "btn_dl_live_csv",
       nTotProv > 0
-        ? `↓ Tải dữ liệu mới nhất · ${nWeeks} tuần, có tuần tạm tính`
-        : `↓ Tải dữ liệu mới nhất · ${nWeeks} tuần`,
+        ? `↓ CSV cập nhật (${nWeeks} tuần · có dữ liệu tạm tính)`
+        : `↓ CSV cập nhật (${nWeeks} tuần)`,
       nTotProv > 0
-        ? `↓ Latest data · ${nWeeks} weeks, incl. provisional`
-        : `↓ Latest data · ${nWeeks} weeks`
+        ? `↓ Rolling CSV (${nWeeks}w · incl. provisional)`
+        : `↓ Rolling CSV (${nWeeks}w)`
     );
     setI18nDynamic(
       "m_b4_p",
-      `Dữ liệu tách thành hai lớp: <strong>(1) Bản phát hành đóng băng <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>, không chỉnh sửa lùi; đếm trực tiếp từ cờ <code>is_provisional</code>: <code>${nFrzNonProv}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>${nFrzProv}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) và <strong>(2) Dữ liệu nối tiếp sau ngày <code>29/11/2026</code></strong> chạy lúc <code>08:00</code> Thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày (Thứ Hai – Chủ Nhật) vào cột một phía <code>VN_DARU_Realtime_OneSided</code> (hiện có <code>${nApp}</code> tuần nối tiếp đến hết Chủ Nhật <code>${endSunVi}</code>, nâng tổng số dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>${nWeeks}</code> tuần lên <code>${nTotProv}</code> tuần; tuần đang diễn ra <code>${ongoingWinVi}</code> sẽ tự động khóa sổ lúc <code>08:00</code> Thứ Hai <code>${nextCronVi}</code>). Bản đóng băng mới được phát hành định kỳ hàng quý qua DOI khái niệm <code>10.5281/zenodo.24855724</code>.`,
-      `We separate two layers: <strong>(1) Frozen release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, archived immutably on Zenodo at DOI <code>10.5281/zenodo.24855725</code>, never retroactively altered; counted directly from <code>is_provisional</code>: <code>${nFrzNonProv}</code> full symmetric <code>±6</code>-week centered weeks and <code>${nFrzProv}</code> right-edge boundary weeks carrying <code>is_provisional = 1</code>) and <strong>(2) Post-<code>2026-11-29</code> weekly extensions</strong> appended every Monday at <code>08:00 ICT</code> for completed 7-day Monday–Sunday ISO weeks into <code>VN_DARU_Realtime_OneSided</code> (currently <code>${nApp}</code> live week${nApp === 1 ? "" : "s"} through Sunday <code>${endSun}</code>, bringing total <code>is_provisional = 1</code> rows in the <code>${nWeeks}</code>-week file to <code>${nTotProv}</code>; ongoing week <code>${closeMonIso}</code> to <code>${ongoingSunIso}</code> closes automatically on Monday <code>${nextCronIso}</code> at <code>08:00 ICT</code>). Quarterly consolidated releases resolve via Concept DOI <code>10.5281/zenodo.24855724</code>.`
+      `Dữ liệu tách thành hai lớp: <strong>(1) Bản nghiên cứu cố định <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>; gồm <code>${nFrzNonProv}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>${nFrzProv}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) và <strong>(2) Dữ liệu tạm tính nối tiếp sau ngày <code>29/11/2026</code></strong> dự kiến cập nhật sáng thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày vào cột một phía <code>VN_DARU_Realtime_OneSided</code> (hiện có <code>${nApp}</code> tuần nối tiếp đến hết Chủ Nhật <code>${endSunVi}</code>, tổng <code>${nTotProv}</code> dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>${nWeeks}</code> tuần). Phiên bản website hiện tại: <code>${escHtml(portalVer)}</code> • Phiên bản dữ liệu gốc: <code>v2.3.5</code> • Ngày rà soát pháp lý: <code>${escHtml(legalRevVi)}</code>.`,
+      `We separate two layers: <strong>(1) Fixed research release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, immutable on Zenodo at DOI <code>10.5281/zenodo.24855725</code>; comprising <code>${nFrzNonProv}</code> symmetric <code>±6</code>-week centered weeks and <code>${nFrzProv}</code> right-edge boundary rows carrying <code>is_provisional = 1</code>) and <strong>(2) Post-<code>2026-11-29</code> provisional extensions</strong> expected on Monday mornings for completed 7-day ISO weeks in <code>VN_DARU_Realtime_OneSided</code> (currently <code>${nApp}</code> appended week${nApp === 1 ? "" : "s"} through <code>${endSun}</code>, <code>${nTotProv}</code> total <code>is_provisional = 1</code> rows across <code>${nWeeks}</code> weeks). Website version: <code>${escHtml(portalVer)}</code> • Fixed dataset version: <code>v2.3.5</code> • Legal review date: <code>${escHtml(legalRevIso)}</code>.`
     );
     setI18nDynamic(
       "led_date_legal_badge",
-      `Ngày rà soát pháp lý thủ công gần nhất: ${legalRevVi}`,
-      `Last manual legal review: ${legalRevIso}`
+      `Ngày rà soát pháp lý thủ công: ${legalRevVi}`,
+      `Manual legal review date: ${legalRevIso}`
     );
     setI18nDynamic(
       "led_date_news_badge",
-      `Tuần dữ liệu tin tức mới nhất: ${wkWinVi} (Tuần #${nWeeks} • kỳ T2 ${closeMonVi})`,
-      `Latest news data week: ${endMon} to ${endSun} (Week #${nWeeks} • Mon ${closeMonIso} cycle)`
+      `Tuần dữ liệu tin tức mới nhất: ${wkWinVi} (Tuần #${nWeeks} • kỳ ${closeMonVi})`,
+      `Latest news data week: ${endMon} to ${endSun} (Week #${nWeeks} • ${closeMonIso} cycle)`
     );
     setI18nDynamic(
       "dl1_desc",
       nApp > 0
-        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi}; gồm 308 tuần đóng băng v2.3.5 + ${nApp} tuần nối tiếp một phía, tổng ${nTotProv} tuần có is_provisional = 1): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi.`
-        : `308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026; ${nFrzProv} tuần biên phải có is_provisional = 1): chuỗi quan sát chính VN-DARU (Mean=100), khoảng Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và sổ cái 19 câu hỏi.`,
+        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi}; gồm 308 tuần bản nghiên cứu cố định v2.3.5 + ${nApp} tuần dữ liệu tạm tính nối tiếp, tổng ${nTotProv} dòng có is_provisional = 1): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và ${totQ} câu hỏi pháp lý.`
+        : `308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026; ${nFrzProv} tuần biên phải có is_provisional = 1): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và ${totQ} câu hỏi pháp lý.`,
       nApp > 0
-        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun}; 308 frozen v2.3.5 weeks + ${nApp} one-sided live extension${nApp > 1 ? "s" : ""}, ${nTotProv} total rows with is_provisional = 1): primary observed VN-DARU (Mean=100), Jeffreys 95% intervals, VN-DARA, sub-indices, GDELT, and 19-question ledger.`
-        : `308 complete ISO weeks (2021-01-04 to 2026-11-29; ${nFrzProv} right-edge rows with is_provisional = 1): primary observed VN-DARU (Mean=100), Jeffreys 95% intervals, VN-DARA, sub-indices, GDELT, and 19-question ledger.`
+        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun}; 308 fixed v2.3.5 weeks + ${nApp} provisional extension${nApp > 1 ? "s" : ""}, ${nTotProv} total rows with is_provisional = 1): primary observed VN-DARU (Baseline = 100), 95% Jeffreys posterior intervals, VN-DARA, sub-indices, GDELT, and ${totQ} tracked legal questions.`
+        : `308 complete ISO weeks (2021-01-04 to 2026-11-29; ${nFrzProv} right-edge rows with is_provisional = 1): primary observed VN-DARU (Baseline = 100), 95% Jeffreys posterior intervals, VN-DARA, sub-indices, GDELT, and ${totQ} tracked legal questions.`
     );
     setI18nDynamic(
       "dl2_desc",
-      `Bảng số đếm cấp đầu báo (10 báo quốc gia × ${nWeeks} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài VN-DARA và VN-DARU.`,
-      `Newspaper-level weekly counts (10 outlets × ${nWeeks} weeks): raw sitemap counts, centered &amp; one-sided 13-week medians, VN-DARA, and VN-DARU counts.`
+      `Bảng số đếm cấp đầu báo (10 báo trong nước × ${nWeeks} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài viết về chính sách (DARA) và bài được gắn nhãn nêu bất định (DARU).`,
+      `Newspaper-level weekly counts (10 outlets × ${nWeeks} weeks): raw sitemap counts, centered &amp; one-sided 13-week medians, policy articles (DARA), and uncertainty-labeled articles (DARU).`
     );
     setI18nDynamic(
       "rep_outlets_toggle",
-      `Xem bảng số đếm trên 10 đầu báo quốc gia trong tuần ${wkWinVi}`,
+      `Xem bảng số đếm trên 10 báo trong nước trong tuần ${wkWinVi}`,
       `View 10-newspaper article counts for week ${endMon} to ${endSun}`
     );
 
-    // 3 Core KPI Cards (13-week primary mean + historical Directive 05 peak + open statutory questions)
+    // Primary 13-Week Score (separate 13w weekly mean vs 13w pooled rate + Jeffreys 95%)
     const el13 = document.getElementById("kpi13wMean");
     const sub13 = document.getElementById("kpi13wSub");
     if (el13 && m.latest_13w_mean !== undefined) {
-      el13.textContent = m.latest_13w_mean.toFixed(2);
-      sub13.textContent = isVi
-        ? `Tổng n = ${m.latest_13w_n_daru} bài bất định (13 tuần) • Khoảng Jeffreys 95% gộp: [${m.latest_13w_ci_lo.toFixed(2)}; ${m.latest_13w_ci_hi.toFixed(2)}] • Phụ — tuần cuối ${m.period_end_monday} – ${m.period_end_sunday}: ${m.latest_bbd.toFixed(2)} (n = ${m.latest_n_daru}; [${m.latest_ci_lo.toFixed(2)}; ${m.latest_ci_hi.toFixed(2)}])`
-        : `Total n = ${m.latest_13w_n_daru} uncertainty articles (13w) • Pooled Jeffreys 95% interval: [${m.latest_13w_ci_lo.toFixed(2)}, ${m.latest_13w_ci_hi.toFixed(2)}] • Secondary — final week ${m.period_end_monday} to ${m.period_end_sunday}: ${m.latest_bbd.toFixed(2)} (n = ${m.latest_n_daru}; [${m.latest_ci_lo.toFixed(2)}, ${m.latest_ci_hi.toFixed(2)}])`;
+      el13.textContent = fmtScoreLocale(m.latest_13w_mean);
+      const pooledVal = m.latest_13w_pooled !== undefined ? m.latest_13w_pooled : m.latest_13w_mean;
+      const n13A = m.latest_13w_n_dara !== undefined ? m.latest_13w_n_dara : "";
+      if (sub13) {
+        sub13.textContent = isVi
+          ? `${m.latest_13w_mean < 100 ? "Thấp hơn" : "So với"} mức gốc 100 điểm • Chỉ số tỷ suất gộp 13 tuần: ${fmtScoreLocale(pooledVal)} điểm (n = ${m.latest_13w_n_daru} bài được gắn nhãn nêu bất định${n13A !== "" ? ` / ${n13A} bài viết về chính sách` : ""}; khoảng hậu nghiệm Jeffreys 95%: [${fmtScoreLocale(m.latest_13w_ci_lo)}; ${fmtScoreLocale(m.latest_13w_ci_hi)}])`
+          : `${m.latest_13w_mean < 100 ? "Below" : "Compared with"} the 100-point baseline • 13-week pooled rate index: ${fmtScoreLocale(pooledVal)} points (n = ${m.latest_13w_n_daru} uncertainty-labeled articles${n13A !== "" ? ` / ${n13A} policy articles` : ""}; 95% Jeffreys posterior interval: [${fmtScoreLocale(m.latest_13w_ci_lo)}, ${fmtScoreLocale(m.latest_13w_ci_hi)}])`;
+      }
     }
 
+    const wkReadoutEl = document.getElementById("heroWeekReadout");
+    if (wkReadoutEl && STATE.report?.narrative) {
+      const narCur = isVi ? STATE.report.narrative.vi : STATE.report.narrative.en;
+      if (narCur?.lead_brief) wkReadoutEl.textContent = narCur.lead_brief;
+    }
+
+    // Historical Peak Card — dynamically attach peak event ONLY when peak_week matches a sourced event!
     const elPk = document.getElementById("kpiPeak");
     const subPk = document.getElementById("kpiPeakSub");
     if (elPk && m.peak_bbd !== undefined) {
       const pkEnd = addDaysIso(m.peak_week, 6);
-      elPk.textContent = m.peak_bbd.toFixed(2);
-      subPk.textContent = isVi
-        ? `Tuần ${fmtWinVi(m.peak_week, pkEnd)} (Chỉ thị 05/CT-TTg ký ngày 01/03/2025) • n = ${m.peak_n_daru} bài • Khoảng Jeffreys 95%: [${m.peak_ci_lo.toFixed(2)}; ${m.peak_ci_hi.toFixed(2)}]`
-        : `Week ${m.peak_week} to ${pkEnd} (Directive 05/CT-TTg signed 2025-03-01) • n = ${m.peak_n_daru} articles • Jeffreys 95% interval: [${m.peak_ci_lo.toFixed(2)}, ${m.peak_ci_hi.toFixed(2)}]`;
+      const evVi = m.peak_event_vi ? ` (${m.peak_event_vi})` : "";
+      const evEn = m.peak_event_en ? ` (${m.peak_event_en})` : "";
+      elPk.textContent = fmtScoreLocale(m.peak_bbd);
+      if (subPk) {
+        subPk.textContent = isVi
+          ? `Tuần ${fmtWinVi(m.peak_week, pkEnd)}${evVi} • n = ${m.peak_n_daru} bài • Khoảng Jeffreys 95%: [${fmtScoreLocale(m.peak_ci_lo)}; ${fmtScoreLocale(m.peak_ci_hi)}]`
+          : `Week ${m.peak_week} to ${pkEnd}${evEn} • n = ${m.peak_n_daru} articles • Jeffreys 95% interval: [${fmtScoreLocale(m.peak_ci_lo)}, ${fmtScoreLocale(m.peak_ci_hi)}]`;
+      }
     }
 
     const elOq = document.getElementById("kpiOpenQ");
     const subOq = document.getElementById("kpiOpenQSub");
     if (elOq && m.open_questions_now !== undefined) {
-      elOq.textContent = `${m.open_questions_now} / 19`;
-      subOq.textContent = isVi
-        ? `${m.resolved_questions_now}/19 câu hỏi đã quy định (Luật 71, NQ 05, TT 15/32/41, NĐ 284) • Rà soát pháp lý thủ công (${legalRevVi}) tách riêng với tuần dữ liệu tin tức (${endSunVi})`
-        : `${m.resolved_questions_now}/19 items codified (Law 71, Res. 05, Circ. 15/32/41, Dec. 284) • Manual legal review (${legalRevIso}) separate from latest news week (${endSun})`;
+      elOq.textContent = `${openQ} / ${totQ}`;
+      if (subOq) {
+        subOq.textContent = isVi
+          ? `${resQ}/${totQ} câu hỏi đã có quy định (Luật 71, NQ 05, TT 15/32/41, NĐ 284) • Rà soát pháp lý thủ công (${legalRevVi}) tách riêng với tuần dữ liệu tin tức (${endSunVi})`
+          : `${resQ}/${totQ} questions codified (Law 71, Res. 05, Circ. 15/32/41, Dec. 284) • Manual legal review (${legalRevIso}) separate from latest news week (${endSun})`;
+      }
+    }
+
+    // Hero 13-week interactive bar chart & companion table
+    const bars13 = Array.isArray(d.bars_13w) ? d.bars_13w : [];
+    const hbarsEl = document.getElementById("hero13wBars");
+    const hbarsAct = document.getElementById("hero13wActiveReadout");
+    if (hbarsEl && bars13.length > 0) {
+      const maxBar = Math.max(1, ...bars13.map((b) => Number(b.n_daru || 0)));
+      hbarsEl.innerHTML = bars13
+        .map((b, idx) => {
+          const cnt = Number(b.n_daru || 0);
+          const hPx = Math.max(3, Math.round((96 * cnt) / maxBar));
+          const isPk = cnt === maxBar && cnt > 0;
+          const rngLbl = isVi ? fmtWinVi(b.week_start, b.week_end) : `${b.week_start} → ${b.week_end}`;
+          const tipStr = isVi
+            ? `${rngLbl} · ${cnt} bài gắn nhãn bất định / ${b.n_dara} bài chính sách (VN-DARU: ${fmtScoreLocale(b.vn_daru)})`
+            : `${rngLbl} · ${cnt} uncertainty-labeled / ${b.n_dara} policy articles (VN-DARU: ${fmtScoreLocale(b.vn_daru)})`;
+          return `<div class="hbar" tabindex="0" role="listitem" data-bidx="${idx}" title="${escHtml(tipStr)}" aria-label="${escHtml(tipStr)}"><b>${cnt}</b><i class="${isPk ? "hbar-peak" : ""}" style="height:${hPx}px"></i></div>`;
+        })
+        .join("");
+
+      const showBarReadout = (idx) => {
+        const b = bars13[idx];
+        if (!b || !hbarsAct) return;
+        hbarsEl.querySelectorAll(".hbar").forEach((el, j) => el.classList.toggle("active", j === idx));
+        const rngLbl = isVi ? fmtWinVi(b.week_start, b.week_end) : `${b.week_start}–${b.week_end}`;
+        hbarsAct.textContent = isVi
+          ? `${rngLbl}: ${b.n_daru} bài bất định / ${b.n_dara} bài chính sách (${fmtScoreLocale(b.vn_daru)} điểm)`
+          : `${rngLbl}: ${b.n_daru} uncertainty / ${b.n_dara} policy (${fmtScoreLocale(b.vn_daru)} pts)`;
+      };
+      if (hbarsAct) {
+        hbarsAct.textContent = isVi ? "Chạm hoặc chọn cột để xem chi tiết tuần" : "Hover, tap, or focus a bar for week details";
+      }
+      hbarsEl.querySelectorAll(".hbar").forEach((barNode) => {
+        const idx = Number(barNode.getAttribute("data-bidx"));
+        barNode.addEventListener("mouseenter", () => showBarReadout(idx));
+        barNode.addEventListener("focus", () => showBarReadout(idx));
+        barNode.addEventListener("touchstart", () => showBarReadout(idx), { passive: true });
+        barNode.addEventListener("click", () => openWeekDrawer(bars13[idx].week_start));
+        barNode.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            openWeekDrawer(bars13[idx].week_start);
+          }
+        });
+      });
+
+      setI18nDynamic("hero_13w_legend_start", fmtDmyVi(bars13[0].week_start), bars13[0].week_start);
+      setI18nDynamic("hero_13w_legend_mid", `13 tuần · ${m.latest_13w_n_daru} bài`, `13 weeks · ${m.latest_13w_n_daru} articles`);
+      setI18nDynamic("hero_13w_legend_end", fmtDmyVi(bars13[bars13.length - 1].week_end), bars13[bars13.length - 1].week_end);
+
+      const h13Body = document.querySelector("#hero13wTable tbody");
+      if (h13Body) {
+        h13Body.innerHTML = bars13
+          .slice()
+          .reverse()
+          .map((b) => {
+            const wLbl = isVi ? fmtWinVi(b.week_start, b.week_end) : `${b.week_start} → ${b.week_end}`;
+            return `<tr class="pbi-click-row" onclick="openWeekDrawer('${b.week_start}')">
+              <td><strong>${escHtml(wLbl)}</strong>${b.is_provisional ? ' <span class="badge-neutral">prov</span>' : ""}</td>
+              <td class="num">${b.n_dara}</td>
+              <td class="num"><strong>${b.n_daru}</strong></td>
+              <td class="num">${fmtScoreLocale(b.vn_daru)}</td>
+            </tr>`;
+          })
+          .join("");
+      }
+    }
+
+    // Signed Monday Notes (`Ghi chú thứ Hai`) & Open Legal Questions Aside
+    const mnBox = document.getElementById("mondayNoteContainer");
+    const appNotes = Array.isArray(d.approved_notes) ? d.approved_notes : [];
+    const curNote =
+      appNotes.find((n) => n.week_start === endMon && n.language === STATE.lang) ||
+      appNotes.find((n) => n.language === STATE.lang) ||
+      null;
+    if (mnBox) {
+      if (curNote) {
+        const authNm = isVi ? curNote.author.name_vi : curNote.author.name_en;
+        const pubLbl = isVi ? fmtDmyVi(curNote.published_on) : curNote.published_on;
+        const wkNoteLbl = isVi ? fmtWinVi(curNote.week_start, curNote.week_end) : `${curNote.week_start} to ${curNote.week_end}`;
+        const srcLinks = (curNote.sources || [])
+          .map((su, si) => `<a href="${escHtml(su)}" target="_blank" rel="noopener">${isVi ? `Nguồn #${si + 1}` : `Source #${si + 1}`}</a>`)
+          .join(" • ");
+        mnBox.setAttribute("data-signed-note", "true");
+        mnBox.innerHTML = `
+          <h2 class="editorial-h2">${escHtml(curNote.title)}</h2>
+          <div class="editorial-note-body">${curNote.body_html}</div>
+          <div class="monday-byline">
+            <span class="monday-avatar">${escHtml(curNote.author.initials || "TT")}</span>
+            <div>
+              <a href="${escHtml(curNote.author.profile_path)}" class="author-link">${escHtml(authNm)}</a>
+              <span style="font-weight:400;color:var(--ink-muted);font-size:12.8px;">
+                • ${isVi ? `Ký ngày ${pubLbl} (kỳ tuần ${wkNoteLbl})` : `Signed ${pubLbl} (week ${wkNoteLbl})`}
+                ${srcLinks ? ` • ${srcLinks}` : ""}
+              </span>
+            </div>
+          </div>`;
+      } else {
+        mnBox.removeAttribute("data-signed-note");
+        mnBox.innerHTML = `
+          <h2 class="editorial-h2">${I18N[STATE.lang].mn_empty_title}</h2>
+          <p class="editorial-p">${I18N[STATE.lang].mn_empty_body}</p>
+          <div class="monday-note-links">
+            <a href="tac-gia/huynh-tan-toi/" class="btn btn-outline btn-sm" onclick="trackPortalEvent('view_author_profile',{source:'monday_notes'})">${escHtml(I18N[STATE.lang].mn_btn_author)}</a>
+            <a href="ban-tin/" class="btn btn-outline btn-sm">${escHtml(I18N[STATE.lang].mn_btn_archive)}</a>
+          </div>`;
+      }
+    }
+
+    setI18nDynamic(
+      "aside_open_heading",
+      `${openQ} trong ${totQ} câu hỏi còn mở`,
+      `${openQ} of ${totQ} legal questions remain open`
+    );
+    const firstOpenRow = (d.ledger_19 || []).find((r) => r.adjudicated_status === "OPEN");
+    const exOpenHtmlVi = firstOpenRow
+      ? ` Ví dụ ở <strong>${escHtml(firstOpenRow.question_id)}</strong>: ${escHtml(firstOpenRow.sub_question)}`
+      : "";
+    const exOpenHtmlEn = firstOpenRow
+      ? ` Example (<strong>${escHtml(firstOpenRow.question_id)}</strong>): ${escHtml(firstOpenRow.sub_question)}`
+      : "";
+    setI18nDynamic(
+      "aside_open_p1",
+      `Theo đợt rà soát văn bản quy phạm ngày <strong>${escHtml(legalRevVi)}</strong>, ${openQ} mã câu hỏi vẫn ở trạng thái <code>OPEN</code> (<code>${escHtml(openIds.join(", "))}</code>).${exOpenHtmlVi}`,
+      `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review, ${openQ} questions remain <code>OPEN</code> (<code>${escHtml(openIds.join(", "))}</code>).${exOpenHtmlEn}`
+    );
+    setI18nDynamic(
+      "aside_open_link",
+      `Xem đầy đủ ${totQ} câu hỏi pháp lý cần theo dõi ↓`,
+      `View all ${totQ} tracked legal questions ↓`
+    );
+
+    // Companion monthly table (trailing 12 months)
+    const mCompBody = document.querySelector("#monthlyCompanionTable tbody");
+    const mRowsAll = getMonthlySeriesFromData(d);
+    if (mCompBody && mRowsAll.length > 0) {
+      mCompBody.innerHTML = mRowsAll
+        .slice(-12)
+        .reverse()
+        .map(
+          (rm) => `<tr>
+            <td><strong>${escHtml(rm.ym)}${rm.is_provisional ? "*" : ""}</strong></td>
+            <td class="num"><strong>${fmtScoreLocale(rm.daru)}</strong></td>
+            <td class="num">${rm.n_daru}</td>
+            <td class="num">${fmtScoreLocale(rm.dara)}</td>
+            <td class="num">${rm.n_dara}</td>
+          </tr>`
+        )
+        .join("");
     }
 
     const qBody = document.querySelector("#quarterlyTable tbody");
@@ -947,11 +1377,11 @@ ER  - `,
         .map(
           (r) => `<tr>
             <td><strong>${escHtml(r.yq)}${r.yq === "2026Q4" ? "*" : ""}</strong></td>
-            <td class="num"><strong>${Number(r.bbd).toFixed(1)}</strong></td>
-            <td class="num">${Number(r.dara).toFixed(1)}</td>
-            <td class="num">${Number(r.sub_lic).toFixed(1)}</td>
-            <td class="num">${Number(r.sub_tax).toFixed(1)}</td>
-            <td class="num">${Number(r.sub_aml).toFixed(1)}</td>
+            <td class="num"><strong>${fmtScoreLocale(r.bbd, 1)}</strong></td>
+            <td class="num">${fmtScoreLocale(r.dara, 1)}</td>
+            <td class="num">${fmtScoreLocale(r.sub_lic, 1)}</td>
+            <td class="num">${fmtScoreLocale(r.sub_tax, 1)}</td>
+            <td class="num">${fmtScoreLocale(r.sub_aml, 1)}</td>
           </tr>`
         )
         .join("");
@@ -1707,14 +2137,14 @@ ER  - `,
     const canvas = document.getElementById("mainChart");
     const tip = document.getElementById("chartTooltip");
     if (!canvas || !tip) return;
-    canvas.addEventListener("mousemove", (e) => {
+    const handleMainPointer = (clientX, clientY) => {
       if (!CHART_GEOM) {
         tip.style.display = "none";
         return;
       }
       const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
       const { pad, pw, weeks, startIdx, series, evMap, openQ, ciLo, ciHi, nDaru, nDara, isLedgerMode } = CHART_GEOM;
       if (mx < pad.l || mx > pad.l + pw) {
         STATE.hoverIdx = null;
@@ -1733,22 +2163,23 @@ ER  - `,
       const sunIso = addDaysIso(monIso, 6);
       const closeMonIso = addDaysIso(monIso, 7);
       const wkNo = (startIdx || 0) + idx + 1;
+      const totQNow = STATE.data?.meta?.total_questions_now || 19;
       let html = `<div style="font-weight:700;margin-bottom:2px;color:#38bdf8;">${isViTip ? `Kỳ chốt T2 ${fmtDmyVi(closeMonIso)} (Tuần ISO #${wkNo})` : `Mon ${closeMonIso} Cycle (ISO Week #${wkNo})`}</div>`;
-      html += `<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">${isViTip ? `Chuẩn bài báo (7 ngày): T2 ${fmtDmyVi(monIso)} – CN ${fmtDmyVi(sunIso)}` : `Paper 7-day ISO window: ${monIso} – ${sunIso}`}</div>`;
+      html += `<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">${isViTip ? `Tuần dữ liệu (7 ngày): ${fmtWinVi(monIso, sunIso)}` : `7-day ISO window: ${monIso} – ${sunIso}`}</div>`;
       series.forEach((s) => {
         const val = s.values[idx];
-        const vStr = val === null || val === undefined ? "NaN" : isLedgerMode ? `${val} / 19` : val.toFixed(2);
+        const vStr = val === null || val === undefined ? "NaN" : isLedgerMode ? `${val} / ${totQNow}` : fmtScoreLocale(val);
         html += `<div>${escHtml(s.label)}: <strong>${vStr}</strong></div>`;
       });
       if (!isLedgerMode && Array.isArray(nDaru) && nDaru[idx] !== undefined) {
-        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">${isViTip ? "Số bài gộp cả tuần (T2–CN)" : "7-day story counts (Mon–Sun)"}: <strong>DARU n = ${nDaru[idx]} / DARA n = ${nDara?.[idx] ?? 0}</strong></div>`;
+        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">${isViTip ? "Số bài tuần (DARU / DARA)" : "Weekly articles (DARU / DARA)"}: <strong>${nDaru[idx]} / ${nDara?.[idx] ?? 0}</strong></div>`;
       }
       if (!isLedgerMode && ciLo && ciLo[idx] !== null) {
         const sep = isViTip ? "; " : ", ";
-        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Khoảng Jeffreys 95% tuần" : "Weekly Jeffreys 95% interval"}: <strong>[${ciLo[idx].toFixed(2)}${sep}${ciHi[idx].toFixed(2)}]</strong></div>`;
+        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Khoảng Jeffreys 95% tuần" : "Weekly Jeffreys 95% interval"}: <strong>[${fmtScoreLocale(ciLo[idx])}${sep}${fmtScoreLocale(ciHi[idx])}]</strong></div>`;
       }
       if (!isLedgerMode && openQ && openQ[idx] !== undefined) {
-        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Câu hỏi pháp lý còn mở" : "Open legal questions"}: <strong>${openQ[idx]} / 19</strong></div>`;
+        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Câu hỏi pháp lý còn mở" : "Open legal questions"}: <strong>${openQ[idx]} / ${totQNow}</strong></div>`;
       }
       if (evMap[idx]) {
         const evTxt = STATE.lang === "vi" ? evMap[idx].vi : evMap[idx].en;
@@ -1759,13 +2190,20 @@ ER  - `,
       const leftPos = mx + 18 + 285 > rect.width ? mx - 290 : mx + 16;
       tip.style.left = Math.max(8, leftPos) + "px";
       tip.style.top = Math.max(8, Math.min(rect.height - 140, my - 20)) + "px";
-    });
+    };
+    canvas.addEventListener("mousemove", (e) => handleMainPointer(e.clientX, e.clientY));
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches[0]) handleMainPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) handleMainPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
     canvas.addEventListener("mouseleave", () => {
       STATE.hoverIdx = null;
       tip.style.display = "none";
       renderChart();
     });
-    window.addEventListener("resize", () => { renderMonthlyPrimerChart(); renderChart(); renderPbiTrendVisual(); });
+    window.addEventListener("resize", () => { updateHeaderScrollOffset(); renderMonthlyPrimerChart(); renderChart(); renderPbiTrendVisual(); });
   }
 
   /* =========================================================================
@@ -2523,7 +2961,16 @@ ER  - `,
   };
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closePbiDrawer();
+    if (e.key === "Escape") {
+      closePbiDrawer();
+      window.closeMobileMenu(true);
+    }
+  });
+  document.addEventListener("click", (e) => {
+    const hdr = document.getElementById("siteHeader");
+    if (hdr && !hdr.contains(e.target)) {
+      window.closeMobileMenu(false);
+    }
   });
 
   /* =========================================================================
@@ -3338,11 +3785,11 @@ ER  - `,
     const canvas = document.getElementById("monthlyPrimerChart");
     const tip = document.getElementById("monthlyPrimerTip");
     if (!canvas || !tip) return;
-    canvas.addEventListener("mousemove", (e) => {
+    const handleMonthlyPointer = (clientX, clientY) => {
       if (!MONTHLY_PRIMER_GEOM) return;
       const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
       const { pad, pw, rows, stepX } = MONTHLY_PRIMER_GEOM;
       if (mx < pad.l || mx > pad.l + pw) {
         STATE.hoverMonthIdx = null;
@@ -3357,22 +3804,29 @@ ER  - `,
       }
       const r = rows[idx];
       const isVi = STATE.lang === "vi";
-      const fmtV = (x) => (isVi ? Number(x).toFixed(2).replace(".", ",") : Number(x).toFixed(2));
+      const fmtV = (x) => fmtScoreLocale(x);
       const closeMonMeta = STATE.data?.meta?.closing_monday_cycle || "";
       const provTag = r.is_provisional
         ? (idx === rows.length - 1 && closeMonMeta
-            ? (isVi ? ` (tạm tính — kỳ chốt T2 ${fmtDmyVi(closeMonMeta)}*)` : ` (provisional — Mon ${closeMonMeta} cycle*)`)
-            : (isVi ? " (có tuần tạm tính*)" : " (incl. provisional*)"))
+            ? (isVi ? ` (dữ liệu tạm tính — kỳ ${fmtDmyVi(closeMonMeta)}*)` : ` (provisional — ${closeMonMeta} cycle*)`)
+            : (isVi ? " (có dữ liệu tạm tính*)" : " (incl. provisional*)"))
         : "";
       tip.innerHTML =
         `<div style="font-weight:700;color:#38bdf8;margin-bottom:3px;">${isVi ? "Tháng" : "Month"}: ${escHtml(r.ym)}${provTag}</div>` +
-        `<div>VN-DARU (${isVi ? "bất định" : "uncertainty"}): <strong>${fmtV(r.daru)}</strong> <span style="color:#cbd5e1;">(n = ${r.n_daru} ${isVi ? "bài" : "articles"})</span></div>` +
-        `<div>VN-DARA (${isVi ? "chú ý chính sách" : "policy attention"}): <strong>${fmtV(r.dara)}</strong> <span style="color:#cbd5e1;">(n = ${r.n_dara} ${isVi ? "bài" : "articles"})</span></div>`;
+        `<div>VN-DARU: <strong>${fmtV(r.daru)}</strong> <span style="color:#cbd5e1;">(n = ${r.n_daru} ${isVi ? "bài" : "articles"})</span></div>` +
+        `<div>VN-DARA: <strong>${fmtV(r.dara)}</strong> <span style="color:#cbd5e1;">(n = ${r.n_dara} ${isVi ? "bài" : "articles"})</span></div>`;
       tip.style.display = "block";
       const leftPos = Math.min(Math.max(8, mx + 12), Math.max(8, rect.width - 250));
       tip.style.left = `${leftPos}px`;
       tip.style.top = `${Math.max(8, my - 68)}px`;
-    });
+    };
+    canvas.addEventListener("mousemove", (e) => handleMonthlyPointer(e.clientX, e.clientY));
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches[0]) handleMonthlyPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) handleMonthlyPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
     canvas.addEventListener("mouseleave", () => {
       STATE.hoverMonthIdx = null;
       tip.style.display = "none";
@@ -3395,6 +3849,24 @@ ER  - `,
 
   function init() {
     applyTheme();
+    updateHeaderScrollOffset();
+    const utmSel = document.getElementById("shareUtmChannel");
+    if (utmSel) {
+      utmSel.addEventListener("change", () => {
+        const txtEl = document.getElementById("sharePeriodUrlText");
+        if (txtEl) txtEl.textContent = getCurrentPeriodPermalinkWithUtm();
+      });
+    }
+    const ensureExtOpenForHash = () => {
+      const h = (window.location.hash || "").toLowerCase();
+      if (h === "#ongoing-research" || h === "#firm-simulator" || h === "#asean-mica") {
+        const det = document.getElementById("ongoingResearchDetails");
+        if (det) det.open = true;
+      }
+    };
+    ensureExtOpenForHash();
+    window.addEventListener("hashchange", ensureExtOpenForHash);
+
     let initLang = "vi";
     try {
       const qLang = new URLSearchParams(window.location.search).get("lang");

@@ -839,16 +839,30 @@ def main() -> None:
             f"n = {pm['peak_n_daru']} bài • Khoảng Jeffreys 95%: [{fmt_num_vi(pm['peak_ci_lo'])}; {fmt_num_vi(pm['peak_ci_hi'])}]"
         )
 
-        html_txt = _re.sub(r'(<span class="hero-big-num" id="heroBigScore">)(.*?)(</span>)', rf"\g<1>{kpi1_val_s}\g<3>", html_txt)
-        html_txt = _re.sub(r'(<div class="kpi-val" id="kpi13wMean">)(.*?)(</div>)', rf"\g<1>{kpi1_val_s}\g<3>", html_txt)
-        html_txt = _re.sub(r'(<div class="kpi-sub" id="kpi13wSub"[^>]*>)(.*?)(</div>)', rf"\g<1>{kpi1_sub_s}\g<3>", html_txt)
-        html_txt = _re.sub(r'(<div class="kpi-val" id="kpiPeak">)(.*?)(</div>)', rf"\g<1>{kpi_pk_val_s}\g<3>", html_txt)
-        html_txt = _re.sub(r'(<div class="kpi-sub" id="kpiPeakSub"[^>]*>)(.*?)(</div>)', rf"\g<1>{kpi_pk_sub_s}\g<3>", html_txt)
-        html_txt = _re.sub(r'(<div class="kpi-val" id="kpiOpenQ">)(.*?)(</div>)', rf"\g<1>{open_q} / {tot_q}\g<3>", html_txt)
+        def _set_by_id(src_html: str, elem_id: str, val_html: str) -> str:
+            pat = rf'(<([a-zA-Z0-9]+)\b[^>]*\bid="{_re.escape(elem_id)}"[^>]*>)(.*?)(</\2>)'
+            return _re.sub(pat, lambda m: f"{m.group(1)}{val_html}{m.group(4)}", src_html, flags=_re.S)
+
+        html_txt = _set_by_id(html_txt, "heroBigScore", kpi1_val_s)
+        html_txt = _set_by_id(html_txt, "kpi13wMean", kpi1_val_s)
+        html_txt = _set_by_id(html_txt, "kpi13wSub", kpi1_sub_s)
+        html_txt = _set_by_id(html_txt, "kpiPeak", kpi_pk_val_s)
+        html_txt = _set_by_id(html_txt, "kpiPeakSub", kpi_pk_sub_s)
+        html_txt = _set_by_id(html_txt, "kpiOpenQ", f"{open_q} / {tot_q}")
+        html_txt = _set_by_id(html_txt, "heroLegalRevDate", rev_vi_s)
+        html_txt = _set_by_id(html_txt, "vsepLegalDate", rev_vi_s)
+        html_txt = _set_by_id(html_txt, "vsepPortalVer", _html_lib.escape(portal_version))
+        html_txt = _set_by_id(html_txt, "footerPortalVer", _html_lib.escape(portal_version))
+        html_txt = _set_by_id(html_txt, "sharePeriodUrlText", _html_lib.escape(f"{portal_url}ban-tin/{pm['period_end_monday']}/"))
+        html_txt = _re.sub(
+            r'(<a\b[^>]*\bid="(?:btnHeroPeriodLink|btnRepPermalink)"[^>]*\bhref=")([^"]*)(")',
+            rf"\g<1>ban-tin/{pm['period_end_monday']}/\g<3>",
+            html_txt,
+        )
         if rep_hl_s:
-            html_txt = _re.sub(r'(<div class="rep-headline" id="repHeadline">)(.*?)(</div>)', rf"\g<1>{_html_lib.escape(rep_hl_s)}\g<3>", html_txt)
+            html_txt = _set_by_id(html_txt, "repHeadline", _html_lib.escape(rep_hl_s))
         if lead_brief_s:
-            html_txt = _re.sub(r'(<p class="hero-week-readout" id="heroWeekReadout">)(.*?)(</p>)', rf"\g<1>{_html_lib.escape(lead_brief_s)}\g<3>", html_txt)
+            html_txt = _set_by_id(html_txt, "heroWeekReadout", _html_lib.escape(lead_brief_s))
 
         # Render static 13-week bar chart HTML inside `#hero13wBars` so it works even with JS disabled!
         max_bar_n = max([b["n_daru"] for b in bars_13w] + [1])
@@ -863,10 +877,13 @@ def main() -> None:
             )
             for b in bars_13w
         )
+        if "<!-- HERO_13W_BARS_START -->" not in html_txt or "<!-- HERO_13W_BARS_END -->" not in html_txt:
+            raise RuntimeError("docs/index.html is missing <!-- HERO_13W_BARS_START --> / <!-- HERO_13W_BARS_END --> markers")
         html_txt = _re.sub(
-            r'(<div class="hbars" id="hero13wBars"[^>]*>)(.*?)(</div>)',
-            rf"\g<1>{bars_static_html}\g<3>",
+            r"(<!-- HERO_13W_BARS_START -->)(.*?)(<!-- HERO_13W_BARS_END -->)",
+            lambda m: f"{m.group(1)}{bars_static_html}{m.group(3)}",
             html_txt,
+            count=1,
             flags=_re.S,
         )
 

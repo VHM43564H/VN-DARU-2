@@ -58,9 +58,9 @@ def render_main_og_card(repo_root: str) -> str:
     fig.text(
         0.05,
         0.908,
-        f"VN-DARU • DỮ LIỆU MỞ (CC BY 4.0) • DOI: 10.5281/zenodo.24855725{cyc_lbl}",
+        f"VN-DARU • DỮ LIỆU MỞ CC BY 4.0 • DOI: 10.5281/zenodo.24855725{cyc_lbl}",
         color="#6edac4",
-        fontsize=11.4,
+        fontsize=10.2,
         fontweight="bold",
         family="DejaVu Sans",
     )
@@ -189,40 +189,43 @@ def render_period_og_card(snapshot: dict[str, Any], out_png: str | Path) -> str:
         transform=ax_top.transAxes,
     )
 
-    # Left big score block
-    fig.text(0.05, 0.765, "VN-DARU / BÌNH QUÂN 13 TUẦN GẦN NHẤT", color="#006957", fontsize=11.0, fontweight="bold", family="DejaVu Sans")
-    fig.text(0.05, 0.595, f"{fmt_num_vi(m['ma13_daru'])}", color="#005f53", fontsize=56.0, fontweight="bold", family="DejaVu Sans")
-    fig.text(0.30, 0.610, "điểm\n(gốc = 100)", color="#374f5d", fontsize=12.5, fontweight="bold", family="DejaVu Sans")
+    # Left big score block (kept strictly within x in [0.05, 0.55] so it never touches the right 13-week chart)
+    fig.text(0.05, 0.768, "VN-DARU / BÌNH QUÂN 13 TUẦN GẦN NHẤT", color="#006957", fontsize=11.0, fontweight="bold", family="DejaVu Sans")
+    fig.text(0.05, 0.605, f"{fmt_num_vi(m['ma13_daru'])}", color="#005f53", fontsize=54.0, fontweight="bold", family="DejaVu Sans")
+    fig.text(0.285, 0.618, "điểm\n(gốc = 100)", color="#374f5d", fontsize=12.2, fontweight="bold", family="DejaVu Sans")
 
     fig.text(
         0.05,
-        0.505,
-        f"Chỉ số tỷ suất gộp 13 tuần: {fmt_num_vi(m['pooled13_daru'])} điểm (Jeffreys 95%: [{fmt_num_vi(m['ci13_lo'])}; {fmt_num_vi(m['ci13_hi'])}])",
+        0.495,
+        f"Tỷ suất gộp 13 tuần: {fmt_num_vi(m['pooled13_daru'])} điểm\nKhoảng hậu nghiệm Jeffreys 95%: [{fmt_num_vi(m['ci13_lo'])}; {fmt_num_vi(m['ci13_hi'])}]",
         color="#122f48",
-        fontsize=11.2,
+        fontsize=10.6,
         fontweight="bold",
+        linespacing=1.38,
         family="DejaVu Sans",
     )
     fig.text(
         0.05,
-        0.440,
-        f"Tuần {wk_range_vi}: {m['n_dara_stories']} bài viết về chính sách • {m['n_daru_stories']} bài gắn nhãn nêu bất định (điểm tuần: {fmt_num_vi(m['vn_daru'])})",
+        0.382,
+        f"Tuần {wk_range_vi}: {m['n_dara_stories']} bài chính sách • {m['n_daru_stories']} bài nêu bất định\nĐiểm tuần đơn lẻ: {fmt_num_vi(m['vn_daru'])} điểm",
         color="#374f5d",
-        fontsize=10.8,
+        fontsize=10.2,
+        linespacing=1.38,
         family="DejaVu Sans",
     )
     fig.text(
         0.05,
-        0.375,
-        f"Theo dõi pháp lý (rà soát {lr_vi}): {m['open_questions']} / {m['total_questions']} câu hỏi còn mở ({', '.join(m.get('open_question_ids', []))})",
+        0.272,
+        f"Theo dõi pháp lý (rà soát {lr_vi}): {m['open_questions']} / {m['total_questions']} câu hỏi mở\nMã còn mở: {', '.join(m.get('open_question_ids', []))}",
         color="#374f5d",
-        fontsize=10.5,
+        fontsize=10.0,
+        linespacing=1.38,
         family="DejaVu Sans",
     )
 
     # Right 13-week labeled story count bars
     if bars:
-        ax_b = fig.add_axes([0.55, 0.35, 0.40, 0.42], facecolor="#e9f3ef")
+        ax_b = fig.add_axes([0.58, 0.30, 0.37, 0.46], facecolor="#e9f3ef")
         counts_13 = [int(b["n_daru"]) for b in bars]
         xs = np.arange(len(counts_13))
         cols = ["#b65026" if c == max(counts_13) and c > 0 else "#14766b" for c in counts_13]

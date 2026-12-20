@@ -3,307 +3,411 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở</title>
-  <meta name="description" content="Dữ liệu mở theo tuần và tháng đo mức độ báo chí trong nước đưa tin chú ý chính sách (VN-DARA) và bất định pháp lý (VN-DARU) về tài sản số tại Việt Nam từ 2021 (chuẩn hóa trung bình = 100), kèm sổ cái 19 câu hỏi pháp lý. CC-BY 4.0 • DOI: 10.5281/zenodo.24855725." />
-  <meta name="keywords" content="VN-DARU, VN-DARA, regulatory uncertainty, digital assets, crypto-assets, text-based index, Vietnam, open data" />
+  <!-- GSC_SLOT_START --><!-- Google Search Console URL-prefix slot: configure google_site_verification in models/site_config.json --><!-- GSC_SLOT_END -->
+  <title>Chỉ số bất định pháp lý về tài sản số tại Việt Nam — VN-DARU Dữ liệu mở</title>
+  <meta name="description" content="VN-DARU theo dõi mức độ báo chí trong nước đề cập đến những điểm còn chưa rõ trong quy định về tài sản số. Dữ liệu mở từ 10 báo trong nước (2021–2026), đồng tác giả Huỳnh Tấn Tới và Trần Thị Mỹ Hướng. CC BY 4.0 • DOI: 10.5281/zenodo.24855725." />
+  <meta name="keywords" content="VN-DARU, VN-DARA, Huỳnh Tấn Tới, Huynh Tan Toi, Trần Thị Mỹ Hướng, bất định pháp lý, tài sản số, tài sản mã hóa, regulatory uncertainty, digital assets, Vietnam, open data" />
   <link rel="canonical" href="https://vhm43564h.github.io/VN-DARU-2/" />
+  <link rel="alternate" type="application/atom+xml" title="VN-DARU — Bản tin dữ liệu tuần (Atom)" href="https://vhm43564h.github.io/VN-DARU-2/feed.xml" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="VN-DARU Open Data" />
+  <meta property="og:site_name" content="VN-DARU Dữ liệu mở" />
   <meta property="og:locale" content="vi_VN" />
-  <meta property="og:title" content="VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — Dữ liệu mở (CC-BY 4.0)" />
-  <meta property="og:description" content="Chuỗi chỉ số tuần &amp; tháng từ 10 báo quốc gia (2021–2026, chuẩn hóa Mean = 100), công cụ kiểm chứng theo kỳ và sổ cái 19 câu hỏi pháp lý. DOI: 10.5281/zenodo.24855725." />
+  <meta property="og:title" content="Chỉ số bất định pháp lý về tài sản số tại Việt Nam — VN-DARU" />
+  <meta property="og:description" content="VN-DARU theo dõi mức độ báo chí trong nước đề cập đến những điểm còn chưa rõ trong quy định về tài sản số. Đồng tác giả: Huỳnh Tấn Tới &amp; Trần Thị Mỹ Hướng. DOI: 10.5281/zenodo.24855725." />
   <meta property="og:url" content="https://vhm43564h.github.io/VN-DARU-2/" />
-  <meta property="og:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_e4f91bf7_310" />
-  <meta property="og:image:secure_url" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_e4f91bf7_310" />
+  <meta property="og:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_17c8cc4b_310" />
+  <meta property="og:image:secure_url" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_17c8cc4b_310" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Biểu đồ xu hướng tháng chỉ số bất định pháp lý tài sản số Việt Nam VN-DARU và chú ý chính sách VN-DARA (2021–2026)" />
+  <meta property="og:image:alt" content="Biểu đồ chỉ số bất định pháp lý về tài sản số tại Việt Nam VN-DARU và bài viết về chính sách VN-DARA (2021–2026)" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — Dữ liệu mở" />
-  <meta name="twitter:description" content="Dữ liệu mở tuần &amp; tháng từ 10 báo quốc gia (2021–2026, chuẩn hóa Mean = 100) kèm sổ cái 19 câu hỏi pháp lý. DOI: 10.5281/zenodo.24855725." />
-  <meta name="twitter:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_e4f91bf7_310" />
-  <link rel="stylesheet" href="assets/style.css?v=d546be9a_310" />
+  <meta name="twitter:title" content="Chỉ số bất định pháp lý về tài sản số tại Việt Nam — VN-DARU" />
+  <meta name="twitter:description" content="VN-DARU theo dõi mức độ báo chí trong nước đề cập đến những điểm còn chưa rõ trong quy định về tài sản số. DOI: 10.5281/zenodo.24855725." />
+  <meta name="twitter:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png?v=d8b62132_17c8cc4b_310" />
+  <link rel="stylesheet" href="assets/style.css?v=f9ce1cf9_310" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Dataset",
-    "name": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Frozen Release v2.3.5, 308 ISO Weeks)",
-    "description": "Frozen 308-week and 71-month news-based indices of domestic coverage of digital-asset regulatory uncertainty (VN-DARU) and regulatory attention (VN-DARA) in Vietnam (2021-01-04 to 2026-11-29), built from ten national newspapers, with a 19-question statutory ledger. Live Monday rolling extensions are distributed separately in VN_DARU_Weekly_Index.csv.",
-    "version": "2.3.5",
-    "identifier": "https://doi.org/10.5281/zenodo.24855725",
-    "sameAs": "https://zenodo.org/records/24855725",
-    "isPartOf": "https://doi.org/10.5281/zenodo.24855724",
-    "url": "https://vhm43564h.github.io/VN-DARU-2/",
-    "license": "https://creativecommons.org/licenses/by/4.0/",
-    "temporalCoverage": "2021-01-04/2026-11-29",
-    "spatialCoverage": "Vietnam",
-    "keywords": ["regulatory uncertainty", "digital assets", "crypto-assets", "text-based index", "Vietnam"],
-    "creator": [
-      {"@type": "Person", "name": "Huynh Tan Toi", "identifier": "https://orcid.org/0009-0008-2542-6645"},
-      {"@type": "Person", "name": "Tran Thi My Huong", "identifier": "https://orcid.org/0009-0000-8579-680X"}
-    ],
-    "distribution": [
-      {"@type": "DataDownload", "name": "Zenodo Frozen Research Archive v2.3.5 (308 ISO weeks)", "encodingFormat": "application/zip", "contentUrl": "https://zenodo.org/records/24855725"},
-      {"@type": "DataDownload", "name": "Frozen 308-Week Weekly Index CSV (v2.3.5)", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Weekly_308wks.csv"},
-      {"@type": "DataDownload", "name": "Frozen 71-Month Monthly Index CSV (v2.3.5)", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Monthly_2021_2026.csv"},
-      {"@type": "DataDownload", "name": "Frozen 308-Week 10-Newspaper Panel CSV (v2.3.5)", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_10Papers_Panel_308wks.csv"},
-      {"@type": "DataDownload", "name": "19-Question Statutory Ledger CSV", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/tab_licensing_open_questions_ledger.csv"}
+    "@graph": [
+      {
+        "@type": "Dataset",
+        "name": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Frozen Release v2.3.5, 308 ISO Weeks)",
+        "description": "Frozen 308-week and 71-month news-based indices of domestic coverage of digital-asset regulatory uncertainty (VN-DARU) and regulatory attention (VN-DARA) in Vietnam (2021-01-04 to 2026-11-29), built from ten national newspapers, with a 19-question statutory ledger. Provisional Monday extensions are distributed separately in VN_DARU_Weekly_Index.csv.",
+        "version": "2.3.5",
+        "identifier": "https://doi.org/10.5281/zenodo.24855725",
+        "sameAs": "https://zenodo.org/records/24855725",
+        "isPartOf": "https://doi.org/10.5281/zenodo.24855724",
+        "url": "https://vhm43564h.github.io/VN-DARU-2/",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "temporalCoverage": "2021-01-04/2026-11-29",
+        "spatialCoverage": "Vietnam",
+        "keywords": ["regulatory uncertainty", "digital assets", "crypto-assets", "text-based index", "Vietnam", "Huỳnh Tấn Tới", "Trần Thị Mỹ Hướng"],
+        "creator": [
+          {"@type": "Person", "name": "Huỳnh Tấn Tới", "alternateName": "Huynh Tan Toi", "identifier": "https://orcid.org/0009-0008-2542-6645", "url": "https://vhm43564h.github.io/VN-DARU-2/tac-gia/huynh-tan-toi/"},
+          {"@type": "Person", "name": "Trần Thị Mỹ Hướng", "alternateName": "Tran Thi My Huong", "identifier": "https://orcid.org/0009-0000-8579-680X", "url": "https://vhm43564h.github.io/VN-DARU-2/tac-gia/#tran-thi-my-huong"}
+        ],
+        "distribution": [
+          {"@type": "DataDownload", "name": "Zenodo Frozen Research Archive v2.3.5 (308 ISO weeks)", "encodingFormat": "application/zip", "contentUrl": "https://zenodo.org/records/24855725"},
+          {"@type": "DataDownload", "name": "Frozen 308-Week Weekly Index CSV (v2.3.5)", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Weekly_308wks.csv"},
+          {"@type": "DataDownload", "name": "Frozen 71-Month Monthly Index CSV (v2.3.5)", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Monthly_2021_2026.csv"},
+          {"@type": "DataDownload", "name": "Frozen 308-Week 10-Newspaper Panel CSV (v2.3.5)", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_10Papers_Panel_308wks.csv"},
+          {"@type": "DataDownload", "name": "Frozen 19-Question Statutory Ledger CSV (v2.3.5)", "encodingFormat": "text/csv", "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Statutory_Ledger_19_Frozen.csv"}
+        ]
+      }
     ]
   }
   </script>
 </head>
 <body>
 
-  <!-- Thanh điều hướng học thuật tối giản -->
-  <header class="topbar">
+  <!-- Thanh điều hướng học thuật: trên điện thoại chỉ giữ Thương hiệu, Ngôn ngữ và Nút Menu -->
+  <header class="topbar" id="siteHeader">
     <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-badge">VN-DARU v2.3.5</span>
-        <div>
-          <div class="brand-title" data-i18n="site_title">Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở</div>
-          <div class="brand-sub" data-i18n="site_sub">Dự kiến cập nhật sáng thứ Hai • Kỳ 14/12/2026 (310 tuần: 04/01/2021 – 13/12/2026) • Rà soát pháp lý: 29/11/2026</div>
+      <a href="./" class="brand-mark" aria-label="VN-DARU Trang chủ">
+        <span class="brand-serif">VN-DARU</span>
+        <em class="brand-tag" data-i18n="brand_open_tag">DỮ LIỆU MỞ</em>
+      </a>
+
+      <div class="topbar-mobile-controls">
+        <div class="lang-toggle" role="group" aria-label="Chọn ngôn ngữ / Language switch">
+          <button type="button" class="lang-btn active" id="btnVi" onclick="setLang('vi')">VI</button>
+          <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
         </div>
+        <button
+          type="button"
+          class="menu-toggle-btn"
+          id="btnMobileMenu"
+          aria-expanded="false"
+          aria-controls="mainNav"
+          aria-label="Mở trình đơn điều hướng"
+          onclick="toggleMobileMenu()"
+        >
+          <span class="menu-icon" aria-hidden="true">☰</span>
+          <span data-i18n="nav_menu_btn">Danh mục</span>
+        </button>
       </div>
+
       <nav class="nav-actions" id="mainNav" aria-label="Điều hướng chính">
-        <a href="#quick-guide" class="nav-link" data-i18n="nav_primer">Hiểu nhanh &amp; ví dụ</a>
-        <a href="#methodology" class="nav-link" data-i18n="nav_method">Phương pháp</a>
-        <a href="#explorer" class="nav-link" data-i18n="nav_chart">Biểu đồ tuần</a>
-        <a href="#range-verifier" class="nav-link" data-i18n="nav_verify">✓ Kiểm chứng theo kỳ</a>
-        <a href="#downloads" class="nav-link" data-i18n="nav_data">Tải dữ liệu</a>
-        <a href="#cite" class="nav-link nav-link-cite" id="navCite" data-i18n="nav_cite">❝ Cách trích dẫn</a>
-        <a href="#statutory-ledger" class="nav-link" data-i18n="nav_ledger">19 câu hỏi pháp lý</a>
-        <a href="#ongoing-research" class="nav-link" data-i18n="nav_ongoing">Nghiên cứu đang thực hiện</a>
-        <a href="#weekly-report" class="nav-link" data-i18n="nav_report">Báo cáo số liệu</a>
-        <button class="theme-btn" id="btnTheme" onclick="toggleTheme()" title="Switch light / dark theme" aria-label="Switch light / dark theme">🌙</button>
-        <div class="lang-toggle" role="group" aria-label="Language switch">
-          <button class="lang-btn active" id="btnVi" onclick="setLang('vi')">VI</button>
-          <button class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
-        </div>
+        <a href="#monday-notes" class="nav-link" data-i18n="nav_notes" onclick="closeMobileMenu()">Ghi chú</a>
+        <a href="#weekly-report" class="nav-link" data-i18n="nav_report" onclick="closeMobileMenu()">Bản tin số</a>
+        <a href="#statutory-ledger" class="nav-link" data-i18n="nav_ledger" onclick="closeMobileMenu()">19 câu hỏi pháp lý</a>
+        <a href="#explorer" class="nav-link" data-i18n="nav_chart" onclick="closeMobileMenu()">Biểu đồ</a>
+        <a href="#range-verifier" class="nav-link" data-i18n="nav_verify" onclick="closeMobileMenu()">Kiểm chứng</a>
+        <a href="#methodology" class="nav-link" data-i18n="nav_method" onclick="closeMobileMenu()">Phương pháp</a>
+        <a href="#downloads" class="nav-link" data-i18n="nav_data" onclick="closeMobileMenu()">Tải dữ liệu</a>
+        <a href="#cite" class="nav-link nav-link-cite" id="navCite" data-i18n="nav_cite" onclick="closeMobileMenu()">❝ Trích dẫn</a>
+        <a href="tac-gia/huynh-tan-toi/" class="nav-link" data-i18n="nav_author_profile" onclick="trackPortalEvent('view_author_profile',{source:'topbar'})">Huỳnh Tấn Tới</a>
+        <button type="button" class="theme-btn" id="btnTheme" onclick="toggleTheme()" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng / tối">🌙</button>
       </nav>
     </div>
   </header>
 
-  <!-- Phần mở đầu & DOI tĩnh -->
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <h1 data-i18n="hero_h1">VN-DARU: Chỉ số bất định pháp lý tài sản số Việt Nam — dữ liệu mở</h1>
-        <div class="doi-strip">
-          <span><strong data-i18n="doi_rel_lbl">DOI bản phát hành (v2.3.5 · 308 tuần):</strong> <a href="https://zenodo.org/records/24855725" target="_blank" rel="noopener">10.5281/zenodo.24855725</a></span>
-          <span>• <strong data-i18n="doi_con_lbl">DOI khái niệm:</strong> <a href="https://doi.org/10.5281/zenodo.24855724" target="_blank" rel="noopener">10.5281/zenodo.24855724</a></span>
-          <span>• <span data-i18n="doi_cov_lbl">310 tuần ISO, tuần đầu 04/01/2021, tuần cuối 07–13/12/2026 (308 tuần bản nghiên cứu cố định v2.3.5 + 2 tuần cập nhật tạm tính)</span></span>
-          <span>• <strong data-i18n="hero_legal_rev_lbl">Rà soát sổ cái pháp lý:</strong> <span id="heroLegalRevDate">29/11/2026</span></span>
-        </div>
-        <div class="schedule-status-strip" id="liveScheduleStrip" data-i18n="hero_sched_strip"><span class="sched-pill-ok">✓ Kỳ 14/12/2026</span> Tuần dữ liệu <strong>07–13/12/2026</strong> (Tuần #310, có dữ liệu tạm tính) • <span class="sched-pill-next">Dự kiến cập nhật sáng thứ Hai 21/12/2026</span> (khi tuần 14–20/12/2026 kết thúc đủ 7 ngày)</div>
-        <p data-i18n="hero_desc">
-          VN-DARU đo mức độ báo chí trong nước đưa tin có nêu bất định pháp lý đối với tài sản số ở Việt Nam từ tháng 1/2021 (tách biệt với tổng số tin chú ý chính sách VN-DARA), xây dựng từ 3,57 triệu mục sitemap của 10 báo quốc gia và chuẩn hóa trung bình giai đoạn gốc = 100. Dữ liệu mở CC-BY 4.0, kèm công cụ kiểm chứng theo kỳ và sổ cái 19 câu hỏi pháp lý.
-        </p>
-        <div class="hero-btns">
-          <a href="https://zenodo.org/records/24855725" id="btnHeroZenodo" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="btn_dl_v235">↓ Tải bản nghiên cứu v2.3.5 · 308 tuần</a>
-          <a href="downloads/VN_DARU_Weekly_Index.csv" id="btnHeroLiveCsv" download class="btn btn-teal" data-i18n="btn_dl_live_csv">↓ CSV cập nhật (310 tuần · có dữ liệu tạm tính)</a>
-          <a href="downloads/DATA_DICTIONARY.md" id="btnHeroDict" target="_blank" class="btn btn-outline btn-sm" data-i18n="btn_open_dict">Từ điển dữ liệu (Markdown)</a>
-          <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" id="btnHeroBrief" target="_blank" class="btn btn-outline btn-sm" data-i18n="btn_dl_brief">Policy Brief số 01 (PDF)</a>
-          <a href="https://github.com/VHM43564H/VN-DARU-2" id="btnHeroRepo" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="btn_repo">Kho mã nguồn GitHub ↗</a>
+  <!-- PHẦN MỞ ĐẦU HỌC THUẬT: Tên tác giả + Kỳ gần nhất + Điểm trung bình 13 tuần hiển thị ngay màn hình đầu ở cả 390×844 và 1280×720 -->
+  <section class="editorial-hero" aria-label="Giới thiệu chỉ số, tác giả và kết quả 13 tuần gần nhất">
+    <div class="container">
+      <div class="editorial-intro">
+        <div class="brand-sub" data-i18n="site_sub">Dự kiến cập nhật sáng thứ Hai • Kỳ 14/12/2026 (310 tuần: 04/01/2021 – 13/12/2026) • Rà soát pháp lý: 29/11/2026</div>
+        <h1 data-i18n="hero_h1">Chỉ số bất định pháp lý về tài sản số tại Việt Nam</h1>
+        <p class="editorial-lead" data-i18n="hero_desc">VN-DARU theo dõi mức độ báo chí trong nước đề cập đến những điểm còn chưa rõ trong quy định về tài sản số.</p>
+
+        <div class="coauthor-line" id="heroAuthorsLine">
+          <span data-i18n="auth_coauthors_prefix">Đồng tác giả bộ dữ liệu:</span>
+          <a href="tac-gia/huynh-tan-toi/" class="author-link" onclick="trackPortalEvent('view_author_profile',{author:'huynh-tan-toi',source:'hero'})"><strong data-i18n="author_1_display">Huỳnh Tấn Tới</strong></a>
+          <span class="author-sep" data-i18n="auth_and">và</span>
+          <a href="tac-gia/#tran-thi-my-huong" class="author-link" onclick="trackPortalEvent('view_author_profile',{author:'tran-thi-my-huong',source:'hero'})"><strong data-i18n="author_2_display">Trần Thị Mỹ Hướng</strong></a>
+          <span class="badge-corr" data-i18n="corr_badge">Tác giả liên hệ</span>
+          <span class="meta-dot">•</span>
+          <span><span data-i18n="doi_rel_lbl">Bản nghiên cứu cố định v2.3.5:</span> <a href="https://doi.org/10.5281/zenodo.24855725" target="_blank" rel="noopener">DOI 10.5281/zenodo.24855725</a></span>
+          <span class="meta-dot">•</span>
+          <span><span data-i18n="hero_legal_rev_lbl">Rà soát pháp lý:</span> <strong id="heroLegalRevDate">29/11/2026</strong></span>
         </div>
 
-        <!-- Mục Cách trích dẫn đưa lên ngay cùng nút tải -->
-        <div class="hero-cite-box" id="cite" aria-label="Cách trích dẫn bộ dữ liệu">
-          <div class="hero-cite-head">
-            <span class="hero-cite-title" data-i18n="cite_title_inline">❝ Cách trích dẫn bộ dữ liệu mở (Zenodo v2.3.5 • CC-BY 4.0)</span>
-            <div class="hero-cite-actions">
-              <button type="button" class="btn btn-primary btn-sm" onclick="copyCitation()" id="btnCopyCite" data-i18n="btn_copy">Sao chép trích dẫn</button>
-              <a href="downloads/VN_DARU_Citation.bib" download class="btn btn-outline btn-sm" data-i18n="btn_dl_bib">↓ .bib</a>
-              <a href="downloads/VN_DARU_Citation.ris" download class="btn btn-outline btn-sm" data-i18n="btn_dl_ris">↓ .ris</a>
-              <a href="downloads/CITATION.cff" download class="btn btn-outline btn-sm" data-i18n="btn_dl_cff">↓ CITATION.cff</a>
+        <div class="schedule-status-strip" id="liveScheduleStrip" data-i18n="hero_sched_strip"><span class="sched-pill-ok">✓ Kỳ 14/12/2026</span> Tuần dữ liệu <strong>07–13/12/2026</strong> (Tuần #310, có dữ liệu tạm tính) • <span class="sched-pill-next">Dự kiến cập nhật sáng thứ Hai 21/12/2026</span> (khi tuần 14–20/12/2026 kết thúc đủ 7 ngày)</div>
+        <div class="overdue-banner" id="overdueUpdateBanner" role="status" style="display:none;"></div>
+      </div>
+
+      <!-- Khối Điểm chính 13 tuần + Biểu đồ số bài có nhãn mỗi tuần -->
+      <div class="hero-stats-band">
+        <div class="hero-score-col">
+          <div class="editorial-eyebrow" data-i18n="kpi1_lbl">VN-DARU / Trung bình 13 tuần (14/09–13/12/2026)</div>
+          <div class="hero-score-row">
+            <div class="kpi-val hero-big-score" id="kpi13wMean">41,01</div>
+            <span class="hero-score-unit" data-i18n="hero_pts_unit">điểm (so với mức gốc 100)</span>
+          </div>
+          <div class="kpi-sub hero-pooled-line" id="kpi13wSub">Thấp hơn mức gốc 100 điểm • Chỉ số tỷ suất gộp 13 tuần: 40,36 điểm (n = 9 bài được gắn nhãn nêu bất định / 138 bài viết về chính sách; khoảng hậu nghiệm Jeffreys 95%: [19,97; 73,66])</div>
+          <p class="hero-week-readout" id="heroWeekReadout">Tuần 07–13/12, hệ thống ghi nhận 4 bài viết về chính sách tài sản số. Không bài nào được gắn nhãn nêu bất định pháp lý. VN-DARU bình quân 13 tuần đạt 41,01 điểm, so với mức gốc 100 điểm. Trong 4 tuần gần nhất (16/11–13/12/2026), hệ thống chỉ ghi nhận một bài thuộc nhóm này (bình quân điểm tuần 4 tuần đạt 14,92 điểm). Chưa đủ cơ sở để kết luận xu hướng đã thay đổi.</p>
+          <p class="hero-inline-caveat" data-i18n="hero_inline_caveat">Lưu ý ngay cạnh số liệu: Điểm chỉ số là tỷ suất chuẩn hóa (trung bình 308 tuần gốc = 100), không phải thang điểm rủi ro; số bài tuần lẻ rất thưa (152/308 tuần gốc bằng 0) và bộ phân loại có sai số (precision 0,555; độ nhạy 0,213 trên mẫu đối chứng N = 150).</p>
+          <div class="hero-btns">
+            <a href="https://zenodo.org/records/24855725" id="btnHeroZenodo" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="btn_dl_v235" onclick="trackPortalEvent('download_csv',{target:'zenodo_v235'})">↓ Bản nghiên cứu cố định v2.3.5 (308 tuần)</a>
+            <a href="downloads/VN_DARU_Weekly_Index.csv" id="btnHeroLiveCsv" download class="btn btn-teal btn-sm" data-i18n="btn_dl_live_csv" onclick="trackPortalEvent('download_csv',{target:'live_weekly_csv'})">↓ CSV cập nhật (310 tuần · có dữ liệu tạm tính)</a>
+            <a href="ban-tin/2026-12-07/" id="btnHeroPeriodLink" class="btn btn-outline btn-sm" data-i18n="btn_open_period_page" onclick="trackPortalEvent('open_bulletin',{source:'hero'})">Trang tĩnh kỳ này ↗</a>
+            <a href="#cite" class="btn btn-outline btn-sm" data-i18n="btn_jump_cite">❝ Trích dẫn &amp; DOI</a>
+          </div>
+        </div>
+
+        <div class="hero-bars-col">
+          <div class="hero-bars-head">
+            <strong data-i18n="hero_13w_chart_title">Số bài được gắn nhãn nêu bất định mỗi tuần (13 tuần)</strong>
+            <span class="hero-bars-active" id="hero13wActiveReadout" aria-live="polite">Chạm hoặc chọn cột để xem chi tiết tuần</span>
+          </div>
+          <div class="hbars" id="hero13wBars" role="list" aria-label="Biểu đồ số bài được gắn nhãn nêu bất định mỗi tuần trong 13 tuần gần nhất"><!-- HERO_13W_BARS_START --><div class="hbar" tabindex="0" role="listitem" title="14–20/09 · 5 bài nêu bất định / 20 bài chính sách" aria-label="14–20/09: 5 bài được gắn nhãn nêu bất định"><b>5</b><i class="hbar-peak" style="height:96px"></i></div><div class="hbar" tabindex="0" role="listitem" title="21–27/09 · 1 bài nêu bất định / 14 bài chính sách" aria-label="21–27/09: 1 bài được gắn nhãn nêu bất định"><b>1</b><i class="" style="height:19px"></i></div><div class="hbar" tabindex="0" role="listitem" title="28/09–04/10 · 0 bài nêu bất định / 1 bài chính sách" aria-label="28/09–04/10: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="05–11/10 · 0 bài nêu bất định / 9 bài chính sách" aria-label="05–11/10: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="12–18/10 · 0 bài nêu bất định / 20 bài chính sách" aria-label="12–18/10: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="19–25/10 · 0 bài nêu bất định / 6 bài chính sách" aria-label="19–25/10: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="26/10–01/11 · 0 bài nêu bất định / 14 bài chính sách" aria-label="26/10–01/11: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="02–08/11 · 0 bài nêu bất định / 7 bài chính sách" aria-label="02–08/11: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="09–15/11 · 2 bài nêu bất định / 14 bài chính sách" aria-label="09–15/11: 2 bài được gắn nhãn nêu bất định"><b>2</b><i class="" style="height:38px"></i></div><div class="hbar" tabindex="0" role="listitem" title="16–22/11 · 0 bài nêu bất định / 7 bài chính sách" aria-label="16–22/11: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="23–29/11 · 1 bài nêu bất định / 4 bài chính sách" aria-label="23–29/11: 1 bài được gắn nhãn nêu bất định"><b>1</b><i class="" style="height:19px"></i></div><div class="hbar" tabindex="0" role="listitem" title="30/11–06/12 · 0 bài nêu bất định / 18 bài chính sách" aria-label="30/11–06/12: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><div class="hbar" tabindex="0" role="listitem" title="07–13/12 · 0 bài nêu bất định / 4 bài chính sách" aria-label="07–13/12: 0 bài được gắn nhãn nêu bất định"><b>0</b><i class="" style="height:3px"></i></div><!-- HERO_13W_BARS_END --></div>
+          <div class="hbars-legend">
+            <span data-i18n="hero_13w_legend_start">14/09/2026</span>
+            <span data-i18n="hero_13w_legend_mid">13 tuần · 9 bài</span>
+            <span data-i18n="hero_13w_legend_end">13/12/2026</span>
+          </div>
+          <details class="rep-details compact-details">
+            <summary data-i18n="hero_13w_tbl_toggle">Bảng số liệu 13 tuần tương ứng biểu đồ</summary>
+            <div class="table-scroll" style="margin-top:8px;max-height:210px;overflow-y:auto;">
+              <table class="data-table" id="hero13wTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="ver_th_wk_mon">Tuần ISO (T2 – CN)</th>
+                    <th class="num" data-i18n="th_policy_n">Bài viết về chính sách</th>
+                    <th class="num" data-i18n="th_labeled_u_n">Bài gắn nhãn bất định</th>
+                    <th class="num">VN-DARU</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
             </div>
-          </div>
-          <div class="cite-tabs" role="tablist">
-            <button type="button" class="tab-btn active" onclick="setCiteFmt('apa', this)">APA 7th</button>
-            <button type="button" class="tab-btn" onclick="setCiteFmt('bibtex', this)">BibTeX</button>
-            <button type="button" class="tab-btn" onclick="setCiteFmt('chicago', this)">Chicago</button>
-            <button type="button" class="tab-btn" onclick="setCiteFmt('ris', this)">RIS</button>
-            <button type="button" class="tab-btn" onclick="setCiteFmt('policy', this)" data-i18n="cite_tab_press">Ghi nguồn ngắn</button>
-          </div>
-          <pre class="cite-pre" id="citeBox">Huynh, T. T., &amp; Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Version 2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724)</pre>
+          </details>
         </div>
       </div>
-      <div class="author-card">
-        <h2 class="author-card-h2" data-i18n="auth_heading">Tác giả bộ dữ liệu</h2>
-        <div class="author-row">
-          <strong>Huynh Tan Toi</strong><br />
-          <span class="author-meta">Agribank, Ho Chi Minh City, Vietnam • <code>Huynhtantoi.law@gmail.com</code> • <a href="https://orcid.org/0009-0008-2542-6645" target="_blank" rel="noopener">ORCID: 0009-0008-2542-6645</a></span>
+
+      <!-- 2 Chỉ tiêu tham chiếu bổ trợ (Đỉnh lịch sử & Câu hỏi pháp lý) -->
+      <div class="kpi-grid kpi-grid-2" aria-label="Chỉ tiêu tham chiếu lịch sử và câu hỏi pháp lý">
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi2_lbl">Đỉnh lịch sử chuỗi quan sát (2021–2026)</div>
+          <div class="kpi-val" id="kpiPeak">950,48</div>
+          <div class="kpi-sub" id="kpiPeakSub">Tuần 03–09/03/2025 (Chỉ thị 05/CT-TTg ký ngày 01/03/2025) • n = 14 bài • Khoảng Jeffreys 95%: [544,73; 1.552,07]</div>
         </div>
-        <div class="author-row" style="margin-top:8px;">
-          <strong>Tran Thi My Huong</strong> <span class="badge-phase" data-i18n="corr_badge">Tác giả liên hệ</span><br />
-          <span class="author-meta">Faculty of Economic Law, Banking University of Ho Chi Minh City • <code>Huongttm@hub.edu.vn</code> • <a href="https://orcid.org/0009-0000-8579-680X" target="_blank" rel="noopener">ORCID: 0009-0000-8579-680X</a></span>
-        </div>
-        <div class="author-meta author-foot" data-i18n="hero_disclaimer_short">
-          Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý.
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi3_lbl">19 câu hỏi pháp lý cần theo dõi (rà soát: 29/11/2026)</div>
+          <div class="kpi-val" id="kpiOpenQ">7 / 19</div>
+          <div class="kpi-sub" id="kpiOpenQSub">12/19 câu hỏi đã có quy định (Luật 71, NQ 05, TT 15/32/41, NĐ 284) • Ngày rà soát pháp lý thủ công tách riêng với tuần dữ liệu tin tức</div>
         </div>
       </div>
     </div>
   </section>
 
   <main class="container">
-    <!-- 3 Ô chỉ tiêu chính (ghi sẵn giá trị tĩnh trong HTML, không để trống khi tắt JS) -->
-    <section class="kpi-grid kpi-grid-3" aria-label="Ba chỉ tiêu tóm tắt chính">
-      <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi1_lbl">VN-DARU / Trung bình 13 tuần (14/09–13/12/2026)</div>
-        <div class="kpi-val" id="kpi13wMean">41,01</div>
-        <div class="kpi-sub" id="kpi13wSub">Thấp hơn mức gốc 100 điểm • Chỉ số tỷ suất gộp 13 tuần: 40,36 điểm (n = 9 bài được gắn nhãn nêu bất định / 138 bài viết về chính sách; khoảng hậu nghiệm Jeffreys 95%: [19,97; 73,66])</div>
+
+    <!-- THỨ TỰ ƯU TIÊN 1: GHI CHÚ THỨ HAI ĐÃ DUYỆT (TÁCH KHỎI BẢN TIN SỐ TỰ ĐỘNG) + CÂU HỎI PHÁP LÝ CÒN MỞ -->
+    <article class="editorial-split panel" id="monday-notes" aria-label="Ghi chú thứ Hai có chữ ký tác giả và trạng thái câu hỏi pháp lý còn mở">
+      <div class="monday-note-col">
+        <div class="editorial-eyebrow" data-i18n="mn_eyebrow">Ghi chú thứ Hai • Nhận định có chữ ký tác giả</div>
+        <div id="mondayNoteContainer">
+          <h2 class="editorial-h2" data-i18n="mn_empty_title">Chưa có ghi chú ký tên riêng cho kỳ này</h2>
+          <p class="editorial-p" data-i18n="mn_empty_body">VN-DARU tách bạch hoàn toàn giữa <strong>bản tin dữ liệu tự động</strong> (do máy tính xuất từ số đếm đã kiểm định) và <strong>Ghi chú thứ Hai</strong> (nhận định ngắn 100–200 chữ do tác giả trực tiếp đối chiếu văn bản quy phạm, ký duyệt và hợp nhất qua GitHub). Khi chưa có ghi chú đã duyệt cho kỳ hiện tại, hệ thống chỉ xuất bản bản tin số tự động bên dưới và tuyệt đối không gắn chữ ký tác giả vào lời bình tự động.</p>
+          <div class="monday-note-links">
+            <a href="tac-gia/huynh-tan-toi/" class="btn btn-outline btn-sm" data-i18n="mn_btn_author" onclick="trackPortalEvent('view_author_profile',{source:'monday_notes'})">Hồ sơ &amp; ghi chú của Huỳnh Tấn Tới →</a>
+            <a href="ban-tin/" class="btn btn-outline btn-sm" data-i18n="mn_btn_archive">Kho lưu trữ bản tin theo kỳ ↗</a>
+          </div>
+        </div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi2_lbl">Đỉnh lịch sử chuỗi quan sát (2021–2026)</div>
-        <div class="kpi-val" id="kpiPeak">950,48</div>
-        <div class="kpi-sub" id="kpiPeakSub">Tuần 03–09/03/2025 (Chỉ thị 05/CT-TTg ký ngày 01/03/2025) • n = 14 bài • Khoảng Jeffreys 95%: [544,73; 1.552,07]</div>
+
+      <aside class="open-questions-aside" id="open-questions-aside" aria-label="Tóm tắt câu hỏi pháp lý còn mở">
+        <div class="editorial-eyebrow" data-i18n="aside_eyebrow">Từ bảng theo dõi pháp lý</div>
+        <strong class="aside-big-stat" data-i18n="aside_open_heading">7 trong 19 câu hỏi còn mở</strong>
+        <p class="editorial-p" id="asideOpenBody" data-i18n="aside_open_p1">Theo lần rà soát văn bản quy phạm ngày <strong>29/11/2026</strong>, 7 mã câu hỏi thực thi vẫn đang ở trạng thái <code>OPEN</code> (<code>Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c</code>). Ví dụ ở <strong>Q03</strong>: cơ chế đăng ký biện pháp bảo đảm khi dùng tài sản mã hóa làm tài sản bảo đảm vẫn chưa có hướng dẫn chuyên biệt.</p>
+        <p class="editorial-p aside-caution" data-i18n="aside_open_p2">Việc báo chí ít đề cập đến một vấn đề trong vài tuần lẻ chưa đủ để kết luận vấn đề pháp lý đó đã được giải quyết.</p>
+        <p style="margin-top:10px;"><a href="#statutory-ledger" class="aside-jump-link" data-i18n="aside_open_link">Xem đầy đủ 19 câu hỏi pháp lý cần theo dõi ↓</a></p>
+      </aside>
+    </article>
+
+    <!-- THỨ TỰ ƯU TIÊN 2: BẢN TIN DỮ LIỆU TỰ ĐỘNG (KHÔNG GẮN TÊN NGƯỜI VIẾT VÀO LỜI BÌNH TỰ ĐỘNG) + SAO CHÉP LIÊN KẾT KỲ -->
+    <section class="panel report-panel" id="weekly-report" aria-label="Bản tin dữ liệu tự động hàng tuần">
+      <div class="panel-header">
+        <div>
+          <div class="editorial-eyebrow" data-i18n="rep_eyebrow">Bản tin dữ liệu tự động • Mẫu câu định sẵn có kiểm thử</div>
+          <h2 class="panel-title" data-i18n="rep_title">Bản tin dữ liệu tuần tự động và tài liệu tóm tắt chính sách</h2>
+          <div class="panel-subtitle" id="repSubtitle">Dự kiến cập nhật sáng thứ Hai hàng tuần qua GitHub Actions • Tách biệt với nhận định có chữ ký tác giả.</div>
+        </div>
+        <div class="hero-btns">
+          <a href="ban-tin/2026-12-07/" id="btnRepPermalink" class="btn btn-outline btn-sm" data-i18n="rep_btn_permalink" onclick="trackPortalEvent('open_bulletin',{source:'report_panel'})">Đường dẫn tĩnh kỳ này ↗</a>
+          <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" id="btnRepBrief" target="_blank" class="btn btn-teal btn-sm" data-i18n="rep_btn_pb01">Policy Brief số 01 (PDF) ↗</a>
+          <a href="reports/VN_DARU_Weekly_Report_Latest.html" id="btnRepHtml" target="_blank" class="btn btn-outline btn-sm" data-i18n="rep_btn_html">Bản HTML đầy đủ ↗</a>
+          <a href="reports/VN_DARU_Weekly_Report_Latest.pdf" id="btnRepPdf" target="_blank" class="btn btn-primary btn-sm" data-i18n="rep_btn_pdf">↓ Bản tin PDF</a>
+        </div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpi3_lbl">19 câu hỏi pháp lý cần theo dõi (rà soát: 29/11/2026)</div>
-        <div class="kpi-val" id="kpiOpenQ">7 / 19</div>
-        <div class="kpi-sub" id="kpiOpenQSub">12/19 câu hỏi đã quy định (Luật 71, NQ 05, TT 15/32/41, NĐ 284) • Ngày rà soát pháp lý thủ công (29/11/2026) tách riêng với tuần dữ liệu tin tức mới nhất</div>
+
+      <!-- Khai báo tự động hóa bắt buộc -->
+      <div class="disclosure-banner" id="repDisclosureBox" data-i18n="rep_disclosure_static">
+        <strong>Khai báo bản tin dữ liệu tự động:</strong> Số liệu và câu mô tả dưới đây được tạo tự động bằng mẫu câu định sẵn đã kiểm thử từ tệp dữ liệu và bộ phân loại văn bản, <strong>không gắn chữ ký tác giả</strong>. Do số bài theo tuần lẻ rất thưa (152/308 tuần gốc bằng 0), người đọc nên ưu tiên bình quân 13 tuần hoặc số liệu gộp theo tháng, quý.
+      </div>
+
+      <div class="rep-headline" id="repHeadline">Bản tin dữ liệu kỳ 14/12/2026 (tuần 07–13/12/2026): Bình quân 13 tuần 41,01 điểm • Chỉ số gộp 13 tuần 40,36 điểm (n = 9 bài, Jeffreys 95%: [19,97; 73,66]) • Tuần cuối: 0,00 điểm (n = 0 bài DARU / 4 bài chính sách)</div>
+      <div class="rep-grid" id="repNarrativeGrid"></div>
+      <div class="rep-signals-box" id="repSignalsBox"></div>
+
+      <!-- Thanh sao chép liên kết kỳ & nội dung chia sẻ nháp (tùy chọn UTM, không tự đăng MXH) -->
+      <div class="share-period-bar" id="sharePeriodBar">
+        <div class="share-period-info">
+          <strong data-i18n="share_bar_lbl">Chia sẻ đường dẫn ổn định kỳ này:</strong>
+          <code id="sharePeriodUrlText">https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/</code>
+        </div>
+        <div class="share-period-controls">
+          <label for="shareUtmChannel" class="sr-only" data-i18n="share_utm_lbl">Kênh UTM tùy chọn</label>
+          <select id="shareUtmChannel" class="ver-input share-utm-select" aria-label="Chọn kênh gắn tham số UTM tùy chọn">
+            <option value="" data-i18n="utm_none">Không gắn UTM</option>
+            <option value="linkedin">UTM: LinkedIn</option>
+            <option value="facebook">UTM: Facebook</option>
+            <option value="zalo">UTM: Zalo</option>
+            <option value="email">UTM: Email / Bản tin</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="btnCopyPeriodUrl" onclick="copyCurrentPeriodLink()" data-i18n="btn_copy_period_url">🔗 Sao chép liên kết kỳ</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnCopyShareDraft" onclick="copyCurrentPeriodDraft()" data-i18n="btn_copy_share_draft">📝 Sao chép nội dung nháp</button>
+        </div>
+      </div>
+
+      <details class="rep-details">
+        <summary data-i18n="rep_outlets_toggle">Xem bảng số đếm trên 10 báo trong nước trong tuần 07–13/12/2026</summary>
+        <div class="table-scroll" style="margin-top:12px;">
+          <table class="data-table" id="repOutletsTable">
+            <thead>
+              <tr>
+                <th data-i18n="rep_th_outlet">Đầu báo trong nước</th>
+                <th class="num" data-i18n="rep_th_raw">Tổng mục XML Sitemap</th>
+                <th class="num" data-i18n="rep_th_dara">Bài viết về chính sách (n)</th>
+                <th class="num" data-i18n="rep_th_daru">Bài gắn nhãn nêu bất định (n)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- THỨ TỰ ƯU TIÊN 3: 19 CÂU HỎI PHÁP LÝ CẦN THEO DÕI (KÈM NGÀY RÀ SOÁT TÁCH RIÊNG) -->
+    <section class="panel" id="statutory-ledger" aria-label="19 câu hỏi pháp lý cần theo dõi">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" data-i18n="led_sec_title">19 câu hỏi pháp lý cần theo dõi</h2>
+          <div class="panel-subtitle" data-i18n="led_sec_sub">Theo dõi thủ công các câu hỏi pháp lý cụ thể độc lập với tần suất báo chí qua 16 văn bản quy phạm pháp luật chính thức của Việt Nam.</div>
+        </div>
+        <div class="hero-btns">
+          <a href="downloads/tab_licensing_open_questions_ledger.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_led19" onclick="trackPortalEvent('download_csv',{target:'tracked_ledger_19'})">↓ Tải bảng theo dõi CSV</a>
+          <a href="downloads/VN_DARU_v23_Statutory_Ledger_19_Frozen.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_led19_frozen" onclick="trackPortalEvent('download_csv',{target:'frozen_v235_ledger_19'})">↓ Bản cố định v2.3.5 CSV</a>
+        </div>
+      </div>
+
+      <div class="ledger-dates-strip" id="ledgerDatesStrip">
+        <span class="date-badge-legal" data-i18n="led_date_legal_badge">Ngày rà soát pháp lý thủ công: 29/11/2026</span>
+        <span class="date-badge-news" id="ledDateNewsBadge" data-i18n="led_date_news_badge">Tuần dữ liệu tin tức mới nhất: 07–13/12/2026 (Tuần #310 • kỳ 14/12/2026)</span>
+        <span style="color:var(--ink-muted);font-size:12.2px;" data-i18n="led_date_note">Bảng câu hỏi pháp lý chỉ cập nhật khi nhóm tác giả đối chiếu văn bản quy phạm chính thức mới ban hành, không tự cập nhật theo tin báo chí.</span>
+      </div>
+
+      <div class="controls-row" style="margin-bottom:12px;">
+        <div class="tab-group" id="ledFilterTabs">
+          <button type="button" class="tab-btn active" onclick="setLedFilter('ALL', this)" data-i18n="lf_all">Tất cả (19)</button>
+          <button type="button" class="tab-btn" onclick="setLedFilter('OPEN', this)" data-i18n="lf_open">Còn mở — OPEN (7)</button>
+          <button type="button" class="tab-btn" onclick="setLedFilter('RESOLVED', this)" data-i18n="lf_res">Đã có quy định — RESOLVED (12)</button>
+          <button type="button" class="tab-btn" onclick="setLedFilter('Licensing_Sandbox', this)">Licensing / Sandbox</button>
+          <button type="button" class="tab-btn" onclick="setLedFilter('Tax_Accounting', this)">Tax &amp; Accounting</button>
+          <button type="button" class="tab-btn" onclick="setLedFilter('AML_FATF', this)">AML / FATF</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="ledger19Table">
+          <thead>
+            <tr>
+              <th data-i18n="l19_th_id">Mã</th>
+              <th data-i18n="l19_th_q">Câu hỏi pháp lý &amp; chủ thể chịu tác động</th>
+              <th data-i18n="l19_th_pil">Nhóm chủ đề</th>
+              <th data-i18n="l19_th_open">Mốc phát sinh</th>
+              <th data-i18n="l19_th_res">Văn bản giải quyết / ghi chú phạm vi</th>
+              <th class="num" data-i18n="l19_th_st">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </section>
 
-    <!-- HIỂU NHANH TRƯỚC PHẦN PHƯƠNG PHÁP: 1 VÍ DỤ CỤ THỂ & 1 BIỂU ĐỒ THÁNG -->
-    <section class="panel" id="quick-guide" aria-label="Giải thích nhanh chỉ số, ví dụ thực tế và biểu đồ xu hướng theo tháng">
+    <!-- THỨ TỰ ƯU TIÊN 4: BIỂU ĐỒ CHI TIẾT (CÁCH ĐỌC & BIỂU ĐỒ THÁNG, BIỂU ĐỒ TUẦN, BẢNG LỌC CHÉO) -->
+    <section class="panel" id="quick-guide" aria-label="Cách đọc chỉ số qua ví dụ thực tế và biểu đồ xu hướng theo tháng">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title" data-i18n="primer_title">Hiểu nhanh trong 1 phút: Khác biệt DARA vs. DARU, ví dụ thực tế và biểu đồ tháng</h2>
-          <div class="panel-subtitle" data-i18n="primer_sub">Đọc nhanh 3 quy tắc cốt lõi và xu hướng gộp theo tháng (2021–2026) trước khi đi vào chi tiết phương pháp và công cụ kiểm chứng theo tuần.</div>
+          <h2 class="panel-title" data-i18n="primer_title">Cách đọc VN-DARU và VN-DARA qua hai tuần năm 2025 và xu hướng theo tháng</h2>
+          <div class="panel-subtitle" data-i18n="primer_sub">Phân biệt bài viết về chính sách (DARA) với bài được gắn nhãn nêu bất định (DARU), kèm xu hướng gộp theo tháng (2021–2026).</div>
         </div>
       </div>
 
       <div class="primer-grid">
         <div class="primer-card">
           <ul class="primer-list">
-            <li data-i18n="primer_r1"><strong>Khi nói về số đếm tin bài (<code>n</code>):</strong> <strong>DARA</strong> là số tin báo chí trong nước <em>chú ý đến chính sách</em> tài sản số; <strong>DARU</strong> là tập con số tin được bộ phân loại gắn nhãn <em>có nêu bất định chính sách</em> (đang dự thảo, chưa rõ tiêu chí cấp phép, thuế, thời điểm vận hành...; luôn có <code>n_DARU ≤ n_DARA</code>).</li>
-            <li data-i18n="primer_r2"><strong>Khi nói về điểm chỉ số (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Điểm chỉ số là <strong>giá trị tỷ suất đã chuẩn hóa</strong> (chia cho tổng lượng bài của 10 báo và quy chuẩn để mức trung bình giai đoạn gốc 308 tuần <code>= 100,00</code>) — <strong>không phải số bài báo tuyệt đối</strong> và <strong>không phải thang điểm rủi ro 0–100</strong>.</li>
+            <li data-i18n="primer_r1"><strong>Về số đếm bài báo (<code>n</code>):</strong> <strong>DARA</strong> là số bài viết về chính sách tài sản số trong nước; <strong>DARU</strong> là tập con số bài được bộ phân loại gắn nhãn nêu bất định pháp lý (đang dự thảo, chưa rõ điều kiện cấp phép, thuế, lưu ký...; luôn có <code>0 ≤ n_DARU ≤ n_DARA</code>).</li>
+            <li data-i18n="primer_r2"><strong>Về điểm chỉ số (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Điểm chỉ số là <strong>tỷ suất bài viết đã chuẩn hóa</strong> trên tổng lượng bài của 10 báo (mức trung bình giai đoạn gốc 308 tuần <code>= 100,00</code>) — không phải số bài tuyệt đối và không phải thang điểm rủi ro 0–100.</li>
           </ul>
           <div class="primer-example">
-            <div class="primer-example-title" data-i18n="primer_ex_h">Ví dụ thực tế từ dữ liệu gốc (so sánh 2 tuần năm 2025)</div>
-            <div data-i18n="primer_ex_1"><strong>• Tuần 03–09/03/2025 (Chỉ thị 05 giao soạn khung pháp lý — chưa có quy định chi tiết):</strong> 10 báo đăng <strong>39 tin</strong> chú ý chính sách (<code>DARA = 39</code>, điểm <code>VN-DARA = 417,83</code>), trong đó có <strong>14 tin</strong> nêu câu hỏi mở về khung sắp ban hành (<code>DARU = 14</code> trên <code>11.822</code> bài chuẩn hóa → điểm <code>VN-DARU = 950,48</code>, gấp 9,5 lần mức trung bình).</div>
-            <div class="primer-ex-row" data-i18n="primer_ex_2"><strong>• Tuần 08–14/09/2025 (ban hành Nghị quyết 05/2025/NQ-CP chốt khung thí điểm):</strong> Tin chú ý chính sách tăng vọt lên <strong>72 tin</strong> (<code>DARA = 72</code>, điểm <code>VN-DARA = 724,15</code>), nhưng phần lớn là tin thông báo quy định đã ban hành; chỉ <strong>6 tin</strong> nêu vướng mắc thực thi còn mở (<code>DARU = 6</code> → điểm <code>VN-DARU = 382,41</code>).</div>
+            <div class="primer-example-title" data-i18n="primer_ex_h">Đối chiếu hai tuần tiêu biểu năm 2025 từ dữ liệu gốc</div>
+            <div data-i18n="primer_ex_1"><strong>• Tuần 03–09/03/2025 (Chỉ thị 05/CT-TTg giao soạn khung pháp lý — chưa có quy định chi tiết):</strong> Hệ thống ghi nhận <strong>39 bài viết về chính sách</strong> (<code>VN-DARA = 417,83</code>), trong đó có <strong>14 bài được gắn nhãn nêu bất định</strong> trên mẫu số <code>11.822</code> bài → <code>VN-DARU = 950,48</code>.</div>
+            <div class="primer-ex-row" data-i18n="primer_ex_2"><strong>• Tuần 08–14/09/2025 (ban hành Nghị quyết 05/2025/NQ-CP thiết lập khung thí điểm):</strong> Số bài viết về chính sách tăng lên <strong>72 bài</strong> (<code>VN-DARA = 724,15</code>), nhưng phần lớn thông tin quy định vừa ban hành; chỉ <strong>6 bài nêu điểm còn chưa rõ</strong> → <code>VN-DARU = 382,41</code>.</div>
           </div>
         </div>
 
         <div class="primer-card">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:13.8px;color:var(--ink);" data-i18n="primer_chart_h">Biểu đồ xu hướng theo tháng: VN-DARU vs. VN-DARA (01/2021 – nay)</strong>
-            <span style="font-size:11.8px;color:var(--ink-muted);" data-i18n="primer_chart_note">Gộp theo tháng giúp khử nhiễu các tuần lẻ 0 bài • Trung bình gốc = 100</span>
+            <strong style="font-size:13.8px;color:var(--ink);" data-i18n="primer_chart_h">Biểu đồ xu hướng theo tháng: VN-DARU và VN-DARA (01/2021 – nay)</strong>
+            <span style="font-size:11.8px;color:var(--ink-muted);" data-i18n="primer_chart_note">Hỗ trợ di chuột hoặc chạm • Trung bình gốc = 100</span>
           </div>
           <div class="monthly-chart-wrap">
-            <canvas id="monthlyPrimerChart" role="img" aria-label="Biểu đồ xu hướng theo tháng của chỉ số bất định pháp lý VN-DARU và chỉ số chú ý chính sách VN-DARA từ tháng 1/2021 đến nay"></canvas>
+            <canvas id="monthlyPrimerChart" role="img" aria-label="Biểu đồ xu hướng theo tháng của chỉ số bất định pháp lý VN-DARU và chỉ số bài viết về chính sách VN-DARA từ tháng 1/2021 đến nay"></canvas>
             <div id="monthlyPrimerTip" class="chart-tooltip"></div>
           </div>
           <div class="legend-bar" id="monthlyPrimerLegend" style="margin-top:2px;font-size:12px;">
-            <span class="legend-item"><span class="legend-swatch" style="background:#1d4ed8"></span><span data-i18n="primer_leg_u">VN-DARU tháng (tin có nêu bất định)</span></span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#d97706"></span><span data-i18n="primer_leg_a">VN-DARA tháng (tổng tin chú ý chính sách)</span></span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span><span data-i18n="primer_leg_m">Mức trung bình = 100 (* tháng cuối tạm tính)</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#1d4ed8"></span><span data-i18n="primer_leg_u">VN-DARU tháng (bài gắn nhãn nêu bất định)</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#d97706"></span><span data-i18n="primer_leg_a">VN-DARA tháng (bài viết về chính sách)</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span><span data-i18n="primer_leg_m">Mức gốc = 100 (* tháng có dữ liệu tạm tính)</span></span>
           </div>
+          <details class="rep-details compact-details">
+            <summary data-i18n="monthly_tbl_toggle">Bảng số liệu theo tháng tương ứng (12 tháng gần nhất)</summary>
+            <div class="table-scroll" style="margin-top:8px;max-height:190px;overflow-y:auto;">
+              <table class="data-table" id="monthlyCompanionTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_month_ym">Tháng</th>
+                    <th class="num">VN-DARU</th>
+                    <th class="num">n (DARU)</th>
+                    <th class="num">VN-DARA</th>
+                    <th class="num">n (DARA)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- MỤC 1: PHƯƠNG PHÁP, GIỚI HẠN ĐO LƯỜNG, KHAI BÁO AI & CHÍNH SÁCH PHIÊN BẢN -->
-    <section class="panel" id="methodology">
+    <!-- Biểu đồ chuỗi thời gian theo tuần -->
+    <section class="panel" id="explorer" aria-label="Biểu đồ chuỗi thời gian theo tuần">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title" data-i18n="meth_title">1. Phương pháp xây dựng, giới hạn đo lường và chính sách phiên bản</h2>
-          <div class="panel-subtitle" data-i18n="meth_sub">Người sử dụng dữ liệu cần nắm rõ định nghĩa biến số, sai số phân loại và độ thưa theo tuần trước khi khai thác biểu đồ hoặc chạy mô hình định lượng.</div>
-        </div>
-      </div>
-
-      <div class="method-grid">
-        <div class="method-box">
-          <h3 data-i18n="m_b1_h">Định nghĩa chỉ số và giải thích thuật ngữ</h3>
-          <p data-i18n="m_b1_p">
-            <strong>VN-DARU</strong> đo tỷ lệ bài báo trong nước được phân loại là phản ánh bất định pháp lý đối với tài sản số trên mẫu số trung vị trượt 13 tuần của 10 báo quốc gia (<em>Báo Chính phủ, Nhân Dân, CafeF, VnEconomy, Tin Nhanh Chứng Khoán, Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VTV News</em>), chuẩn hóa để trung bình 308 tuần bằng <code>100,00</code>. <strong>VN-DARA</strong> đo tỷ lệ bài chú ý chính sách nội địa (dù tạo ra hay giải quyết bất định). <strong>Khoảng Jeffreys 95%</strong> là khoảng hậu nghiệm Bayes với prior <code>Gamma(Y + 0,5)</code> trên số đếm quan sát. <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) là chỉ số con về cấp phép đã loại trừ bài viết nêu tên 85 doanh nghiệp trong mẫu nghiên cứu. <strong>ROPE</strong> (vùng tương đương thực tiễn, ví dụ <code>±0,10 SD</code>) chỉ dùng để đánh giá hệ số hồi quy, không áp dụng cho mức điểm của chỉ số.
-          </p>
-        </div>
-
-        <div class="method-box">
-          <h3 data-i18n="m_b2_h">Khai báo sử dụng AI và sai số bộ phân loại</h3>
-          <p data-i18n="m_b2_p">
-            Bộ phân loại vận hành hàng tuần là mô hình hồi quy logistic đa nhiệm hiệu chuẩn xác suất trên đặc trưng văn bản cục bộ (không gọi mô hình ngôn ngữ lớn đám mây khi chạy tự động). Tập huấn luyện <code>N = 400</code> bài được gán nhãn theo quy tắc mã hóa bằng <em>Gemini 4</em>; đối chiếu ngoài mẫu được thực hiện trên <strong>mẫu có gợi ý AI, được đồng tác giả rà soát</strong> (<code>N = 150</code> bài chọn hai pha, có nhãn gợi ý sơ bộ từ <em>ChatGPT</em> và được hai đồng tác giả trực tiếp rà soát, phân xử). Trên mẫu <code>N = 150</code> này, <strong>tỷ lệ đúng trong các bài được gắn nhãn DARU</strong> đạt <code>P = 0,56</code> (56%), độ nhạy <code>Se = 0,21</code> (khoảng hậu nghiệm 95% <code>[0,09; 0,43]</code>) và tỷ lệ dương tính giả <code>g = 0,070</code> (trên tập <code>N = 400</code>: tỷ lệ đúng trong các bài được gắn nhãn DARU đạt <code>0,61</code>; <code>Se = 0,41</code>). Vì vậy, chỉ số phản ánh <em>biến động tương đối theo thời gian</em> của lượng bài được phân loại, không đo số lượng tuyệt đối.
-          </p>
-        </div>
-
-        <div class="method-box">
-          <h3 data-i18n="m_b3_h">Độ thưa theo tuần, điểm gãy năm 2024 và đối chiếu GDELT</h3>
-          <p data-i18n="m_b3_p">
-            <strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rất rộng. Người đọc nên dùng trung bình 13 tuần, tháng hoặc quý.<br />
-            <strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ lệ bài được phân loại sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>); ngày gãy nằm trong khoảng <code>15/07–25/11/2024</code> (khoảng hậu nghiệm 95%). Tuy nhiên, khi ước lượng tự do tỷ lệ dương tính giả <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>), chiều hướng và độ lớn trở nên bất định.<br />
-            <strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với chuỗi GDELT ngoài 10 báo đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần có dữ liệu). Do 47 miền báo chí GDELT được chấm bằng <em>cùng bộ phân loại</em>, đây là kiểm tra độ phủ nguồn tin chứ không phải đánh giá sai số phân loại bằng bộ nhãn riêng.
-          </p>
-        </div>
-
-        <div class="method-box">
-          <h3 data-i18n="m_b4_h">Chính sách sửa đổi dữ liệu và quản lý phiên bản</h3>
-          <p data-i18n="m_b4_p">Dữ liệu tách thành hai lớp: <strong>(1) Bản nghiên cứu cố định <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>; gồm <code>304</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>4</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) và <strong>(2) Dữ liệu tạm tính nối tiếp sau ngày <code>29/11/2026</code></strong> dự kiến cập nhật sáng thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày vào cột một phía <code>VN_DARU_Realtime_OneSided</code> (hiện có <code>2</code> tuần nối tiếp đến hết Chủ Nhật <code>13/12/2026</code>, tổng <code>6</code> dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>310</code> tuần). Phiên bản website hiện tại: <code>2.5.0-web</code> • Phiên bản dữ liệu gốc: <code>v2.3.5</code> • Ngày rà soát pháp lý: <code>29/11/2026</code>.</p>
-        </div>
-      </div>
-
-      <details class="rep-details" style="margin-top:14px;">
-        <summary data-i18n="rev_log_toggle">Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật (v2.4.2)</summary>
-        <div class="table-scroll" style="margin-top:10px;margin-bottom:14px;">
-          <table class="data-table" id="revisionLogTable">
-            <thead>
-              <tr>
-                <th data-i18n="rl_th_cyc">Kỳ lịch Thứ Hai</th>
-                <th data-i18n="rl_th_dt">Ngày tạo bản ghi</th>
-                <th data-i18n="rl_th_ver">Phiên bản dữ liệu</th>
-                <th class="num" data-i18n="rl_th_frz">Tổng tuần v2.3.5</th>
-                <th class="num" data-i18n="rl_th_prv">Tổng tuần tạm tính (is_provisional=1)</th>
-                <th class="num" data-i18n="rl_th_app">Tuần nối tiếp mới</th>
-                <th data-i18n="rl_th_rng">Tuần ISO đã khóa sổ</th>
-                <th data-i18n="rl_th_sha">Mã băm SHA-256 (VN_DARU_Weekly_Index.csv)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>2026-12-14</strong></td><td>2026-12-19</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">6</td><td class="num">2</td><td>2026-12-07 to 2026-12-13</td><td><code>d8b62132149844013c90fc81e903614d32c656419082207c6e4c804e157c5c64</code></td></tr>
-              <tr><td><strong>2026-12-14</strong></td><td>2026-12-16</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">6</td><td class="num">2</td><td>2026-12-07 to 2026-12-13</td><td><code>362a63efe05caed7152446490280a4b182c132481ac0cbbd624b9600eb6efe07</code></td></tr>
-              <tr><td><strong>2026-12-07</strong></td><td>2026-12-11</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">5</td><td class="num">1</td><td>2026-11-30 to 2026-12-06</td><td><code>113bb76c31ad8a643a4bb8c9c7b5d3676648067ad9e0536615f8f990e082043d</code></td></tr>
-              <tr><td><strong>2026-12-07</strong></td><td>2026-12-08</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">4</td><td class="num">1</td><td>2026-11-30 to 2026-12-06</td><td><code>5b47a440b7bb8f40ae8c83eff4bd2df9c864ed4dae72d82892d3145c44063748</code></td></tr>
-              <tr><td><strong>2026-11-30</strong></td><td>2026-12-05</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">4</td><td class="num">0</td><td>2026-11-23 to 2026-11-29</td><td><code>965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd</code></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div id="portalChangelogList">
-          <div class="cl-item"><div class="cl-head">v2.5.0-web — Tách bản tin số tự động khỏi Ghi chú thứ Hai có chữ ký, đính chính danh sách mã câu hỏi mở, bảo vệ luồng thu thập và chuẩn hóa đường dẫn tĩnh từng kỳ <span class="cl-date">(2026-12-20)</span></div><div class="cl-body">Nâng cấp tầng cổng dữ liệu và quy trình phát hành (bảo toàn bất biến 100% bản nghiên cứu cố định VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): (1) Sửa tận nguồn scripts/generate_weekly_report.py và scripts/vndaru_stats.py để tách bình quân điểm tuần 13 tuần (41,01) với chỉ số tỷ suất gộp 13 tuần (40,36; khoảng hậu nghiệm Jeffreys 95% [19,97; 73,66]), bỏ phép so sánh 4 tuần với khoảng gộp 13 tuần, đọc động mã câu hỏi pháp lý còn mở từ sổ đăng ký rà soát đã duyệt (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c) và ban hành thông báo đính chính hai chiều ngày 20/12/2026 cho 6 bản lưu trữ Markdown; (2) Bổ sung cơ chế thu thập fail-closed qua thư mục tạm, cô lập hoàn toàn truy cập thư mục cha và tách kiểm tra bất biến v2.3.5 độc lập; (3) Tách Bản tin dữ liệu tự động khỏi Ghi chú thứ Hai có chữ ký tác giả, bổ sung trang hồ sơ học thuật Huỳnh Tấn Tới, đường dẫn tĩnh từng kỳ (/ban-tin/YYYY-MM-DD/), sitemap.xml và feed.xml.</div></div>
-          <div class="cl-item"><div class="cl-head">v2.4.3-portal — Chuẩn hóa bóc tách toàn văn HTML kỳ Thứ Hai, chống lưu đệm (cache-busting) và hiển thị rõ chu kỳ khóa sổ tuần ISO <span class="cl-date">(2026-12-19)</span></div><div class="cl-body">Bản vá tầng cổng dữ liệu &amp; luồng nối tiếp tạm tính (giữ nguyên bất biến 100% bộ dữ liệu đóng băng VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): nâng cấp bộ chọn vùng thân bài HTML trong weekly_incremental_update.py và chấm lại 2 tuần tạm tính sau phát hành (#309 và #310), gắn tham số ?v= theo mã băm SHA-256 và hiển thị rõ kỳ lịch Thứ Hai đã khóa sổ.</div></div>
-          <div class="cl-item"><div class="cl-head">v2.4.2-portal — Đính chính có ngày cho bảng đối chiếu pháp lý ASEAN (mục thuế Indonesia PMK 50/2025) &amp; nâng cấp cổng dữ liệu <span class="cl-date">(2026-12-11)</span></div><div class="cl-body">Đính chính có ngày tại dòng Indonesia theo Quy định Bộ Tài chính Indonesia PMK 50/2025 (hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng bản thân tài sản mã hóa không chịu thuế GTGT) và tách hai nút tải bản nghiên cứu cố định v2.3.5 với CSV cập nhật.</div></div>
-          <div class="cl-item"><div class="cl-head">v2.4.1-portal — Đính chính &amp; chuẩn hóa học thuật cổng dữ liệu (v2.4.1) <span class="cl-date">(2026-12-05)</span></div><div class="cl-body">Đổi chỉ tiêu đầu trang sang bình quân 13 tuần, sửa nhãn đỉnh lịch sử 950,48 về đúng tuần 03/03/2025 (Chỉ thị 05/CT-TTg), làm rõ thông tin đăng ký doanh nghiệp LPEX/SCEX đến 29/11/2026 và bổ sung Concept DOI 10.5281/zenodo.24855724.</div></div>
-          <div class="cl-item"><div class="cl-head">v2.3.5-dataset — Phát hành bản nghiên cứu cố định VN-DARU v2.3.5 trên Zenodo <span class="cl-date">(2026-12-04)</span></div><div class="cl-body">Công bố 308 tuần ISO (04/01/2021 – 29/11/2026; DOI 10.5281/zenodo.24855725) với chuỗi tỷ lệ bài quan sát làm chuỗi chính (Mean = 100,00), hoàn tất rà soát N = 150 bài của hai đồng tác giả và bảng 19 câu hỏi pháp lý qua 16 văn bản quy phạm.</div></div>
-        </div>
-      </details>
-    </section>
-
-    <!-- MỤC 2: BIỂU ĐỒ CHỈ SỐ & BẢNG PHÂN TÍCH TƯƠNG TÁC -->
-    <section class="panel" id="explorer">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title" data-i18n="chart_title">2. Biểu đồ chuỗi thời gian chỉ số VN-DARU (2021–2026)</h2>
-          <div class="panel-subtitle" data-i18n="chart_sub">Di chuột trên biểu đồ để xem giá trị từng tuần ISO, số bài được phân loại và khoảng Jeffreys 95%. Các đường gióng thẳng đứng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm quy về tuần ISO tương ứng.</div>
+          <h2 class="panel-title" data-i18n="chart_title">Biểu đồ chuỗi thời gian theo tuần (2021–2026)</h2>
+          <div class="panel-subtitle" data-i18n="chart_sub">Di chuột hoặc chạm trên biểu đồ để xem điểm tuần ISO, số bài được gắn nhãn và khoảng hậu nghiệm Jeffreys 95%. Các đường gióng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm.</div>
         </div>
         <div class="header-tools">
           <div class="range-group" role="group" aria-label="Chọn khoảng thời gian hiển thị">
-            <button class="range-btn" id="btnRngCustom" style="display:none;" onclick="setRange('custom', this)" data-i18n="rng_custom">Khoảng tự chọn</button>
-            <button class="range-btn" onclick="setRange('pilot', this)" data-i18n="rng_pilot">2025–2026</button>
-            <button class="range-btn" onclick="setRange('3y', this)">2024–2026</button>
-            <button class="range-btn active" id="btnRngAll" onclick="setRange('all', this)" data-i18n="rng_all">Toàn bộ 310 tuần (2021–2026)</button>
+            <button type="button" class="range-btn" id="btnRngCustom" style="display:none;" onclick="setRange('custom', this)" data-i18n="rng_custom">Khoảng tự chọn</button>
+            <button type="button" class="range-btn" onclick="setRange('pilot', this)" data-i18n="rng_pilot">2025–2026</button>
+            <button type="button" class="range-btn" onclick="setRange('3y', this)">2024–2026</button>
+            <button type="button" class="range-btn active" id="btnRngAll" onclick="setRange('all', this)" data-i18n="rng_all">Toàn bộ 310 tuần (2021–2026)</button>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="exportChartPNG()" data-i18n="btn_export_png">↓ Xuất ảnh PNG</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportChartPNG()" data-i18n="btn_export_png">↓ Xuất ảnh PNG</button>
         </div>
       </div>
 
       <div class="controls-row">
         <div class="tab-group" role="tablist">
-          <button class="tab-btn active" onclick="setChartMode('headline', this)" data-i18n="tab_head">1. VN-DARU &amp; khoảng Jeffreys 95%</button>
-          <button class="tab-btn" onclick="setChartMode('compare', this)" data-i18n="tab_cmp">2. VN-DARU, VN-DARA &amp; GDELT</button>
-          <button class="tab-btn" onclick="setChartMode('subindices', this)" data-i18n="tab_sub">3. Bốn chỉ số thành phần</button>
-          <button class="tab-btn" onclick="setChartMode('open_ledger', this)" data-i18n="tab_open_q">4. Số câu hỏi pháp lý còn mở (0–19)</button>
-          <button class="tab-btn" onclick="setChartMode('spillover', this)" data-i18n="tab_spill">5. Hệ số hồi quy hậu nghiệm (chuỗi quan sát)</button>
+          <button type="button" class="tab-btn active" onclick="setChartMode('headline', this)" data-i18n="tab_head">1. VN-DARU &amp; khoảng Jeffreys 95%</button>
+          <button type="button" class="tab-btn" onclick="setChartMode('compare', this)" data-i18n="tab_cmp">2. VN-DARU, VN-DARA &amp; GDELT</button>
+          <button type="button" class="tab-btn" onclick="setChartMode('subindices', this)" data-i18n="tab_sub">3. Bốn chỉ số thành phần</button>
+          <button type="button" class="tab-btn" onclick="setChartMode('open_ledger', this)" data-i18n="tab_open_q">4. Câu hỏi pháp lý còn mở (0–19)</button>
+          <button type="button" class="tab-btn" onclick="setChartMode('spillover', this)" data-i18n="tab_spill">5. Hệ số hồi quy hậu nghiệm</button>
         </div>
         <label class="toggle-label" id="maToggleWrap">
           <input type="checkbox" id="chkMA" checked onchange="renderChart()" />
@@ -317,9 +421,8 @@
       </div>
       <div id="chartLegend" class="legend-bar"></div>
 
-      <!-- Bảng số liệu tương đương cho khả năng truy cập & trình duyệt tắt JavaScript -->
       <details class="rep-details" style="margin-top:12px;">
-        <summary data-i18n="eq_table_toggle">Bảng số liệu tương đương theo quý (2025Q1–2026Q4*, phục vụ tra cứu nhanh và khả năng truy cập)</summary>
+        <summary data-i18n="eq_table_toggle">Bảng số liệu tương đương theo quý (2025Q1–2026Q4*, phục vụ tra cứu và khả năng truy cập)</summary>
         <div class="table-scroll" style="margin-top:10px;">
           <table class="data-table" id="quarterlyTable">
             <thead>
@@ -333,27 +436,114 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><strong>2025Q1</strong></td><td class="num"><strong>302.0</strong></td><td class="num">157.2</td><td class="num">282.6</td><td class="num">204.0</td><td class="num">84.3</td></tr>
-              <tr><td><strong>2025Q2</strong></td><td class="num"><strong>195.4</strong></td><td class="num">125.1</td><td class="num">150.2</td><td class="num">128.3</td><td class="num">103.7</td></tr>
-              <tr><td><strong>2025Q3</strong></td><td class="num"><strong>310.6</strong></td><td class="num">302.8</td><td class="num">506.9</td><td class="num">435.4</td><td class="num">278.4</td></tr>
-              <tr><td><strong>2025Q4</strong></td><td class="num"><strong>175.4</strong></td><td class="num">232.8</td><td class="num">348.0</td><td class="num">150.4</td><td class="num">275.9</td></tr>
-              <tr><td><strong>2026Q1</strong></td><td class="num"><strong>224.9</strong></td><td class="num">245.9</td><td class="num">407.1</td><td class="num">659.4</td><td class="num">176.2</td></tr>
-              <tr><td><strong>2026Q2</strong></td><td class="num"><strong>84.6</strong></td><td class="num">110.2</td><td class="num">123.4</td><td class="num">227.2</td><td class="num">112.8</td></tr>
-              <tr><td><strong>2026Q3</strong></td><td class="num"><strong>159.0</strong></td><td class="num">148.9</td><td class="num">101.4</td><td class="num">76.1</td><td class="num">331.3</td></tr>
-              <tr><td><strong>2026Q4*</strong></td><td class="num"><strong>21.6</strong></td><td class="num">93.8</td><td class="num">113.3</td><td class="num">57.3</td><td class="num">82.2</td></tr>
+              <tr><td><strong>2025Q1</strong></td><td class="num"><strong>302,0</strong></td><td class="num">157,2</td><td class="num">282,6</td><td class="num">204,0</td><td class="num">84,3</td></tr>
+              <tr><td><strong>2025Q2</strong></td><td class="num"><strong>195,4</strong></td><td class="num">125,1</td><td class="num">150,2</td><td class="num">128,3</td><td class="num">103,7</td></tr>
+              <tr><td><strong>2025Q3</strong></td><td class="num"><strong>310,6</strong></td><td class="num">302,8</td><td class="num">506,9</td><td class="num">435,4</td><td class="num">278,4</td></tr>
+              <tr><td><strong>2025Q4</strong></td><td class="num"><strong>175,4</strong></td><td class="num">232,8</td><td class="num">348,0</td><td class="num">150,4</td><td class="num">275,9</td></tr>
+              <tr><td><strong>2026Q1</strong></td><td class="num"><strong>224,9</strong></td><td class="num">245,9</td><td class="num">407,1</td><td class="num">659,4</td><td class="num">176,2</td></tr>
+              <tr><td><strong>2026Q2</strong></td><td class="num"><strong>84,6</strong></td><td class="num">110,2</td><td class="num">123,4</td><td class="num">227,2</td><td class="num">112,8</td></tr>
+              <tr><td><strong>2026Q3</strong></td><td class="num"><strong>159,0</strong></td><td class="num">148,9</td><td class="num">101,4</td><td class="num">76,1</td><td class="num">331,3</td></tr>
+              <tr><td><strong>2026Q4*</strong></td><td class="num"><strong>21,6</strong></td><td class="num">93,8</td><td class="num">113,3</td><td class="num">57,3</td><td class="num">82,2</td></tr>
             </tbody>
           </table>
         </div>
       </details>
     </section>
 
-    <!-- MỤC 2.1: CÔNG CỤ KIỂM CHỨNG & TRUY XUẤT THỐNG KÊ THEO KHOẢNG THỜI GIAN TÙY CHỌN -->
-    <section class="panel" id="range-verifier" aria-label="Kiểm chứng số liệu theo khoảng thời gian tùy chọn">
+    <!-- Bảng phân tích lọc chéo tương tác -->
+    <section class="pbi-shell" id="interactive-dashboard" aria-label="Bảng phân tích lọc chéo tương tác">
+      <div class="pbi-topbar">
+        <div class="pbi-brand-row">
+          <span class="pbi-tag" data-i18n="dash_badge">Bảng lọc chéo tương tác</span>
+          <span class="pbi-heading" data-i18n="pbi_title">Lọc chéo số đếm bài viết theo năm, giai đoạn pháp lý, 10 báo trong nước và 4 nhóm chủ đề</span>
+        </div>
+        <div class="pbi-actions">
+          <div id="pbiActiveChips" class="pbi-chips"></div>
+          <button type="button" class="pbi-reset-btn" onclick="resetPbiFilters()" data-i18n="pbi_reset">↺ Đặt lại bộ lọc</button>
+        </div>
+      </div>
+
+      <div class="pbi-slicer-ribbon">
+        <div class="pbi-slicer-group">
+          <span class="pbi-slicer-lbl" data-i18n="pbi_sl_yr">Năm:</span>
+          <div class="pbi-chiclets" id="pbiYearSlicers"></div>
+        </div>
+        <div class="pbi-slicer-group">
+          <span class="pbi-slicer-lbl" data-i18n="pbi_sl_gran">Đơn vị gộp:</span>
+          <div class="pbi-chiclets">
+            <button type="button" class="pbi-chiclet active" id="pbiGranQ" onclick="setPbiGran('quarter')" data-i18n="pbi_gr_q">Theo quý</button>
+            <button type="button" class="pbi-chiclet" id="pbiGranW" onclick="setPbiGran('week')" data-i18n="pbi_gr_w">Theo tuần</button>
+          </div>
+        </div>
+        <div class="pbi-slicer-group">
+          <span class="pbi-slicer-lbl" data-i18n="pbi_sl_reg">Giai đoạn:</span>
+          <div class="pbi-chiclets" id="pbiRegimeSlicers"></div>
+        </div>
+      </div>
+
+      <div class="pbi-kpi-row" id="pbiKpiRow"></div>
+
+      <div class="pbi-canvas-grid">
+        <div class="pbi-card pbi-span-7">
+          <div class="pbi-card-head">
+            <div>
+              <div class="pbi-card-title" id="pbiVis1Title">1. Trung bình chỉ số theo kỳ đang lọc</div>
+              <div class="pbi-card-sub" data-i18n="pbi_v1_sub">Di chuột, chạm hoặc chọn cột để lọc chéo bảng 10 báo và xem phân rã số bài.</div>
+            </div>
+          </div>
+          <div class="pbi-vis-canvas-wrap">
+            <canvas id="pbiTrendCanvas" role="img" aria-label="Biểu đồ cột lọc chéo theo quý hoặc tuần của chỉ số VN-DARU và VN-DARA"></canvas>
+            <div id="pbiTrendTip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="pbi-card pbi-span-5">
+          <div class="pbi-card-head">
+            <div>
+              <div class="pbi-card-title" data-i18n="pbi_v2_title">2. Số bài được gắn nhãn theo 10 báo trong nước</div>
+              <div class="pbi-card-sub" data-i18n="pbi_v2_sub">Chọn một đầu báo để lọc riêng chuỗi thời gian của tờ báo đó.</div>
+            </div>
+          </div>
+          <div id="pbiOutletBars" class="pbi-outlet-list"></div>
+        </div>
+
+        <div class="pbi-card pbi-span-5">
+          <div class="pbi-card-head">
+            <div>
+              <div class="pbi-card-title" data-i18n="pbi_v3_title">3. Cơ cấu tương đối 4 chỉ số thành phần</div>
+              <div class="pbi-card-sub" data-i18n="pbi_v3_sub">Chọn một nhóm chủ đề để lọc bảng câu hỏi pháp lý bên phải.</div>
+            </div>
+          </div>
+          <div class="pbi-donut-layout">
+            <div id="pbiDonutSvgWrap" class="pbi-donut-svg"></div>
+            <div id="pbiDonutLegend" class="pbi-donut-leg"></div>
+          </div>
+        </div>
+
+        <div class="pbi-card pbi-span-7">
+          <div class="pbi-card-head">
+            <div>
+              <div class="pbi-card-title" id="pbiVis4Title" data-i18n="pbi_v4_title">4. Bảng tham chiếu chi tiết (chọn dòng để xem chi tiết)</div>
+              <div class="pbi-card-sub" data-i18n="pbi_v4_sub">Tra cứu nhanh 19 câu hỏi pháp lý cần theo dõi hoặc danh mục URL ứng viên gần nhất.</div>
+            </div>
+            <div class="pbi-chiclets">
+              <button type="button" class="pbi-chiclet active" id="pbiMatTabLed" onclick="setPbiMatrixTab('ledger')" data-i18n="pbi_mt_led">19 câu hỏi pháp lý</button>
+              <button type="button" class="pbi-chiclet" id="pbiMatTabNews" onclick="setPbiMatrixTab('news')" data-i18n="pbi_mt_news">URL ứng viên gần nhất</button>
+            </div>
+          </div>
+          <div id="pbiMatrixBody" class="pbi-matrix-scroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THỨ TỰ ƯU TIÊN 5: CÔNG CỤ KIỂM CHỨNG THEO KHOẢNG THỜI GIAN TÙY CHỌN -->
+    <section class="panel" id="range-verifier" aria-label="Công cụ kiểm chứng số liệu theo khoảng thời gian tùy chọn">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title" data-i18n="ver_title">2.1. Kiểm chứng số liệu theo khoảng thời gian tùy chọn (Từ ngày / tuần → Đến ngày / tuần)</h2>
-          <div class="panel-subtitle" data-i18n="ver_sub">Chọn bất kỳ ngày dương lịch hoặc tuần ISO nào để tính trực tiếp từ dữ liệu gốc: trung bình, độ lệch chuẩn, trung vị, khoảng tứ phân vị, khoảng hậu nghiệm Jeffreys 95% gộp toàn kỳ, độ thưa, tương quan GDELT, 4 chỉ số thành phần, phân rã 10 đầu báo và tải tệp CSV của đúng giai đoạn đó.</div>
+          <h2 class="panel-title" data-i18n="ver_title">Công cụ kiểm chứng số liệu theo khoảng thời gian tùy chọn (Từ ngày / tuần → Đến ngày / tuần)</h2>
+          <div class="panel-subtitle" data-i18n="ver_sub">Chọn bất kỳ ngày dương lịch hoặc tuần ISO nào để tính trực tiếp từ dữ liệu gốc: trung bình điểm tuần, độ lệch chuẩn, trung vị, khoảng hậu nghiệm Jeffreys 95% cho tỷ suất gộp toàn kỳ, độ thưa, tương quan GDELT, phân rã 10 báo và xuất tệp CSV.</div>
         </div>
+        <a href="kiem-chung/" class="btn btn-outline btn-sm" data-i18n="ver_btn_static_page">Bảng kiểm chứng tĩnh ↗</a>
       </div>
 
       <div class="ver-controls-box">
@@ -379,7 +569,7 @@
         <div class="ver-presets-row">
           <div class="ver-preset-group" id="verPresetBtns">
             <span class="ver-preset-lbl" data-i18n="ver_preset_lbl">Mốc kiểm chứng nhanh:</span>
-            <button type="button" class="ver-pill active" data-preset="frozen308" onclick="applyVerifierPreset('frozen308')" data-i18n="ver_p_308">Mẫu bài báo v2.3.5 (308 tuần)</button>
+            <button type="button" class="ver-pill active" data-preset="frozen308" onclick="applyVerifierPreset('frozen308')" data-i18n="ver_p_308">Bản nghiên cứu cố định v2.3.5 (308 tuần)</button>
             <button type="button" class="ver-pill" data-preset="all" onclick="applyVerifierPreset('all')" data-i18n="ver_p_all">Toàn bộ chuỗi (310 tuần)</button>
             <button type="button" class="ver-pill" data-preset="pre_break" onclick="applyVerifierPreset('pre_break')" data-i18n="ver_p_pre">Trước điểm gãy (01/2021–07/2024)</button>
             <button type="button" class="ver-pill" data-preset="post_break" onclick="applyVerifierPreset('post_break')" data-i18n="ver_p_post">Từ điểm gãy (07/2024–11/2026)</button>
@@ -421,15 +611,15 @@
         </div>
 
         <div class="ver-subbox">
-          <div class="ver-subbox-title" data-i18n="ver_tbl_outlets_title">Bảng B. Phân rã số đếm trên 10 đầu báo quốc gia trong khoảng đã chọn</div>
+          <div class="ver-subbox-title" data-i18n="ver_tbl_outlets_title">Bảng B. Phân rã số đếm trên 10 báo trong nước trong khoảng đã chọn</div>
           <div class="table-scroll">
             <table class="data-table" id="verOutletsTable">
               <thead>
                 <tr>
-                  <th data-i18n="rep_th_outlet">Đầu báo quốc gia</th>
+                  <th data-i18n="rep_th_outlet">Đầu báo trong nước</th>
                   <th class="num" data-i18n="rep_th_raw">Tổng mục XML Sitemap</th>
-                  <th class="num" data-i18n="rep_th_dara">Số bài VN-DARA (n)</th>
-                  <th class="num" data-i18n="rep_th_daru">Số bài VN-DARU (n)</th>
+                  <th class="num" data-i18n="rep_th_dara">Bài viết về chính sách (n)</th>
+                  <th class="num" data-i18n="rep_th_daru">Bài gắn nhãn nêu bất định (n)</th>
                   <th class="num" data-i18n="ver_th_share">Tỷ trọng DARU</th>
                 </tr>
               </thead>
@@ -465,124 +655,144 @@
       </details>
     </section>
 
-    <!-- Bảng phân tích tương tác (lọc chéo theo năm, đầu báo và trụ cột pháp lý — ngôn ngữ trung tính) -->
-    <section class="pbi-shell" id="interactive-dashboard" aria-label="Bảng phân tích tương tác">
-      <div class="pbi-topbar">
-        <div class="pbi-brand-row">
-          <span class="pbi-tag" data-i18n="dash_badge">Bảng phân tích tương tác</span>
-          <span class="pbi-heading" data-i18n="pbi_title">Lọc chéo số đếm bài viết theo năm, giai đoạn pháp lý, 10 đầu báo quốc gia và 4 nhóm chủ đề</span>
-        </div>
-        <div class="pbi-actions">
-          <div id="pbiActiveChips" class="pbi-chips"></div>
-          <button class="pbi-reset-btn" onclick="resetPbiFilters()" data-i18n="pbi_reset">↺ Đặt lại bộ lọc</button>
-        </div>
-      </div>
-
-      <div class="pbi-slicer-ribbon">
-        <div class="pbi-slicer-group">
-          <span class="pbi-slicer-lbl" data-i18n="pbi_sl_yr">Năm:</span>
-          <div class="pbi-chiclets" id="pbiYearSlicers"></div>
-        </div>
-        <div class="pbi-slicer-group">
-          <span class="pbi-slicer-lbl" data-i18n="pbi_sl_gran">Đơn vị gộp:</span>
-          <div class="pbi-chiclets">
-            <button class="pbi-chiclet active" id="pbiGranQ" onclick="setPbiGran('quarter')" data-i18n="pbi_gr_q">Theo quý</button>
-            <button class="pbi-chiclet" id="pbiGranW" onclick="setPbiGran('week')" data-i18n="pbi_gr_w">Theo tuần</button>
-          </div>
-        </div>
-        <div class="pbi-slicer-group">
-          <span class="pbi-slicer-lbl" data-i18n="pbi_sl_reg">Giai đoạn:</span>
-          <div class="pbi-chiclets" id="pbiRegimeSlicers"></div>
-        </div>
-      </div>
-
-      <div class="pbi-kpi-row" id="pbiKpiRow"></div>
-
-      <div class="pbi-canvas-grid">
-        <div class="pbi-card pbi-span-7">
-          <div class="pbi-card-head">
-            <div>
-              <div class="pbi-card-title" id="pbiVis1Title">1. Trung bình chỉ số theo kỳ đang lọc</div>
-              <div class="pbi-card-sub" data-i18n="pbi_v1_sub">Chọn một cột để lọc chéo bảng 10 đầu báo và xem phân rã số bài của kỳ đó.</div>
-            </div>
-          </div>
-          <div class="pbi-vis-canvas-wrap">
-            <canvas id="pbiTrendCanvas" role="img" aria-label="Biểu đồ cột lọc chéo theo quý hoặc tuần của chỉ số VN-DARU và VN-DARA"></canvas>
-            <div id="pbiTrendTip" class="chart-tooltip"></div>
-          </div>
-        </div>
-
-        <div class="pbi-card pbi-span-5">
-          <div class="pbi-card-head">
-            <div>
-              <div class="pbi-card-title" data-i18n="pbi_v2_title">2. Số bài phân loại theo 10 đầu báo quốc gia</div>
-              <div class="pbi-card-sub" data-i18n="pbi_v2_sub">Chọn một đầu báo để lọc riêng chuỗi thời gian của tờ báo đó.</div>
-            </div>
-          </div>
-          <div id="pbiOutletBars" class="pbi-outlet-list"></div>
-        </div>
-
-        <div class="pbi-card pbi-span-5">
-          <div class="pbi-card-head">
-            <div>
-              <div class="pbi-card-title" data-i18n="pbi_v3_title">3. Cơ cấu tương đối 4 chỉ số thành phần</div>
-              <div class="pbi-card-sub" data-i18n="pbi_v3_sub">Chọn một nhóm chủ đề để lọc bảng câu hỏi pháp lý bên phải.</div>
-            </div>
-          </div>
-          <div class="pbi-donut-layout">
-            <div id="pbiDonutSvgWrap" class="pbi-donut-svg"></div>
-            <div id="pbiDonutLegend" class="pbi-donut-leg"></div>
-          </div>
-        </div>
-
-        <div class="pbi-card pbi-span-7">
-          <div class="pbi-card-head">
-            <div>
-              <div class="pbi-card-title" id="pbiVis4Title" data-i18n="pbi_v4_title">4. Bảng tham chiếu chi tiết (chọn dòng để xem chi tiết)</div>
-              <div class="pbi-card-sub" data-i18n="pbi_v4_sub">Tra cứu nhanh Sổ cái 19 câu hỏi pháp lý hoặc danh mục URL ứng viên gần nhất.</div>
-            </div>
-            <div class="pbi-chiclets">
-              <button class="pbi-chiclet active" id="pbiMatTabLed" onclick="setPbiMatrixTab('ledger')" data-i18n="pbi_mt_led">Sổ cái 19 câu hỏi</button>
-              <button class="pbi-chiclet" id="pbiMatTabNews" onclick="setPbiMatrixTab('news')" data-i18n="pbi_mt_news">URL ứng viên gần nhất</button>
-            </div>
-          </div>
-          <div id="pbiMatrixBody" class="pbi-matrix-scroll"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MỤC 3: TẢI DỮ LIỆU MỞ, MÃ BĂM TĨNH SHA-256 & TỪ ĐIỂN CỘT DỮ LIỆU -->
-    <section class="panel" id="downloads">
+    <!-- THỨ TỰ ƯU TIÊN 6: PHƯƠNG PHÁP, GIỚI HẠN ĐO LƯỜNG & TÁCH RÕ 3 PHIÊN BẢN / NGÀY -->
+    <section class="panel" id="methodology" aria-label="Phương pháp xây dựng, giới hạn đo lường và chính sách phiên bản">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title" data-i18n="dl_title">3. Tải dữ liệu mở và từ điển biến số (v2.3.5)</h2>
-          <div class="panel-subtitle" data-i18n="dl_sub">Tất cả tệp CSV mã hóa UTF-8 (dòng kết thúc LF), mã băm SHA-256 được ghi trực tiếp trong HTML tĩnh và đối kiểm tự động qua GitHub Actions.</div>
+          <h2 class="panel-title" data-i18n="meth_title">Phương pháp xây dựng, giới hạn đo lường và chính sách phiên bản</h2>
+          <div class="panel-subtitle" data-i18n="meth_sub">Người sử dụng dữ liệu cần xem rõ định nghĩa đại lượng, sai số phân loại và độ thưa theo tuần trước khi diễn giải biểu đồ hoặc ước lượng mô hình định lượng.</div>
         </div>
-        <a href="downloads/DATA_DICTIONARY.md" id="btnFullDict" target="_blank" class="btn btn-outline btn-sm" data-i18n="btn_full_dict">Mở toàn văn từ điển dữ liệu (DATA_DICTIONARY.md) ↗</a>
+        <a href="phuong-phap/" class="btn btn-outline btn-sm" data-i18n="meth_btn_static_page">Trang phương pháp tĩnh ↗</a>
       </div>
 
-      <div class="dl-grid">
+      <!-- Dải tách biệt 3 thông tin phiên bản: Website vs. Dữ liệu cố định vs. Ngày rà soát pháp lý -->
+      <div class="version-separation-strip" id="versionSeparationStrip">
+        <div class="ver-sep-chip"><span data-i18n="vsep_web_lbl">Phiên bản website:</span> <strong id="vsepPortalVer">2.5.0-web</strong></div>
+        <div class="ver-sep-chip"><span data-i18n="vsep_data_lbl">Phiên bản dữ liệu cố định:</span> <strong>v2.3.5</strong> (308 tuần • <a href="https://doi.org/10.5281/zenodo.24855725" target="_blank" rel="noopener">DOI</a>)</div>
+        <div class="ver-sep-chip"><span data-i18n="vsep_legal_lbl">Ngày rà soát pháp lý thủ công:</span> <strong id="vsepLegalDate">29/11/2026</strong></div>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-box">
+          <h3 data-i18n="m_b1_h">Định nghĩa chỉ số và phân biệt tiên nghiệm – hậu nghiệm Jeffreys</h3>
+          <p data-i18n="m_b1_p">
+            <strong>VN-DARU</strong> đo tỷ suất bài được gắn nhãn nêu bất định pháp lý về tài sản số trên mẫu số trung vị trượt 13 tuần của 10 báo trong nước (<em>Báo Chính phủ, Nhân Dân, CafeF, VnEconomy, Tin Nhanh Chứng Khoán, Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VTV News</em>), quy chuẩn để trung bình 308 tuần gốc bằng <code>100,00</code>. <strong>VN-DARA</strong> đo tỷ suất bài viết về chính sách tài sản số trong nước. <strong>Khoảng hậu nghiệm Jeffreys 95%</strong> được suy ra từ tiên nghiệm không thông tin Jeffreys <code>Gamma(0,5; 0)</code> trên cường độ Poisson, dẫn đến phân phối hậu nghiệm <code>Gamma(Y + 0,5; scale = 1)</code> trên số đếm quan sát <code>Y</code> (với quy ước đặt cận dưới bằng <code>0</code> khi <code>Y = 0</code>). <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) là chỉ số con về cấp phép đã loại trừ bài nêu tên 85 doanh nghiệp mẫu. <strong>ROPE</strong> (<code>±0,10 SD</code>) chỉ dùng cho hệ số hồi quy, không áp dụng cho mức điểm chỉ số.
+          </p>
+        </div>
+
+        <div class="method-box">
+          <h3 data-i18n="m_b2_h">Khai báo sử dụng AI và sai số bộ phân loại trên mẫu đối chứng</h3>
+          <p data-i18n="m_b2_p">
+            Bộ phân loại vận hành hàng tuần là mô hình hồi quy logistic đa nhiệm hiệu chuẩn xác suất chạy cục bộ (không gọi LLM đám mây khi cập nhật tự động). Tập huấn luyện <code>N = 400</code> bài được gán nhãn theo codebook bằng <em>Gemini 4</em>; đối chiếu ngoài mẫu thực hiện trên mẫu phân tầng hai pha <code>N = 150</code> bài có gợi ý AI và được hai đồng tác giả trực tiếp chấm, phân xử. Trên mẫu <code>N = 150</code> này, ước lượng precision đối với nhãn DARU đạt <code>0,555</code> và độ nhạy (recall) đạt <code>0,213</code> (khoảng hậu nghiệm 95% <code>[0,09; 0,43]</code>; tỷ lệ dương tính giả <code>g = 0,070</code>). Không suy rộng con số này thành độ chính xác của toàn bộ báo chí ngoài khung từ khóa hay suy ra số bài thật bị bỏ sót mỗi tuần.
+          </p>
+        </div>
+
+        <div class="method-box">
+          <h3 data-i18n="m_b3_h">Độ thưa theo tuần, điểm gãy năm 2024 và đối chiếu GDELT</h3>
+          <p data-i18n="m_b3_p">
+            <strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần gốc nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rộng. Người đọc nên ưu tiên bình quân 13 tuần, tháng hoặc quý.<br />
+            <strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ suất bài được gắn nhãn sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>, ngày gãy <code>15/07–25/11/2024</code>); khi ước lượng tự do <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>).<br />
+            <strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với 47 miền báo chí GDELT ngoài 10 báo chính đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần). Vì được chấm bằng cùng bộ phân loại, đây là kiểm tra độ phủ nguồn tin chứ không phải kiểm định sai số phân loại độc lập.
+          </p>
+        </div>
+
+        <div class="method-box">
+          <h3 data-i18n="m_b4_h">Tách biệt bản nghiên cứu cố định và dữ liệu tạm tính nối tiếp</h3>
+          <p data-i18n="m_b4_p">Dữ liệu tách thành hai lớp: <strong>(1) Bản nghiên cứu cố định <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>; gồm <code>304</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>4</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) và <strong>(2) Dữ liệu tạm tính nối tiếp sau ngày <code>29/11/2026</code></strong> dự kiến cập nhật sáng thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày vào cột một phía <code>VN_DARU_Realtime_OneSided</code> (hiện có <code>2</code> tuần nối tiếp đến hết Chủ Nhật <code>13/12/2026</code>, tổng <code>6</code> dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>310</code> tuần). Phiên bản website hiện tại: <code>2.5.0-web</code> • Phiên bản dữ liệu gốc: <code>v2.3.5</code> • Ngày rà soát pháp lý: <code>29/11/2026</code>.</p>
+        </div>
+      </div>
+
+      <details class="rep-details" style="margin-top:14px;">
+        <summary data-i18n="rev_log_toggle">Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật</summary>
+        <div class="table-scroll" style="margin-top:10px;margin-bottom:14px;">
+          <table class="data-table" id="revisionLogTable">
+            <thead>
+              <tr>
+                <th data-i18n="rl_th_cyc">Kỳ lịch Thứ Hai</th>
+                <th data-i18n="rl_th_dt">Ngày tạo bản ghi</th>
+                <th data-i18n="rl_th_ver">Phiên bản dữ liệu</th>
+                <th class="num" data-i18n="rl_th_frz">Tổng tuần v2.3.5</th>
+                <th class="num" data-i18n="rl_th_prv">Tổng tuần tạm tính (is_provisional=1)</th>
+                <th class="num" data-i18n="rl_th_app">Tuần nối tiếp mới</th>
+                <th data-i18n="rl_th_rng">Tuần ISO đã khóa sổ</th>
+                <th data-i18n="rl_th_sha">Mã băm SHA-256 (VN_DARU_Weekly_Index.csv)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>2026-12-14</strong></td><td>2026-12-19</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">6</td><td class="num">2</td><td>2026-12-07 to 2026-12-13</td><td><code>d8b62132149844013c90fc81e903614d32c656419082207c6e4c804e157c5c64</code></td></tr>
+              <tr><td><strong>2026-12-14</strong></td><td>2026-12-16</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">6</td><td class="num">2</td><td>2026-12-07 to 2026-12-13</td><td><code>362a63efe05caed7152446490280a4b182c132481ac0cbbd624b9600eb6efe07</code></td></tr>
+              <tr><td><strong>2026-12-07</strong></td><td>2026-12-11</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">5</td><td class="num">1</td><td>2026-11-30 to 2026-12-06</td><td><code>113bb76c31ad8a643a4bb8c9c7b5d3676648067ad9e0536615f8f990e082043d</code></td></tr>
+              <tr><td><strong>2026-12-07</strong></td><td>2026-12-08</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">4</td><td class="num">1</td><td>2026-11-30 to 2026-12-06</td><td><code>5b47a440b7bb8f40ae8c83eff4bd2df9c864ed4dae72d82892d3145c44063748</code></td></tr>
+              <tr><td><strong>2026-11-30</strong></td><td>2026-12-05</td><td><strong>v2.3.5</strong></td><td class="num">308</td><td class="num">4</td><td class="num">0</td><td>2026-11-23 to 2026-11-29</td><td><code>965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="portalChangelogList">
+          <div class="cl-item"><div class="cl-head">v2.5.0-web — Tách bản tin số tự động khỏi Ghi chú thứ Hai có chữ ký, đính chính danh sách mã câu hỏi mở, bảo vệ luồng thu thập và chuẩn hóa đường dẫn tĩnh từng kỳ <span class="cl-date">(2026-12-20)</span></div><div class="cl-body">Nâng cấp tầng cổng dữ liệu và quy trình phát hành (bảo toàn bất biến 100% bản nghiên cứu cố định VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): (1) Sửa tận nguồn scripts/generate_weekly_report.py và scripts/vndaru_stats.py để tách bình quân điểm tuần 13 tuần (41,01) với chỉ số tỷ suất gộp 13 tuần (40,36; khoảng hậu nghiệm Jeffreys 95% [19,97; 73,66]), bỏ phép so sánh 4 tuần với khoảng gộp 13 tuần, đọc động mã câu hỏi pháp lý còn mở từ sổ đăng ký rà soát đã duyệt (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c) và ban hành thông báo đính chính hai chiều ngày 20/12/2026 cho 6 bản lưu trữ Markdown; (2) Bổ sung cơ chế thu thập fail-closed qua thư mục tạm, cô lập hoàn toàn truy cập thư mục cha và tách kiểm tra bất biến v2.3.5 độc lập; (3) Tách Bản tin dữ liệu tự động khỏi Ghi chú thứ Hai có chữ ký tác giả, bổ sung trang hồ sơ học thuật Huỳnh Tấn Tới, đường dẫn tĩnh từng kỳ (/ban-tin/YYYY-MM-DD/), sitemap.xml và feed.xml.</div></div>
+          <div class="cl-item"><div class="cl-head">v2.4.3-portal — Chuẩn hóa bóc tách toàn văn HTML kỳ Thứ Hai, chống lưu đệm (cache-busting) và hiển thị rõ chu kỳ khóa sổ tuần ISO <span class="cl-date">(2026-12-19)</span></div><div class="cl-body">Bản vá tầng cổng dữ liệu &amp; luồng nối tiếp tạm tính (giữ nguyên bất biến 100% bộ dữ liệu đóng băng VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): nâng cấp bộ chọn vùng thân bài HTML trong weekly_incremental_update.py và chấm lại 2 tuần tạm tính sau phát hành (#309 và #310), gắn tham số ?v= theo mã băm SHA-256 và hiển thị rõ kỳ lịch Thứ Hai đã khóa sổ.</div></div>
+          <div class="cl-item"><div class="cl-head">v2.4.2-portal — Đính chính có ngày cho bảng đối chiếu pháp lý ASEAN (mục thuế Indonesia PMK 50/2025) &amp; nâng cấp cổng dữ liệu <span class="cl-date">(2026-12-11)</span></div><div class="cl-body">Đính chính có ngày tại dòng Indonesia theo Quy định Bộ Tài chính Indonesia PMK 50/2025 (hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng bản thân tài sản mã hóa không chịu thuế GTGT) và tách hai nút tải bản nghiên cứu cố định v2.3.5 với CSV cập nhật.</div></div>
+          <div class="cl-item"><div class="cl-head">v2.4.1-portal — Đính chính &amp; chuẩn hóa học thuật cổng dữ liệu (v2.4.1) <span class="cl-date">(2026-12-05)</span></div><div class="cl-body">Đổi chỉ tiêu đầu trang sang bình quân 13 tuần, sửa nhãn đỉnh lịch sử 950,48 về đúng tuần 03/03/2025 (Chỉ thị 05/CT-TTg), làm rõ thông tin đăng ký doanh nghiệp LPEX/SCEX đến 29/11/2026 và bổ sung Concept DOI 10.5281/zenodo.24855724.</div></div>
+          <div class="cl-item"><div class="cl-head">v2.3.5-dataset — Phát hành bản nghiên cứu cố định VN-DARU v2.3.5 trên Zenodo <span class="cl-date">(2026-12-04)</span></div><div class="cl-body">Công bố 308 tuần ISO (04/01/2021 – 29/11/2026; DOI 10.5281/zenodo.24855725) với chuỗi tỷ lệ bài quan sát làm chuỗi chính (Mean = 100,00), hoàn tất rà soát N = 150 bài của hai đồng tác giả và bảng 19 câu hỏi pháp lý qua 16 văn bản quy phạm.</div></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- THỨ TỰ ƯU TIÊN 7: TẢI DỮ LIỆU MỞ & CÁCH TRÍCH DẪN -->
+    <section class="panel" id="downloads" aria-label="Tải dữ liệu mở và cách trích dẫn học thuật">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" data-i18n="dl_title">Tải dữ liệu mở, từ điển biến số và cách trích dẫn</h2>
+          <div class="panel-subtitle" data-i18n="dl_sub">Tất cả tệp CSV mã hóa UTF-8 (dòng kết thúc LF), kiểm tra bất biến mã băm SHA-256 tự động qua GitHub Actions.</div>
+        </div>
+        <div class="hero-btns">
+          <a href="du-lieu/" class="btn btn-outline btn-sm" data-i18n="dl_btn_catalog_page">Danh mục dữ liệu tĩnh ↗</a>
+          <a href="downloads/DATA_DICTIONARY.md" id="btnFullDict" target="_blank" class="btn btn-outline btn-sm" data-i18n="btn_full_dict">Từ điển dữ liệu (DATA_DICTIONARY.md) ↗</a>
+        </div>
+      </div>
+
+      <!-- Khối Cách trích dẫn đặt nổi bật cùng khu vực Tải dữ liệu & DOI -->
+      <div class="hero-cite-box" id="cite" aria-label="Cách trích dẫn bộ dữ liệu">
+        <div class="hero-cite-head">
+          <span class="hero-cite-title" data-i18n="cite_title_inline">❝ Cách trích dẫn bộ dữ liệu mở (Zenodo v2.3.5 • DOI: 10.5281/zenodo.24855725 • CC BY 4.0)</span>
+          <div class="hero-cite-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyCitation()" id="btnCopyCite" data-i18n="btn_copy">Sao chép trích dẫn</button>
+            <a href="downloads/VN_DARU_Citation.bib" download class="btn btn-outline btn-sm" data-i18n="btn_dl_bib" onclick="trackPortalEvent('copy_or_dl_citation',{fmt:'bib_file'})">↓ .bib</a>
+            <a href="downloads/VN_DARU_Citation.ris" download class="btn btn-outline btn-sm" data-i18n="btn_dl_ris" onclick="trackPortalEvent('copy_or_dl_citation',{fmt:'ris_file'})">↓ .ris</a>
+            <a href="downloads/CITATION.cff" download class="btn btn-outline btn-sm" data-i18n="btn_dl_cff" onclick="trackPortalEvent('copy_or_dl_citation',{fmt:'cff_file'})">↓ CITATION.cff</a>
+          </div>
+        </div>
+        <div class="cite-tabs" role="tablist">
+          <button type="button" class="tab-btn active" onclick="setCiteFmt('apa', this)">APA 7th</button>
+          <button type="button" class="tab-btn" onclick="setCiteFmt('bibtex', this)">BibTeX</button>
+          <button type="button" class="tab-btn" onclick="setCiteFmt('chicago', this)">Chicago</button>
+          <button type="button" class="tab-btn" onclick="setCiteFmt('ris', this)">RIS</button>
+          <button type="button" class="tab-btn" onclick="setCiteFmt('policy', this)" data-i18n="cite_tab_press">Ghi nguồn ngắn</button>
+        </div>
+        <pre class="cite-pre" id="citeBox">Huynh, T. T., &amp; Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Version 2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724)</pre>
+      </div>
+
+      <div class="dl-grid" style="margin-top:16px;">
         <div class="dl-card">
           <div>
-            <h4>1. VN_DARU_Weekly_Index.csv &amp; Bản đóng băng v2.3.5 (308 tuần)</h4>
+            <h4>1. VN_DARU_Weekly_Index.csv &amp; Bản nghiên cứu cố định v2.3.5 (308 tuần)</h4>
             <p data-i18n="dl1_desc">310 tuần ISO (04/01/2021 – 13/12/2026; gồm 308 tuần bản nghiên cứu cố định v2.3.5 + 2 tuần dữ liệu tạm tính nối tiếp, tổng 6 dòng có is_provisional = 1): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và 19 câu hỏi pháp lý.</p>
             <div class="hash-tag" id="hashWeekly">SHA-256: d8b62132149844013c90fc81e903614d32c656419082207c6e4c804e157c5c64</div>
           </div>
           <div class="dl-actions">
-            <a href="https://zenodo.org/records/24855725" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="dl_btn_zen308">↓ Bản v2.3.5 · 308 tuần (Zenodo)</a>
-            <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-teal btn-sm" data-i18n="dl_btn_csv">↓ Bản mới nhất · CSV cập nhật</a>
+            <a href="https://zenodo.org/records/24855725" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="dl_btn_zen308" onclick="trackPortalEvent('download_csv',{target:'zenodo_308w'})">↓ Bản cố định v2.3.5 (Zenodo)</a>
+            <a href="downloads/VN_DARU_Weekly_Index.csv" download class="btn btn-teal btn-sm" data-i18n="dl_btn_csv" onclick="trackPortalEvent('download_csv',{target:'weekly_live'})">↓ CSV cập nhật</a>
             <a href="#dict-weekly" onclick="document.getElementById('dictDetails').open=true" class="dict-link" data-i18n="lbl_col_dict">Từ điển cột</a>
           </div>
         </div>
 
         <div class="dl-card">
           <div>
-            <h4>2. VN_DARU_10Papers_Panel.csv (v2.3.5)</h4>
+            <h4>2. VN_DARU_10Papers_Panel.csv</h4>
             <p data-i18n="dl2_desc">Bảng số đếm cấp đầu báo (10 báo trong nước × 310 tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài viết về chính sách (DARA) và bài được gắn nhãn nêu bất định (DARU).</p>
             <div class="hash-tag" id="hashPanel">SHA-256: f06066da5df0f4c1141a1ac0957dc35f39dc1e2598e0a609890f1646e49f0551</div>
           </div>
           <div class="dl-actions">
-            <a href="downloads/VN_DARU_10Papers_Panel.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_panel">↓ Tải bảng 10 báo CSV</a>
+            <a href="downloads/VN_DARU_10Papers_Panel.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_panel" onclick="trackPortalEvent('download_csv',{target:'panel_10papers'})">↓ Tải bảng 10 báo CSV</a>
             <a href="downloads/DATA_DICTIONARY.md" target="_blank" class="dict-link dict-file-link" data-i18n="lbl_col_dict">Từ điển cột</a>
           </div>
         </div>
@@ -590,55 +800,55 @@
         <div class="dl-card">
           <div>
             <h4>3. VN_DARU_Article_Manifest_Public.csv</h4>
-            <p data-i18n="dl3_desc">38.089 URL ứng viên (26 cột) kèm cờ phân tầng văn bản và xác suất hiệu chuẩn; không chứa bất kỳ cột tiêu đề hay nội dung văn bản bài báo có bản quyền nào.</p>
+            <p data-i18n="dl3_desc">38.089 URL ứng viên (26 cột) kèm cờ phân tầng văn bản và xác suất hiệu chuẩn; không chứa bất kỳ tiêu đề hay nội dung văn bản bài báo có bản quyền nào.</p>
             <div class="hash-tag" id="hashManifest">SHA-256: 915a2c39b3c4a9fc2502257f3c025ad070709528d38a718e1a2aebba3e9ef310</div>
           </div>
           <div class="dl-actions">
-            <a href="downloads/VN_DARU_Article_Manifest_Public.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_man">↓ Tải Manifest CSV</a>
+            <a href="downloads/VN_DARU_Article_Manifest_Public.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_man" onclick="trackPortalEvent('download_csv',{target:'article_manifest'})">↓ Tải Manifest CSV</a>
             <a href="downloads/DATA_DICTIONARY.md" target="_blank" class="dict-link dict-file-link" data-i18n="lbl_col_dict">Từ điển cột</a>
           </div>
         </div>
 
         <div class="dl-card">
           <div>
-            <h4>4. tab_licensing_open_questions_ledger.csv</h4>
-            <p data-i18n="dl4_led_desc">Sổ cái 19 câu hỏi pháp lý nguyên tử độc lập truyền thông qua 16 văn bản quy phạm pháp luật Việt Nam (12 đã quy định, 7 đang mở tính đến 29/11/2026).</p>
+            <h4 data-i18n="dl4_led_title">4. Bảng 19 câu hỏi pháp lý (Bản theo dõi &amp; Bản cố định v2.3.5)</h4>
+            <p data-i18n="dl4_led_desc">Tách riêng bảng theo dõi đang cập nhật theo các đợt rà soát có ngày xác nhận với bản cố định gắn DOI v2.3.5 ngày 29/11/2026.</p>
             <div class="hash-tag" id="hashLedger19">SHA-256: a707ba93be937c30f66043fcbc5f99bb539e618e1724e78a6ef7e3fe97096bb1</div>
+            <div class="hash-tag" id="hashLedgerFrozen" style="display:none;">SHA-256: a707ba93be937c30f66043fcbc5f99bb539e618e1724e78a6ef7e3fe97096bb1</div>
           </div>
           <div class="dl-actions">
-            <a href="downloads/tab_licensing_open_questions_ledger.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_led19">↓ Tải Sổ cái 19 câu hỏi CSV</a>
-            <a href="downloads/DATA_DICTIONARY.md" target="_blank" class="dict-link dict-file-link" data-i18n="lbl_col_dict">Từ điển cột</a>
+            <a href="downloads/tab_licensing_open_questions_ledger.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_led19" onclick="trackPortalEvent('download_csv',{target:'ledger_tracked'})">↓ Bản theo dõi CSV</a>
+            <a href="downloads/VN_DARU_v23_Statutory_Ledger_19_Frozen.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_led19_frozen" onclick="trackPortalEvent('download_csv',{target:'ledger_frozen'})">↓ Bản cố định v2.3.5</a>
           </div>
         </div>
 
         <div class="dl-card">
           <div>
-            <h4 data-i18n="dl6_title">5. Bảng doanh nghiệp niêm yết (đang nghiên cứu)</h4>
-            <p data-i18n="dl6_desc">Chỉ tiêu tóm tắt BCTC quý 3/2024 (Vietcap IQ-Insight &amp; Simplize, truy xuất 01/12/2026) và ghi chú công bố công khai có ngày; không cấp lại CC-BY cho số liệu BCTC bên thứ ba.</p>
+            <h4 data-i18n="dl6_title">5. Bảng doanh nghiệp niêm yết (nghiên cứu mở rộng)</h4>
+            <p data-i18n="dl6_desc">Chỉ tiêu tóm tắt BCTC quý 3/2024 (Vietcap IQ-Insight &amp; Simplize, truy xuất 01/12/2026) và ghi chú công bố công khai có ngày; không cấp lại CC BY cho số liệu BCTC bên thứ ba.</p>
             <div class="hash-tag" id="hashFirms">SHA-256: cfd06530800a7ce40962b61e3307c58fb7a29fa24db038da9fa5ff5db71c08ec</div>
           </div>
           <div class="dl-actions">
-            <a href="downloads/tab_b3_v22_firm_consortium_dossiers_85.csv" id="btnDlFirmsCard" download class="btn btn-outline btn-sm" data-i18n="dl_btn_firms">↓ Tải bảng 85 DN CSV</a>
+            <a href="downloads/tab_b3_v22_firm_consortium_dossiers_85.csv" id="btnDlFirmsCard" download class="btn btn-outline btn-sm" data-i18n="dl_btn_firms" onclick="trackPortalEvent('download_csv',{target:'firms_85'})">↓ Tải bảng 85 DN CSV</a>
             <a href="downloads/DATA_DICTIONARY.md" target="_blank" class="dict-link dict-file-link" data-i18n="lbl_col_dict">Từ điển &amp; nguồn</a>
           </div>
         </div>
 
         <div class="dl-card">
           <div>
-            <h4 data-i18n="dl5_title">6. Sổ cái pháp lý so sánh ASEAN (thí điểm)</h4>
-            <p data-i18n="dl5_desc">Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (nhập thủ công bởi nhóm tác giả; kiểm tra gốc 05/12/2026, đính chính mục thuế Indonesia theo PMK 50/2025 ngày 11/12/2026).</p>
+            <h4 data-i18n="dl5_title">6. Bảng đối chiếu pháp lý ASEAN – EU MiCA (thí điểm)</h4>
+            <p data-i18n="dl5_desc">Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (kiểm tra gốc 05/12/2026, đính chính mục thuế Indonesia theo PMK 50/2025 ngày 11/12/2026).</p>
             <div class="hash-tag" id="hashAsean">SHA-256: 282e778caa5139a29c495b7ec05bbf8bd7553034051ede245cc74cb65c7f9922</div>
           </div>
           <div class="dl-actions">
-            <a href="downloads/tab_asean_eu_capital_and_custody_comparison.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_asean">↓ Tải bảng so sánh CSV</a>
+            <a href="downloads/tab_asean_eu_capital_and_custody_comparison.csv" download class="btn btn-outline btn-sm" data-i18n="dl_btn_asean" onclick="trackPortalEvent('download_csv',{target:'asean_comparison'})">↓ Tải bảng so sánh CSV</a>
             <a href="downloads/DATA_DICTIONARY.md" target="_blank" class="dict-link dict-file-link" data-i18n="lbl_col_dict">Từ điển &amp; nguồn</a>
           </div>
         </div>
       </div>
 
-      <!-- Từ điển cột rút gọn hiển thị trực tiếp trên trang -->
       <details class="rep-details" id="dictDetails" style="margin-top:14px;">
-        <summary id="dict-weekly" data-i18n="dict_inline_toggle">Tra cứu nhanh từ điển cột chính của VN_DARU_Weekly_Index.csv và trích dẫn nguồn dữ liệu bên thứ ba</summary>
+        <summary id="dict-weekly" data-i18n="dict_inline_toggle">Tra cứu nhanh từ điển cột chính của VN_DARU_Weekly_Index.csv và trích dẫn nguồn bên thứ ba</summary>
         <div class="table-scroll" style="margin-top:10px;">
           <table class="data-table">
             <thead>
@@ -651,254 +861,192 @@
             </thead>
             <tbody>
               <tr><td><code>week</code></td><td><code>YYYY-MM-DD</code></td><td data-i18n="dict_r1_d">Ngày Thứ Hai đầu tuần ISO (ví dụ <code>2026-11-23</code> là tuần <code>23–29/11/2026</code>).</td><td data-i18n="dict_m_none">Không</td></tr>
-              <tr><td><code>VN_DARU</code></td><td>Mean = 100</td><td data-i18n="dict_r2_d">Chuỗi chính (quan sát): tỷ lệ bài bất định nội địa trên mẫu số trung vị 13 tuần hai phía, chuẩn hóa trung bình 308 tuần = 100,00.</td><td data-i18n="dict_m_prov"><code>NaN</code> ở tuần nối tiếp</td></tr>
-              <tr><td><code>VN_DARU_ci95_lo</code>, <code>_hi</code></td><td>Mean = 100</td><td data-i18n="dict_r3_d">Khoảng hậu nghiệm Jeffreys 95% với prior <code>Gamma(Y + 0,5)</code> trên số đếm quan sát từng tuần.</td><td data-i18n="dict_m_prov"><code>NaN</code> ở tuần nối tiếp</td></tr>
-              <tr><td><code>VN_DARU_Realtime_OneSided</code></td><td>Mean = 100</td><td data-i18n="dict_r4_d">Chuỗi quan sát tính trên mẫu số trung vị 13 tuần một phía, dùng cho các dòng cập nhật tạm tính sáng Thứ Hai.</td><td data-i18n="dict_m_none">Không</td></tr>
-              <tr><td><code>VN_DARA</code></td><td>Mean = 100</td><td data-i18n="dict_r5_d">Chỉ số chú ý pháp lý nội địa (tỷ lệ bài thảo luận chính sách/pháp lý tài sản số nội địa, chuẩn hóa Mean = 100,00).</td><td data-i18n="dict_m_prov"><code>NaN</code> ở tuần nối tiếp</td></tr>
-              <tr><td><code>n_daru_stories</code>, <code>n_dara_stories</code></td><td data-i18n="dict_u_cnt">Số bài (n)</td><td data-i18n="dict_r6_d">Số câu chuyện báo chí đã khử trùng lặp trên 10 báo quốc gia được gán nhãn bất định (DARU) và chú ý (DARA).</td><td data-i18n="dict_m_none">Không</td></tr>
-              <tr><td><code>SUB_licensing_Exo</code></td><td>Mean = 100</td><td data-i18n="dict_r7_d">Chỉ số thành phần về cấp phép &amp; cơ chế thử nghiệm (<code>Lic-Excl</code>), đã loại trừ bài viết nêu tên 85 doanh nghiệp mẫu.</td><td data-i18n="dict_m_none">Không</td></tr>
-              <tr><td><code>GDELT_Excl10_DARU</code></td><td>Mean = 100</td><td data-i18n="dict_r8_d">Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 báo chính, chấm bằng cùng bộ phân loại văn bản.</td><td data-i18n="dict_m_gdelt"><code>NaN</code> ở 7 tuần thiếu GDELT</td></tr>
-              <tr><td><code>open_questions_total</code></td><td>0–19</td><td data-i18n="dict_r9_d">Số câu hỏi pháp lý đang mở (<code>OPEN</code>) trong tuần theo Sổ cái 19 câu hỏi.</td><td data-i18n="dict_m_none">Không</td></tr>
+              <tr><td><code>VN_DARU</code></td><td>Gốc = 100</td><td data-i18n="dict_r2_d">Chuỗi chính (bản nghiên cứu cố định): tỷ suất bài được gắn nhãn nêu bất định trên mẫu số trung vị 13 tuần hai phía, chuẩn hóa trung bình 308 tuần = 100,00.</td><td data-i18n="dict_m_prov"><code>NaN</code> ở tuần nối tiếp</td></tr>
+              <tr><td><code>VN_DARU_ci95_lo</code>, <code>_hi</code></td><td>Gốc = 100</td><td data-i18n="dict_r3_d">Khoảng hậu nghiệm Jeffreys 95% theo phân phối hậu nghiệm <code>Gamma(Y + 0,5; 1)</code> suy từ tiên nghiệm Jeffreys <code>Gamma(0,5; 0)</code> trên số đếm quan sát từng tuần.</td><td data-i18n="dict_m_prov"><code>NaN</code> ở tuần nối tiếp</td></tr>
+              <tr><td><code>VN_DARU_Realtime_OneSided</code></td><td>Gốc = 100</td><td data-i18n="dict_r4_d">Chuỗi quan sát tính trên mẫu số trung vị 13 tuần một phía, dùng cho dữ liệu tạm tính cập nhật sáng thứ Hai.</td><td data-i18n="dict_m_none">Không</td></tr>
+              <tr><td><code>VN_DARA</code></td><td>Gốc = 100</td><td data-i18n="dict_r5_d">Chỉ số bài viết về chính sách tài sản số trong nước (chuẩn hóa mức gốc = 100,00).</td><td data-i18n="dict_m_none">Không</td></tr>
+              <tr><td><code>n_daru_stories</code>, <code>n_dara_stories</code></td><td data-i18n="dict_u_cnt">Số bài (n)</td><td data-i18n="dict_r6_d">Số bài báo đã khử trùng lặp trên 10 báo trong nước được gắn nhãn nêu bất định (DARU) và viết về chính sách (DARA).</td><td data-i18n="dict_m_none">Không</td></tr>
+              <tr><td><code>SUB_licensing_Exo</code></td><td>Gốc = 100</td><td data-i18n="dict_r7_d">Chỉ số thành phần về cấp phép &amp; cơ chế thí điểm (<code>Lic-Excl</code>), đã loại trừ bài viết nêu tên 85 doanh nghiệp mẫu.</td><td data-i18n="dict_m_none">Không</td></tr>
+              <tr><td><code>GDELT_Excl10_DARU</code></td><td>Gốc = 100</td><td data-i18n="dict_r8_d">Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 báo chính, chấm bằng cùng bộ phân loại văn bản.</td><td data-i18n="dict_m_gdelt"><code>NaN</code> ở 7 tuần thiếu GDELT</td></tr>
+              <tr><td><code>open_questions_total</code></td><td>0–19</td><td data-i18n="dict_r9_d">Số câu hỏi pháp lý còn mở (<code>OPEN</code>) kế thừa từ đợt rà soát pháp lý đã xác nhận gần nhất.</td><td data-i18n="dict_m_none">Không</td></tr>
               <tr><td><code>VN_DARU_ME_experimental</code></td><td data-i18n="dict_u_aux">Chỉ số phụ</td><td data-i18n="dict_r10_d">Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của <code>g</code>; không dùng làm chuỗi chính).</td><td data-i18n="dict_m_prov"><code>NaN</code> ở tuần nối tiếp</td></tr>
             </tbody>
           </table>
           <p class="source-note" data-i18n="third_party_note">
-            <strong>Nguồn bên thứ ba &amp; điều khoản bản quyền:</strong> (1) <em>GDELT Project:</em> Leetaru, K., &amp; Schrodt, P. A. (2013), truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> cho các miền báo chí Việt Nam giai đoạn <code>2021-01-04</code> – <code>2026-11-29</code> (ngày truy xuất cuối <code>02/12/2026</code>). (2) <em>Số liệu BCTC quý 3/2024 của 85 doanh nghiệp:</em> tổng hợp từ báo cáo tài chính công khai qua cổng dữ liệu <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày <code>01/12/2026</code>; nhóm tác giả chỉ cung cấp chỉ tiêu tóm tắt phục vụ đối chiếu học thuật và không cấp lại giấy phép CC-BY 4.0 cho dữ liệu thuộc sở hữu của bên thứ ba. (3) <em>Báo chí trong nước:</em> tuyệt đối không phân phối lại tiêu đề hay nội dung văn bản bài báo.
+            <strong>Nguồn bên thứ ba &amp; điều khoản bản quyền:</strong> (1) <em>GDELT Project:</em> Leetaru, K., &amp; Schrodt, P. A. (2013), truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> giai đoạn <code>2021-01-04</code> – <code>2026-11-29</code> (truy xuất cuối <code>02/12/2026</code>). (2) <em>Số liệu BCTC quý 3/2024 của 85 doanh nghiệp:</em> tổng hợp từ công bố công khai qua <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày <code>01/12/2026</code>; không cấp lại giấy phép CC BY 4.0 cho dữ liệu bên thứ ba. (3) <em>Báo chí trong nước:</em> tuyệt đối không phân phối lại tiêu đề hay nội dung văn bản bài báo.
           </p>
         </div>
       </details>
     </section>
 
-    <!-- MỤC 4: SỔ CÁI 19 CÂU HỎI PHÁP LÝ VIỆT NAM (TÁCH RÕ NGÀY RÀ SOÁT PHÁP LÝ VỚI TUẦN DỮ LIỆU MỚI NHẤT) -->
-    <section class="panel" id="statutory-ledger">
-      <div class="panel-header">
+    <!-- PHẦN NGHIÊN CỨU MỞ RỘNG (CÓ TRANG RIÊNG /nghien-cuu-mo-rong/ VÀ GIỮ NGUYÊN ĐƯỜNG DẪN NEO CŨ #ongoing-research, #firm-simulator, #asean-mica) -->
+    <div id="ongoing-research" class="panel panel-accent-blue">
+      <div class="panel-header" style="margin-bottom:10px;padding-bottom:10px;">
         <div>
-          <h2 class="panel-title" data-i18n="led_sec_title">19 câu hỏi pháp lý cần theo dõi</h2>
-          <div class="panel-subtitle" data-i18n="led_sec_sub">Mã hóa thủ công 19 câu hỏi pháp lý nguyên tử độc lập truyền thông qua 16 văn bản quy phạm pháp luật chính thức: 12 câu hỏi đã được quy định cụ thể và 7 câu hỏi thực thi đang mở.</div>
+          <span class="ongoing-badge" data-i18n="badge_ongoing_1">Nghiên cứu mở rộng — bảng dữ liệu phụ trợ</span>
+          <h2 class="panel-title" data-i18n="ext_sec_title">Nghiên cứu mở rộng: Minh họa vốn điều lệ 85 doanh nghiệp niêm yết &amp; Đối chiếu pháp lý ASEAN – EU MiCA</h2>
+          <div class="panel-subtitle" data-i18n="ext_sec_sub">Phần dữ liệu phụ trợ này đã được tách thêm trang riêng để trang chủ gọn nhẹ, đồng thời giữ nguyên toàn bộ bộ lọc tương tác và đường dẫn neo cũ ngay bên dưới.</div>
         </div>
+        <a href="nghien-cuu-mo-rong/" class="btn btn-outline btn-sm" data-i18n="ext_btn_page">Mở trang Nghiên cứu mở rộng ↗</a>
       </div>
 
-      <div class="ledger-dates-strip" id="ledgerDatesStrip">
-        <span class="date-badge-legal" data-i18n="led_date_legal_badge">Ngày rà soát pháp lý thủ công: 29/11/2026</span>
-        <span class="date-badge-news" id="ledDateNewsBadge" data-i18n="led_date_news_badge">Tuần dữ liệu tin tức mới nhất: 07–13/12/2026 (Tuần #310 • kỳ 14/12/2026)</span>
-        <span style="color:var(--ink-muted);font-size:12.2px;" data-i18n="led_date_note">Sổ cái pháp lý chỉ cập nhật khi nhóm tác giả rà soát văn bản quy phạm mới, tách biệt hoàn toàn với lịch quét tin tức tự động sáng Thứ Hai.</span>
-      </div>
+      <details class="rep-details" id="ongoingResearchDetails" open>
+        <summary data-i18n="ext_toggle_lbl">Ẩn / hiện bảng tương tác 85 doanh nghiệp niêm yết và bảng so sánh pháp lý ASEAN – EU MiCA</summary>
 
-      <div class="controls-row" style="margin-bottom:12px;">
-        <div class="tab-group" id="ledFilterTabs">
-          <button class="tab-btn active" onclick="setLedFilter('ALL', this)" data-i18n="lf_all">Tất cả (19)</button>
-          <button class="tab-btn" onclick="setLedFilter('OPEN', this)" data-i18n="lf_open">Còn mở — OPEN (7)</button>
-          <button class="tab-btn" onclick="setLedFilter('RESOLVED', this)" data-i18n="lf_res">Đã có quy định — RESOLVED (12)</button>
-          <button class="tab-btn" onclick="setLedFilter('Licensing_Sandbox', this)">Licensing / Sandbox</button>
-          <button class="tab-btn" onclick="setLedFilter('Tax_Accounting', this)">Tax &amp; Accounting</button>
-          <button class="tab-btn" onclick="setLedFilter('AML_FATF', this)">AML / FATF</button>
-        </div>
-      </div>
-      <div class="table-scroll">
-        <table class="data-table" id="ledger19Table">
-          <thead>
-            <tr>
-              <th data-i18n="l19_th_id">Mã</th>
-              <th data-i18n="l19_th_q">Câu hỏi pháp lý nguyên tử &amp; chủ thể chịu tác động</th>
-              <th data-i18n="l19_th_pil">Nhóm chủ đề</th>
-              <th data-i18n="l19_th_open">Mốc phát sinh</th>
-              <th data-i18n="l19_th_res">Văn bản giải quyết / ghi chú phạm vi</th>
-              <th class="num" data-i18n="l19_th_st">Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+        <section id="firm-simulator" style="margin-top:16px;padding-top:8px;">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title" data-i18n="sim_title">1. Dữ liệu doanh nghiệp niêm yết: minh họa giả định về quy mô vốn điều lệ quý 3/2024</h3>
+              <div class="panel-subtitle" data-i18n="sim_sub">
+                Phép minh họa giả định dưới đây đối chiếu vốn điều lệ công ty mẹ niêm yết trên báo cáo tài chính quý 3/2024 với mức vốn pháp định của pháp nhân vận hành sàn (lưu ý: Điều 8 Nghị quyết 05/2025/NQ-CP yêu cầu thành lập pháp nhân độc lập đáp ứng cơ cấu cổ đông tổ chức). Trong phép đối chiếu này, 24/67 doanh nghiệp thuộc ba ngành ngân hàng, chứng khoán và công nghệ (35,8%) có vốn điều lệ từ 10.000 tỷ đồng trở lên, trong đó có 3/28 công ty chứng khoán (10,7%).
+              </div>
+            </div>
+            <a href="downloads/tab_b3_v22_firm_consortium_dossiers_85.csv" id="btnDl85Firms" download class="btn btn-outline btn-sm" data-i18n="btn_dl_85firms">↓ Tải bảng 85 DN CSV</a>
+          </div>
 
-    <!-- MỤC 6: NGHIÊN CỨU ĐANG THỰC HIỆN (DỮ LIỆU DOANH NGHIỆP & SỔ CÁI PHÁP LÝ SO SÁNH ASEAN) -->
-    <div id="ongoing-research">
-      <!-- 6A. Dữ liệu doanh nghiệp (nghiên cứu đang thực hiện) -->
-      <section class="panel panel-accent-blue" id="firm-simulator">
-        <div class="panel-header">
-          <div>
-            <span class="ongoing-badge" data-i18n="badge_ongoing_1">Nghiên cứu đang thực hiện — bảng dữ liệu phụ trợ</span>
-            <h2 class="panel-title" data-i18n="sim_title">5.1. Dữ liệu doanh nghiệp niêm yết: minh họa giả định về quy mô vốn điều lệ quý 3/2024</h2>
-            <div class="panel-subtitle" data-i18n="sim_sub">
-              Phép minh họa giả định dưới đây đối chiếu vốn điều lệ của công ty mẹ niêm yết trên báo cáo tài chính quý 3/2024 với mức vốn pháp định của pháp nhân vận hành sàn (lưu ý: các ngân hàng, công ty chứng khoán và doanh nghiệp công nghệ không tự động trở thành sàn giao dịch, mà phải thành lập pháp nhân độc lập đáp ứng cơ cấu cổ đông tổ chức theo Điều 8 Nghị quyết 05/2025/NQ-CP). Trong phép đối chiếu giả định này, 24/67 doanh nghiệp thuộc ba ngành ngân hàng, chứng khoán và công nghệ (35,8%) có vốn điều lệ từ 10.000 tỷ đồng trở lên, trong đó có 3/28 công ty chứng khoán (10,7%). Khác biệt thiết kế pháp lý cốt lõi nằm ở cơ chế tiếp cận: Việt Nam sàng lọc trước bằng mức vốn điều lệ tối thiểu cao và cơ cấu cổ đông định chế, trong khi EU (MiCA Điều 67, 70, 75) và Singapore kết hợp yêu cầu vốn theo quy mô chi phí hoạt động với cơ chế tách biệt tài sản khách hàng.
+          <div class="disclaimer-banner" data-i18n="firm_disclaimer_box">
+            <strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào.
+          </div>
+
+          <div class="sim-regime-bar" id="simRegimeBtns" role="group" aria-label="Chọn ngưỡng vốn minh họa giả định"></div>
+          <div class="sim-stats-grid" id="simStatsStrip"></div>
+
+          <div class="sim-filter-row">
+            <div class="tab-group" id="simSectorTabs">
+              <button type="button" class="tab-btn active" onclick="setSimSector('ALL', this)" data-i18n="sec_all">Tất cả (85)</button>
+              <button type="button" class="tab-btn" onclick="setSimSector('BANK', this)" data-i18n="sec_bank">Ngân hàng (27)</button>
+              <button type="button" class="tab-btn" onclick="setSimSector('BROKERAGE', this)" data-i18n="sec_brok">Chứng khoán (28)</button>
+              <button type="button" class="tab-btn" onclick="setSimSector('TECH', this)" data-i18n="sec_tech">Công nghệ (12)</button>
+              <button type="button" class="tab-btn" onclick="setSimSector('CONTROL', this)" data-i18n="sec_ctrl">Nhóm đối chứng phi tài chính (18)</button>
+            </div>
+            <input type="search" id="simSearchInput" class="sim-search" placeholder="Tìm mã cổ phiếu hoặc tên đơn vị (ví dụ: SSI, TCB, VPB, MBB, VCI...)" oninput="renderFirmSimulator()" />
+          </div>
+
+          <div class="table-scroll table-scroll-tall">
+            <table class="data-table" id="firms85Table">
+              <thead>
+                <tr>
+                  <th data-i18n="f_th_ticker">Mã CK (sàn)</th>
+                  <th data-i18n="f_th_sector">Nhóm ngành</th>
+                  <th data-i18n="f_th_pub">Ngày công bố BCTC 24Q3</th>
+                  <th class="num" data-i18n="f_th_eq">Vốn CSH 24Q3 (tỷ VND)</th>
+                  <th class="num" data-i18n="f_th_ch">Vốn điều lệ 24Q3 (tỷ VND)</th>
+                  <th class="num" data-i18n="f_th_prof">LNST 4 quý (tỷ VND)</th>
+                  <th data-i18n="f_th_note">Thông tin công bố công khai có dẫn nguồn &amp; ngày (đến 29/11/2026)</th>
+                  <th class="num" data-i18n="f_th_pass">Đối chiếu giả định vốn 24Q3</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="source-note" style="margin-top:8px;" data-i18n="firm_source_foot">
+            Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (không áp dụng giấy phép CC BY 4.0 cho dữ liệu BCTC bên thứ ba).
+          </div>
+        </section>
+
+        <section id="asean-mica" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);">
+          <div class="panel-header">
+            <div>
+              <span class="ongoing-badge" data-i18n="badge_ongoing_2">Bảng đối chiếu pháp lý thí điểm — nhập liệu thủ công</span>
+              <h3 class="panel-title" data-i18n="asean_sec_title">2. Bảng đối chiếu quy định pháp lý ASEAN và tham chiếu EU MiCA (thí điểm)</h3>
+              <div class="panel-subtitle" data-i18n="asean_sec_sub">
+                Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra gốc ngày 05/12/2026; đính chính có ngày 11/12/2026 tại dòng Indonesia theo PMK 50/2025 hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng tài sản mã hóa không chịu VAT). Sáu quốc gia ASEAN ngoài Việt Nam hiện chỉ có bảng văn bản pháp lý và vụ việc thực thi công khai, chưa có chỉ số tin tức báo chí.
+              </div>
+            </div>
+            <div class="hero-btns">
+              <a href="downloads/tab_asean_eu_capital_and_custody_comparison.csv" download class="btn btn-outline btn-sm" data-i18n="btn_dl_asean_mat">↓ Tải bảng so sánh 7 khu vực CSV</a>
+              <a href="downloads/tab_asean_daru_harmonized_ledger_36.csv" download class="btn btn-outline btn-sm" data-i18n="btn_dl_asean_led">↓ Tải bảng 36 mục CSV</a>
             </div>
           </div>
-          <a href="downloads/tab_b3_v22_firm_consortium_dossiers_85.csv" id="btnDl85Firms" download class="btn btn-outline btn-sm" data-i18n="btn_dl_85firms">↓ Tải bảng 85 DN CSV</a>
-        </div>
 
-        <!-- Miễn trừ trách nhiệm bắt buộc đặt ngay trên bảng doanh nghiệp -->
-        <div class="disclaimer-banner" data-i18n="firm_disclaimer_box">
-          <strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.
-        </div>
-
-        <div class="sim-regime-bar" id="simRegimeBtns" role="group" aria-label="Chọn ngưỡng vốn minh họa giả định"></div>
-        <div class="sim-stats-grid" id="simStatsStrip"></div>
-
-        <div class="sim-filter-row">
-          <div class="tab-group" id="simSectorTabs">
-            <button class="tab-btn active" onclick="setSimSector('ALL', this)" data-i18n="sec_all">Tất cả (85)</button>
-            <button class="tab-btn" onclick="setSimSector('BANK', this)" data-i18n="sec_bank">Ngân hàng (27)</button>
-            <button class="tab-btn" onclick="setSimSector('BROKERAGE', this)" data-i18n="sec_brok">Chứng khoán (28)</button>
-            <button class="tab-btn" onclick="setSimSector('TECH', this)" data-i18n="sec_tech">Công nghệ (12)</button>
-            <button class="tab-btn" onclick="setSimSector('CONTROL', this)" data-i18n="sec_ctrl">Nhóm đối chứng phi tài chính (18)</button>
-          </div>
-          <input type="search" id="simSearchInput" class="sim-search" placeholder="Tìm mã cổ phiếu hoặc tên đơn vị (ví dụ: SSI, TCB, VPB, MBB, VCI...)" oninput="renderFirmSimulator()" />
-        </div>
-
-        <div class="table-scroll table-scroll-tall">
-          <table class="data-table" id="firms85Table">
-            <thead>
-              <tr>
-                <th data-i18n="f_th_ticker">Mã CK (sàn)</th>
-                <th data-i18n="f_th_sector">Nhóm ngành</th>
-                <th data-i18n="f_th_pub">Ngày công bố BCTC 24Q3</th>
-                <th class="num" data-i18n="f_th_eq">Vốn CSH 24Q3 (tỷ VND)</th>
-                <th class="num" data-i18n="f_th_ch">Vốn điều lệ 24Q3 (tỷ VND)</th>
-                <th class="num" data-i18n="f_th_prof">LNST 4 quý (tỷ VND)</th>
-                <th data-i18n="f_th_note">Thông tin công bố công khai có dẫn nguồn &amp; ngày (đến 29/11/2026)</th>
-                <th class="num" data-i18n="f_th_pass">Đối chiếu giả định vốn 24Q3</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div class="source-note" style="margin-top:8px;" data-i18n="firm_source_foot">
-          Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (bản quyền dữ liệu gốc thuộc về các đơn vị cung cấp, không áp dụng giấy phép CC-BY 4.0 cho dữ liệu BCTC bên thứ ba).
-        </div>
-      </section>
-
-      <!-- 6B. Sổ cái pháp lý so sánh ASEAN (thí điểm, cập nhật thủ công — không chấm điểm rủi ro chủ quan) -->
-      <section class="panel" id="asean-mica">
-        <div class="panel-header">
-          <div>
-            <span class="ongoing-badge" data-i18n="badge_ongoing_2">Sổ cái pháp lý thí điểm — nhập liệu thủ công</span>
-            <h2 class="panel-title" data-i18n="asean_sec_title">5.2. Sổ cái pháp lý so sánh ASEAN và tham chiếu EU MiCA (thí điểm)</h2>
-            <div class="panel-subtitle" data-i18n="asean_sec_sub">
-              Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra gốc ngày 05/12/2026; đính chính có ngày 11/12/2026 tại dòng Indonesia theo PMK 50/2025 hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng bản thân tài sản mã hóa không chịu VAT). Lưu ý: 6 quốc gia ASEAN ngoài Việt Nam hiện chỉ có sổ cái văn bản pháp lý và nhật ký vụ việc thực thi, chưa có chỉ số tin tức báo chí. Các số quy đổi USD dưới đây dùng tỷ giá quy ước để minh họa (không phải tỷ giá chính thức của thị trường: 1 USD = 25.000 VND; 1 EUR = 1,08 USD; 1 SGD = 0,745 USD; 1 THB = 0,029 USD; 1 PHP = 0,0172 USD; 1 IDR = 0,000063 USD; 1 MYR = 0,226 USD); tại EU, Điều 67 MiCA quy định vốn tối thiểu lấy mức cao hơn giữa mức sàn cố định và 25% chi phí cố định của năm liền trước.
+          <div class="controls-row" style="margin-bottom:12px;">
+            <div class="tab-group">
+              <button type="button" class="tab-btn active" id="btnAseanComp" onclick="setAseanTab('comp', this)" data-i18n="atab_comp">1. Bảng đối chiếu quy định vốn, lưu ký, thuế &amp; chế tài</button>
+              <button type="button" class="tab-btn" id="btnAseanEnf" onclick="setAseanTab('enf', this)" data-i18n="atab_enf">2. Nhật ký 11 văn bản / vụ việc thực thi công khai</button>
+              <button type="button" class="tab-btn" id="btnAseanNodes" onclick="setAseanTab('nodes', this)" data-i18n="atab_nodes">3. Phạm vi &amp; phương pháp cập nhật theo nước</button>
             </div>
           </div>
-          <div class="hero-btns">
-            <a href="downloads/tab_asean_eu_capital_and_custody_comparison.csv" download class="btn btn-outline btn-sm" data-i18n="btn_dl_asean_mat">↓ Tải bảng so sánh 7 khu vực CSV</a>
-            <a href="downloads/tab_asean_daru_harmonized_ledger_36.csv" download class="btn btn-outline btn-sm" data-i18n="btn_dl_asean_led">↓ Tải sổ cái 36 mục CSV</a>
-          </div>
-        </div>
 
-        <div class="controls-row" style="margin-bottom:12px;">
-          <div class="tab-group">
-            <button class="tab-btn active" id="btnAseanComp" onclick="setAseanTab('comp', this)" data-i18n="atab_comp">1. Bảng đối chiếu quy định vốn, lưu ký, thuế &amp; chế tài</button>
-            <button class="tab-btn" id="btnAseanEnf" onclick="setAseanTab('enf', this)" data-i18n="atab_enf">2. Nhật ký 11 văn bản / vụ việc thực thi công khai</button>
-            <button class="tab-btn" id="btnAseanNodes" onclick="setAseanTab('nodes', this)" data-i18n="atab_nodes">3. Phạm vi &amp; phương pháp cập nhật theo nước</button>
+          <div id="aseanCompPane">
+            <div class="table-scroll">
+              <table class="data-table" id="aseanCompareTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="ac_th_jur">Vùng tài phán &amp; cơ quan quản lý</th>
+                    <th data-i18n="ac_th_cap">Quy định vốn tối thiểu &amp; cơ cấu sở hữu</th>
+                    <th data-i18n="ac_th_cust">Cơ chế tách biệt tài sản khách hàng</th>
+                    <th data-i18n="ac_th_tax">Thuế, Travel Rule &amp; chế tài</th>
+                    <th data-i18n="ac_th_src">Nguồn (điều, khoản, liên kết)</th>
+                    <th data-i18n="ac_th_chk">Trạng thái kiểm chứng &amp; ngày kiểm tra</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        <div id="aseanCompPane">
-          <div class="table-scroll">
-            <table class="data-table" id="aseanCompareTable">
-              <thead>
-                <tr>
-                  <th data-i18n="ac_th_jur">Vùng tài phán &amp; cơ quan quản lý</th>
-                  <th data-i18n="ac_th_cap">Quy định vốn tối thiểu &amp; cơ cấu sở hữu</th>
-                  <th data-i18n="ac_th_cust">Cơ chế tách biệt tài sản khách hàng</th>
-                  <th data-i18n="ac_th_tax">Thuế, Travel Rule &amp; chế tài</th>
-                  <th data-i18n="ac_th_src">Nguồn (điều, khoản, liên kết)</th>
-                  <th data-i18n="ac_th_chk">Trạng thái kiểm chứng &amp; ngày kiểm tra</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
+          <div id="aseanEnfPane" style="display:none;">
+            <div class="table-scroll">
+              <table class="data-table" id="enfEventsTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="ef_th_dt">Ngày văn bản</th>
+                    <th data-i18n="ef_th_cty">Quốc gia &amp; mã hồ sơ</th>
+                    <th data-i18n="ef_th_cat">Loại biện pháp</th>
+                    <th data-i18n="ef_th_sum">Tóm tắt nội dung</th>
+                    <th data-i18n="ef_th_lnk">Liên kết &amp; trạng thái kiểm chứng (kiểm tra 05/12/2026)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        <div id="aseanEnfPane" style="display:none;">
-          <div class="table-scroll">
-            <table class="data-table" id="enfEventsTable">
-              <thead>
-                <tr>
-                  <th data-i18n="ef_th_dt">Ngày văn bản</th>
-                  <th data-i18n="ef_th_cty">Quốc gia &amp; mã hồ sơ</th>
-                  <th data-i18n="ef_th_cat">Loại biện pháp</th>
-                  <th data-i18n="ef_th_sum">Tóm tắt nội dung</th>
-                  <th data-i18n="ef_th_lnk">Liên kết &amp; trạng thái kiểm chứng (kiểm tra 05/12/2026)</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
+          <div id="aseanNodesPane" style="display:none;">
+            <div class="table-scroll">
+              <table class="data-table" id="aseanTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_country">Quốc gia / khu vực</th>
+                    <th data-i18n="th_regime">Văn bản pháp lý chính được mã hóa</th>
+                    <th data-i18n="th_status">Loại dữ liệu &amp; phương thức cập nhật</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
-        </div>
-
-        <div id="aseanNodesPane" style="display:none;">
-          <div class="table-scroll">
-            <table class="data-table" id="aseanTable">
-              <thead>
-                <tr>
-                  <th data-i18n="th_country">Quốc gia / khu vực</th>
-                  <th data-i18n="th_regime">Văn bản pháp lý chính được mã hóa</th>
-                  <th data-i18n="th_status">Loại dữ liệu &amp; phương thức cập nhật</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
+      </details>
     </div>
 
-    <!-- MỤC 7: BÁO CÁO SỐ LIỆU TUẦN TỰ ĐỘNG & POLICY BRIEF SỐ 01 -->
-    <section class="panel report-panel" id="weekly-report">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title" data-i18n="rep_title">6. Báo cáo số liệu tuần tự động và tài liệu tóm tắt chính sách</h2>
-          <div class="panel-subtitle" id="repSubtitle">Lịch chạy định kỳ: 08:00 Thứ Hai hàng tuần qua GitHub Actions • Chỉ xuất thống kê mô tả kèm số bài (n) và khoảng Jeffreys 95%.</div>
-        </div>
-        <div class="hero-btns">
-          <a href="downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf" id="btnRepBrief" target="_blank" class="btn btn-teal btn-sm" data-i18n="rep_btn_pb01">Policy Brief số 01 (PDF đã rà soát) ↗</a>
-          <a href="reports/VN_DARU_Weekly_Report_Latest.html" id="btnRepHtml" target="_blank" class="btn btn-outline btn-sm" data-i18n="rep_btn_html">Bản HTML song ngữ ↗</a>
-          <a href="reports/VN_DARU_Weekly_Report_Latest.pdf" id="btnRepPdf" target="_blank" class="btn btn-primary btn-sm" data-i18n="rep_btn_pdf">↓ Báo cáo số liệu tuần (PDF)</a>
-        </div>
-      </div>
-
-      <!-- Khai báo tự động hóa bắt buộc -->
-      <div class="disclosure-banner" id="repDisclosureBox" data-i18n="rep_disclosure_static">
-        <strong>Khai báo tự động hóa:</strong> Văn bản và bảng số liệu dưới đây được tạo tự động bằng quy tắc định sẵn từ tệp dữ liệu và bộ phân loại văn bản, chưa qua biên tập thủ công của nhóm tác giả. Do chuỗi theo tuần có độ thưa cao (152/308 tuần bằng 0), người đọc nên sử dụng trung bình 13 tuần hoặc số liệu gộp theo tháng, quý.
-      </div>
-
-      <div class="rep-headline" id="repHeadline">Bản tin dữ liệu kỳ 14/12/2026 (tuần 07–13/12/2026): Bình quân 13 tuần 41,01 điểm • Chỉ số gộp 13 tuần 40,36 điểm (n = 9 bài, Jeffreys 95%: [19,97; 73,66]) • Tuần cuối: 0,00 điểm (n = 0 bài DARU / 4 bài chính sách)</div>
-      <div class="rep-grid" id="repNarrativeGrid"></div>
-      <div class="rep-signals-box" id="repSignalsBox"></div>
-
-      <details class="rep-details">
-        <summary data-i18n="rep_outlets_toggle">Xem bảng số đếm trên 10 báo trong nước trong tuần 07–13/12/2026</summary>
-        <div class="table-scroll" style="margin-top:12px;">
-          <table class="data-table" id="repOutletsTable">
-            <thead>
-              <tr>
-                <th data-i18n="rep_th_outlet">Đầu báo quốc gia</th>
-                <th class="num" data-i18n="rep_th_raw">Tổng mục XML Sitemap</th>
-                <th class="num" data-i18n="rep_th_dara">Số bài VN-DARA (n)</th>
-                <th class="num" data-i18n="rep_th_daru">Số bài VN-DARU (n)</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </details>
-    </section>
   </main>
 
-  <!-- Chân trang & Miễn trừ trách nhiệm bắt buộc -->
+  <!-- Chân trang học thuật & Miễn trừ trách nhiệm bắt buộc -->
   <footer>
     <div class="container">
+      <div class="footer-links-row">
+        <a href="ban-tin/" data-i18n="ft_lnk_bulletins">Kho bản tin theo kỳ</a>
+        <a href="tac-gia/huynh-tan-toi/" data-i18n="ft_lnk_toi">Hồ sơ Huỳnh Tấn Tới (ORCID)</a>
+        <a href="tac-gia/" data-i18n="ft_lnk_authors">Nhóm tác giả</a>
+        <a href="phuong-phap/" data-i18n="ft_lnk_method">Phương pháp &amp; giới hạn</a>
+        <a href="kiem-chung/" data-i18n="ft_lnk_verify">Kiểm chứng số liệu</a>
+        <a href="du-lieu/" data-i18n="ft_lnk_data">Danh mục dữ liệu &amp; DOI</a>
+        <a href="nghien-cuu-mo-rong/" data-i18n="ft_lnk_ext">Nghiên cứu mở rộng</a>
+        <a href="feed.xml">Atom/RSS Feed</a>
+        <a href="sitemap.xml">Sitemap XML</a>
+      </div>
       <div class="footer-disclaimer" data-i18n="footer_disclaimer">
-        <strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và báo cáo tự động được cung cấp nguyên trạng và có thể có sai sót. Thông tin về doanh nghiệp lấy từ công bố công khai tại ngày ghi kèm.
+        <strong>Miễn trừ trách nhiệm:</strong> Quan điểm học thuật trên trang này là của cá nhân các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP. Hồ Chí Minh. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và bản tin tự động được cung cấp nguyên trạng và có thể có sai sót phân loại.
       </div>
       <div class="footer-meta">
         <div>
-          <strong>VN-DARU Dataset v2.3.5</strong> • Release DOI: <a href="https://doi.org/10.5281/zenodo.24855725" target="_blank" rel="noopener">10.5281/zenodo.24855725</a> • Concept DOI: <a href="https://doi.org/10.5281/zenodo.24855724" target="_blank" rel="noopener">10.5281/zenodo.24855724</a> • © 2026 Huynh Tan Toi &amp; Tran Thi My Huong.<br />
-          <span data-i18n="footer_lic">Bộ dữ liệu chỉ số chính và sổ cái pháp lý phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC-BY 4.0).</span>
+          <strong>VN-DARU Dataset v2.3.5</strong> • Website <code id="footerPortalVer">2.5.0-web</code> • Release DOI: <a href="https://doi.org/10.5281/zenodo.24855725" target="_blank" rel="noopener">10.5281/zenodo.24855725</a> • Concept DOI: <a href="https://doi.org/10.5281/zenodo.24855724" target="_blank" rel="noopener">10.5281/zenodo.24855724</a> • © 2026 <span data-i18n="ft_authors_names">Huỳnh Tấn Tới &amp; Trần Thị Mỹ Hướng</span>.<br />
+          <span data-i18n="footer_lic">Bộ dữ liệu chỉ số chính và bảng 19 câu hỏi pháp lý phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC BY 4.0).</span>
         </div>
-        <div style="text-align:right;">
-          <span data-i18n="footer_contact_lbl">Liên hệ:</span> <a href="mailto:Huongttm@hub.edu.vn">Huongttm@hub.edu.vn</a> • <a href="mailto:Huynhtantoi.law@gmail.com">Huynhtantoi.law@gmail.com</a><br />
-          <span style="font-size:11.5px;color:#94a3b8;">Static HTML build 2026.12 • <a href="CITATION.cff" id="lnkFooterCff" target="_blank">CITATION.cff</a></span>
+        <div>
+          <span data-i18n="footer_contact_lbl">Liên hệ:</span> <a href="mailto:Huongttm@hub.edu.vn">Huongttm@hub.edu.vn</a> (Tác giả liên hệ) • <a href="mailto:Huynhtantoi.law@gmail.com">Huynhtantoi.law@gmail.com</a><br />
+          <span style="font-size:11.5px;color:#94a3b8;"><a href="CITATION.cff" id="lnkFooterCff" target="_blank">CITATION.cff</a> • <a href="https://github.com/VHM43564H/VN-DARU-2" target="_blank" rel="noopener">GitHub VHM43564H/VN-DARU-2 ↗</a></span>
         </div>
       </div>
     </div>
@@ -912,13 +1060,13 @@
         <div class="pbi-drawer-eyebrow" id="pbiDrawerEyebrow">Chi tiết dòng dữ liệu</div>
         <h3 id="pbiDrawerTitle">--</h3>
       </div>
-      <button class="pbi-drawer-close" onclick="closePbiDrawer()" aria-label="Đóng">✕</button>
+      <button type="button" class="pbi-drawer-close" onclick="closePbiDrawer()" aria-label="Đóng">✕</button>
     </div>
     <div id="pbiDrawerBody" class="pbi-drawer-body"></div>
   </aside>
 
-  <script src="data/vndaru_portal_data.js?v=d8b62132_e4f91bf7_310"></script>
-  <script src="data/vndaru_weekly_report.js?v=d8b62132_e4f91bf7_310"></script>
-  <script src="assets/app.js?v=f2bffa54_310"></script>
+  <script src="data/vndaru_portal_data.js?v=d8b62132_17c8cc4b_310"></script>
+  <script src="data/vndaru_weekly_report.js?v=d8b62132_17c8cc4b_310"></script>
+  <script src="assets/app.js?v=e11b600a_310"></script>
 </body>
 </html>

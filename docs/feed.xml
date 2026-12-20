@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="vi">
+  <id>https://vhm43564h.github.io/VN-DARU-2/</id>
+  <title>VN-DARU — Chỉ số bất định pháp lý về tài sản số tại Việt Nam</title>
+  <subtitle>Bản tin dữ liệu tuần tự động và Ghi chú thứ Hai có chữ ký tác giả (Huỳnh Tấn Tới &amp; Trần Thị Mỹ Hướng)</subtitle>
+  <link href="https://vhm43564h.github.io/VN-DARU-2/feed.xml" rel="self" type="application/atom+xml" />
+  <link href="https://vhm43564h.github.io/VN-DARU-2/" rel="alternate" type="text/html" />
+  <updated>2026-12-13T08:00:00+07:00</updated>
+  <rights>CC BY 4.0 — Huỳnh Tấn Tới &amp; Trần Thị Mỹ Hướng (DOI: 10.5281/zenodo.24855725)</rights>
+  <entry>
+    <id>https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/</id>
+    <title>Bản tin dữ liệu VN-DARU kỳ 14/12/2026 (tuần 07–13/12/2026): bình quân 13 tuần 41,01 điểm</title>
+    <link href="https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/" rel="alternate" />
+    <updated>2026-12-14T08:00:00+07:00</updated>
+    <author><name>Hệ thống dữ liệu mở VN-DARU (Huỳnh Tấn Tới &amp; Trần Thị Mỹ Hướng)</name></author>
+    <summary>Tuần 07–13/12, hệ thống ghi nhận 4 bài viết về chính sách tài sản số. Không bài nào được gắn nhãn nêu bất định pháp lý. VN-DARU bình quân 13 tuần đạt 41,01 điểm, so với mức gốc 100 điểm. Trong 4 tuần gần nhất (16/11–13/12/2026), hệ thống chỉ ghi nhận một bài thuộc nhóm này (bình quân điểm tuần 4 tuần đạt 14,92 điểm). Chưa đủ cơ sở để kết luận xu hướng đã thay đổi.</summary>
+  </entry>
+  <entry>
+    <id>https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-11-30/</id>
+    <title>Bản tin dữ liệu VN-DARU kỳ 07/12/2026 (tuần 30/11–06/12/2026): bình quân 13 tuần 50,45 điểm</title>
+    <link href="https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-11-30/" rel="alternate" />
+    <updated>2026-12-07T08:00:00+07:00</updated>
+    <author><name>Hệ thống dữ liệu mở VN-DARU (Huỳnh Tấn Tới &amp; Trần Thị Mỹ Hướng)</name></author>
+    <summary>Tuần 30/11–06/12, hệ thống ghi nhận 18 bài viết về chính sách tài sản số. Không bài nào được gắn nhãn nêu bất định pháp lý. VN-DARU bình quân 13 tuần đạt 50,45 điểm, so với mức gốc 100 điểm. Trong 4 tuần gần nhất (09/11–06/12/2026), hệ thống chỉ ghi nhận 3 bài thuộc nhóm này (bình quân điểm tuần 4 tuần đạt 43,26 điểm). Chưa đủ cơ sở để kết luận xu hướng đã thay đổi.</summary>
+  </entry>
+  <entry>
+    <id>https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-11-23/</id>
+    <title>Bản tin dữ liệu VN-DARU kỳ 30/11/2026 (tuần 23–29/11/2026): bình quân 13 tuần 68,42 điểm</title>
+    <link href="https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-11-23/" rel="alternate" />
+    <updated>2026-11-30T08:00:00+07:00</updated>
+    <author><name>Hệ thống dữ liệu mở VN-DARU (Huỳnh Tấn Tới &amp; Trần Thị Mỹ Hướng)</name></author>
+    <summary>Tuần 23–29/11, hệ thống ghi nhận 4 bài viết về chính sách tài sản số. Có 1 bài được gắn nhãn nêu bất định pháp lý. VN-DARU bình quân 13 tuần đạt 68,42 điểm, so với mức gốc 100 điểm. Trong 4 tuần gần nhất (02–29/11/2026), hệ thống chỉ ghi nhận 3 bài thuộc nhóm này (bình quân điểm tuần 4 tuần đạt 43,26 điểm). Chưa đủ cơ sở để kết luận xu hướng đã thay đổi.</summary>
+  </entry>
+</feed>

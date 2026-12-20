@@ -2,7 +2,7 @@
 
 - **Fixed Research Dataset Release:** `v2.3.5` (308 ISO weeks • Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)
 - **Dataset Co-Authors:** Huynh Tan Toi (`0009-0008-2542-6645`) & Tran Thi My Huong (`0009-0000-8579-680X`, Corresponding Author)
-- **Closing Monday Cycle:** `2026-12-14` • **File Built:** `2026-12-20 14:38 ICT` (`Repository build from current CSV release`)
+- **Closing Monday Cycle:** `2026-12-14` • **File Built:** `2026-12-20 14:56 ICT` (`Repository build from current CSV release`)
 - **Legal Review Snapshot Date:** `2026-11-29` (`7 / 19` OPEN: `Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c`)
 
 > Automated data bulletin disclosure: The figures and descriptive sentences below are generated deterministically from the dataset and text classifier via tested templates, separate from signed author commentary. Because single-week counts are sparse (152/308 baseline weeks equal zero), readers should rely on 13-week, monthly, or quarterly aggregates.

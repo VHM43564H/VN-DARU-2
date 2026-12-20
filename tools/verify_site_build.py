@@ -231,9 +231,26 @@ def verify_repository_build(repo_root: Path) -> list[str]:
             if (wp, hp) != (1200, 630):
                 errors.append(f"{og_p.name} dimensions {(wp, hp)} != (1200, 630)")
 
-    # 5. Homepage static HTML & Peak Event Label Check
+    # 5. Homepage static HTML, CSS integrity & Peak Event Label Check
+    css_p = docs_dir / "assets" / "style.css"
+    if not css_p.is_file():
+        errors.append("Missing docs/assets/style.css")
+    else:
+        css_txt = css_p.read_text(encoding="utf-8")
+        if css_txt.count("{") != css_txt.count("}"):
+            errors.append(f"docs/assets/style.css has unbalanced braces: {{={css_txt.count('{')} vs }}={css_txt.count('}')}")
+        if 'html[data-theme="dark"]' not in css_txt:
+            errors.append('docs/assets/style.css missing html[data-theme="dark"] theme block')
+
     idx_html_p = docs_dir / "index.html"
     idx_soup = BeautifulSoup(idx_html_p.read_text(encoding="utf-8"), "lxml")
+
+    all_hbars = idx_soup.select(".hbar")
+    inner_hbars = idx_soup.select("#hero13wBars > .hbar")
+    if len(all_hbars) != 13 or len(inner_hbars) != 13:
+        errors.append(
+            f"docs/index.html 13-week bar DOM mismatch (idempotency check): total .hbar={len(all_hbars)}, direct #hero13wBars>.hbar={len(inner_hbars)} (expected 13)"
+        )
 
     el_13w = idx_soup.find(id="kpi13wMean")
     if not el_13w or el_13w.get_text(strip=True) != fmt_num_vi(s13["ma13_daru"]):

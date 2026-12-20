@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danh mục dữ liệu mở VN-DARU (CSV, SHA-256 &amp; DOI Zenodo v2.3.5)</title>
+  <meta name="description" content="Tải trực tiếp bộ dữ liệu mở VN-DARU &amp; VN-DARA (bản nghiên cứu cố định v2.3.5 308 tuần và bản cập nhật hàng tuần), từ điển biến số và trích dẫn BibTeX/RIS." />
+  <link rel="canonical" href="https://vhm43564h.github.io/VN-DARU-2/du-lieu/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="VN-DARU Dữ liệu mở" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Danh mục dữ liệu mở VN-DARU (CSV, SHA-256 &amp; DOI Zenodo v2.3.5)" />
+  <meta property="og:description" content="Tải trực tiếp bộ dữ liệu mở VN-DARU &amp; VN-DARA (bản nghiên cứu cố định v2.3.5 308 tuần và bản cập nhật hàng tuần), từ điển biến số và trích dẫn BibTeX/RIS." />
+  <meta property="og:url" content="https://vhm43564h.github.io/VN-DARU-2/du-lieu/" />
+  <meta property="og:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Danh mục dữ liệu mở VN-DARU (CSV, SHA-256 &amp; DOI Zenodo v2.3.5)" />
+  <meta name="twitter:description" content="Tải trực tiếp bộ dữ liệu mở VN-DARU &amp; VN-DARA (bản nghiên cứu cố định v2.3.5 308 tuần và bản cập nhật hàng tuần), từ điển biến số và trích dẫn BibTeX/RIS." />
+  <meta name="twitter:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png" />
+  <style>*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:#122f48;background:#faf9f5;font:16.5px/1.6 'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#006859;text-underline-offset:3px}
+a:hover{color:#a04120}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #dd8a49;outline-offset:2px}
+.wrap{width:min(1080px,92%);margin:0 auto}
+header.sub-top{color:#fff;background:#102e49;border-bottom:3px solid #0b7062}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;flex-wrap:wrap}
+.brand-lnk{color:#fff;text-decoration:none;font:bold 23px Georgia,'Times New Roman',serif;letter-spacing:.6px}
+.brand-lnk em{color:#6edac4;font:600 12.5px 'Segoe UI',sans-serif;margin-left:10px;letter-spacing:.5px;font-style:normal}
+.sub-nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13.8px}
+.sub-nav a{color:#e2e8f0;text-decoration:none;font-weight:600}
+.sub-nav a:hover{color:#7eebce}
+.breadcrumb{font-size:13.5px;color:#455e69;padding:16px 0 0}
+.breadcrumb a{color:#006859;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.intro{padding:18px 0 20px;border-bottom:1px solid #ccd5d6}
+h1,h2,h3{font-family:'Times New Roman',Georgia,serif;font-weight:normal;line-height:1.22;color:#102e49;margin:0}
+h1{font-size:clamp(27px,3.2vw,41px);letter-spacing:-.4px;margin-top:6px}
+h2{font-size:clamp(21px,2.3vw,29px);margin:0 0 12px}
+h3{font-size:19px;margin:0 0 8px}
+.eyebrow{color:#006957;text-transform:uppercase;font-weight:700;letter-spacing:1.1px;font-size:12px}
+.lead{color:#374f5d;margin:10px 0 8px;max-width:78ch}
+.meta-line{font-size:14.2px;color:#455e69;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#e1f0ec;color:#005f53;border:1px solid #b5d5cc}
+.badge-warn{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.stats-band{border-top:3px solid #0b7062;border-bottom:1px solid #c9d7d3;background:#e9f3ef;display:grid;grid-template-columns:1fr 1.1fr;padding:22px 26px;gap:28px;align-items:center;margin:20px 0}
+.big-score{font:normal 60px/1.08 Georgia,serif;color:#005f53;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.big-score small{font:600 15px 'Segoe UI',sans-serif;letter-spacing:0;color:#374f5d}
+.chart-col{border-left:1px solid #c4d7d1;padding-left:26px}
+.bars{display:flex;gap:1.8%;height:126px;border-bottom:1px solid #728a8a;background:repeating-linear-gradient(to top,transparent 0 18px,#d6e6e1 18px 19px);margin-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.bar i{background:#14766b;width:78%;display:block}
+.bar i.peak{background:#b65026}
+.bar b{background:#e9f3ef;line-height:17px;padding:0 2px}
+.bar-legend{display:flex;justify-content:space-between;font-size:12.5px;color:#455e69;margin-top:5px;font-variant-numeric:tabular-nums}
+.card{background:#fff;border:1px solid #d5dede;border-radius:8px;padding:20px 22px;margin:20px 0}
+.card-auto{border-left:4px solid #0b7062}
+.card-signed{border-left:4px solid #102e49;background:#fcfcfa}
+.card-erratum{border-left:4px solid #b65026;background:#fff8f3}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.table-scroll{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;background:#fff}
+th,td{padding:8px 10px;border-bottom:1px solid #dfe7e7;text-align:left;vertical-align:top}
+th{background:#eff5f3;color:#102e49;font-weight:700;white-space:nowrap}
+.num{text-align:right}
+.share-box{background:#eff5f3;border:1px solid #c4d7d1;border-radius:8px;padding:14px 18px;margin:18px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;font:600 13.5px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #006859;background:#006859;color:#fff}
+.btn:hover{background:#005246;color:#fff}
+.btn-sec{background:#fff;color:#102e49;border-color:#9bb3b0}
+.btn-sec:hover{background:#e9f3ef;color:#102e49}
+select.utm-sel{padding:6px 10px;border-radius:6px;border:1px solid #9bb3b0;font:13.5px 'Segoe UI',sans-serif;background:#fff;color:#102e49}
+pre.cite{background:#102e49;color:#f1f5f9;padding:13px 15px;border-radius:7px;overflow-x:auto;white-space:pre-wrap;font-size:13px;line-height:1.5}
+.disclaimer{font-size:13.5px;color:#455e69;background:#f2f5f4;border-left:3px solid #728a8a;padding:10px 14px;margin:18px 0}
+footer.sub-foot{border-top:1px solid #ccd5d6;padding:22px 0 32px;margin-top:32px;font-size:14px;color:#455e69}
+footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
+@media(max-width:760px){
+  body{font-size:15.5px}
+  .brand-lnk em{display:none}
+  .stats-band,.grid-2{grid-template-columns:1fr}
+  .stats-band{padding:16px}
+  .big-score{font-size:48px}
+  .chart-col{border-left:0;border-top:1px solid #c4d7d1;padding:16px 0 0}
+}</style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Frozen Release v2.3.5, 308 ISO Weeks)",
+  "description": "Frozen 308-week and 71-month news-based indices of domestic coverage of digital-asset regulatory uncertainty (VN-DARU) and regulatory attention (VN-DARA) in Vietnam (2021-01-04 to 2026-11-29), built from ten national newspapers, with a 19-question statutory ledger.",
+  "version": "2.3.5",
+  "identifier": "https://doi.org/10.5281/zenodo.24855725",
+  "sameAs": "https://zenodo.org/records/24855725",
+  "isPartOf": "https://doi.org/10.5281/zenodo.24855724",
+  "url": "https://vhm43564h.github.io/VN-DARU-2/du-lieu/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "temporalCoverage": "2021-01-04/2026-11-29",
+  "spatialCoverage": "Vietnam",
+  "creator": [
+    {
+      "@type": "Person",
+      "name": "Huynh Tan Toi",
+      "identifier": "https://orcid.org/0009-0008-2542-6645"
+    },
+    {
+      "@type": "Person",
+      "name": "Tran Thi My Huong",
+      "identifier": "https://orcid.org/0009-0000-8579-680X"
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "Frozen 308-Week Weekly Index CSV (v2.3.5)",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Weekly_308wks.csv"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "Frozen 19-Question Statutory Ledger CSV (v2.3.5)",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_v23_Statutory_Ledger_19_Frozen.csv"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="sub-top">
+    <div class="wrap top-row">
+      <a class="brand-lnk" href="/VN-DARU-2/">VN-DARU<em>DỮ LIỆU MỞ</em></a>
+      <nav class="sub-nav" aria-label="Điều hướng chuyên mục">
+        <a href="/VN-DARU-2/">Trang chủ</a>
+        <a href="/VN-DARU-2/ban-tin/">Bản tin tuần</a>
+        <a href="/VN-DARU-2/tac-gia/huynh-tan-toi/">Huỳnh Tấn Tới</a>
+        <a href="/VN-DARU-2/phuong-phap/">Phương pháp</a>
+        <a href="/VN-DARU-2/kiem-chung/">Kiểm chứng</a>
+        <a href="/VN-DARU-2/du-lieu/">Dữ liệu &amp; DOI</a>
+        <a href="/VN-DARU-2/feed.xml">Atom/RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="breadcrumb"><a href="/VN-DARU-2/">VN-DARU</a> / Danh mục dữ liệu &amp; DOI</div>
+    
+    <section class="intro">
+      <div class="eyebrow">Danh mục dữ liệu mở CC BY 4.0 • Kiểm tra SHA-256 tự động</div>
+      <h1>Tải dữ liệu mở VN-DARU, DOI Zenodo v2.3.5 và cách trích dẫn</h1>
+      <p class="lead">Tách biệt rõ các tệp thuộc <strong>bản nghiên cứu cố định v2.3.5</strong> (308 tuần, khớp DOI <code>10.5281/zenodo.24855725</code>) với các tệp <strong>dữ liệu tạm tính cập nhật sáng thứ Hai</strong>.</p>
+    </section>
+    <section class="card">
+      <h2>Danh mục tệp chính và mã băm SHA-256</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Tệp dữ liệu</th><th>Mô tả phạm vi</th><th class="num">Dung lượng</th><th>Mã băm SHA-256</th></tr></thead>
+          <tbody><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_v23_Weekly_308wks.csv"><code>VN_DARU_v23_Weekly_308wks.csv</code></a></td><td>Bản nghiên cứu cố định v2.3.5 (308 tuần, 04/01/2021 – 29/11/2026 — khớp DOI Zenodo)</td><td class="num">157.442 B</td><td><code style="font-size:11.5px;word-break:break-all;">965a992bd63db0b654f8cb98d93dfcaad504c33908e7586a8f10561e7bb6bafd</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_Weekly_Index.csv"><code>VN_DARU_Weekly_Index.csv</code></a></td><td>Chuỗi tuần cập nhật (310 tuần: 308 tuần gốc + 2 tuần tạm tính một phía)</td><td class="num">163.008 B</td><td><code style="font-size:11.5px;word-break:break-all;">d8b62132149844013c90fc81e903614d32c656419082207c6e4c804e157c5c64</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_v23_Monthly_2021_2026.csv"><code>VN_DARU_v23_Monthly_2021_2026.csv</code></a></td><td>Chuỗi chỉ số tháng cố định v2.3.5 (71 tháng, 01/2021 – 11/2026)</td><td class="num">6.223 B</td><td><code style="font-size:11.5px;word-break:break-all;">24fb73a2d0c54f43caa480716fc04422e42b31194fdb3dfde83af8d0afa9ab40</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_10Papers_Panel.csv"><code>VN_DARU_10Papers_Panel.csv</code></a></td><td>Bảng số đếm cấp đầu báo (10 báo trong nước × 310 tuần)</td><td class="num">78.100 B</td><td><code style="font-size:11.5px;word-break:break-all;">f06066da5df0f4c1141a1ac0957dc35f39dc1e2598e0a609890f1646e49f0551</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_Article_Manifest_Public.csv"><code>VN_DARU_Article_Manifest_Public.csv</code></a></td><td>Danh mục URL ứng viên &amp; xác suất phân loại (không chứa tiêu đề/nội dung báo chí)</td><td class="num">8.799.794 B</td><td><code style="font-size:11.5px;word-break:break-all;">915a2c39b3c4a9fc2502257f3c025ad070709528d38a718e1a2aebba3e9ef310</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_v23_Statutory_Ledger_19_Frozen.csv"><code>VN_DARU_v23_Statutory_Ledger_19_Frozen.csv</code></a></td><td>Bản cố định 19 câu hỏi pháp lý gắn với phát hành v2.3.5 (29/11/2026)</td><td class="num">6.781 B</td><td><code style="font-size:11.5px;word-break:break-all;">2606f74205654e5d5afb61365682afb80ba9dd15b7583dc33b65bc36e191ef88</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/tab_licensing_open_questions_ledger.csv"><code>tab_licensing_open_questions_ledger.csv</code></a></td><td>Bảng theo dõi 19 câu hỏi pháp lý đang hiệu lực (rà soát 29/11/2026)</td><td class="num">6.761 B</td><td><code style="font-size:11.5px;word-break:break-all;">a707ba93be937c30f66043fcbc5f99bb539e618e1724e78a6ef7e3fe97096bb1</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/DATA_DICTIONARY.md"><code>DATA_DICTIONARY.md</code></a></td><td>Từ điển biến số tiếng Việt (Markdown)</td><td class="num">11.249 B</td><td><code style="font-size:11.5px;word-break:break-all;">d11dea9419d2385bcbee8f838361c28388ea88d80f3d09ad7fbb33513d428dbd</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/DATA_DICTIONARY_EN.md"><code>DATA_DICTIONARY_EN.md</code></a></td><td>English Data Dictionary (Markdown)</td><td class="num">10.652 B</td><td><code style="font-size:11.5px;word-break:break-all;">e4e88d69253f17a54deddd368b3ff1299c22b0f52388f3f153c698ea5e7787dd</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_Citation.bib"><code>VN_DARU_Citation.bib</code></a></td><td>Tệp trích dẫn BibTeX</td><td class="num">526 B</td><td><code style="font-size:11.5px;word-break:break-all;">c8afca6baa7035935a6e1ab8ee0202027afe15bb78fd63eb6efeb893de4797aa</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/VN_DARU_Citation.ris"><code>VN_DARU_Citation.ris</code></a></td><td>Tệp trích dẫn RIS</td><td class="num">394 B</td><td><code style="font-size:11.5px;word-break:break-all;">edaaee68cfa641cd2c430bcbe70a6602aeb6c88a3908f34238b14fad63b61563</code></td></tr><tr><td><a href="/VN-DARU-2/downloads/CITATION.cff"><code>CITATION.cff</code></a></td><td>Citation File Format (CFF 1.2.0)</td><td class="num">762 B</td><td><code style="font-size:11.5px;word-break:break-all;">ceb8b2feb6e9c9642c39cfcae32c79bfc9d42b2eea91ec8e53d59d8b571e57c0</code></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Chuẩn trích dẫn học thuật (APA 7th)</h2>
+      <pre class="cite">Huynh, T. T., &amp; Tran, T. M. H. (2026). VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021–2026 (Version 2.3.5) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724)</pre>
+    </section>
+
+    <footer class="sub-foot">
+      <nav aria-label="Liên kết nhanh chân trang">
+        <a href="/VN-DARU-2/">Trang chủ VN-DARU</a>
+        <a href="/VN-DARU-2/ban-tin/">Kho bản tin theo kỳ</a>
+        <a href="/VN-DARU-2/tac-gia/">Nhóm tác giả</a>
+        <a href="/VN-DARU-2/tac-gia/huynh-tan-toi/">Hồ sơ Huỳnh Tấn Tới</a>
+        <a href="/VN-DARU-2/phuong-phap/">Phương pháp &amp; giới hạn</a>
+        <a href="/VN-DARU-2/kiem-chung/">Kiểm chứng số liệu</a>
+        <a href="/VN-DARU-2/du-lieu/">Danh mục CSV &amp; DOI v2.3.5</a>
+        <a href="/VN-DARU-2/nghien-cuu-mo-rong/">Nghiên cứu mở rộng</a>
+        <a href="/VN-DARU-2/sitemap.xml">Sitemap</a>
+        <a href="/VN-DARU-2/feed.xml">Feed XML</a>
+      </nav>
+      <p>Nguồn dữ liệu: <strong>Huỳnh Tấn Tới</strong> và <strong>Trần Thị Mỹ Hướng</strong> (Tác giả liên hệ), bộ dữ liệu mở VN-DARU &amp; VN-DARA, bản nghiên cứu cố định <a href="https://doi.org/10.5281/zenodo.24855725">v2.3.5 (DOI: 10.5281/zenodo.24855725)</a>, giấy phép <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>Miễn trừ trách nhiệm: Quan điểm học thuật trên trang thuộc về cá nhân các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP. Hồ Chí Minh. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý.</p>
+    </footer>
+  </main>
+  
+</body>
+</html>

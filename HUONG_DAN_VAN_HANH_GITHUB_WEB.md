@@ -1,0 +1,53 @@
+# Hướng dẫn vận hành VN-DARU hoàn toàn trên giao diện GitHub Web (1 trang)
+
+Tài liệu này giúp tác giả (**Huỳnh Tấn Tới** và **Trần Thị Mỹ Hướng**) vận hành định kỳ toàn bộ hệ thống **VN-DARU** chỉ bằng trình duyệt web trên `github.com/VHM43564H/VN-DARU-2`, **không cần cài Python hay gõ lệnh trên máy tính**.
+
+---
+
+## 1. Lưu đồ xuất bản tự động & biên tập có chữ ký
+
+```mermaid
+flowchart TD
+  A["Thứ Hai 08:00 ICT (và kiểm tra bù 10:17 ICT)"] --> B["GitHub Actions quét 10 XML Sitemap vào thư mục tạm"]
+  B --> C{"Đủ 10/10 báo & qua kiểm định 3 bảng + SHA-256 v2.3.5?"}
+  C -- "Không (mất nguồn / lỗi cấu trúc)" --> D["Chặn xuất bản · Giữ nguyên bản tốt gần nhất · Ghi báo cáo lỗi vào Actions Summary"]
+  C -- "Đạt" --> E["Dựng Bản tin dữ liệu tự động (không ký tên), ảnh OG 1200x630, trang tĩnh /ban-tin/YYYY-MM-DD/, sitemap.xml & feed.xml"]
+  E --> F["Chạy unittest + audit_vndaru.py + verify_site_build.py"]
+  F --> G["Xuất bản lên GitHub Pages & tự kiểm tra lại URL công khai"]
+  H["Tác giả viết Ghi chú thứ Hai trên GitHub Web (PR)"] --> I["Job pr-verify kiểm tra tự động & tạo bản xem trước (không deploy)"]
+  I --> J["Tác giả đổi status: approved, điền ngày ký published_on & bấm Merge PR"]
+  J --> E
+```
+
+---
+
+## 2. Năm thao tác vận hành thường kỳ trên GitHub Web
+
+### A. Kiểm tra bản tin sáng thứ Hai (2 phút mỗi tuần)
+1. Mở thẻ **Actions** trên repo GitHub → chọn workflow **`VN-DARU Automated Monday Crawl, Report & GitHub Pages Deploy`**.
+2. Bấm vào lần chạy sáng thứ Hai gần nhất để đọc bảng **`VN-DARU Pipeline Summary`**:
+   - Nếu hiển thị **màu xanh (`PASS`)**: kiểm tra kỳ dữ liệu mới tại `https://vhm43564h.github.io/VN-DARU-2/` và đường dẫn kỳ `.../ban-tin/YYYY-MM-DD/`.
+   - Nếu hiển thị **màu đỏ (`Crawl Gate Blocked`)**: trang công khai vẫn an toàn ở kỳ hợp lệ trước đó. Xem mục `failed_sources` trong Summary; khi báo điện tử khôi phục lại sitemap, bấm **`Run workflow`** → chọn `run_incremental_crawl = true` để chạy bù.
+
+### B. Viết, xem trước và ký xuất bản "Ghi chú thứ Hai" (100–200 chữ)
+1. Trên GitHub Web, mở thư mục [`content/notes/`](content/notes/) → mở tệp mẫu [`_TEMPLATE.vi.md`](content/notes/_TEMPLATE.vi.md) và sao chép nội dung.
+2. Bấm **`Add file` → `Create new file`** → đặt tên **`content/notes/YYYY-MM-DD.vi.md`** (trong đó `YYYY-MM-DD` là ngày **Thứ Hai đầu tuần dữ liệu**, ví dụ `2026-12-07.vi.md`).
+3. Khi đang soạn thảo: giữ `status: draft` (lưu ý: repo GitHub công khai vẫn hiển thị lịch sử tệp, nên chỉ đưa bản thảo không chứa ghi chú nhạy cảm lên repo). Chọn **`Create a new branch for this commit and start a pull request`**.
+4. Trong trang **Pull Request**, chờ mục kiểm tra **`Pull Request Offline Tests, Clean Build & Preview Artifact`** báo xanh (có thể tải tệp nén `vndaru-pr-preview` trong mục Artifacts của lần chạy để xem trước HTML).
+5. Khi quyết định ký xuất bản: bấm sửa tệp ngay trên nhánh PR, cập nhật 3 trường bắt buộc:
+   - `status: approved`
+   - `published_on: "YYYY-MM-DD"` (ngày ký thực tế)
+   - `approved_by: huynh-tan-toi` (hoặc `tran-thi-my-huong`)
+6. Bấm **`Merge pull request`**. GitHub Actions sẽ tự động dựng lại trang chủ, trang kỳ `/ban-tin/YYYY-MM-DD/`, trang hồ sơ `/tac-gia/huynh-tan-toi/` và `feed.xml` (không quét lại báo chí). *Nếu số liệu kỳ đó bị đính chính sau ngày ký, hệ thống tự chuyển ghi chú sang trạng thái chờ duyệt lại (`needs_reapproval`).*
+
+### C. Cập nhật rà soát 19 câu hỏi pháp lý khi có văn bản quy phạm mới
+1. Tải hoặc sao chép tệp gần nhất trong [`content/legal_reviews/snapshots/`](content/legal_reviews/snapshots/), cập nhật cột `adjudicated_status` (`OPEN` / `RESOLVED`), điều khoản văn bản chính thức và ngày hiệu lực, rồi tải lên thành `content/legal_reviews/snapshots/YYYY-MM-DD.csv` qua **`Add file`**.
+2. Sửa [`content/legal_reviews/review_registry.json`](content/legal_reviews/review_registry.json) trên cùng nhánh PR: thêm bản ghi mới (ngày rà soát, người rà soát, nguồn văn bản, mã SHA-256). Tạo PR để hệ thống tự kiểm tra mã trùng/lạ trước khi bấm **Merge**.
+
+### D. Dựng lại giao diện hoặc phục hồi nhanh mà không thu thập lại dữ liệu
+- Vào thẻ **Actions** → chọn workflow → bấm **`Run workflow`** → đặt **`run_incremental_crawl = false`** → bấm nút chạy. Hệ thống dựng lại HTML/PDF/ảnh từ dữ liệu CSV hiện có và **giữ nguyên thời điểm thu thập cũng như ngày rà soát pháp lý**.
+
+### E. Xác minh Google Search Console, chia sẻ liên kết & quay lui khi cần
+1. **Lần đầu sau khi triển khai:** Mở `Settings → Pages`, xác nhận **Source = `GitHub Actions`**. Trong Google Search Console, thêm thuộc tính **URL-prefix** đúng địa chỉ `https://vhm43564h.github.io/VN-DARU-2/`. Điền mã thẻ xác minh vào trường `"google_site_verification"` trong [`models/site_config.json`](models/site_config.json) trên GitHub Web, đợi Actions dựng xong rồi bấm Verify và gửi `sitemap.xml`. Theo dõi hiệu quả tìm kiếm theo chu kỳ **28 ngày**.
+2. **Chia sẻ từng kỳ:** Mở khu vực Bản tin trên trang chủ hoặc `/VN-DARU-2/ban-tin/YYYY-MM-DD/`, chọn kênh UTM tùy chọn (`LinkedIn`, `Facebook`, `Zalo`, `Email`) và bấm **Sao chép liên kết** hoặc **Sao chép nội dung nháp** để tự đăng (hệ thống không bao giờ tự đăng thay tác giả).
+3. **Quay lui an toàn:** Mở danh sách **Pull Requests → Closed** trên GitHub Web, chọn PR cần hoàn tác và bấm nút **`Revert`** → Merge PR hoàn tác (tuyệt đối không xóa lịch sử hay sửa bản nghiên cứu cố định `v2.3.5`).
