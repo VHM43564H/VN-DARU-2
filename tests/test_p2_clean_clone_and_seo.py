@@ -111,8 +111,8 @@ class TestP2CleanCloneSeoAndFaultGates(unittest.TestCase):
             orig_gen_code = gen_rep_py.read_text(encoding="utf-8")
             gen_rep_py.write_text(
                 orig_gen_code.replace(
-                    "Khai báo bản tin dữ liệu tự động:",
-                    "Khai báo bản tin dữ liệu tự động (kiểm thử mẫu):",
+                    "Bản tin này được tổng hợp tự động từ dữ liệu của kỳ.",
+                    "Bản tin này được tổng hợp tự động từ dữ liệu của kỳ (kiểm thử mẫu).",
                 ),
                 encoding="utf-8",
             )
@@ -132,7 +132,7 @@ class TestP2CleanCloneSeoAndFaultGates(unittest.TestCase):
             self.assertEqual(run_log_after[0]["run_date"], run_log_before[0]["run_date"])
             self.assertEqual(rep_after["generated_at_ict"], rep_before["generated_at_ict"])
             self.assertIn(
-                "Khai báo bản tin dữ liệu tự động (kiểm thử mẫu):",
+                "Bản tin này được tổng hợp tự động từ dữ liệu của kỳ (kiểm thử mẫu).",
                 (clone_dir / "docs" / "reports" / "VN_DARU_Weekly_Report_Latest.md").read_text(encoding="utf-8"),
             )
             gen_rep_py.write_text(orig_gen_code, encoding="utf-8")

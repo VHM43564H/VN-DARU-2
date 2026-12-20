@@ -29,7 +29,7 @@
   "period_end_monday": "2026-12-07",
   "period_end_sunday": "2026-12-13",
   "period_13w_start_monday": "2026-09-14",
-  "period_human_vi": "310 tuần ISO, tuần đầu 04/01/2021, tuần cuối 07–13/12/2026 (308 tuần bản nghiên cứu cố định v2.3.5 + 2 tuần cập nhật tạm tính)",
+  "period_human_vi": "310 tuần, từ 4/1/2021 đến 13/12/2026 (gồm 308 tuần trong bản nghiên cứu cố định v2.3.5 và 2 tuần bổ sung)",
   "period_human_en": "310 ISO weeks, first week starting 2021-01-04, final week 2026-12-07 to 2026-12-13 (308 fixed v2.3.5 + 2 provisional extension)",
   "n_weeks": 310,
   "n_frozen_weeks": 308,
@@ -37,6 +37,8 @@
   "n_right_edge_provisional_weeks": 4,
   "n_appended_realtime_weeks": 2,
   "n_provisional_weeks": 6,
+  "manifest_frozen_rows": 38089,
+  "manifest_live_rows": 38189,
   "closing_monday_cycle": "2026-12-14",
   "ongoing_week_monday": "2026-12-14",
   "ongoing_week_sunday": "2026-12-20",
@@ -91,7 +93,7 @@
   },
   "sha256_checksums": {
     "CITATION.cff": "ceb8b2feb6e9c9642c39cfcae32c79bfc9d42b2eea91ec8e53d59d8b571e57c0",
-    "DATA_DICTIONARY.md": "d11dea9419d2385bcbee8f838361c28388ea88d80f3d09ad7fbb33513d428dbd",
+    "DATA_DICTIONARY.md": "28c986f6bca2514b93b2093e0e9a95aef0aff36c4364cac0c638399d0032e9b6",
     "DATA_DICTIONARY_EN.md": "e4e88d69253f17a54deddd368b3ff1299c22b0f52388f3f153c698ea5e7787dd",
     "VN_DARU_10Papers_Panel.csv": "f06066da5df0f4c1141a1ac0957dc35f39dc1e2598e0a609890f1646e49f0551",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
@@ -142,8 +144,8 @@
     },
     {
       "file": "DATA_DICTIONARY.md",
-      "bytes": 11249,
-      "sha256": "d11dea9419d2385bcbee8f838361c28388ea88d80f3d09ad7fbb33513d428dbd"
+      "bytes": 11776,
+      "sha256": "28c986f6bca2514b93b2093e0e9a95aef0aff36c4364cac0c638399d0032e9b6"
     },
     {
       "file": "DATA_DICTIONARY_EN.md",

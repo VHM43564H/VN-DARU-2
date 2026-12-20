@@ -66,6 +66,8 @@ def _make_fixture_repo(tmp_dir: str) -> Path:
     shutil.copy2(REPO_ROOT / "models" / "v22_scaling_constants.json", dst / "models" / "v22_scaling_constants.json")
     if (REPO_ROOT / "models" / "site_config.json").is_file():
         shutil.copy2(REPO_ROOT / "models" / "site_config.json", dst / "models" / "site_config.json")
+    if (REPO_ROOT / "content" / "editorial_vi.json").is_file():
+        shutil.copy2(REPO_ROOT / "content" / "editorial_vi.json", dst / "content" / "editorial_vi.json")
     shutil.copy2(
         REPO_ROOT / "content" / "legal_reviews" / "review_registry.json",
         dst / "content" / "legal_reviews" / "review_registry.json",
@@ -159,7 +161,8 @@ class TestP0StatisticsAndLedger(unittest.TestCase):
                 self.assertNotIn("%", nar[lang]["lead_brief"])
                 if n4 < 4:
                     self.assertTrue(
-                        ("Chưa đủ cơ sở" in nar["vi"]["lead_brief"]) and ("insufficient" in nar["en"]["lead_brief"].lower())
+                        ("chưa đủ cơ sở" in nar["vi"]["lead_brief"].lower())
+                        and ("insufficient" in nar["en"]["lead_brief"].lower())
                     )
 
     def test_03_synthetic_mutated_period_updates_all_outputs_dynamically(self) -> None:

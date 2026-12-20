@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 VN-DARU Automated Weekly Data Bulletin Generator (v2.3.5+ Open Data Observatory)
 --------------------------------------------------------------------------------
@@ -10,10 +11,11 @@ Architecture & Governance Guarantees:
      interval (`[ci13_lo, ci13_hi]`) strictly with `pooled13_daru`.
   3. Eliminates comparing the 4-week unweighted average against the overlapping 13-week pooled
      posterior interval in automated commentary. Reports adjacent non-overlapping 4-week point
-     differences (`recent_4w` vs. `prior_4w`, zero percentage increases) in technical metadata.
-  4. Reads open legal question IDs (`open_question_ids`) and counts dynamically from the
-     validated statutory ledger snapshot approved as of the report period (`review_registry.json`),
-     never from hardcoded `Q16` strings or machine run timestamps.
+     differences (`recent_4w` vs. `prior_4w`, zero percentage increases) when `n_daru_4w >= 4`.
+  4. Reads open legal question IDs (`open_question_ids`), counts, and dynamic Vietnamese open
+     question examples (`Q03` when open, fallback to next open ID, hidden when 0 open) from the
+     validated statutory ledger snapshot approved as of the report period (`review_registry.json`)
+     and `content/editorial_vi.json`.
   5. Preserves historical archived reports (`docs/reports/archive/`) against silent overwrites
      and saves per-period data snapshots (`docs/data/period_snapshots/<week_start>.json`).
 """
@@ -36,17 +38,22 @@ from matplotlib.backends.backend_pdf import PdfPages
 import numpy as np
 import pandas as pd
 
+from editorial_vi import (
+    fmt_date_natural_vi,
+    fmt_span_from_to_vi,
+    fmt_week_natural_vi,
+    load_editorial_vi,
+    select_open_question_example,
+)
 from vndaru_stats import (
     compare_value_to_interval,
     compute_13w_summary,
     compute_adjacent_4w_comparison,
     extract_validated_weekly_table,
-    fmt_date_vi,
     fmt_int_en,
     fmt_int_vi,
     fmt_num_en,
     fmt_num_vi,
-    fmt_week_range_vi,
     jeffreys_bounds_scaled,
     jeffreys_bounds_scaled_raw,
     read_and_validate_ledger,
@@ -69,19 +76,17 @@ OUTLET_VI_MAP = {c: vi for c, _, vi in OUTLET_META}
 OUTLET_EN_MAP = {c: en for c, en, _ in OUTLET_META}
 
 DISCLOSURE_VI = (
-    "Khai báo bản tin dữ liệu tự động: Số liệu và câu mô tả dưới đây được kết xuất tự động bằng mẫu câu định sẵn đã kiểm thử "
-    "từ tệp dữ liệu và bộ phân loại văn bản, không phải bài nhận định có chữ ký của tác giả. Do số bài theo tuần lẻ rất thưa "
-    "(152/308 tuần gốc bằng 0), người đọc nên ưu tiên bình quân 13 tuần hoặc số liệu gộp theo tháng, quý."
+    "Bản tin này được tổng hợp tự động từ dữ liệu của kỳ. "
+    "Đây không phải nhận định riêng của tác giả."
 )
 DISCLOSURE_EN = (
     "Automated data bulletin disclosure: The figures and descriptive sentences below are generated deterministically from the dataset "
-    "and text classifier via tested templates, separate from signed author commentary. Because single-week counts are sparse "
-    "(152/308 baseline weeks equal zero), readers should rely on 13-week, monthly, or quarterly aggregates."
+    "and text classifier, separate from signed author commentary in Monday Notes. Because single-week counts are often zero "
+    "(152/308 baseline weeks), readers should rely on 13-week, monthly, or quarterly aggregates."
 )
 DISCLAIMER_VI = (
-    "Miễn trừ trách nhiệm: Quan điểm học thuật trên trang thuộc về các tác giả dữ liệu (Huỳnh Tấn Tới và Trần Thị Mỹ Hướng), "
-    "không đại diện cho Agribank hay Trường Đại học Ngân hàng TP. Hồ Chí Minh. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý. "
-    "Dữ liệu và bản tin tự động được cung cấp nguyên trạng và có thể có sai sót phân loại."
+    "Các tác giả trình bày quan điểm cá nhân. Nội dung trên trang không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM "
+    "và không thay thế tư vấn pháp lý hoặc đầu tư."
 )
 DISCLAIMER_EN = (
     "Disclaimer: Academic views belong to the dataset authors (Huynh Tan Toi and Tran Thi My Huong) and do not represent Agribank "
@@ -91,7 +96,7 @@ DISCLAIMER_EN = (
 
 
 def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
-    """Returns `(category_vi, category_en, summary_vi, summary_en)` — system topic labels, NEVER verbatim titles."""
+    """Returns `(category_vi, category_en, summary_vi, summary_en)` — system topic hints from URL, NEVER verbatim titles."""
     u = str(url).lower()
     is_vn = int(row.get("pred_2_is_vn_reg", 0)) == 1
     is_crime = int(row.get("pred_6_crime_only", 0)) == 1 or any(
@@ -116,7 +121,7 @@ def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
 
     if is_crime:
         return (
-            "Vụ việc hình sự / gian lận (đã tách khỏi chỉ số)",
+            "Vụ việc hình sự / gian lận (ngoài chỉ số)",
             "Criminal / Fraud Case (Excluded from Index)",
             "Bài viết về điều tra hoặc cảnh báo hành vi lừa đảo liên quan đến tiền ảo không phép",
             "article covering investigation or warnings on unlicensed crypto fraud schemes",
@@ -124,7 +129,7 @@ def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
     if is_fgn_geo or not is_vn:
         if "han-quoc" in u and ("rua-tien" in u or "san-nuoc-ngoai" in u):
             return (
-                "Tin quốc tế (Hàn Quốc — AML)",
+                "Tin quốc tế (Hàn Quốc — phòng, chống rửa tiền)",
                 "Foreign News (South Korea — AML)",
                 "Bài viết về quy định kiểm soát chống rửa tiền đối với giao dịch qua sàn nước ngoài và ví cá nhân tại Hàn Quốc",
                 "article on South Korean anti-money-laundering controls for offshore exchanges and self-hosted wallets",
@@ -151,41 +156,41 @@ def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
         )
     if any(x in u for x in ("phap-nhan-thuong-mai", "20-ty-dong")):
         return (
-            "Dự thảo chế tài pháp nhân (Nội địa)",
+            "Dự thảo mức phạt pháp nhân (trong nước)",
             "Draft Corporate Sanctions (Domestic)",
             "Bài viết về đề xuất mức phạt tiền đối với pháp nhân thương mại vi phạm quy định tài sản mã hóa",
             "article on proposed monetary fines for corporate entities violating crypto-asset rules",
         )
     if any(x in u for x in ("bo-luat-hinh-su", "bo-sung-toi-danh", "toi-danh")):
         return (
-            "Dự thảo Bộ luật Hình sự (Nội địa)",
+            "Dự thảo Bộ luật Hình sự (trong nước)",
             "Draft Penal Code Provisions (Domestic)",
             "Bài viết về đề xuất bổ sung tội danh liên quan đến tài sản mã hóa trong dự thảo sửa đổi Bộ luật Hình sự",
             "article on proposals adding crypto-related offenses to the draft amended Penal Code",
         )
     if any(x in u for x in ("co-kip-khoi-dong", "khoi-dong", "thang-cuoi-nam")):
         return (
-            "Tiến độ thí điểm (Nội địa)",
+            "Tiến độ thí điểm (trong nước)",
             "Pilot Implementation Timeline (Domestic)",
             "Bài viết thảo luận về tiến độ chuẩn bị và thời điểm vận hành thị trường thí điểm tài sản mã hóa",
             "article discussing preparation timelines for launching the domestic pilot crypto-asset market",
         )
     if any(x in u for x in ("thi-diem", "cap-phep", "nghi-quyet-05", "san-giao-dich", "96-qd")):
         return (
-            "Cấp phép & Thí điểm (Nội địa)",
+            "Cấp phép và thí điểm (trong nước)",
             "Licensing & Pilot Rules (Domestic)",
             "Bài viết về quy định cấp phép và chuẩn bị hồ sơ tham gia thị trường thí điểm tài sản mã hóa",
             "article on licensing requirements and application procedures under the pilot framework",
         )
     if any(x in u for x in ("thue", "ke-toan", "32-2026", "41-2026", "15-2026")):
         return (
-            "Thuế & Kế toán (Nội địa)",
+            "Thuế và kế toán (trong nước)",
             "Tax & Accounting (Domestic)",
             "Bài viết về quy định thuế chuyển nhượng và hạch toán kế toán đối với tài sản mã hóa",
             "article on tax withholding and accounting rules for crypto-asset transactions",
         )
     return (
-        "Chính sách tài sản số (Nội địa)",
+        "Chính sách tài sản số (trong nước)",
         "Domestic Digital-Asset Policy",
         "Bài viết thảo luận quy định quản lý tài sản số trong nước",
         "article discussing domestic digital-asset regulatory rules",
@@ -252,14 +257,35 @@ def extract_recent_media_signals(
     return wk_signals, recent_signals
 
 
-def _load_site_base_url(repo_root: str) -> str:
-    cfg_p = Path(repo_root) / "models" / "site_config.json"
-    if cfg_p.is_file():
-        cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
-        origin = str(cfg.get("site_origin", "https://vhm43564h.github.io")).rstrip("/")
-        base_path = "/" + str(cfg.get("base_path", "/VN-DARU-2/")).strip("/") + "/"
-        return origin + base_path
+def _load_site_base_url(repo_root: str | Path | None) -> str:
+    if repo_root:
+        cfg_p = Path(repo_root) / "models" / "site_config.json"
+        if cfg_p.is_file():
+            cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
+            origin = str(cfg.get("site_origin", "https://vhm43564h.github.io")).rstrip("/")
+            base_path = "/" + str(cfg.get("base_path", "/VN-DARU-2/")).strip("/") + "/"
+            return origin + base_path
     return "https://vhm43564h.github.io/VN-DARU-2/"
+
+
+def render_incomplete_week_notice(
+    missing_week_start: str,
+    missing_week_end: str | None,
+    last_complete_start: str,
+    last_complete_end: str | None = None,
+) -> dict[str, str]:
+    """
+    Deterministic notice when a target week's feed/data is incomplete or still under verification.
+    Never assigns 0 to a missing week and explicitly points to the latest complete week.
+    """
+    miss_vi = fmt_week_natural_vi(missing_week_start, missing_week_end, include_year=True)
+    last_vi = fmt_week_natural_vi(last_complete_start, last_complete_end, include_year=True)
+    m_end = missing_week_end or (dt.date.fromisoformat(missing_week_start) + dt.timedelta(days=6)).isoformat()
+    l_end = last_complete_end or (dt.date.fromisoformat(last_complete_start) + dt.timedelta(days=6)).isoformat()
+    return {
+        "vi": f"Số liệu tuần {miss_vi} đang được kiểm tra. Kỳ gần nhất có đủ dữ liệu là {last_vi}.",
+        "en": f"Data for week {missing_week_start} to {m_end} is currently under verification. The most recent complete week is {last_complete_start} to {l_end}.",
+    }
 
 
 def compute_report_statistics(
@@ -291,7 +317,6 @@ def compute_report_statistics(
         raise ValueError(f"Invalid target_week_idx={target_week_idx} for len(wk)={len(wk_full)}")
 
     wk = wk_full.iloc[: target_week_idx + 1].copy().reset_index(drop=True)
-    # Key-based join validation against 10-newspaper panel (never positional-only)
     if "week" not in p10_full.columns:
         raise ValueError("VN_DARU_10Papers_Panel.csv missing 'week' column")
     if p10_full["week"].duplicated().any():
@@ -358,7 +383,6 @@ def compute_report_statistics(
     ma13_tax_raw = float(w13_slice["SUB_tax_accounting"].astype(float).sum() / 13.0)
     ma13_prop_raw = float(w13_slice["SUB_property_payment"].astype(float).sum() / 13.0)
 
-    # Validate 10-newspaper counts sum to weekly counts
     outlets_breakdown = []
     active_daru_vi, active_daru_en = [], []
     sum_p10_dara, sum_p10_daru = 0, 0
@@ -381,7 +405,7 @@ def compute_report_statistics(
             }
         )
         if c_u > 0:
-            active_daru_vi.append(f"{name_vi} (n = {c_u})")
+            active_daru_vi.append(f"{name_vi} ({c_u} bài)")
             active_daru_en.append(f"{name_en} (n = {c_u})")
 
     if sum_p10_dara != n_dara or sum_p10_daru != n_daru:
@@ -389,7 +413,6 @@ def compute_report_statistics(
             f"Panel vs weekly story sum mismatch on {wk_start}: panel=({sum_p10_dara}, {sum_p10_daru}) vs weekly=({n_dara}, {n_daru})"
         )
 
-    # Resolve approved statutory ledger review as of `wk_end` (never machine date!)
     reg_file = Path(repo_root) / "content" / "legal_reviews" / "review_registry.json"
     dl_ledger_path = Path(dl_dir) / "tab_licensing_open_questions_ledger.csv"
     if reg_file.is_file():
@@ -403,13 +426,12 @@ def compute_report_statistics(
             "version": None,
             "reviewers": [],
             "sources": [],
-            "change_summary_vi": "Chưa có sổ đăng ký ngày rà soát pháp lý đã xác nhận.",
+            "change_summary_vi": "Chưa có danh mục ngày rà soát pháp lý đã xác nhận.",
             "change_summary_en": "No confirmed legal review registry entry available.",
             "csv_path": dl_ledger_path,
         }
         ledger_csv_to_read = dl_ledger_path
 
-    # Always validate both the selected snapshot and the public download ledger if they differ
     led_info = read_and_validate_ledger(ledger_csv_to_read)
     if dl_ledger_path.is_file() and Path(ledger_csv_to_read).resolve() != dl_ledger_path.resolve():
         dl_led_info = read_and_validate_ledger(dl_ledger_path)
@@ -421,7 +443,6 @@ def compute_report_statistics(
     recent_4_weeks = wk["week"].iloc[-4:].astype(str).tolist()
     wk_signals, recent_signals = extract_recent_media_signals(dl_dir, wk_start, recent_4_weeks)
 
-    # Trailing 52 weeks & trailing 13 weeks bar series
     tail_n = min(52, len(wk))
     wk_tail = wk.iloc[-tail_n:].copy()
     vtab_tail = vtab.iloc[-tail_n:].copy()
@@ -463,7 +484,7 @@ def compute_report_statistics(
             "claim_id": "weekly_dara_stories",
             "period": f"{wk_start}/{wk_end}",
             "metric": "n_dara_stories",
-            "label_vi": "Số bài viết về chính sách tài sản số trong tuần",
+            "label_vi": "Bài về chính sách tài sản số trong tuần",
             "label_en": "Domestic digital-asset policy articles in week",
             "value": n_dara,
             "unit": "articles",
@@ -474,7 +495,7 @@ def compute_report_statistics(
             "claim_id": "weekly_daru_stories",
             "period": f"{wk_start}/{wk_end}",
             "metric": "n_daru_stories",
-            "label_vi": "Số bài được gắn nhãn nêu bất định pháp lý trong tuần",
+            "label_vi": "Bài nêu điểm chưa rõ trong quy định trong tuần",
             "label_en": "Articles labeled as mentioning regulatory uncertainty in week",
             "value": n_daru,
             "unit": "articles",
@@ -485,7 +506,7 @@ def compute_report_statistics(
             "claim_id": "weekly_vn_daru_score",
             "period": f"{wk_start}/{wk_end}",
             "metric": "vn_daru",
-            "label_vi": "Điểm chỉ số VN-DARU đơn tuần",
+            "label_vi": "Điểm VN-DARU của tuần",
             "label_en": "Single-week VN-DARU normalized score",
             "value": round(val_u_raw, 2),
             "unit": "index_points_baseline_100",
@@ -496,7 +517,7 @@ def compute_report_statistics(
             "claim_id": "trailing_13w_weekly_mean",
             "period": f"{s13['week_13w_start']}/{s13['week_13w_end_sunday']}",
             "metric": "ma13_daru",
-            "label_vi": "VN-DARU bình quân điểm tuần 13 tuần",
+            "label_vi": "VN-DARU trung bình 13 tuần",
             "label_en": "13-week average of weekly VN-DARU scores",
             "value": s13["ma13_daru"],
             "unit": "index_points_baseline_100",
@@ -508,7 +529,7 @@ def compute_report_statistics(
             "claim_id": "trailing_13w_pooled_rate",
             "period": f"{s13['week_13w_start']}/{s13['week_13w_end_sunday']}",
             "metric": "pooled13_daru",
-            "label_vi": "Chỉ số tỷ suất gộp 13 tuần (kèm khoảng hậu nghiệm Jeffreys 95%)",
+            "label_vi": "Điểm gộp 13 tuần (kèm khoảng hậu nghiệm 95%)",
             "label_en": "13-week pooled story-rate index (with 95% Jeffreys posterior interval)",
             "value": s13["pooled13_daru"],
             "interval_95": [s13["ci13_lo"], s13["ci13_hi"]],
@@ -521,7 +542,7 @@ def compute_report_statistics(
             "claim_id": "trailing_4w_weekly_mean",
             "period": f"{adj4['recent_4w']['week_start']}/{adj4['recent_4w']['week_end_sunday']}",
             "metric": "ma4_daru",
-            "label_vi": "VN-DARU bình quân điểm tuần 4 tuần gần nhất",
+            "label_vi": "Điểm trung bình 4 tuần gần nhất",
             "label_en": "4-week average of weekly VN-DARU scores",
             "value": round(ma4_u_raw, 2),
             "article_count": n_daru_4w,
@@ -534,7 +555,7 @@ def compute_report_statistics(
             "claim_id": "open_legal_questions",
             "period": legal_rev["reviewed_date"] or "unverified",
             "metric": "open_questions",
-            "label_vi": f"Số câu hỏi pháp lý còn mở trong {led_info['total_questions']} câu theo dõi",
+            "label_vi": f"Số câu hỏi pháp lý cần làm rõ trong {led_info['total_questions']} câu theo dõi",
             "label_en": f"Open statutory questions out of {led_info['total_questions']} tracked items",
             "value": led_info["open_questions"],
             "open_question_ids": led_info["open_question_ids"],
@@ -565,9 +586,10 @@ def compute_report_statistics(
     return {
         "dataset_version": "2.3.5",
         "portal_version": "2.5.0-web",
+        "site_base_url": site_base,
         "schedule_cron_utc": "0 1 * * 1",
         "schedule_backup_cron_utc": "17 3 * * 1",
-        "schedule_note": "Dự kiến cập nhật sáng thứ Hai (08:00 ICT / 01:00 UTC)",
+        "schedule_note": "Dự kiến cập nhật vào sáng thứ Hai",
         "schedule_note_en": "Expected update: Monday mornings (08:00 ICT / 01:00 UTC)",
         "run_origin": run_origin,
         "generated_at_ict": generated_at_ict,
@@ -672,64 +694,125 @@ def compute_report_statistics(
     }
 
 
-def render_automated_narrative(stats: dict[str, Any]) -> dict[str, dict[str, str]]:
+def _fmt_4w_span_natural_vi(start_iso: str, end_iso: str, ref_year: str) -> str:
+    d0 = dt.date.fromisoformat(start_iso)
+    d1 = dt.date.fromisoformat(end_iso)
+    if d0.year == d1.year and str(d1.year) == str(ref_year):
+        return f"{d0.day}/{d0.month} đến {d1.day}/{d1.month}"
+    if d0.year == d1.year:
+        return f"{d0.day}/{d0.month} đến {d1.day}/{d1.month}/{d1.year}"
+    return f"{d0.day}/{d0.month}/{d0.year} đến {d1.day}/{d1.month}/{d1.year}"
+
+
+def render_automated_narrative(
+    stats: dict[str, Any],
+    editorial_doc: dict[str, Any] | None = None,
+) -> dict[str, dict[str, Any]]:
     """
-    Pure deterministic text renderer producing Vietnamese and English descriptive summaries
-    strictly from validated statistics in `stats`. Never infers trends or attaches author signatures.
+    Pure deterministic text renderer producing natural Vietnamese and English descriptive summaries
+    strictly from validated statistics in `stats`. Never infers causal/market sentiment claims or
+    attaches author signatures.
     """
+    if editorial_doc is None:
+        default_root = Path(__file__).resolve().parents[1]
+        if (default_root / "content" / "editorial_vi.json").is_file():
+            editorial_doc = load_editorial_vi(default_root)
+        else:
+            editorial_doc = {"questions_19": {}}
+
     m = stats["metrics"]
     wk_start = stats["week_start"]
     wk_end = stats["week_end"]
     w13_start = stats["window_13w_start"]
     w13_end = stats["window_13w_end"]
-    wk_range_vi = fmt_week_range_vi(wk_start, wk_end, include_year=True)
-    wk_range_short_vi = fmt_week_range_vi(wk_start, wk_end, include_year=False)
-    w13_range_vi = fmt_week_range_vi(w13_start, w13_end, include_year=True)
+    site_base = stats.get("site_base_url") or _load_site_base_url(None)
+    period_url = f"{site_base}ban-tin/{wk_start}/"
+
+    wk_range_vi = fmt_week_natural_vi(wk_start, wk_end, include_year=True)
+    wk_range_short_vi = fmt_week_natural_vi(wk_start, wk_end, include_year=False)
+    w13_span_vi = fmt_span_from_to_vi(w13_start, w13_end, include_from_word=False)
+    close_cycle_vi = fmt_date_natural_vi(stats.get("closing_monday_cycle"))
 
     adj = stats["technical_diagnostics"]["adjacent_4w_comparison"]
     rec4 = adj["recent_4w"]
     prv4 = adj["prior_4w"]
-    rec4_range_vi = fmt_week_range_vi(rec4["week_start"], rec4["week_end_sunday"], include_year=True)
+    rec4_span_short = _fmt_4w_span_natural_vi(rec4["week_start"], rec4["week_end_sunday"], wk_end[:4])
 
-    n_daru = m["n_daru_stories"]
-    n_dara = m["n_dara_stories"]
-    n_daru_4w = m["n_daru_4w"]
-    n_daru_13w = m["n_daru_13w"]
-    n_dara_13w = m["n_dara_13w"]
+    n_daru = int(m["n_daru_stories"])
+    n_dara = int(m["n_dara_stories"])
+    n_daru_4w = int(m["n_daru_4w"])
+    n_daru_13w = int(m["n_daru_13w"])
+    n_dara_13w = int(m["n_dara_13w"])
+    data_incomplete = bool(stats.get("data_incomplete", False))
 
-    # Concise plain-language lead summary (matching verified 14/12 reference standard)
-    if n_daru == 0:
-        wk_daru_sent_vi = "Không bài nào được gắn nhãn nêu bất định pháp lý."
-        wk_daru_sent_en = "No article was labeled as mentioning regulatory uncertainty."
-    elif n_daru == 1:
-        wk_daru_sent_vi = "Có 1 bài được gắn nhãn nêu bất định pháp lý."
-        wk_daru_sent_en = "One article was labeled as mentioning regulatory uncertainty."
+    lr = stats["legal_review"]
+    open_ids = list(m.get("open_question_ids", []))
+    tot_q = int(m["total_questions"])
+    res_q = int(m["resolved_questions"])
+    op_q = int(m["open_questions"])
+    other_q = int(m.get("other_status_questions", 0))
+    open_codes_str = ", ".join(open_ids) if open_ids else "không còn mã mở"
+    open_codes_en = ", ".join(open_ids) if open_ids else "none"
+    rev_date_nat = fmt_date_natural_vi(lr["reviewed_date"]) if (lr.get("verified") and lr.get("reviewed_date")) else "chưa xác minh"
+
+    # 1. Primary weekly sentence & short headline (zero repeated date in short_headline)
+    if data_incomplete:
+        miss_start = str(stats.get("missing_week_start") or wk_start)
+        miss_end = stats.get("missing_week_end")
+        inc_notice = render_incomplete_week_notice(miss_start, miss_end, wk_start, wk_end)
+        week_story_vi = inc_notice["vi"]
+        wk_daru_sent_en = inc_notice["en"]
+        short_headline_vi = "Đang kiểm tra số liệu tuần mới"
+        headline_vi = f"Tuần {fmt_week_natural_vi(miss_start, miss_end, include_year=True)} · Đang kiểm tra số liệu"
     else:
-        wk_daru_sent_vi = f"Có {n_daru} bài được gắn nhãn nêu bất định pháp lý."
-        wk_daru_sent_en = f"A total of {n_daru} articles were labeled as mentioning regulatory uncertainty."
+        headline_vi = f"Tuần {wk_range_vi} · Báo chí viết gì về chính sách tài sản số?"
+        if n_dara == 0:
+            week_story_vi = "Tuần này, mô hình không ghi nhận bài nào về chính sách tài sản số trong nước trên 10 báo được theo dõi."
+            wk_daru_sent_en = "No domestic digital-asset policy articles were recorded across the 10 monitored newspapers."
+            short_headline_vi = "Chưa ghi nhận bài mới về chính sách tài sản số"
+        elif n_dara == 1 and n_daru == 0:
+            week_story_vi = "Mô hình ghi nhận một bài về chính sách tài sản số. Bài này không được xếp vào nhóm nêu điểm chưa rõ."
+            wk_daru_sent_en = "One domestic policy article was recorded; it was not classified as mentioning regulatory uncertainty."
+            short_headline_vi = "1 bài về chính sách, chưa ghi nhận bài nêu điểm chưa rõ"
+        elif n_dara > 1 and n_daru == 0:
+            week_story_vi = (
+                f"Tuần này, 10 báo được theo dõi có {n_dara} bài về chính sách tài sản số. "
+                "Mô hình không tìm thấy bài nào trong số đó đề cập đến vướng mắc trong cách hiểu hoặc áp dụng quy định."
+            )
+            wk_daru_sent_en = "No article was labeled as mentioning regulatory uncertainty."
+            short_headline_vi = f"{n_dara} bài về chính sách, 0 bài nêu điểm chưa rõ"
+        elif n_dara == 1 and n_daru == 1:
+            week_story_vi = "Bài duy nhất về chính sách tài sản số mà mô hình ghi nhận tuần này có nêu điểm chưa rõ trong quy định."
+            wk_daru_sent_en = "The single domestic policy article recorded this week was labeled as mentioning regulatory uncertainty."
+            short_headline_vi = "1 bài về chính sách có nêu điểm chưa rõ"
+        else:
+            week_story_vi = f"Trong {n_dara} bài về chính sách tài sản số, mô hình xác định {n_daru} bài có nêu điểm chưa rõ trong quy định."
+            wk_daru_sent_en = f"A total of {n_daru} out of {n_dara} policy articles were labeled as mentioning regulatory uncertainty."
+            short_headline_vi = f"{n_daru} trong {n_dara} bài về chính sách nêu điểm chưa rõ"
 
+    # 2. Trailing 4-week paragraph
     if n_daru_4w == 0:
-        w4_brief_vi = (
-            f"Trong 4 tuần gần nhất ({rec4_range_vi}), hệ thống không ghi nhận bài nào thuộc nhóm nêu bất định pháp lý "
-            f"(bình quân điểm tuần 4 tuần đạt {fmt_num_vi(m['ma4_daru'])} điểm). Chưa đủ cơ sở để kết luận xu hướng đã thay đổi."
+        four_week_vi = (
+            f"Tính cả 4 tuần từ {rec4_span_short}, mô hình không ghi nhận bài nào nêu điểm chưa rõ. "
+            "Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi."
         )
         w4_brief_en = (
             f"Over the trailing 4 weeks ({rec4['week_start']} to {rec4['week_end_sunday']}), zero articles were labeled in this category "
             f"(4-week weekly-score mean {fmt_num_en(m['ma4_daru'])}). Evidence is insufficient to conclude that the trend has changed."
         )
     elif n_daru_4w == 1:
-        w4_brief_vi = (
-            f"Trong 4 tuần gần nhất ({rec4_range_vi}), hệ thống chỉ ghi nhận một bài thuộc nhóm này "
-            f"(bình quân điểm tuần 4 tuần đạt {fmt_num_vi(m['ma4_daru'])} điểm). Chưa đủ cơ sở để kết luận xu hướng đã thay đổi."
+        four_week_vi = (
+            f"Tính cả 4 tuần từ {rec4_span_short}, mô hình chỉ ghi nhận một bài nêu vướng mắc. "
+            "Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi."
         )
         w4_brief_en = (
             f"Over the trailing 4 weeks ({rec4['week_start']} to {rec4['week_end_sunday']}), only 1 article was labeled in this category "
             f"(4-week weekly-score mean {fmt_num_en(m['ma4_daru'])}). Evidence is insufficient to conclude that the trend has changed."
         )
     elif n_daru_4w < 4:
-        w4_brief_vi = (
-            f"Trong 4 tuần gần nhất ({rec4_range_vi}), hệ thống chỉ ghi nhận {n_daru_4w} bài thuộc nhóm này "
-            f"(bình quân điểm tuần 4 tuần đạt {fmt_num_vi(m['ma4_daru'])} điểm). Chưa đủ cơ sở để kết luận xu hướng đã thay đổi."
+        four_week_vi = (
+            f"Tính cả 4 tuần từ {rec4_span_short}, mô hình chỉ ghi nhận {n_daru_4w} bài nêu điểm chưa rõ. "
+            "Với số bài ít như vậy, chưa đủ cơ sở để kết luận xu hướng đã thay đổi."
         )
         w4_brief_en = (
             f"Over the trailing 4 weeks ({rec4['week_start']} to {rec4['week_end_sunday']}), only {n_daru_4w} articles were labeled in this category "
@@ -737,15 +820,19 @@ def render_automated_narrative(stats: dict[str, Any]) -> dict[str, dict[str, str
         )
     else:
         if prv4 is not None and adj["diff_mean_points"] is not None:
-            prv4_range_vi = fmt_week_range_vi(prv4["week_start"], prv4["week_end_sunday"], include_year=True)
+            prv4_span_short = _fmt_4w_span_natural_vi(prv4["week_start"], prv4["week_end_sunday"], wk_end[:4])
             diff_val = float(adj["diff_mean_points"])
             sign_s = "+" if diff_val > 0 else ""
-            w4_brief_vi = (
-                f"Trong 4 tuần gần nhất ({rec4_range_vi}, gồm {rec4['n_provisional_weeks']} tuần dữ liệu tạm tính), hệ thống ghi nhận "
-                f"{n_daru_4w} bài được gắn nhãn nêu bất định với bình quân điểm tuần đạt {fmt_num_vi(m['ma4_daru'])} điểm; "
-                f"4 tuần liền trước ({prv4_range_vi}, gồm {prv4['n_provisional_weeks']} tuần tạm tính) ghi nhận {prv4['n_daru']} bài "
-                f"với bình quân {fmt_num_vi(prv4['mean_daru'])} điểm (chênh lệch {sign_s}{fmt_num_vi(diff_val)} điểm; "
-                f"chỉ mô tả chênh lệch số học trên mẫu 10 báo, không tự suy ra kết luận xu hướng)."
+            if abs(diff_val) < 0.005:
+                cmp_4w_vi = f"bằng mức trung bình của 4 tuần liền trước ({prv4_span_short})"
+            elif diff_val > 0:
+                cmp_4w_vi = f"cao hơn {fmt_num_vi(abs(diff_val))} điểm so với 4 tuần liền trước ({prv4_span_short}, {prv4['n_daru']} bài)"
+            else:
+                cmp_4w_vi = f"thấp hơn {fmt_num_vi(abs(diff_val))} điểm so với 4 tuần liền trước ({prv4_span_short}, {prv4['n_daru']} bài)"
+            four_week_vi = (
+                f"Tính cả 4 tuần từ {rec4_span_short}, mô hình ghi nhận {n_daru_4w} bài nêu điểm chưa rõ "
+                f"(trung bình {fmt_num_vi(m['ma4_daru'])} điểm, {cmp_4w_vi}). "
+                "Chênh lệch này phản ánh số lượng bài trên 10 báo, không dùng để suy ra tâm lý thị trường hay hiệu lực văn bản."
             )
             w4_brief_en = (
                 f"Over the trailing 4 weeks ({rec4['week_start']} to {rec4['week_end_sunday']}, {rec4['n_provisional_weeks']} provisional week(s)), "
@@ -755,56 +842,165 @@ def render_automated_narrative(stats: dict[str, Any]) -> dict[str, dict[str, str
                 f"purely descriptive arithmetic difference across the 10-newspaper sample without trend inference)."
             )
         else:
-            w4_brief_vi = (
-                f"Trong 4 tuần gần nhất ({rec4_range_vi}), hệ thống ghi nhận {n_daru_4w} bài được gắn nhãn nêu bất định "
-                f"(bình quân điểm tuần 4 tuần đạt {fmt_num_vi(m['ma4_daru'])} điểm; dữ liệu mô tả trong phạm vi mẫu 10 báo)."
+            four_week_vi = (
+                f"Tính cả 4 tuần từ {rec4_span_short}, mô hình ghi nhận {n_daru_4w} bài nêu điểm chưa rõ "
+                f"(trung bình {fmt_num_vi(m['ma4_daru'])} điểm trên mẫu 10 báo)."
             )
             w4_brief_en = (
                 f"Over the trailing 4 weeks ({rec4['week_start']} to {rec4['week_end_sunday']}), the system recorded {n_daru_4w} labeled uncertainty articles "
                 f"(4-week weekly-score mean {fmt_num_en(m['ma4_daru'])}; descriptive count within the 10-newspaper panel)."
             )
 
-    lead_brief_vi = (
-        f"Tuần {wk_range_short_vi}, hệ thống ghi nhận {n_dara} bài viết về chính sách tài sản số. "
-        f"{wk_daru_sent_vi} VN-DARU bình quân 13 tuần đạt {fmt_num_vi(m['ma13_daru'])} điểm, so với mức gốc 100 điểm. "
-        f"{w4_brief_vi}"
-    )
+    # 3. Dynamic Legal Contrast & Open Question Example
+    ex_q = select_open_question_example(open_ids, editorial_doc, preferred_qid="Q03")
+    is_true_zero_week = (not data_incomplete) and (n_daru == 0) and (round(float(m["vn_daru"]), 2) == 0.0)
+
+    if is_true_zero_week and op_q > 0:
+        legal_why_heading = f"Vì sao VN-DARU bằng 0 mà vẫn còn {op_q} câu hỏi pháp lý?"
+        if lr.get("verified") and lr.get("reviewed_date"):
+            legal_why_para = (
+                f"Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
+                f"Lần rà soát ngày {rev_date_nat} cho thấy {op_q} trong {tot_q} câu hỏi vẫn còn mở."
+            )
+        else:
+            legal_why_para = (
+                f"Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
+                f"Bảng theo dõi hiện ghi nhận {op_q} trong {tot_q} câu hỏi vẫn còn mở."
+            )
+    elif (not data_incomplete) and op_q > 0:
+        legal_why_heading = f"Số bài trên báo và {op_q} câu hỏi pháp lý cần làm rõ"
+        legal_why_para = (
+            f"Điểm chỉ số phản ánh lượng tin trên 10 báo trong tuần, tách riêng với việc rà soát văn bản pháp luật. "
+            f"Ở lần rà soát ngày {rev_date_nat}, vẫn còn {op_q} trong {tot_q} câu hỏi cần làm rõ."
+        )
+    elif (not data_incomplete) and op_q == 0:
+        legal_why_heading = f"Trạng thái {tot_q} câu hỏi pháp lý đã rà soát"
+        legal_why_para = (
+            f"Điểm chỉ số phản ánh lượng tin trên 10 báo trong tuần. Ở lần rà soát văn bản ngày {rev_date_nat}, "
+            f"cả {tot_q} câu hỏi trong phạm vi theo dõi đều đã có quy định."
+        )
+    else:
+        legal_why_heading = "Câu hỏi pháp lý theo lần rà soát gần nhất"
+        legal_why_para = (
+            f"Ở lần rà soát văn bản ngày {rev_date_nat}, có {op_q} trong {tot_q} câu hỏi cần làm rõ và {res_q} câu hỏi đã có quy định."
+        )
+
+    if ex_q and op_q > 0:
+        legal_example_qid = ex_q["question_id"]
+        legal_example_topic_vi = ex_q["topic_vi"]
+        legal_example_para = ex_q["short_example_vi"]
+        legal_cta_label = f"Xem câu hỏi {ex_q['question_id']} và căn cứ pháp lý"
+    else:
+        legal_example_qid = ""
+        legal_example_topic_vi = ""
+        legal_example_para = ""
+        legal_cta_label = f"Xem bảng {tot_q} câu hỏi pháp lý"
+
+    # 4. Structured 4 Topic Groups (`Bốn nhóm chủ đề`)
+    topic_rows = [
+        {
+            "code": "SUB_licensing_Exo",
+            "label_vi": "Cấp phép và thí điểm (đã lọc tên doanh nghiệp)",
+            "label_en": "Firm-excluded licensing & pilot",
+            "note_vi": "Đã loại các bài nhắc tên 85 doanh nghiệp trong mẫu nghiên cứu.",
+            "week_score": m["sub_licensing_exo"],
+            "ma13_score": m["ma13_sub_licensing_exo"],
+        },
+        {
+            "code": "SUB_tax_accounting",
+            "label_vi": "Thuế và kế toán",
+            "label_en": "Tax & accounting",
+            "note_vi": "Theo dõi bài về thuế chuyển nhượng, hạch toán và tách riêng tài sản khách hàng.",
+            "week_score": m["sub_tax_accounting"],
+            "ma13_score": m["ma13_sub_tax_accounting"],
+        },
+        {
+            "code": "SUB_aml_fatf",
+            "label_vi": "Phòng, chống rửa tiền và FATF",
+            "label_en": "AML / FATF & supervision",
+            "note_vi": "Theo dõi bài về nhận biết khách hàng, thông tin đi kèm giao dịch và yêu cầu của FATF.",
+            "week_score": m["sub_aml_fatf"],
+            "ma13_score": m["ma13_sub_aml_fatf"],
+        },
+        {
+            "code": "SUB_property_payment",
+            "label_vi": "Tài sản và thanh toán",
+            "label_en": "Civil property & payment",
+            "note_vi": "Theo dõi bài về tư cách tài sản dân sự, biện pháp bảo đảm và phương tiện thanh toán.",
+            "week_score": m["sub_property_payment"],
+            "ma13_score": m["ma13_sub_property_payment"],
+        },
+    ]
+
+    # 5. Foreign news note & Legal status note (kept distinct, and combined cleanly in p3_regime_context)
+    n_fgn = int(m["n_foreign_stories"])
+    if n_fgn == 0:
+        foreign_news_note_vi = "Tuần này không có bài nào về thị trường hoặc quy định ở nước ngoài trên 10 báo. Những bài thuộc nhóm này nằm ngoài phạm vi VN-DARU."
+    else:
+        foreign_news_note_vi = f"Tuần này có {n_fgn} bài về thị trường hoặc quy định ở nước ngoài. Những bài này nằm ngoài phạm vi VN-DARU."
+
+    other_vi_clause = f", {other_q} câu ở trạng thái khác" if other_q > 0 else ""
+    if op_q > 0:
+        legal_status_note_vi = (
+            f"Ở lần rà soát văn bản ngày {rev_date_nat} (tách riêng với tuần báo chí {wk_range_vi}), "
+            f"có {res_q} trong {tot_q} câu hỏi đã có quy định{other_vi_clause} và {op_q} câu hỏi cần làm rõ ({open_codes_str})."
+        )
+    else:
+        legal_status_note_vi = (
+            f"Ở lần rà soát văn bản ngày {rev_date_nat} (tách riêng với tuần báo chí {wk_range_vi}), "
+            f"cả {tot_q} câu hỏi trong phạm vi theo dõi đều đã có quy định."
+        )
+
+    # 6. Share draft (Section 3 line 91 — no personal spokesperson name attached)
+    if data_incomplete:
+        share_s1 = week_story_vi
+    elif n_dara == 0:
+        share_s1 = f"Tuần {wk_range_short_vi}, mô hình không ghi nhận bài nào về chính sách tài sản số trong nước trên 10 báo được theo dõi."
+    elif n_dara == 1 and n_daru == 0:
+        share_s1 = f"Tuần {wk_range_short_vi}, mô hình ghi nhận 1 bài về chính sách tài sản số, nhưng bài này không được xếp vào nhóm nêu điểm chưa rõ."
+    elif n_dara > 1 and n_daru == 0:
+        share_s1 = f"Tuần {wk_range_short_vi}, mô hình ghi nhận {n_dara} bài về chính sách tài sản số, nhưng không bài nào được xếp vào nhóm nêu điểm chưa rõ."
+    elif n_dara == 1 and n_daru == 1:
+        share_s1 = f"Tuần {wk_range_short_vi}, bài duy nhất về chính sách tài sản số mà mô hình ghi nhận có nêu điểm chưa rõ trong quy định."
+    else:
+        share_s1 = f"Tuần {wk_range_short_vi}, trong {n_dara} bài về chính sách tài sản số, mô hình xác định {n_daru} bài có nêu điểm chưa rõ trong quy định."
+
+    if is_true_zero_week and op_q > 0:
+        share_s2 = f"Vì sao VN-DARU bằng 0 mà vẫn còn {op_q} câu hỏi pháp lý?"
+    elif op_q > 0:
+        share_s2 = f"Bên cạnh tin tức trong tuần, hiện vẫn còn {op_q} câu hỏi pháp lý cần làm rõ."
+    else:
+        share_s2 = f"Ở lần rà soát ngày {rev_date_nat}, cả {tot_q} câu hỏi pháp lý theo dõi đều đã có quy định."
+
+    share_draft_prefix = f"{share_s1} {share_s2} Xem bản tin và căn cứ của từng câu hỏi tại"
+    share_draft_full = f"{share_draft_prefix} {period_url}"
+
+    # 7. Concise structured paragraphs for Markdown/HTML/PDF & audit_vndaru.py
+    lead_brief_vi = f"{week_story_vi} {four_week_vi}".strip() if not data_incomplete else week_story_vi
     lead_brief_en = (
         f"During the week of {wk_start} to {wk_end}, the system recorded {n_dara} domestic digital-asset policy article(s). "
         f"{wk_daru_sent_en} The 13-week average of weekly VN-DARU scores is {fmt_num_en(m['ma13_daru'])}, compared with the 100.00 baseline. "
         f"{w4_brief_en}"
     )
 
+    outlets_vi = ", ".join(stats["active_daru_outlets_vi"]) if stats["active_daru_outlets_vi"] else "chưa có báo nào ghi nhận bài trong nhóm này"
+    outlets_en = ", ".join(stats["active_daru_outlets_en"]) if stats["active_daru_outlets_en"] else "none"
     dom_sigs = [s for s in stats.get("week_signals", []) if s["is_vn_reg"] == 1 and s["is_crime_only"] == 0]
     if dom_sigs:
-        dom_list_vi = "; ".join(
-            f"{s['outlet_vi']} ({fmt_date_vi(s['pub_date'])}) — Tóm tắt chủ đề tự động: {s['headline_vi'].lower()}"
-            for s in dom_sigs[:3]
-        )
-        dom_note_vi = f"Các URL ứng viên chính sách nội địa trong tuần gồm: {dom_list_vi}."
         dom_list_en = "; ".join(
             f"{s['outlet_en']} ({s['pub_date']}) — Automated topic summary: {s['theme_en']}"
             for s in dom_sigs[:3]
         )
-        dom_note_en = f"Recorded domestic policy candidate URLs during the week include: {dom_list_en}."
+        dom_note_en = f"Recorded domestic policy articles during the week include: {dom_list_en}."
     else:
-        dom_note_vi = "Hệ thống không ghi nhận URL ứng viên chính sách nội địa mới (ngoài nhóm tin hình sự/gian lận đã tách riêng) trong tuần."
-        dom_note_en = "No new domestic policy candidate URLs (outside excluded crime/fraud items) were recorded during the week."
-
-    outlets_vi = ", ".join(stats["active_daru_outlets_vi"]) if stats["active_daru_outlets_vi"] else "không có đầu báo nào có bài được gắn nhãn"
-    outlets_en = ", ".join(stats["active_daru_outlets_en"]) if stats["active_daru_outlets_en"] else "none"
+        dom_note_en = "No new domestic policy articles (outside excluded crime/fraud items) were recorded during the week."
 
     p1_vi = (
-        f"Tuần dữ liệu {wk_range_vi} (tổng {stats['n_total_weeks']} tuần, gồm {stats['n_baseline_weeks']} tuần bản nghiên cứu cố định và "
-        f"{stats['n_appended_weeks']} tuần cập nhật), hệ thống ghi nhận {n_dara} bài viết về chính sách tài sản số "
-        f"(điểm tuần VN-DARA = {fmt_num_vi(m['vn_dara'])}; bình quân 13 tuần = {fmt_num_vi(m['ma13_dara'])} trên {n_dara_13w} bài) "
-        f"và {n_daru} bài được gắn nhãn nêu bất định pháp lý (điểm tuần VN-DARU = {fmt_num_vi(m['vn_daru'])}; "
-        f"khoảng hậu nghiệm Jeffreys 95% đơn tuần: [{fmt_num_vi(m['ci95_lo'])}; {fmt_num_vi(m['ci95_hi'])}]; đầu báo: {outlets_vi}) "
-        f"trên mẫu số chuẩn hóa {fmt_int_vi(m['tot_articles_stab'])} bài của 10 báo trong nước. "
-        f"Tính trên 13 tuần từ {w13_range_vi} (tổng {n_daru_13w} bài được gắn nhãn nêu bất định), hai đại lượng tách biệt gồm: "
-        f"(1) bình quân điểm tuần 13 tuần đạt {fmt_num_vi(m['ma13_daru'])} điểm (tổng điểm tuần chia 13, so với mức gốc 100,00 điểm); và "
-        f"(2) chỉ số tỷ suất gộp 13 tuần đạt {fmt_num_vi(m['pooled13_daru'])} điểm, đi kèm khoảng hậu nghiệm Jeffreys 95% cho tỷ suất gộp quy đổi "
-        f"[{fmt_num_vi(m['ci13_lo'])}; {fmt_num_vi(m['ci13_hi'])}]. {w4_brief_vi} {dom_note_vi}"
+        f"{week_story_vi} {four_week_vi} "
+        f"Tính trong 13 tuần từ {w13_span_vi} ({n_daru_13w} bài nêu điểm chưa rõ trong {n_dara_13w} bài về chính sách), "
+        f"VN-DARU trung bình 13 tuần đạt {fmt_num_vi(m['ma13_daru'])} điểm và điểm gộp cả kỳ đạt {fmt_num_vi(m['pooled13_daru'])} điểm "
+        f"(khoảng hậu nghiệm 95% của điểm gộp: từ {fmt_num_vi(m['ci13_lo'])} đến {fmt_num_vi(m['ci13_hi'])} điểm; mốc gốc = 100 điểm). "
+        f"Riêng tuần {wk_range_vi}, điểm VN-DARU là {fmt_num_vi(m['vn_daru'])} điểm ({outlets_vi})."
     )
     p1_en = (
         f"For data week {wk_start} to {wk_end} ({stats['n_total_weeks']} total ISO weeks: {stats['n_baseline_weeks']} fixed baseline weeks plus "
@@ -820,15 +1016,11 @@ def render_automated_narrative(stats: dict[str, Any]) -> dict[str, dict[str, str
     )
 
     p2_vi = (
-        f"Giá trị tuần đơn lẻ của 4 chỉ số thành phần theo nhóm chủ đề (chỉ dùng tham khảo, nên xem gộp theo tháng hoặc quý): "
-        f"Cấp phép loại trừ bài nêu tên 85 doanh nghiệp mẫu (SUB_licensing_Exo) = {fmt_num_vi(m['sub_licensing_exo'])} "
-        f"(bình quân 13 tuần: {fmt_num_vi(m['ma13_sub_licensing_exo'])}); "
-        f"Phòng chống rửa tiền & giám sát (SUB_aml_fatf) = {fmt_num_vi(m['sub_aml_fatf'])} "
-        f"(bình quân 13 tuần: {fmt_num_vi(m['ma13_sub_aml_fatf'])}); "
-        f"Thuế & kế toán (SUB_tax_accounting) = {fmt_num_vi(m['sub_tax_accounting'])} "
-        f"(bình quân 13 tuần: {fmt_num_vi(m['ma13_sub_tax_accounting'])}); "
-        f"Quy chế tài sản & thanh toán (SUB_property_payment) = {fmt_num_vi(m['sub_property_payment'])} "
-        f"(bình quân 13 tuần: {fmt_num_vi(m['ma13_sub_property_payment'])})."
+        f"Bốn nhóm chủ đề (điểm tuần / trung bình 13 tuần): "
+        f"Cấp phép và thí điểm (đã lọc tên doanh nghiệp) {fmt_num_vi(m['sub_licensing_exo'])} / {fmt_num_vi(m['ma13_sub_licensing_exo'])}; "
+        f"Thuế và kế toán {fmt_num_vi(m['sub_tax_accounting'])} / {fmt_num_vi(m['ma13_sub_tax_accounting'])}; "
+        f"Phòng, chống rửa tiền và FATF {fmt_num_vi(m['sub_aml_fatf'])} / {fmt_num_vi(m['ma13_sub_aml_fatf'])}; "
+        f"Tài sản và thanh toán {fmt_num_vi(m['sub_property_payment'])} / {fmt_num_vi(m['ma13_sub_property_payment'])}."
     )
     p2_en = (
         f"Single-week topic sub-index readings (reported for reference; monthly or quarterly aggregation is recommended): "
@@ -842,32 +1034,12 @@ def render_automated_narrative(stats: dict[str, Any]) -> dict[str, dict[str, str
         f"(13-week weekly mean: {fmt_num_en(m['ma13_sub_property_payment'])})."
     )
 
-    lr = stats["legal_review"]
-    open_ids = m["open_question_ids"]
-    tot_q = m["total_questions"]
-    res_q = m["resolved_questions"]
-    op_q = m["open_questions"]
-    other_q = m.get("other_status_questions", 0)
-    open_codes_str = ", ".join(open_ids) if open_ids else "không còn mã mở"
-    open_codes_en = ", ".join(open_ids) if open_ids else "none"
-
+    p3_vi = f"{foreign_news_note_vi} {legal_status_note_vi}"
     if lr["verified"] and lr["reviewed_date"]:
-        rev_vi_lbl = f"lần rà soát thủ công đã xác nhận gần nhất ngày {fmt_date_vi(lr['reviewed_date'])}, tách riêng với tuần dữ liệu tin tức {wk_range_vi}"
         rev_en_lbl = f"latest confirmed manual legal review dated {lr['reviewed_date']}, separate from news data week {wk_start} to {wk_end}"
     else:
-        rev_vi_lbl = f"ngày rà soát pháp lý cho kỳ báo cáo này: chưa xác minh (đọc trực tiếp bảng câu hỏi hiện hành)"
-        rev_en_lbl = f"manual legal review date for this report period: unverified (read directly from current ledger CSV)"
-
-    other_vi_clause = f", {other_q}/{tot_q} câu ở trạng thái khác" if other_q > 0 else ""
+        rev_en_lbl = "manual legal review date for this report period: unverified (read directly from current ledger CSV)"
     other_en_clause = f", {other_q}/{tot_q} items in other statuses," if other_q > 0 else ""
-
-    p3_vi = (
-        f"Số bài viết đề cập pháp lý hoặc thị trường tài sản số nước ngoài trên 10 báo trong nước trong tuần là {m['n_foreign_stories']} bài "
-        f"(tỷ suất {fmt_num_vi(m['foreign_rate_per10k'])} trên 10.000 bài; bình quân 13 tuần: {fmt_num_vi(m['foreign_rate_ma13_per10k'])} trên 10.000 bài; "
-        f"đã loại trừ khỏi VN-DARU theo thiết kế). Trong bảng {tot_q} câu hỏi pháp lý cần theo dõi qua 16 văn bản quy phạm "
-        f"({rev_vi_lbl}), có {res_q}/{tot_q} câu hỏi ở trạng thái đã có quy định (RESOLVED){other_vi_clause} "
-        f"và {op_q}/{tot_q} câu hỏi còn mở (OPEN: mã {open_codes_str}). Việc báo chí ít đề cập trong tuần không đồng nghĩa câu hỏi pháp lý đã được giải quyết."
-    )
     p3_en = (
         f"Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled {m['n_foreign_stories']} this week "
         f"({fmt_num_en(m['foreign_rate_per10k'])} per 10,000 articles; 13-week mean: {fmt_num_en(m['foreign_rate_ma13_per10k'])} per 10,000 articles; "
@@ -877,20 +1049,19 @@ def render_automated_narrative(stats: dict[str, Any]) -> dict[str, dict[str, str
     )
 
     if stats["denominator_mode"] == "provisional_onesided":
-        status_lbl_vi = "dữ liệu tạm tính nối tiếp một phía (is_provisional = 1)"
+        prov_vi_sent = f"Số liệu tuần {wk_range_vi} đang ở diện tạm tính và có thể thay đổi."
         status_lbl_en = "provisional one-sided live extension (is_provisional = 1)"
     elif stats["is_provisional_week"]:
-        status_lbl_vi = "bản nghiên cứu cố định v2.3.5 — tuần biên phải tạm tính (is_provisional = 1)"
+        prov_vi_sent = f"Tuần {wk_range_vi} nằm ở biên phải của bản v2.3.5 nên mang cờ tạm tính."
         status_lbl_en = "fixed research release v2.3.5 — provisional right-edge week (is_provisional = 1)"
     else:
-        status_lbl_vi = "bản nghiên cứu cố định v2.3.5 (is_provisional = 0)"
+        prov_vi_sent = f"Tuần {wk_range_vi} thuộc bản nghiên cứu cố định v2.3.5."
         status_lbl_en = "fixed research release v2.3.5 (is_provisional = 0)"
 
     p4_vi = (
-        f"Giới hạn mô hình & trạng thái dữ liệu: Tuần {wk_range_vi} thuộc {status_lbl_vi}. "
-        f"Trên mẫu 150 bài có gợi ý AI được hai đồng tác giả rà soát, ước lượng tỷ lệ đúng trong số bài được gắn nhãn DARU (precision) là 0,555 "
-        f"và độ nhạy (recall) là 0,213 (khoảng hậu nghiệm 95% rộng: [0,093; 0,427]). Các ước lượng này không suy rộng thành độ chính xác của toàn bộ trang "
-        f"hay số bài thực tế bị bỏ sót mỗi tuần; VN-DARU chỉ theo dõi biến động tương đối theo thời gian của lượng bài được gắn nhãn trong mẫu 10 báo."
+        f"{prov_vi_sent} Trên mẫu kiểm tra 150 bài, mô hình đạt độ chính xác khoảng 55,5% (precision) "
+        "và nhận diện được khoảng 21,3% số bài có nêu điểm chưa rõ (recall, khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). "
+        "Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót."
     )
     p4_en = (
         f"Model limits & data status: Week {wk_start} to {wk_end} belongs to the {status_lbl_en}. "
@@ -899,20 +1070,36 @@ def render_automated_narrative(stats: dict[str, Any]) -> dict[str, dict[str, str
         f"site-wide accuracy or exact weekly missed-article counts; VN-DARU tracks relative over-time variation in labeled coverage within the 10-outlet panel."
     )
 
-    narrative_vi = {
+    date_status_vi = f"Tuần {wk_range_vi} · Kỳ {close_cycle_vi}" + (" · Tạm tính" if stats["is_provisional_week"] else "")
+    status_badge_vi = "Bản tin tự động · Số liệu tạm tính" if stats["is_provisional_week"] else "Bản tin tự động · Bản nghiên cứu cố định"
+
+    narrative_vi: dict[str, Any] = {
+        "headline": headline_vi,
+        "short_headline": short_headline_vi,
+        "share_title": f"VN-DARU tuần {wk_range_vi} | {short_headline_vi}",
+        "meta_description": week_story_vi,
+        "date_status_line": date_status_vi,
+        "status_badge": status_badge_vi,
+        "week_story_para": week_story_vi,
+        "four_week_para": four_week_vi,
         "lead_brief": lead_brief_vi,
-        "headline": (
-            f"Bản tin dữ liệu kỳ {fmt_date_vi(stats['closing_monday_cycle'])} (tuần {wk_range_vi}): "
-            f"Bình quân 13 tuần {fmt_num_vi(m['ma13_daru'])} điểm • Chỉ số gộp 13 tuần {fmt_num_vi(m['pooled13_daru'])} điểm "
-            f"(n = {n_daru_13w} bài, Jeffreys 95%: [{fmt_num_vi(m['ci13_lo'])}; {fmt_num_vi(m['ci13_hi'])}]) • "
-            f"Tuần cuối: {fmt_num_vi(m['vn_daru'])} điểm (n = {n_daru} bài DARU / {n_dara} bài chính sách)"
-        ),
+        "legal_why_heading": legal_why_heading,
+        "legal_why_para": legal_why_para,
+        "legal_example_qid": legal_example_qid,
+        "legal_example_topic_vi": legal_example_topic_vi,
+        "legal_example_para": legal_example_para,
+        "legal_cta_label": legal_cta_label,
+        "topic_rows": topic_rows,
+        "foreign_news_note": foreign_news_note_vi,
+        "legal_status_note": legal_status_note_vi,
+        "share_draft_prefix": share_draft_prefix,
+        "share_draft": share_draft_full,
         "p1_exec": p1_vi,
         "p2_sub_and_ledger": p2_vi,
         "p3_regime_context": p3_vi,
         "p4_method_guard": p4_vi,
     }
-    narrative_en = {
+    narrative_en: dict[str, Any] = {
         "lead_brief": lead_brief_en,
         "headline": (
             f"Automated data readout ({wk_start} to {wk_end} • Mon {stats['closing_monday_cycle']} cycle): "
@@ -939,7 +1126,8 @@ def build_report_payload(
         target_week_idx=target_week_idx,
         generated_at_ict=generated_at_ict,
     )
-    stats["narrative"] = render_automated_narrative(stats)
+    ed_doc = load_editorial_vi(repo_root)
+    stats["narrative"] = render_automated_narrative(stats, editorial_doc=ed_doc)
     return stats
 
 
@@ -948,62 +1136,93 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
     n_vi = payload["narrative"]["vi"]
     n_en = payload["narrative"]["en"]
     lr = payload["legal_review"]
-    wk_range_vi = fmt_week_range_vi(payload["week_start"], payload["week_end"], include_year=True)
-    rev_str_vi = fmt_date_vi(lr["reviewed_date"]) if lr["verified"] and lr["reviewed_date"] else "chưa xác minh"
+    wk_range_vi = fmt_week_natural_vi(payload["week_start"], payload["week_end"], include_year=True)
+    close_vi = fmt_date_natural_vi(payload["closing_monday_cycle"])
+    rev_str_vi = fmt_date_natural_vi(lr["reviewed_date"]) if lr["verified"] and lr["reviewed_date"] else "chưa xác minh"
 
+    topic_lines = "\n".join(
+        f"| {tr['label_vi']} (`{tr['code']}`) | {fmt_num_vi(tr['week_score'])} | {fmt_num_vi(tr['ma13_score'])} | {tr['note_vi']} |"
+        for tr in n_vi.get("topic_rows", [])
+    )
     outlet_lines = "\n".join(
         f"| {o['name_vi']} (`{o['code']}`) | {fmt_int_vi(o['tot_raw'])} | {o['dara']} | {o['daru']} |"
         for o in payload["outlets"]
     )
-    sig_lines = "\n".join(
-        f"- `{s['pub_date']}` • {s['outlet_vi']} (*{s['category_vi']}*) — Tóm tắt chủ đề (tự động từ URL): {s['headline_vi'].lower()} ([Liên kết bài gốc]({s['url']}))"
-        for s in payload.get("week_signals", [])[:8]
-    ) or "- Không ghi nhận URL ứng viên trong tuần."
+    sigs = payload.get("week_signals", [])[:8]
+    if sigs:
+        sig_lines = (
+            "*Chủ đề do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc của báo.*\n\n"
+            + "\n".join(
+                f"- {s['outlet_vi']} · {fmt_date_natural_vi(s['pub_date'])} · {s['category_vi']} — {s['headline_vi'].lower()} ([Mở bài báo]({s['url']}))"
+                for s in sigs
+            )
+        )
+    else:
+        sig_lines = "- Tuần này không có bài báo nào trong danh sách đối chiếu."
 
-    md = f"""# VN-DARU — Bản tin dữ liệu tuần tự động / Automated Weekly Data Bulletin
+    ex_para_md = f"\n\n{n_vi['legal_example_para']}" if n_vi.get("legal_example_para") else ""
+
+    md = f"""# {n_vi['headline']}
+
+- **Thời gian:** {n_vi['date_status_line']} (tổng `{payload['n_total_weeks']}` tuần: `{payload['n_baseline_weeks']}` tuần trong bản nghiên cứu cố định `v2.3.5` và `{payload['n_appended_weeks']}` tuần bổ sung)
+- **Nguồn dữ liệu:** Huỳnh Tấn Tới (`0009-0008-2542-6645`) và Trần Thị Mỹ Hướng (`0009-0000-8579-680X`, Tác giả liên hệ)
+- **DOI bản nghiên cứu cố định (`v2.3.5` · 308 tuần):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **Trang chủ:** `https://vhm43564h.github.io/VN-DARU-2/`
+- **Thông tin tạo tệp:** `{payload['generated_at_ict']}` (`{payload['run_origin']}` · Kỳ `{close_vi}`)
 
 > **{payload['automation_disclosure_vi']}**
 >
 > *{payload['automation_disclosure_en']}*
 
-- **Kỳ chốt Thứ Hai / Closing Monday Cycle:** `{payload['closing_monday_cycle']}` (`{fmt_date_vi(payload['closing_monday_cycle'])}`) — Tuần dữ liệu hoàn tất: `{payload['week_start']}` đến `{payload['week_end']}` (`{wk_range_vi}`, tổng `N = {payload['n_total_weeks']}` tuần ISO; gồm `{payload['n_baseline_weeks']}` tuần bản nghiên cứu cố định và `{payload['n_appended_weeks']}` tuần cập nhật)
-- **Thời điểm dựng tệp / File Build Timestamp:** `{payload['generated_at_ict']}` (`{payload['run_origin']}` • `{payload['schedule_note']}`)
-- **Đồng tác giả bộ dữ liệu / Dataset Co-Authors:** Huỳnh Tấn Tới (`0009-0008-2542-6645`) & Trần Thị Mỹ Hướng (`0009-0000-8579-680X`, Tác giả liên hệ)
-- **DOI bản nghiên cứu cố định (`v2.3.5` · 308 tuần):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **Website:** `https://vhm43564h.github.io/VN-DARU-2/`
+---
+
+## Tuần này có gì đáng chú ý?
+
+{n_vi['week_story_para']}
+
+{n_vi['four_week_para']}
+
+### {n_vi['legal_why_heading']}
+
+{n_vi['legal_why_para']}{ex_para_md}
+
+| Đại lượng | Giá trị | Ghi chú |
+|---|---:|---|
+| **VN-DARU trung bình 13 tuần** | **`{fmt_num_vi(m['ma13_daru'])} điểm`** | Cộng điểm 13 tuần rồi chia cho 13 (`{m['n_daru_13w']}` bài nêu điểm chưa rõ trong `{m['n_dara_13w']}` bài về chính sách; mốc gốc = `100`) |
+| **Điểm gộp 13 tuần** | **`{fmt_num_vi(m['pooled13_daru'])} điểm`** | Khoảng hậu nghiệm 95% của điểm gộp: từ `{fmt_num_vi(m['ci13_lo'])}` đến `{fmt_num_vi(m['ci13_hi'])}` điểm |
+| **Điểm VN-DARU tuần `{wk_range_vi}`** | `{fmt_num_vi(m['vn_daru'])} điểm` | `{m['n_daru_stories']}` bài nêu điểm chưa rõ / `{m['n_dara_stories']}` bài về chính sách |
+| **VN-DARA (mức độ đưa tin về chính sách)** | `{fmt_num_vi(m['vn_dara'])} điểm` | Trung bình 13 tuần: `{fmt_num_vi(m['ma13_dara'])} điểm` |
+| **Câu hỏi pháp lý (rà soát ngày `{rev_str_vi}`)** | `{m['open_questions']} / {m['total_questions']}` cần làm rõ | `{m['resolved_questions']}` câu đã có quy định · Mã cần làm rõ: `{', '.join(m['open_question_ids']) or '—'}` |
 
 ---
 
-## Tóm tắt nhanh / Quick Readout (`{wk_range_vi}`)
+## Bốn nhóm chủ đề
 
-> {n_vi['lead_brief']}
+| Nhóm chủ đề | Điểm tuần | Trung bình 13 tuần | Phạm vi theo dõi |
+|---|---:|---:|---|
+{topic_lines}
 
-| Chỉ tiêu / Metric | Giá trị (VI / EN) | Số bài & Khoảng hậu nghiệm / Count & Interval |
-|---|---|---|
-| **Bình quân điểm tuần 13 tuần (`VN-DARU 13W Weekly Mean`)** | **`{fmt_num_vi(m['ma13_daru'])}`** (`{fmt_num_en(m['ma13_daru'])}`) | Tổng điểm 13 tuần chia 13 (`n = {m['n_daru_13w']}` bài nêu bất định / `{m['n_dara_13w']}` bài chính sách; mức gốc = `100,00`) |
-| **Chỉ số tỷ suất gộp 13 tuần (`13W Pooled Rate Index`)** | **`{fmt_num_vi(m['pooled13_daru'])}`** (`{fmt_num_en(m['pooled13_daru'])}`) | Khoảng hậu nghiệm Jeffreys 95% cho tỷ suất gộp quy đổi: `[{fmt_num_vi(m['ci13_lo'])}; {fmt_num_vi(m['ci13_hi'])}]` (`[{fmt_num_en(m['ci13_lo'])}, {fmt_num_en(m['ci13_hi'])}]`) |
-| **Tuần đơn lẻ (`Single Week`: `{wk_range_vi}`)** | `{fmt_num_vi(m['vn_daru'])}` (`{fmt_num_en(m['vn_daru'])}`) | `n = {m['n_daru_stories']}` bài được gắn nhãn nêu bất định • Khoảng Jeffreys 95%: `[{fmt_num_vi(m['ci95_lo'])}; {fmt_num_vi(m['ci95_hi'])}]` |
-| **Bài viết về chính sách nội địa (`VN-DARA`)** | `{fmt_num_vi(m['vn_dara'])}` (13W: `{fmt_num_vi(m['ma13_dara'])}`) | `n = {m['n_dara_stories']}` bài trong tuần (`n = {m['n_dara_13w']}` bài trong 13 tuần) |
-| **4 tuần gần nhất (`Trailing 4 Weeks`)** | `{fmt_num_vi(m['ma4_daru'])}` (`{fmt_num_en(m['ma4_daru'])}`) | `n = {m['n_daru_4w']}` bài được gắn nhãn nêu bất định trong 4 tuần |
-| **{m['total_questions']} câu hỏi pháp lý cần theo dõi (rà soát: `{rev_str_vi}`)** | `{m['open_questions']} / {m['total_questions']}` còn mở | `{m['resolved_questions']}` câu đã có quy định • Mã đang mở: `{', '.join(m['open_question_ids'])}` |
+## Tin quốc tế và câu hỏi pháp lý
 
----
+- **Tin quốc tế:** {n_vi['foreign_news_note']}
+- **Câu hỏi pháp lý:** {n_vi['legal_status_note']}
 
-## I. Bản tin mô tả số liệu tự động (Tiếng Việt)
+## Số liệu có thể sai ở đâu?
 
-1. **Số liệu chỉ số chính (13 tuần và tuần cuối):** {n_vi['p1_exec']}
+{n_vi['p4_method_guard']}
 
-2. **Số liệu các chỉ số thành phần:** {n_vi['p2_sub_and_ledger']}
+## Bài báo để đối chiếu
 
-3. **Tin quốc tế đã loại trừ & {m['total_questions']} câu hỏi pháp lý cần theo dõi:** {n_vi['p3_regime_context']}
-
-4. **Giới hạn mô hình & trạng thái dữ liệu:** {n_vi['p4_method_guard']}
-
-### Danh mục URL ứng viên trong tuần (tóm tắt chủ đề tự động từ URL, không phải tiêu đề nguyên văn)
 {sig_lines}
 
+## Số bài của từng báo (`{wk_range_vi}`)
+
+| Báo | Số đường dẫn trong sơ đồ trang | Bài về chính sách | Bài nêu điểm chưa rõ |
+|---|---:|---:|---:|
+{outlet_lines}
+
 ---
 
-## II. Automated Descriptive Data Readout (English)
+## Automated Descriptive Data Readout (English)
 
 1. **Primary Index Readout (13-Week & Single-Week):** {n_en['p1_exec']}
 
@@ -1012,14 +1231,6 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 3. **Excluded Foreign Coverage & {m['total_questions']} Tracked Legal Questions:** {n_en['p3_regime_context']}
 
 4. **Model Limits & Data Status:** {n_en['p4_method_guard']}
-
----
-
-## III. Bảng số đếm trên 10 báo trong nước (`{wk_range_vi}`)
-
-| Đầu báo quốc gia / Newspaper | Tổng mục XML Sitemap | Bài viết về chính sách `DARA` (`n`) | Bài gắn nhãn nêu bất định `DARU` (`n`) |
-|---|---:|---:|---:|
-{outlet_lines}
 
 ---
 
@@ -1046,7 +1257,7 @@ def write_english_markdown_report(payload: dict[str, Any], out_md: str) -> None:
         for s in payload.get("week_signals", [])[:6]
     )
     sig_sec = (
-        f"\n## Recorded Candidate URLs During Week ({payload['week_start']} to {payload['week_end']})\n"
+        f"\n## Articles for Reference ({payload['week_start']} to {payload['week_end']})\n"
         f"*Automated topic summary from URL slug — not verbatim newspaper headline:*\n{sig_lines}\n"
         if sig_lines
         else ""
@@ -1092,160 +1303,168 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
     n_vi = payload["narrative"]["vi"]
     n_en = payload["narrative"]["en"]
     lr = payload["legal_review"]
-    wk_range_vi = fmt_week_range_vi(payload["week_start"], payload["week_end"], include_year=True)
-    rev_vi = fmt_date_vi(lr["reviewed_date"]) if lr["verified"] and lr["reviewed_date"] else "chưa xác minh"
+    wk_range_vi = fmt_week_natural_vi(payload["week_start"], payload["week_end"], include_year=True)
+    rev_vi = fmt_date_natural_vi(lr["reviewed_date"]) if lr["verified"] and lr["reviewed_date"] else "chưa xác minh"
+    site_base = payload.get("site_base_url") or "https://vhm43564h.github.io/VN-DARU-2/"
 
+    topic_rows_html = "".join(
+        f"<tr><td><strong>{tr['label_vi']}</strong><br/><span style='color:#64748b;font-size:12px;'>{tr['note_vi']}</span></td>"
+        f"<td style='text-align:right;font-weight:700;'>{fmt_num_vi(tr['week_score'])}</td>"
+        f"<td style='text-align:right;'>{fmt_num_vi(tr['ma13_score'])}</td></tr>"
+        for tr in n_vi.get("topic_rows", [])
+    )
     rows_html = "".join(
-        f"<tr><td><strong>{o['name_vi']}</strong> <span style='color:#64748b;font-size:12px;'>({o['name_en']})</span></td>"
+        f"<tr><td><strong>{o['name_vi']}</strong></td>"
         f"<td style='text-align:right'>{fmt_int_vi(o['tot_raw'])}</td>"
         f"<td style='text-align:right'>{o['dara']}</td>"
         f"<td style='text-align:right;font-weight:700;'>{o['daru']}</td></tr>"
         for o in payload["outlets"]
     )
+    sigs = payload.get("week_signals", [])[:8]
     sig_html = "".join(
-        f"<li><span style='color:#64748b;font-size:12px;'>[{fmt_date_vi(s['pub_date'])} • {s['outlet_vi']}]</span> "
-        f"<strong>{s['category_vi']}</strong> — Tóm tắt chủ đề (tự động từ URL): {s['headline_vi'].lower()} "
-        f"(<a href='{s['url']}' target='_blank' rel='noopener' style='color:#006859;'>Mở bài gốc ↗</a>)</li>"
-        for s in payload.get("week_signals", [])[:6]
+        f"<li><span style='color:#64748b;font-size:12.5px;'>{s['outlet_vi']} · {fmt_date_natural_vi(s['pub_date'])}</span> — "
+        f"<strong>{s['category_vi']}</strong>: {s['headline_vi'].lower()} "
+        f"(<a href='{s['url']}' target='_blank' rel='noopener' style='color:#006859;'>Mở bài báo ↗</a>)</li>"
+        for s in sigs
     )
+    ex_html = f"<p style='margin:8px 0 0;'>{n_vi['legal_example_para']}</p>" if n_vi.get("legal_example_para") else ""
 
-    html = f"""<!DOCTYPE html>
+    html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VN-DARU — Bản tin dữ liệu tuần tự động ({wk_range_vi})</title>
-  <meta name="description" content="Bản tin dữ liệu tự động kỳ {fmt_date_vi(payload['closing_monday_cycle'])} (tuần {wk_range_vi}) của chỉ số bất định pháp lý về tài sản số tại Việt Nam (VN-DARU, dữ liệu mở CC BY 4.0)." />
-  <link rel="canonical" href="https://vhm43564h.github.io/VN-DARU-2/reports/VN_DARU_Weekly_Report_Latest.html" />
+  <title>{n_vi['share_title']}</title>
+  <meta name="description" content="{n_vi['meta_description']}" />
+  <link rel="canonical" href="{site_base}reports/VN_DARU_Weekly_Report_Latest.html" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="VN-DARU — Bản tin dữ liệu tuần ({wk_range_vi})" />
-  <meta property="og:description" content="Bình quân 13 tuần đạt {fmt_num_vi(m['ma13_daru'])} điểm (chỉ số gộp 13 tuần: {fmt_num_vi(m['pooled13_daru'])}, n = {m['n_daru_13w']} bài) • Dữ liệu mở CC BY 4.0 • DOI: 10.5281/zenodo.24855725." />
-  <meta property="og:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png" />
+  <meta property="og:title" content="{n_vi['share_title']}" />
+  <meta property="og:description" content="{n_vi['meta_description']}" />
+  <meta property="og:image" content="{site_base}assets/og/ban-tin-{payload['week_start']}.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://vhm43564h.github.io/VN-DARU-2/assets/og-preview.png" />
+  <meta name="twitter:image" content="{site_base}assets/og/ban-tin-{payload['week_start']}.png" />
   <style>
-    body {{ font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; background:#faf9f5; color:#122f48; margin:0; padding:20px; line-height:1.58; }}
+    body {{ font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; background:#faf9f5; color:#122f48; margin:0; padding:20px; line-height:1.62; }}
     .sheet {{ max-width:980px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #c9d7d3; }}
-    .banner {{ background:#102e49; color:#ffffff; padding:18px 24px; border-bottom:3px solid #0b7062; }}
-    .banner h1 {{ font-size:20px; margin:0 0 4px; line-height:1.35; font-family: Georgia, "Times New Roman", serif; }}
-    .banner .sub {{ color:#cbd5e1; font-size:13px; margin-bottom:8px; }}
-    .banner .meta {{ font-size:12px; color:#e2e8f0; border-top:1px solid rgba(255,255,255,0.16); padding-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
-    .toolbar {{ background:#e9f3ef; padding:10px 24px; border-bottom:1px solid #c9d7d3; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#122f48; }}
-    .btn {{ display:inline-block; padding:6px 12px; border-radius:5px; font-size:12px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid #b7ccc5; background:#fff; color:#122f48; }}
+    .banner {{ background:#102e49; color:#ffffff; padding:20px 24px; border-bottom:3px solid #0b7062; }}
+    .banner .eyebrow {{ color:#6edac4; font-size:12.5px; font-weight:700; margin-bottom:6px; }}
+    .banner h1 {{ font-size:23px; margin:0 0 8px; line-height:1.32; font-family: "Times New Roman", Georgia, serif; font-weight:normal; }}
+    .banner .meta {{ font-size:12.8px; color:#e2e8f0; border-top:1px solid rgba(255,255,255,0.16); padding-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
+    .toolbar {{ background:#e9f3ef; padding:10px 24px; border-bottom:1px solid #c9d7d3; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px; color:#122f48; }}
+    .btn {{ display:inline-block; padding:6px 12px; border-radius:5px; font-size:12.5px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid #b7ccc5; background:#fff; color:#122f48; }}
     .btn-primary {{ background:#006859; color:#fff; border-color:#006859; }}
-    .content {{ padding:20px 24px; }}
-    .disclosure {{ background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; padding:10px 14px; border-radius:6px; font-size:12.5px; color:#78350f; margin-bottom:16px; }}
-    .lead-box {{ background:#e9f3ef; border-left:4px solid #0b7062; padding:12px 16px; border-radius:6px; font-size:14.2px; color:#102e49; margin-bottom:16px; font-weight:500; }}
+    .content {{ padding:22px 24px; }}
+    .disclosure {{ background:#f2f7f5; border:1px solid #c9d7d3; border-left:4px solid #0b7062; padding:10px 14px; border-radius:6px; font-size:13px; color:#1e3a4c; margin-bottom:18px; }}
+    .story-card {{ background:#ffffff; border:1px solid #d7e3df; border-radius:8px; padding:18px 20px; margin-bottom:18px; }}
+    .story-card h2 {{ font-size:18px; margin:14px 0 8px; color:#102e49; font-family: "Times New Roman", Georgia, serif; }}
+    .story-card p {{ margin:0 0 10px; font-size:15.2px; }}
     .kpis {{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }}
     @media (max-width:760px) {{ .kpis {{ grid-template-columns:1fr; }} body {{ padding:10px; }} }}
-    .kpi {{ background:#f8faf9; border:1px solid #d7e3df; border-top:3px solid #102e49; border-radius:6px; padding:11px 14px; }}
-    .kpi .lbl {{ font-size:11.5px; font-weight:700; color:#455e69; }}
-    .kpi .val {{ font-size:22px; font-weight:800; color:#102e49; margin:3px 0; font-variant-numeric:tabular-nums; }}
-    .kpi .sub {{ font-size:11.5px; color:#455e69; }}
-    .sec-head {{ background:#f1f5f4; color:#102e49; border-left:4px solid #0b7062; padding:7px 12px; font-size:13px; font-weight:700; margin:18px 0 10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }}
-    .bilingual {{ display:grid; grid-template-columns:1fr 1fr; gap:18px; font-size:13.2px; }}
-    @media (max-width:800px) {{ .bilingual {{ grid-template-columns:1fr; }} }}
-    .bilingual p {{ margin:0 0 10px; text-align:left; }}
-    .sig-box {{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; margin-top:14px; font-size:12.8px; }}
-    .sig-box ul {{ margin:6px 0 0 18px; padding:0; }}
-    .sig-box li {{ margin-bottom:5px; }}
+    .kpi {{ background:#f8faf9; border:1px solid #d7e3df; border-top:3px solid #102e49; border-radius:6px; padding:12px 14px; }}
+    .kpi .lbl {{ font-size:12px; font-weight:700; color:#455e69; }}
+    .kpi .val {{ font-size:23px; font-weight:800; color:#102e49; margin:4px 0; font-variant-numeric:tabular-nums; }}
+    .kpi .sub {{ font-size:12.2px; color:#455e69; }}
+    .sec-head {{ background:#f1f5f4; color:#102e49; border-left:4px solid #0b7062; padding:8px 12px; font-size:13.5px; font-weight:700; margin:20px 0 10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }}
+    .two-col {{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }}
+    @media (max-width:800px) {{ .two-col {{ grid-template-columns:1fr; }} }}
+    .note-box {{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:13px 16px; font-size:13.8px; }}
+    .sig-box {{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:13px 16px; margin-top:12px; font-size:13.5px; }}
+    .sig-box ul {{ margin:8px 0 0 18px; padding:0; }}
+    .sig-box li {{ margin-bottom:6px; }}
     .table-wrap {{ overflow-x:auto; }}
-    table {{ width:100%; border-collapse:collapse; font-size:12.6px; margin-top:8px; font-variant-numeric:tabular-nums; }}
-    th, td {{ border-bottom:1px solid #e2e8f0; padding:7px 9px; text-align:left; }}
-    th {{ background:#f1f5f4; font-weight:700; color:#334155; }}
-    .disclaimer {{ margin-top:20px; padding-top:12px; border-top:1px solid #cbd5e1; font-size:11.8px; color:#64748b; }}
+    table {{ width:100%; border-collapse:collapse; font-size:13.2px; margin-top:8px; font-variant-numeric:tabular-nums; }}
+    th, td {{ border-bottom:1px solid #e2e8f0; padding:8px 10px; text-align:left; vertical-align:top; }}
+    th {{ background:#f1f5f4; font-weight:700; color:#102e49; }}
+    .disclaimer {{ margin-top:22px; padding-top:12px; border-top:1px solid #cbd5e1; font-size:12.3px; color:#64748b; }}
     @media print {{ body {{ background:#fff; padding:0; }} .toolbar {{ display:none; }} .sheet {{ border:none; }} }}
   </style>
 </head>
 <body>
   <div class="sheet">
     <div class="banner">
-      <h1>VN-DARU: Bản tin dữ liệu tuần tự động ({wk_range_vi} · Kỳ {fmt_date_vi(payload['closing_monday_cycle'])})</h1>
-      <div class="sub">Automated Weekly Data Bulletin — Bản nghiên cứu cố định v2.3.5 (DOI: 10.5281/zenodo.24855725) + dữ liệu nối tiếp tạm tính</div>
+      <div class="eyebrow">{n_vi['date_status_line']} · {n_vi['status_badge']}</div>
+      <h1>{n_vi['headline']}</h1>
       <div class="meta">
-        <span><strong>Đồng tác giả dữ liệu:</strong> Huỳnh Tấn Tới (0009-0008-2542-6645) &amp; Trần Thị Mỹ Hướng (0009-0000-8579-680X, Tác giả liên hệ)</span>
-        <span><strong>Thời điểm dựng tệp:</strong> {payload['generated_at_ict']} ({payload['run_origin']})</span>
+        <span><strong>Nguồn dữ liệu:</strong> Huỳnh Tấn Tới (0009-0008-2542-6645) và Trần Thị Mỹ Hướng (0009-0000-8579-680X, Tác giả liên hệ)</span>
+        <span><a href="https://doi.org/10.5281/zenodo.24855725" style="color:#6edac4;">DOI v2.3.5: 10.5281/zenodo.24855725</a></span>
       </div>
     </div>
     <div class="toolbar">
-      <div>{payload['schedule_note']} · <a href="../ban-tin/{payload['week_start']}/" style="color:#006859;font-weight:700;">Đường dẫn cố định kỳ {payload['week_start']} ↗</a></div>
+      <div>{payload['schedule_note']} · <a href="../ban-tin/{payload['week_start']}/" style="color:#006859;font-weight:700;">Mở trang bản tin tuần {wk_range_vi} ↗</a></div>
       <div>
         <a class="btn" href="../index.html">← Trang chủ VN-DARU</a>
         <a class="btn" href="VN_DARU_Weekly_Report_Latest_EN.html">English Edition ↗</a>
-        <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest.pdf" download>↓ Tải PDF (2 trang)</a>
+        <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest.pdf" download>Tải bản PDF (2 trang)</a>
         <button class="btn" onclick="window.print()">In / Lưu PDF</button>
       </div>
     </div>
     <div class="content">
-      <div class="disclosure">
-        <strong>{payload['automation_disclosure_vi']}</strong><br />
-        <span style="font-size:12px;">{payload['automation_disclosure_en']}</span>
-      </div>
+      <div class="disclosure">{payload['automation_disclosure_vi']}</div>
 
-      <div class="lead-box">{n_vi['lead_brief']}</div>
+      <div class="story-card">
+        <p>{n_vi['week_story_para']}</p>
+        <p>{n_vi['four_week_para']}</p>
+        <h2>{n_vi['legal_why_heading']}</h2>
+        <p style="margin-bottom:0;">{n_vi['legal_why_para']}</p>
+        {ex_html}
+      </div>
 
       <div class="kpis">
         <div class="kpi">
-          <div class="lbl">VN-DARU bình quân 13 tuần (so với gốc 100)</div>
-          <div class="val">{fmt_num_vi(m['ma13_daru'])} <span style="font-size:13px;font-weight:600;color:#006859;">điểm</span></div>
-          <div class="sub">Chỉ số tỷ suất gộp 13 tuần: <strong>{fmt_num_vi(m['pooled13_daru'])}</strong> (n = {m['n_daru_13w']} bài; Jeffreys 95%: [{fmt_num_vi(m['ci13_lo'])}; {fmt_num_vi(m['ci13_hi'])}])</div>
+          <div class="lbl">VN-DARU trung bình 13 tuần</div>
+          <div class="val">{fmt_num_vi(m['ma13_daru'])} <span style="font-size:13.5px;font-weight:600;color:#006859;">điểm</span></div>
+          <div class="sub">Điểm gộp cả kỳ: <strong>{fmt_num_vi(m['pooled13_daru'])} điểm</strong><br/>Khoảng hậu nghiệm 95% của điểm gộp: {fmt_num_vi(m['ci13_lo'])} – {fmt_num_vi(m['ci13_hi'])} ({m['n_daru_13w']} / {m['n_dara_13w']} bài)</div>
         </div>
         <div class="kpi" style="border-top-color:#0b7062;">
-          <div class="lbl">Tuần dữ liệu cuối ({wk_range_vi})</div>
-          <div class="val" style="color:#0b7062;">{fmt_num_vi(m['vn_daru'])} <span style="font-size:13px;font-weight:600;">điểm</span></div>
-          <div class="sub">{m['n_daru_stories']} bài nêu bất định / {m['n_dara_stories']} bài viết về chính sách • Jeffreys 95%: [{fmt_num_vi(m['ci95_lo'])}; {fmt_num_vi(m['ci95_hi'])}]</div>
+          <div class="lbl">Tuần {wk_range_vi}</div>
+          <div class="val" style="color:#0b7062;">{fmt_num_vi(m['vn_daru'])} <span style="font-size:13.5px;font-weight:600;">điểm</span></div>
+          <div class="sub">{m['n_dara_stories']} bài về chính sách · {m['n_daru_stories']} bài nêu điểm chưa rõ</div>
         </div>
         <div class="kpi" style="border-top-color:#b65026;">
-          <div class="lbl">{m['total_questions']} câu hỏi pháp lý cần theo dõi</div>
-          <div class="val" style="color:#b65026;">{m['open_questions']} / {m['total_questions']} <span style="font-size:13px;font-weight:600;">còn mở</span></div>
-          <div class="sub">Rà soát ngày {rev_vi}: {m['resolved_questions']} câu đã quy định • Mở: {', '.join(m['open_question_ids'])}</div>
+          <div class="lbl">Câu hỏi pháp lý cần làm rõ (rà soát {rev_vi})</div>
+          <div class="val" style="color:#b65026;">{m['open_questions']} / {m['total_questions']}</div>
+          <div class="sub">{m['resolved_questions']} câu đã có quy định · Cần làm rõ: {', '.join(m['open_question_ids']) or '—'}</div>
         </div>
       </div>
 
-      <div class="sec-head">
-        <span>1. SỐ LIỆU CHỈ SỐ CHÍNH &amp; CHỈ SỐ THÀNH PHẦN (VI)</span>
-        <span>1. PRIMARY INDEX &amp; SUB-INDEX READOUT (EN)</span>
-      </div>
-      <div class="bilingual">
-        <div>
-          <p>{n_vi['p1_exec']}</p>
-          <p>{n_vi['p2_sub_and_ledger']}</p>
-        </div>
-        <div>
-          <p>{n_en['p1_exec']}</p>
-          <p>{n_en['p2_sub_and_ledger']}</p>
-        </div>
-      </div>
-
-      {f"<div class='sig-box'><strong>Danh mục URL ứng viên trong tuần ({wk_range_vi}, tóm tắt chủ đề tự động — không phải tiêu đề nguyên văn):</strong><ul>{sig_html}</ul></div>" if sig_html else ""}
-
-      <div class="sec-head">
-        <span>2. TIN QUỐC TẾ, {m['total_questions']} CÂU HỎI PHÁP LÝ &amp; GIỚI HẠN MÔ HÌNH (VI)</span>
-        <span>2. FOREIGN COUNTS, {m['total_questions']} LEGAL QUESTIONS &amp; MODEL LIMITS (EN)</span>
-      </div>
-      <div class="bilingual">
-        <div>
-          <p>{n_vi['p3_regime_context']}</p>
-          <p>{n_vi['p4_method_guard']}</p>
-        </div>
-        <div>
-          <p>{n_en['p3_regime_context']}</p>
-          <p>{n_en['p4_method_guard']}</p>
-        </div>
-      </div>
-
-      <div class="sec-head">
-        <span>3. BẢNG SỐ ĐẾM TRÊN 10 BÁO TRONG NƯỚC ({wk_range_vi})</span>
-        <span>3. 10-NEWSPAPER WEEKLY ARTICLE COUNTS</span>
-      </div>
+      <div class="sec-head"><span>Bốn nhóm chủ đề</span><span style="font-weight:400;font-size:12.5px;">Xem tên biến trong từ điển dữ liệu</span></div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Đầu báo quốc gia / Newspaper</th>
-              <th style="text-align:right">Tổng mục XML Sitemap</th>
-              <th style="text-align:right">Bài viết về chính sách DARA (n)</th>
-              <th style="text-align:right">Bài gắn nhãn nêu bất định DARU (n)</th>
+              <th>Nhóm chủ đề</th>
+              <th style="text-align:right">Điểm tuần</th>
+              <th style="text-align:right">Trung bình 13 tuần</th>
+            </tr>
+          </thead>
+          <tbody>{topic_rows_html}</tbody>
+        </table>
+      </div>
+
+      <div class="sec-head"><span>Tin quốc tế và câu hỏi pháp lý</span></div>
+      <div class="two-col">
+        <div class="note-box"><strong>Tin quốc tế</strong><p style="margin:6px 0 0;">{n_vi['foreign_news_note']}</p></div>
+        <div class="note-box"><strong>Câu hỏi pháp lý</strong><p style="margin:6px 0 0;">{n_vi['legal_status_note']}</p></div>
+      </div>
+
+      <div class="sec-head"><span>Số liệu có thể sai ở đâu?</span><a href="../phuong-phap/" style="font-size:12.5px;color:#006859;">Xem phương pháp và giới hạn →</a></div>
+      <div class="note-box">{n_vi['p4_method_guard']}</div>
+
+      <div class="sec-head"><span>Bài báo để đối chiếu ({wk_range_vi})</span></div>
+      <div class="sig-box">
+        <div style="color:#455e69;font-size:12.6px;">Chủ đề dưới đây do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.</div>
+        {f"<ul>{sig_html}</ul>" if sig_html else "<p style='margin:8px 0 0;'>Tuần này không có bài báo nào trong danh sách đối chiếu.</p>"}
+      </div>
+
+      <div class="sec-head"><span>Số bài của từng báo ({wk_range_vi})</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Báo</th>
+              <th style="text-align:right">Số đường dẫn trong sơ đồ trang</th>
+              <th style="text-align:right">Bài về chính sách</th>
+              <th style="text-align:right">Bài nêu điểm chưa rõ</th>
             </tr>
           </thead>
           <tbody>
@@ -1253,6 +1472,13 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
           </tbody>
         </table>
       </div>
+
+      <details style="margin-top:18px;font-size:12.8px;color:#455e69;">
+        <summary style="cursor:pointer;font-weight:600;color:#102e49;">Thông tin bản dựng kỹ thuật và bản tóm tắt tiếng Anh (English Summary)</summary>
+        <p style="margin:8px 0;">Bản dựng: <code>{payload['generated_at_ict']}</code> ({payload['run_origin']}).</p>
+        <p style="margin:6px 0;">{n_en['p1_exec']}</p>
+        <p style="margin:6px 0;">{n_en['p3_regime_context']}</p>
+      </details>
 
       <div class="disclaimer">
         <p style="margin:0 0 4px;">{payload['disclaimer_vi']}</p>
@@ -1264,7 +1490,7 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
 </html>
 """
     with open(out_html, "w", encoding="utf-8", newline="\n") as f:
-        f.write(html)
+        f.write(html_doc)
 
 
 def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
@@ -1272,6 +1498,7 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
     n_en = payload["narrative"]["en"]
     lr = payload["legal_review"]
     rev_en = lr["reviewed_date"] if lr["verified"] and lr["reviewed_date"] else "unverified"
+    site_base = payload.get("site_base_url") or "https://vhm43564h.github.io/VN-DARU-2/"
 
     rows_html = "".join(
         f"<tr><td><strong>{o['name_en']}</strong> <span style='color:#64748b;font-size:12px;'>({o['code']})</span></td>"
@@ -1287,14 +1514,14 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
         for s in payload.get("week_signals", [])[:6]
     )
 
-    html = f"""<!DOCTYPE html>
+    html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VN-DARU — Automated Weekly Data Bulletin ({payload['week_start']} to {payload['week_end']})</title>
   <meta name="description" content="Automated weekly data bulletin for ISO week {payload['week_start']} to {payload['week_end']} of the Vietnam Digital-Asset Regulatory Uncertainty Index (VN-DARU, CC BY 4.0)." />
-  <link rel="canonical" href="https://vhm43564h.github.io/VN-DARU-2/reports/VN_DARU_Weekly_Report_Latest_EN.html" />
+  <link rel="canonical" href="{site_base}reports/VN_DARU_Weekly_Report_Latest_EN.html" />
   <style>
     body {{ font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; background:#faf9f5; color:#122f48; margin:0; padding:20px; line-height:1.58; }}
     .sheet {{ max-width:980px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #c9d7d3; }}
@@ -1341,7 +1568,7 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
       <div>{payload['schedule_note_en']}</div>
       <div>
         <a class="btn" href="../index.html?lang=en">← Back to VN-DARU Home</a>
-        <a class="btn" href="VN_DARU_Weekly_Report_Latest.html">Bilingual / VI ↗</a>
+        <a class="btn" href="VN_DARU_Weekly_Report_Latest.html">Tiếng Việt ↗</a>
         <a class="btn btn-primary" href="VN_DARU_Weekly_Report_Latest_EN.pdf" download>↓ Download PDF (2 pages, EN)</a>
         <button class="btn" onclick="window.print()">Print / Save PDF</button>
       </div>
@@ -1377,7 +1604,7 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
         <p>{n_en['p2_sub_and_ledger']}</p>
       </div>
 
-      {f"<div class='sig-box'><strong>Recorded Candidate URLs During Week ({payload['week_start']} to {payload['week_end']} — automated topic summary from URL slug, not verbatim newspaper headline):</strong><ul>{sig_html}</ul></div>" if sig_html else ""}
+      {f"<div class='sig-box'><strong>Articles for Reference ({payload['week_start']} to {payload['week_end']} — automated topic summary from URL slug, not verbatim newspaper headline):</strong><ul>{sig_html}</ul></div>" if sig_html else ""}
 
       <div class="sec-head">2. EXCLUDED FOREIGN COVERAGE, {m['total_questions']} TRACKED LEGAL QUESTIONS &amp; MODEL LIMITS</div>
       <div class="prose">
@@ -1411,29 +1638,31 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
 </html>
 """
     with open(out_html, "w", encoding="utf-8", newline="\n") as f:
-        f.write(html)
+        f.write(html_doc)
 
 
 def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
+    plt.rcParams["pdf.fonttype"] = 42
+    plt.rcParams["ps.fonttype"] = 42
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Liberation Sans"]
     plt.rcParams["axes.unicode_minus"] = False
 
     m = payload["metrics"]
     t52 = payload["tail52"]
     n_vi = payload["narrative"]["vi"]
-    n_en = payload["narrative"]["en"]
     lr = payload["legal_review"]
-    wk_range_vi = fmt_week_range_vi(payload["week_start"], payload["week_end"], include_year=True)
-    rev_vi = fmt_date_vi(lr["reviewed_date"]) if lr["verified"] and lr["reviewed_date"] else "chưa xác minh"
+    wk_range_vi = fmt_week_natural_vi(payload["week_start"], payload["week_end"], include_year=True)
+    rev_vi = fmt_date_natural_vi(lr["reviewed_date"]) if lr["verified"] and lr["reviewed_date"] else "chưa xác minh"
 
-    def _wrap(s: str, width: int = 114) -> str:
+    def _wrap(s: str, width: int = 110) -> str:
         return "\n".join(textwrap.wrap(s, width=width))
 
     with PdfPages(out_pdf) as pdf:
+        # PAGE 1
         fig1 = plt.figure(figsize=(8.27, 11.69), dpi=300)
         fig1.patch.set_facecolor("white")
 
-        ax_ban = fig1.add_axes([0.04, 0.895, 0.92, 0.080])
+        ax_ban = fig1.add_axes([0.04, 0.892, 0.92, 0.082])
         ax_ban.set_facecolor("#102e49")
         ax_ban.set_xticks([])
         ax_ban.set_yticks([])
@@ -1441,8 +1670,8 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
             sp.set_visible(False)
         ax_ban.text(
             0.02,
-            0.77,
-            f"VN-DARU DỮ LIỆU MỞ (v2.3.5)  •  BẢN TIN DỮ LIỆU TUẦN TỰ ĐỘNG ({wk_range_vi} · KỲ {fmt_date_vi(payload['closing_monday_cycle'])})",
+            0.76,
+            f"VN-DARU  ·  {n_vi['date_status_line'].upper()}  ·  {n_vi['status_badge'].upper()}",
             color="#6edac4",
             fontsize=7.3,
             fontweight="bold",
@@ -1450,45 +1679,45 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
         )
         ax_ban.text(
             0.02,
-            0.43,
-            "Bản tin số liệu tuần tự động (tách biệt với nhận định có chữ ký tác giả)",
+            0.42,
+            n_vi["headline"],
             color="white",
-            fontsize=10.2,
+            fontsize=10.5,
             fontweight="bold",
             transform=ax_ban.transAxes,
         )
         ax_ban.text(
             0.02,
             0.13,
-            f"Đồng tác giả dữ liệu: Huỳnh Tấn Tới & Trần Thị Mỹ Hướng  •  DOI: 10.5281/zenodo.24855725  •  Built: {payload['generated_at_ict']}",
+            "Nguồn dữ liệu: Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (Tác giả liên hệ)  ·  DOI v2.3.5: 10.5281/zenodo.24855725",
             color="#cbd5e1",
-            fontsize=6.3,
+            fontsize=6.5,
             transform=ax_ban.transAxes,
         )
 
         kpi_specs = [
             (
-                "BÌNH QUÂN 13 TUẦN (GỐC = 100)",
-                f"{fmt_num_vi(m['ma13_daru'])}",
-                f"Gộp 13T: {fmt_num_vi(m['pooled13_daru'])} [{fmt_num_vi(m['ci13_lo'])}; {fmt_num_vi(m['ci13_hi'])}] (n={m['n_daru_13w']})",
+                "VN-DARU TRUNG BÌNH 13 TUẦN",
+                f"{fmt_num_vi(m['ma13_daru'])} điểm",
+                f"Điểm gộp 13 tuần: {fmt_num_vi(m['pooled13_daru'])} (khoảng 95%: {fmt_num_vi(m['ci13_lo'])}–{fmt_num_vi(m['ci13_hi'])})",
                 "#102e49",
             ),
             (
-                f"TUẦN CUỐI ({wk_range_vi})",
-                f"{fmt_num_vi(m['vn_daru'])}",
-                f"{m['n_daru_stories']} bài DARU / {m['n_dara_stories']} bài chính sách [{fmt_num_vi(m['ci95_lo'])}; {fmt_num_vi(m['ci95_hi'])}]",
+                f"TUẦN {wk_range_vi}",
+                f"{fmt_num_vi(m['vn_daru'])} điểm",
+                f"{m['n_dara_stories']} bài về chính sách · {m['n_daru_stories']} bài nêu điểm chưa rõ",
                 "#006859",
             ),
             (
-                f"{m['total_questions']} CÂU HỎI PHÁP LÝ (RÀ SOÁT {rev_vi})",
-                f"{m['open_questions']} / {m['total_questions']}",
-                f"Mở: {', '.join(m['open_question_ids'])}",
+                f"CÂU HỎI PHÁP LÝ (RÀ SOÁT {rev_vi})",
+                f"{m['open_questions']} / {m['total_questions']} cần làm rõ",
+                f"Mã mở: {', '.join(m['open_question_ids']) or '—'}",
                 "#b65026",
             ),
         ]
         for idx_k, (klbl, kval, ksub, kcol) in enumerate(kpi_specs):
             x0 = 0.04 + idx_k * 0.312
-            ax_k = fig1.add_axes([x0, 0.818, 0.296, 0.064])
+            ax_k = fig1.add_axes([x0, 0.812, 0.296, 0.066])
             ax_k.set_facecolor("#f8faf9")
             ax_k.set_xticks([])
             ax_k.set_yticks([])
@@ -1496,65 +1725,66 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
                 sp.set_color(kcol if side == "top" else "#cbd5e1")
                 sp.set_linewidth(2.0 if side == "top" else 0.7)
             ax_k.text(0.04, 0.76, klbl, color="#455e69", fontsize=6.2, fontweight="bold", transform=ax_k.transAxes)
-            ax_k.text(0.04, 0.36, kval, color=kcol, fontsize=12.0, fontweight="bold", transform=ax_k.transAxes)
-            ax_k.text(0.04, 0.09, ksub, color="#334155", fontsize=5.9, transform=ax_k.transAxes)
+            ax_k.text(0.04, 0.36, kval, color=kcol, fontsize=11.4, fontweight="bold", transform=ax_k.transAxes)
+            ax_k.text(0.04, 0.09, ksub, color="#334155", fontsize=5.8, transform=ax_k.transAxes)
 
-        ax_ts = fig1.add_axes([0.075, 0.575, 0.875, 0.210])
+        ax_ts = fig1.add_axes([0.075, 0.558, 0.875, 0.215])
         x_idx = np.arange(len(t52["weeks"]))
         daru_arr = np.array(t52["daru"], dtype=float)
         dara_arr = np.array(t52["dara"], dtype=float)
         ma13_arr = pd.Series(daru_arr).rolling(13, min_periods=1).mean().values
-        ax_ts.fill_between(x_idx, t52["ci_lo"], t52["ci_hi"], color="#99f6e4", alpha=0.35, label="Khoảng Jeffreys 95% đơn tuần")
-        ax_ts.bar(x_idx, daru_arr, color="#14766b", alpha=0.58, width=0.72, label="VN-DARU tuần")
-        ax_ts.plot(x_idx, ma13_arr, color="#102e49", lw=1.9, label="VN-DARU (bình quân 13 tuần)")
-        ax_ts.plot(x_idx, pd.Series(dara_arr).rolling(13, min_periods=1).mean().values, color="#d97706", lw=1.35, ls="--", label="VN-DARA (bình quân 13 tuần)")
-        ax_ts.axhline(100.0, color="#dc2626", lw=0.9, ls=":")
+        ax_ts.fill_between(x_idx, t52["ci_lo"], t52["ci_hi"], color="#99f6e4", alpha=0.35, label="Khoảng 95% từng tuần")
+        ax_ts.bar(x_idx, daru_arr, color="#14766b", alpha=0.58, width=0.72, label="VN-DARU từng tuần")
+        ax_ts.plot(x_idx, ma13_arr, color="#102e49", lw=1.9, label="VN-DARU trung bình 13 tuần")
+        ax_ts.plot(x_idx, pd.Series(dara_arr).rolling(13, min_periods=1).mean().values, color="#d97706", lw=1.35, ls="--", label="VN-DARA trung bình 13 tuần")
+        ax_ts.axhline(100.0, color="#dc2626", lw=0.9, ls=":", label="Mức gốc 100 điểm")
         step_x = max(1, len(x_idx) // 7)
         ticks_x = [i for i in x_idx[::step_x] if (len(x_idx) - 1 - i) >= 5]
         if len(x_idx) > 0:
             ticks_x.append(int(x_idx[-1]))
         tick_lbls = [
-            "T2 " + fmt_date_vi((dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=7)).isoformat())
-            if i == int(x_idx[-1])
-            else fmt_date_vi((dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=7)).isoformat())
+            fmt_date_natural_vi((dt.date.fromisoformat(t52["weeks"][i]) + dt.timedelta(days=6)).isoformat())
             for i in ticks_x
         ]
         ax_ts.set_xticks(ticks_x)
         ax_ts.set_xticklabels(tick_lbls, fontsize=6.4)
         ax_ts.tick_params(axis="y", labelsize=7.0)
-        ax_ts.set_ylabel("Điểm chỉ số (Gốc = 100)", fontsize=7.2)
+        ax_ts.set_ylabel("Điểm (mức gốc = 100)", fontsize=7.2)
         ax_ts.set_title(
-            f"52 tuần ISO gần nhất (theo kỳ chốt sáng Thứ Hai; T2 {fmt_date_vi(payload['closing_monday_cycle'])} chốt tuần {wk_range_vi})",
+            f"Diễn biến 52 tuần gần nhất (đến hết ngày {fmt_date_natural_vi(payload['week_end'])})",
             loc="left",
-            fontsize=7.5,
+            fontsize=7.6,
             fontweight="bold",
         )
-        ax_ts.legend(loc="upper right", fontsize=6.3, frameon=True, ncol=2)
+        ax_ts.legend(loc="upper right", fontsize=6.2, frameon=True, ncol=2)
         ax_ts.spines["top"].set_visible(False)
         ax_ts.spines["right"].set_visible(False)
 
-        ax_txt1 = fig1.add_axes([0.04, 0.055, 0.92, 0.485])
+        ax_txt1 = fig1.add_axes([0.04, 0.055, 0.92, 0.468])
         ax_txt1.axis("off")
+        legal_body_pdf = n_vi["legal_why_para"] + (f" {n_vi['legal_example_para']}" if n_vi.get("legal_example_para") else "")
+        sections_p1 = [
+            ("GHI CHÚ VỀ BẢN TIN TỰ ĐỘNG", DISCLOSURE_VI),
+            ("TUẦN NÀY CÓ GÌ ĐÁNG CHÚ Ý?", f"{n_vi['week_story_para']} {n_vi['four_week_para']}"),
+            (n_vi["legal_why_heading"].upper(), legal_body_pdf),
+            ("TIN QUỐC TẾ VÀ CÂU HỎI PHÁP LÝ", f"{n_vi['foreign_news_note']} {n_vi['legal_status_note']}"),
+            ("SỐ LIỆU CÓ THỂ SAI Ở ĐÂU?", n_vi["p4_method_guard"]),
+        ]
         y_cur = 0.99
-        for sec_t, body_s in [
-            ("KHAI BÁO BẢN TIN DỮ LIỆU TỰ ĐỘNG", DISCLOSURE_VI),
-            ("TÓM TẮT NHANH", n_vi["lead_brief"]),
-            ("1. SỐ LIỆU CHỈ SỐ CHÍNH (13 TUẦN & TUẦN CUỐI — VI)", n_vi["p1_exec"]),
-            ("2. PRIMARY INDEX READOUT (13-WEEK & SINGLE-WEEK — EN)", n_en["p1_exec"]),
-        ]:
-            ax_txt1.text(0.0, y_cur, sec_t, color="#102e49", fontsize=7.5, fontweight="bold", va="top", transform=ax_txt1.transAxes)
-            y_cur -= 0.032
-            wrapped = _wrap(body_s, 114)
-            ax_txt1.text(0.0, y_cur, wrapped, color="#1e293b", fontsize=6.75, va="top", linespacing=1.20, transform=ax_txt1.transAxes)
-            y_cur -= 0.029 * (wrapped.count("\n") + 1.75)
+        for sec_t, body_s in sections_p1:
+            ax_txt1.text(0.0, y_cur, sec_t, color="#102e49", fontsize=7.6, fontweight="bold", va="top", transform=ax_txt1.transAxes)
+            y_cur -= 0.036
+            wrapped = _wrap(body_s, 111)
+            ax_txt1.text(0.0, y_cur, wrapped, color="#1e293b", fontsize=7.0, va="top", linespacing=1.24, transform=ax_txt1.transAxes)
+            y_cur -= 0.031 * (wrapped.count("\n") + 1.8)
 
         fig1.text(
             0.5,
             0.022,
-            "Trang 1 / 2  •  VN-DARU v2.3.5 (DOI: 10.5281/zenodo.24855725)  •  Bản tin dữ liệu tự động; không phải tư vấn đầu tư hay tư vấn pháp lý",
+            "Trang 1 / 2  ·  VN-DARU v2.3.5 (DOI: 10.5281/zenodo.24855725)  ·  Huỳnh Tấn Tới và Trần Thị Mỹ Hướng",
             ha="center",
-            color="#64748b",
-            fontsize=6.5,
+            color="#475569",
+            fontsize=6.6,
         )
         pdf.savefig(fig1)
         plt.close(fig1)
@@ -1565,30 +1795,64 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
 
         ax_p2 = fig2.add_axes([0.04, 0.055, 0.92, 0.905])
         ax_p2.axis("off")
+
         ax_p2.text(
             0.0,
             0.992,
-            f"3. BẢNG SỐ ĐẾM TRÊN 10 BÁO TRONG NƯỚC ({wk_range_vi})",
+            f"BỐN NHÓM CHỦ ĐỀ (TUẦN {wk_range_vi} VÀ TRUNG BÌNH 13 TUẦN)",
             color="#102e49",
-            fontsize=8.3,
+            fontsize=8.2,
             fontweight="bold",
             va="top",
             transform=ax_p2.transAxes,
         )
+        topic_tbl_data = [["Nhóm chủ đề", "Điểm tuần", "Trung bình 13 tuần"]]
+        for tr in n_vi.get("topic_rows", []):
+            topic_tbl_data.append([tr["label_vi"], fmt_num_vi(tr["week_score"]), fmt_num_vi(tr["ma13_score"])])
+        tbl_top = ax_p2.table(
+            cellText=topic_tbl_data[1:],
+            colLabels=topic_tbl_data[0],
+            colWidths=[0.62, 0.19, 0.19],
+            bbox=[0.0, 0.825, 1.0, 0.145],
+            cellLoc="center",
+        )
+        tbl_top.auto_set_font_size(False)
+        tbl_top.set_fontsize(7.1)
+        for (r_i, c_i), cell in tbl_top.get_celld().items():
+            cell.set_edgecolor("#cbd5e1")
+            if r_i == 0:
+                cell.set_facecolor("#102e49")
+                cell.get_text().set_color("white")
+                cell.get_text().set_weight("bold")
+            else:
+                cell.set_facecolor("#f8fafc" if r_i % 2 == 1 else "white")
+                if c_i == 0:
+                    cell.get_text().set_ha("left")
+                    cell.PAD = 0.03
 
-        tbl_data = [["Mã báo", "Đầu báo quốc gia / Newspaper", "Tổng URL Sitemap", "Bài chính sách DARA", "Bài bất định DARU"]]
+        ax_p2.text(
+            0.0,
+            0.790,
+            f"SỐ BÀI CỦA TỪNG BÁO ({wk_range_vi})",
+            color="#102e49",
+            fontsize=8.2,
+            fontweight="bold",
+            va="top",
+            transform=ax_p2.transAxes,
+        )
+        tbl_data = [["Mã", "Báo", "Đường dẫn sơ đồ trang", "Bài về chính sách", "Bài nêu điểm chưa rõ"]]
         for o in payload["outlets"]:
-            tbl_data.append([o["code"], f"{o['name_vi']} ({o['name_en']})", fmt_int_vi(o["tot_raw"]), str(o["dara"]), str(o["daru"])])
+            tbl_data.append([o["code"], o["name_vi"], fmt_int_vi(o["tot_raw"]), str(o["dara"]), str(o["daru"])])
 
         tbl = ax_p2.table(
             cellText=tbl_data[1:],
             colLabels=tbl_data[0],
-            colWidths=[0.13, 0.41, 0.16, 0.15, 0.15],
-            bbox=[0.0, 0.730, 1.0, 0.240],
+            colWidths=[0.13, 0.31, 0.22, 0.17, 0.17],
+            bbox=[0.0, 0.515, 1.0, 0.252],
             cellLoc="center",
         )
         tbl.auto_set_font_size(False)
-        tbl.set_fontsize(6.9)
+        tbl.set_fontsize(6.95)
         for (r_i, c_i), cell in tbl.get_celld().items():
             cell.set_edgecolor("#cbd5e1")
             if r_i == 0:
@@ -1601,25 +1865,46 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
                     cell.get_text().set_ha("left")
                     cell.PAD = 0.03
 
-        y2 = 0.695
-        for sec_t, body_s in [
-            (f"4. CHỈ SỐ THÀNH PHẦN & {m['total_questions']} CÂU HỎI PHÁP LÝ CẦN THEO DÕI (VI)", n_vi["p2_sub_and_ledger"] + " " + n_vi["p3_regime_context"]),
-            ("5. GIỚI HẠN MÔ HÌNH & TRẠNG THÁI DỮ LIỆU (VI)", n_vi["p4_method_guard"]),
-            (f"6. SUB-INDICES, {m['total_questions']} LEGAL QUESTIONS & MODEL LIMITS (EN)", n_en["p2_sub_and_ledger"] + " " + n_en["p3_regime_context"] + " " + n_en["p4_method_guard"]),
-            ("MIỄN TRỪ TRÁCH NHIỆM / DISCLAIMER", DISCLAIMER_VI + " " + DISCLAIMER_EN),
-        ]:
-            ax_p2.text(0.0, y2, sec_t, color="#102e49", fontsize=7.5, fontweight="bold", va="top", transform=ax_p2.transAxes)
-            y2 -= 0.022
-            wrapped2 = _wrap(body_s, 115)
-            ax_p2.text(0.0, y2, wrapped2, color="#1e293b", fontsize=6.8, va="top", linespacing=1.19, transform=ax_p2.transAxes)
-            y2 -= 0.0175 * (wrapped2.count("\n") + 1.8)
+        sigs = payload.get("week_signals", [])[:6]
+        if sigs:
+            sig_body = (
+                "Chủ đề do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc: "
+                + "; ".join(
+                    f"{s['outlet_vi']} ({fmt_date_natural_vi(s['pub_date'])}): {s['headline_vi'].lower()}"
+                    for s in sigs
+                )
+                + "."
+            )
+        else:
+            sig_body = "Tuần này không có bài báo nào trong danh sách đối chiếu."
 
-        fig2.text(0.5, 0.022, "Trang 2 / 2  •  https://vhm43564h.github.io/VN-DARU-2/  •  DOI: 10.5281/zenodo.24855725", ha="center", color="#64748b", fontsize=6.5)
+        y2 = 0.475
+        for sec_t, body_s in [
+            ("BÀI BÁO ĐỂ ĐỐI CHIẾU", sig_body),
+            ("LỜI CHIA SẺ MẪU", n_vi["share_draft"]),
+            ("THÔNG TIN TẠO TỆP VÀ LƯU Ý", f"Bản dựng: {payload['generated_at_ict']} ({payload['run_origin']}). {DISCLAIMER_VI}"),
+        ]:
+            ax_p2.text(0.0, y2, sec_t, color="#102e49", fontsize=7.6, fontweight="bold", va="top", transform=ax_p2.transAxes)
+            y2 -= 0.024
+            wrapped2 = _wrap(body_s, 111)
+            ax_p2.text(0.0, y2, wrapped2, color="#1e293b", fontsize=6.95, va="top", linespacing=1.22, transform=ax_p2.transAxes)
+            y2 -= 0.020 * (wrapped2.count("\n") + 1.9)
+
+        fig2.text(
+            0.5,
+            0.022,
+            f"Trang 2 / 2  ·  https://vhm43564h.github.io/VN-DARU-2/ban-tin/{payload['week_start']}/  ·  CC BY 4.0",
+            ha="center",
+            color="#475569",
+            fontsize=6.6,
+        )
         pdf.savefig(fig2)
         plt.close(fig2)
 
 
 def write_english_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
+    plt.rcParams["pdf.fonttype"] = 42
+    plt.rcParams["ps.fonttype"] = 42
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Liberation Sans"]
     plt.rcParams["axes.unicode_minus"] = False
 
@@ -1677,7 +1962,7 @@ def write_english_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
                 "#102e49",
             ),
             (
-                "SINGLE WEEK (SPARSE)",
+                "SINGLE WEEK",
                 f"{fmt_num_en(m['vn_daru'])}",
                 f"n={m['n_daru_stories']} DARU / {m['n_dara_stories']} policy [{fmt_num_en(m['ci95_lo'])}, {fmt_num_en(m['ci95_hi'])}]",
                 "#006859",
@@ -1832,8 +2117,8 @@ def _write_archive_safely(payload: dict[str, Any], arch_dir: str, is_en: bool) -
     """
     Never overwrites an existing erratum-locked or already-published historical archive report.
     If `VN_DARU_Report_<week>[_EN].md` already exists:
-      - If it carries `ERRATUM_LOCKED`, writes `VN_DARU_Report_<week>[_EN]_rev1.md` instead.
-      - Otherwise, preserves existing archive file intact unless `--force-archive-revision` writes `_revN.md`.
+      - If it carries `ERRATUM_LOCKED`, preserves existing `_rev1.md` if already issued, or creates `_rev1.md` once.
+      - Otherwise, preserves existing archive file intact.
     """
     suffix = "_EN" if is_en else ""
     base_p = os.path.join(arch_dir, f"VN_DARU_Report_{payload['week_start']}{suffix}.md")
@@ -1846,16 +2131,16 @@ def _write_archive_safely(payload: dict[str, Any], arch_dir: str, is_en: bool) -
     existing_txt = Path(base_p).read_text(encoding="utf-8")
     if "ERRATUM_LOCKED" in existing_txt:
         rev_p = os.path.join(arch_dir, f"VN_DARU_Report_{payload['week_start']}{suffix}_rev1.md")
-        writer(payload, rev_p)
+        if not os.path.isfile(rev_p):
+            writer(payload, rev_p)
         return rev_p
 
-    # Existing archive without erratum lock: preserve original historical snapshot untouched
     return base_p
 
 
 def save_period_snapshot(repo_root: str, payload: dict[str, Any]) -> str:
     """
-    Saves an immutable per-period JSON snapshot (`docs/data/period_snapshots/<week_start>.json`)
+    Saves a per-period JSON snapshot (`docs/data/period_snapshots/<week_start>.json`)
     with a deterministic data fingerprint (`data_fingerprint_sha256`) so past bulletins and
     signed Monday Notes never depend solely on `Latest`.
     """
@@ -1876,7 +2161,6 @@ def save_period_snapshot(repo_root: str, payload: dict[str, Any]) -> str:
     snap_obj["data_fingerprint_sha256"] = data_sha
     snap_p = snap_dir / f"{payload['week_start']}.json"
 
-    # Preserve original `generated_at_ict` if data fingerprint did not change!
     if snap_p.is_file():
         try:
             old_snap = json.loads(snap_p.read_text(encoding="utf-8"))
@@ -1916,7 +2200,6 @@ def main() -> None:
     data_sha = save_period_snapshot(repo_root, payload)
     payload["data_fingerprint_sha256"] = data_sha
 
-    # Also ensure historical snapshots exist for weeks >= 307 (`2026-11-23`, `2026-11-30`, `2026-12-07`)
     for hist_idx in range(307, payload["n_total_weeks"] - 1):
         hist_p = build_report_payload(repo_root, target_week_idx=hist_idx, generated_at_ict=payload["generated_at_ict"])
         save_period_snapshot(repo_root, hist_p)

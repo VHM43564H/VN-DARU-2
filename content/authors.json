@@ -1,7 +1,11 @@
 {
-  "schema_version": "1.0",
-  "institutional_disclaimer_vi": "Quan điểm học thuật và các ghi chú có chữ ký trên trang này là của cá nhân tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP. Hồ Chí Minh. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý.",
+  "schema_version": "1.1",
+  "institutional_disclaimer_vi": "Các tác giả trình bày quan điểm cá nhân. Nội dung trên trang không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM và không thay thế tư vấn pháp lý hoặc đầu tư.",
   "institutional_disclaimer_en": "Academic views and signed notes on this observatory belong solely to the individual authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing on this site constitutes investment or legal advice.",
+  "group_lead_vi": "Huỳnh Tấn Tới và Trần Thị Mỹ Hướng cùng xây dựng bộ dữ liệu VN-DARU và VN-DARA. Hai tác giả đã đọc và đối chiếu kết quả phân loại trên mẫu 150 bài báo với sự hỗ trợ của AI. Họ cũng rà soát 16 văn bản để theo dõi 19 câu hỏi pháp lý về tài sản số.",
+  "group_lead_en": "Huynh Tan Toi and Tran Thi My Huong co-developed the VN-DARU and VN-DARA datasets, reviewed and adjudicated the 150-article AI-assisted evaluation sample, and manually tracked 19 legal questions across 16 statutory instruments.",
+  "contact_guide_vi": "Góp ý về dữ liệu, mã nguồn hoặc ghi chú pháp lý, vui lòng viết cho Huỳnh Tấn Tới. Về bản thảo nghiên cứu, vui lòng liên hệ Trần Thị Mỹ Hướng.",
+  "contact_guide_en": "For questions regarding open data, source code, or legal tracking notes, please write to Huynh Tan Toi. For inquiries regarding the research manuscript, please contact Tran Thi My Huong.",
   "authors": {
     "huynh-tan-toi": {
       "id": "huynh-tan-toi",
@@ -12,13 +16,15 @@
       "role_vi": "Đồng tác giả bộ dữ liệu",
       "role_en": "Dataset Co-Author",
       "corresponding": false,
-      "affiliation_vi": "Agribank, TP. Hồ Chí Minh, Việt Nam",
+      "affiliation_vi": "Agribank, TP.HCM",
       "affiliation_en": "Agribank, Ho Chi Minh City, Vietnam",
       "orcid": "0009-0008-2542-6645",
       "orcid_url": "https://orcid.org/0009-0008-2542-6645",
       "email": "Huynhtantoi.law@gmail.com",
       "profile_path": "tac-gia/huynh-tan-toi/",
-      "research_focus_vi": "Pháp luật tài chính – ngân hàng, khung pháp lý tài sản số và đo lường bất định pháp lý từ dữ liệu văn bản mở.",
+      "bio_vi": "Huỳnh Tấn Tới công tác tại Agribank, TP.HCM. Anh nghiên cứu pháp luật trong lĩnh vực tài chính, ngân hàng và tài sản số. Anh cùng Trần Thị Mỹ Hướng xây dựng VN-DARU để theo dõi cách báo chí đưa tin về những điểm chưa rõ trong quy định về tài sản số. Hai tác giả cũng đọc các văn bản pháp luật để xem những câu hỏi nào đã có lời giải.",
+      "bio_en": "Huynh Tan Toi works at Agribank in Ho Chi Minh City. His research focuses on banking, finance, and digital-asset law. Together with Tran Thi My Huong, he built VN-DARU to track how domestic newspapers cover unresolved points in digital-asset regulations and reviewed statutory texts to track open legal questions.",
+      "research_focus_vi": "Pháp luật trong lĩnh vực tài chính, ngân hàng và tài sản số.",
       "research_focus_en": "Banking and financial law, digital-asset regulatory frameworks, and text-based open-data measurement of regulatory uncertainty."
     },
     "tran-thi-my-huong": {
@@ -30,13 +36,15 @@
       "role_vi": "Đồng tác giả bộ dữ liệu · Tác giả liên hệ",
       "role_en": "Dataset Co-Author · Corresponding Author",
       "corresponding": true,
-      "affiliation_vi": "Khoa Luật Kinh tế, Trường Đại học Ngân hàng TP. Hồ Chí Minh, Việt Nam",
+      "affiliation_vi": "Khoa Luật Kinh tế, Trường Đại học Ngân hàng TP.HCM",
       "affiliation_en": "Faculty of Economic Law, Banking University of Ho Chi Minh City, Vietnam",
       "orcid": "0009-0000-8579-680X",
       "orcid_url": "https://orcid.org/0009-0000-8579-680X",
       "email": "Huongttm@hub.edu.vn",
       "profile_path": "tac-gia/#tran-thi-my-huong",
-      "research_focus_vi": "Pháp luật kinh tế, quản trị định chế tài chính và khung thực thi thí điểm thị trường tài sản mã hóa.",
+      "bio_vi": "Trần Thị Mỹ Hướng công tác tại Khoa Luật Kinh tế, Trường Đại học Ngân hàng TP.HCM. Chị nghiên cứu pháp luật kinh tế, quản trị các định chế tài chính và việc thực hiện thí điểm thị trường tài sản mã hóa. Chị là tác giả liên hệ của nghiên cứu.",
+      "bio_en": "Tran Thi My Huong teaches at the Faculty of Economic Law, Banking University of Ho Chi Minh City. Her research covers economic law, governance of financial institutions, and the pilot implementation of the crypto-asset market. She serves as the corresponding author of the study.",
+      "research_focus_vi": "Pháp luật kinh tế, quản trị các định chế tài chính và việc thực hiện thí điểm thị trường tài sản mã hóa.",
       "research_focus_en": "Economic law, financial-institution governance, and regulatory implementation of digital-asset market pilots."
     }
   }

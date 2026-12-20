@@ -1,4 +1,4 @@
-/* VN-DARU Open Data Portal Interactive Script (Dataset v2.3.5 — Neutral Academic Register) */
+/* VN-DARU Open Data Portal Interactive Script (Dataset v2.3.5 — Academic & Approachable Vietnamese Register) */
 (function () {
   let STATE = {
     lang: "vi",
@@ -7,7 +7,7 @@
     range: "all",
     citeFmt: "apa",
     hoverMonthIdx: null,
-    simRegimeIdx: 5, // Default: Vietnam Res. 05 Art. 8 10,000B VND illustrative benchmark
+    simRegimeIdx: 5, // Default: Vietnam Res. 05 Art. 8 10,000B VND + positive 4Q profit benchmark
     simSector: "ALL",
     ledFilter: "ALL",
     aseanTab: "comp",
@@ -31,602 +31,642 @@
     report: window.VNDARU_WEEKLY_REPORT || null,
   };
 
-  // Illustrative hypothetical comparison rules (parent-firm 2024Q3 charter capital vs. exchange statutory minimums)
+  // Parent-firm 2024Q3 charter capital vs. statutory exchange thresholds (illustrative comparison, never licensing eligibility)
   const SIM_REGIMES = [
-    { code: "EU_MiCA", vi: "Giả định sàn MiCA Class 3 (mức sàn €150k ≈ 4,05 tỷ VND*)", en: "Hypothetical MiCA Class 3 floor (€150k ≈ 4.05B VND*)", vndBn: 4.05, vnRule: false },
-    { code: "SG_PSA", vi: "Giả định sàn Singapore MPI (S$250k ≈ 4,65 tỷ VND)", en: "Hypothetical Singapore MPI floor (S$250k ≈ 4.65B VND)", vndBn: 4.65, vnRule: false },
-    { code: "PH_BSP", vi: "Giả định sàn Philippines VASP (₱50M ≈ 21,5 tỷ VND)", en: "Hypothetical Philippines VASP floor (₱50M ≈ 21.5B VND)", vndBn: 21.5, vnRule: false },
-    { code: "TH_SEC", vi: "Giả định sàn Thái Lan DAX (฿100M ≈ 72,5 tỷ VND)", en: "Hypothetical Thailand DAX floor (฿100M ≈ 72.5B VND)", vndBn: 72.5, vnRule: false },
-    { code: "ID_OJK", vi: "Giả định sàn Indonesia PAKD (Rp100B ≈ 157,5 tỷ VND)", en: "Hypothetical Indonesia PAKD floor (Rp100B ≈ 157.5B VND)", vndBn: 157.5, vnRule: false },
-    { code: "VN_10T", vi: "Minh họa vốn điều lệ ≥ 10.000 tỷ VND & có lãi (NQ 05 Điều 8)", en: "Illustrative ≥ 10,000B VND charter & profitable (Res. 05 Art. 8)", vndBn: 10000.0, vnRule: true },
+    { code: "EU_MiCA", vi: "Mức vốn sàn EU MiCA nhóm 3 (€150.000 ≈ 4,05 tỷ đồng)", en: "EU MiCA Class 3 floor (€150k ≈ 4.05B VND)", vndBn: 4.05, vnRule: false },
+    { code: "SG_PSA", vi: "Mức vốn Singapore MPI (250.000 SGD ≈ 4,65 tỷ đồng)", en: "Singapore MPI floor (S$250k ≈ 4.65B VND)", vndBn: 4.65, vnRule: false },
+    { code: "PH_BSP", vi: "Mức vốn Philippines VASP (50 triệu PHP ≈ 21,5 tỷ đồng)", en: "Philippines VASP floor (₱50M ≈ 21.5B VND)", vndBn: 21.5, vnRule: false },
+    { code: "TH_SEC", vi: "Mức vốn sàn Thái Lan DAX (100 triệu THB ≈ 72,5 tỷ đồng)", en: "Thailand DAX floor (฿100M ≈ 72.5B VND)", vndBn: 72.5, vnRule: false },
+    { code: "ID_OJK", vi: "Mức vốn sàn Indonesia PAKD (100 tỷ IDR ≈ 157,5 tỷ đồng)", en: "Indonesia PAKD floor (Rp100B ≈ 157.5B VND)", vndBn: 157.5, vnRule: false },
+    { code: "VN_10T", vi: "Mức so sánh Việt Nam: vốn ≥ 10.000 tỷ đồng và có lãi 4 quý (Điều 8 NQ 05)", en: "Vietnam benchmark: charter ≥ 10,000B VND & positive 4Q profit (Res. 05 Art. 8)", vndBn: 10000.0, vnRule: true },
   ];
+
+  const SECTOR_LABELS = {
+    BANK: { vi: "Ngân hàng", en: "BANK" },
+    BROKERAGE: { vi: "Chứng khoán", en: "BROKERAGE" },
+    TECH: { vi: "Công nghệ", en: "TECH" },
+    CONTROL: { vi: "Đối chứng", en: "CONTROL" },
+  };
+
+  const PILLAR_LABELS = {
+    Licensing_Sandbox: { vi: "Cấp phép và thí điểm", en: "Licensing / Sandbox" },
+    Tax_Accounting: { vi: "Thuế và kế toán", en: "Tax & Accounting" },
+    AML_FATF: { vi: "Phòng, chống rửa tiền và FATF", en: "AML / FATF" },
+    Property_Payment: { vi: "Tài sản và thanh toán", en: "Property & Payment" },
+  };
 
   const I18N = {
     vi: {
       brand_open_tag: "DỮ LIỆU MỞ",
-      nav_menu_btn: "Danh mục",
-      nav_notes: "Ghi chú",
-      nav_primer: "Cách đọc",
+      nav_menu_btn: "Menu",
+      nav_notes: "Ghi chú thứ Hai",
+      nav_primer: "Cách đọc chỉ số",
       nav_method: "Phương pháp",
       nav_chart: "Biểu đồ",
-      nav_verify: "Kiểm chứng",
+      nav_verify: "Tra cứu",
       nav_data: "Tải dữ liệu",
-      nav_cite: "❝ Trích dẫn",
-      nav_ledger: "19 câu hỏi pháp lý",
+      nav_cite: "Cách trích dẫn",
+      nav_ledger: "Câu hỏi pháp lý",
       nav_ongoing: "Nghiên cứu mở rộng",
-      nav_report: "Bản tin số",
+      nav_report: "Bản tin tuần",
       nav_author_profile: "Huỳnh Tấn Tới",
-      site_title: "Chỉ số bất định pháp lý về tài sản số tại Việt Nam — VN-DARU",
-      site_sub: "Dự kiến cập nhật sáng thứ Hai • Kỳ 14/12/2026 (310 tuần: 04/01/2021 – 13/12/2026) • Rà soát pháp lý: 29/11/2026",
+      site_title: "VN-DARU – Chỉ số bất định pháp lý về tài sản số tại Việt Nam",
+      site_sub: "Dự kiến cập nhật vào sáng thứ Hai",
       hero_h1: "Chỉ số bất định pháp lý về tài sản số tại Việt Nam",
-      hero_desc: "VN-DARU theo dõi mức độ báo chí trong nước đề cập đến những điểm còn chưa rõ trong quy định về tài sản số.",
-      auth_coauthors_prefix: "Đồng tác giả bộ dữ liệu:",
+      hero_desc: "VN-DARU theo dõi mức độ báo chí đề cập đến những điểm chưa rõ trong quy định về tài sản số tại Việt Nam. Chỉ số được tính từ tin, bài của 10 báo trong nước.",
+      auth_coauthors_prefix: "Đồng tác giả bộ dữ liệu",
       author_1_display: "Huỳnh Tấn Tới",
       auth_and: "và",
       author_2_display: "Trần Thị Mỹ Hướng",
-      doi_rel_lbl: "Bản nghiên cứu cố định v2.3.5:",
-      doi_con_lbl: "DOI khái niệm:",
-      doi_cov_lbl: "310 tuần ISO, tuần đầu 04/01/2021, tuần cuối 07–13/12/2026",
-      hero_legal_rev_lbl: "Rà soát pháp lý:",
-      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Kỳ 14/12/2026</span> Tuần dữ liệu <strong>07–13/12/2026</strong> (Tuần #310, có dữ liệu tạm tính) • <span class=\"sched-pill-next\">Dự kiến cập nhật sáng thứ Hai 21/12/2026</span> (khi tuần 14–20/12/2026 kết thúc đủ 7 ngày)",
-      hero_pts_unit: "điểm (so với mức gốc 100)",
-      hero_inline_caveat: "Lưu ý ngay cạnh số liệu: Điểm chỉ số là tỷ suất chuẩn hóa (trung bình 308 tuần gốc = 100), không phải thang điểm rủi ro; số bài tuần lẻ rất thưa (152/308 tuần gốc bằng 0) và bộ phân loại có sai số (precision 0,555; độ nhạy 0,213 trên mẫu đối chứng N = 150).",
-      btn_dl_v235: "↓ Bản nghiên cứu cố định v2.3.5 (308 tuần)",
-      btn_dl_live_csv: "↓ CSV cập nhật (310 tuần · có dữ liệu tạm tính)",
-      btn_open_period_page: "Trang tĩnh kỳ này ↗",
-      btn_jump_cite: "❝ Trích dẫn & DOI",
-      btn_open_dict: "Từ điển dữ liệu (Markdown)",
-      btn_dl_brief: "Policy Brief số 01 (PDF)",
-      cite_title_inline: "❝ Cách trích dẫn bộ dữ liệu mở (Zenodo v2.3.5 • DOI: 10.5281/zenodo.24855725 • CC BY 4.0)",
-      btn_repo: "Kho mã nguồn GitHub ↗",
-      auth_heading: "Đồng tác giả bộ dữ liệu",
       corr_badge: "Tác giả liên hệ",
-      hero_disclaimer_short: "Quan điểm học thuật trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý.",
-      kpi1_lbl: "VN-DARU / Trung bình 13 tuần (14/09–13/12/2026)",
-      kpi2_lbl: "Đỉnh lịch sử chuỗi quan sát (2021–2026)",
-      kpi3_lbl: "19 câu hỏi pháp lý cần theo dõi (rà soát: 29/11/2026)",
-      hero_13w_chart_title: "Số bài được gắn nhãn nêu bất định mỗi tuần (13 tuần)",
-      hero_13w_tbl_toggle: "Bảng số liệu 13 tuần tương ứng biểu đồ",
-      th_policy_n: "Bài viết về chính sách",
-      th_labeled_u_n: "Bài gắn nhãn bất định",
-      mn_eyebrow: "Ghi chú thứ Hai • Nhận định có chữ ký tác giả",
-      mn_empty_title: "Chưa có ghi chú ký tên riêng cho kỳ này",
-      mn_empty_body: "VN-DARU tách bạch hoàn toàn giữa <strong>bản tin dữ liệu tự động</strong> (do máy tính xuất từ số đếm đã kiểm định) và <strong>Ghi chú thứ Hai</strong> (nhận định ngắn 100–200 chữ do tác giả trực tiếp đối chiếu văn bản quy phạm, ký duyệt và hợp nhất qua GitHub). Khi chưa có ghi chú đã duyệt cho kỳ hiện tại, hệ thống chỉ xuất bản bản tin số tự động bên dưới và tuyệt đối không gắn chữ ký tác giả vào lời bình tự động.",
-      mn_btn_author: "Hồ sơ & ghi chú của Huỳnh Tấn Tới →",
-      mn_btn_archive: "Kho lưu trữ bản tin theo kỳ ↗",
-      aside_eyebrow: "Từ bảng theo dõi pháp lý",
-      aside_open_heading: "7 trong 19 câu hỏi còn mở",
-      aside_open_p2: "Việc báo chí ít đề cập đến một vấn đề trong vài tuần lẻ chưa đủ để kết luận vấn đề pháp lý đó đã được giải quyết.",
-      aside_open_link: "Xem đầy đủ 19 câu hỏi pháp lý cần theo dõi ↓",
-      rep_eyebrow: "Bản tin dữ liệu tự động • Mẫu câu định sẵn có kiểm thử",
-      rep_btn_permalink: "Đường dẫn tĩnh kỳ này ↗",
-      share_bar_lbl: "Chia sẻ đường dẫn ổn định kỳ này:",
-      share_utm_lbl: "Kênh UTM tùy chọn",
-      utm_none: "Không gắn UTM",
-      btn_copy_period_url: "🔗 Sao chép liên kết kỳ",
-      btn_copy_share_draft: "📝 Sao chép nội dung nháp",
-      primer_title: "Cách đọc VN-DARU và VN-DARA qua hai tuần năm 2025 và xu hướng theo tháng",
-      primer_sub: "Phân biệt bài viết về chính sách (DARA) với bài được gắn nhãn nêu bất định (DARU), kèm xu hướng gộp theo tháng (2021–2026).",
-      primer_r1: "<strong>Về số đếm bài báo (<code>n</code>):</strong> <strong>DARA</strong> là số bài viết về chính sách tài sản số trong nước; <strong>DARU</strong> là tập con số bài được bộ phân loại gắn nhãn nêu bất định pháp lý (đang dự thảo, chưa rõ điều kiện cấp phép, thuế, lưu ký...; luôn có <code>0 ≤ n_DARU ≤ n_DARA</code>).",
-      primer_r2: "<strong>Về điểm chỉ số (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Điểm chỉ số là <strong>tỷ suất bài viết đã chuẩn hóa</strong> trên tổng lượng bài của 10 báo (mức trung bình giai đoạn gốc 308 tuần <code>= 100,00</code>) — không phải số bài tuyệt đối và không phải thang điểm rủi ro 0–100.",
-      primer_ex_h: "Đối chiếu hai tuần tiêu biểu năm 2025 từ dữ liệu gốc",
-      primer_ex_1: "<strong>• Tuần 03–09/03/2025 (Chỉ thị 05/CT-TTg giao soạn khung pháp lý — chưa có quy định chi tiết):</strong> Hệ thống ghi nhận <strong>39 bài viết về chính sách</strong> (<code>VN-DARA = 417,83</code>), trong đó có <strong>14 bài được gắn nhãn nêu bất định</strong> trên mẫu số <code>11.822</code> bài → <code>VN-DARU = 950,48</code>.",
-      primer_ex_2: "<strong>• Tuần 08–14/09/2025 (ban hành Nghị quyết 05/2025/NQ-CP thiết lập khung thí điểm):</strong> Số bài viết về chính sách tăng lên <strong>72 bài</strong> (<code>VN-DARA = 724,15</code>), nhưng phần lớn thông tin quy định vừa ban hành; chỉ <strong>6 bài nêu điểm còn chưa rõ</strong> → <code>VN-DARU = 382,41</code>.",
-      primer_chart_h: "Biểu đồ xu hướng theo tháng: VN-DARU và VN-DARA (01/2021 – nay)",
-      primer_chart_note: "Hỗ trợ di chuột hoặc chạm • Trung bình gốc = 100",
-      primer_leg_u: "VN-DARU tháng (bài gắn nhãn nêu bất định)",
-      primer_leg_a: "VN-DARA tháng (bài viết về chính sách)",
-      primer_leg_m: "Mức gốc = 100 (* tháng có dữ liệu tạm tính)",
-      monthly_tbl_toggle: "Bảng số liệu theo tháng tương ứng (12 tháng gần nhất)",
+      doi_rel_lbl: "Bản nghiên cứu v2.3.5",
+      doi_con_lbl: "DOI chung cho mọi phiên bản",
+      doi_cov_lbl: "310 tuần, từ 4/1/2021 đến 13/12/2026",
+      hero_legal_rev_lbl: "Rà soát văn bản",
+      hero_sched_strip: "Tuần 7–13/12/2026 · Kỳ 14/12/2026 · Có số liệu tạm tính",
+      hero_pts_unit: "điểm",
+      hero_limits_link: "Xem giới hạn của chỉ số",
+      btn_dl_v235: "Tải bản nghiên cứu v2.3.5 · 308 tuần",
+      btn_dl_live_csv: "Tải số liệu cập nhật (CSV)",
+      btn_open_period_page: "Đọc bản tin tuần",
+      btn_hero_primer: "Cách đọc chỉ số",
+      btn_jump_cite: "Cách trích dẫn",
+      btn_open_dict: "Xem giải thích các cột dữ liệu",
+      btn_dl_brief: "Đọc tóm tắt chính sách số 01 (PDF)",
+      cite_title_inline: "Cách trích dẫn bộ dữ liệu v2.3.5 (Zenodo · DOI: 10.5281/zenodo.24855725 · CC BY 4.0)",
+      btn_repo: "Xem mã nguồn trên GitHub",
+      auth_heading: "Nhóm tác giả",
+      kpi1_lbl: "VN-DARU trung bình 13 tuần",
+      kpi2_lbl: "Mức cao nhất kể từ 2021",
+      kpi3_lbl: "Câu hỏi pháp lý cần làm rõ",
+      hero_13w_chart_title: "Trong 13 tuần qua, mỗi tuần có bao nhiêu bài nêu điểm chưa rõ?",
+      hero_13w_tbl_toggle: "Xem số liệu từng tuần",
+      th_policy_n: "Bài về chính sách",
+      th_labeled_u_n: "Trong đó, bài nêu điểm chưa rõ",
+      th_labeled_u_short: "Bài nêu điểm chưa rõ",
+      th_open_q_col: "Câu hỏi mở",
+      mn_eyebrow: "Ghi chú thứ Hai",
+      mn_empty_title: "Tuần này chưa có ghi chú của tác giả.",
+      mn_empty_body: "Bản tin phía trên được tạo tự động từ số liệu hằng tuần. Nhận định có chữ ký của tác giả được đăng riêng khi có bài mới.",
+      mn_btn_author: "Trang tác giả Huỳnh Tấn Tới",
+      mn_btn_archive: "Xem các bản tin trước",
+      aside_eyebrow: "Theo dõi văn bản pháp luật",
+      aside_open_heading: "7 trong 19 câu hỏi còn cần làm rõ",
+      aside_open_p2: "Tuần nào ít tin trên báo không có nghĩa là vấn đề pháp lý đó đã được giải quyết.",
+      aside_open_link: "Xem 19 câu hỏi pháp lý",
+      rep_eyebrow: "Bản tin tự động",
+      rep_title: "Bản tin tuần và tóm tắt chính sách",
+      rep_btn_permalink: "Mở trang bản tin tuần này",
+      rep_btn_pb01: "Tóm tắt chính sách số 01 (PDF)",
+      rep_btn_html: "Xem bản đầy đủ (HTML)",
+      rep_btn_pdf: "Tải bản PDF",
+      rep_disclosure_static: "Bản tin được tạo tự động từ số liệu hằng tuần. Nhận định của tác giả được đăng riêng trong mục Ghi chú thứ Hai.",
+      rep_outlets_toggle: "Xem số bài của từng báo",
+      rep_th_outlet: "Báo",
+      rep_th_raw: "Số đường dẫn trong sơ đồ trang",
+      rep_th_dara: "Bài về chính sách",
+      rep_th_daru: "Bài nêu điểm chưa rõ",
+      share_bar_lbl: "Chia sẻ bản tin tuần này",
+      share_utm_lbl: "Gắn nguồn chia sẻ (không bắt buộc)",
+      utm_none: "Liên kết gốc",
+      btn_copy_period_url: "Sao chép liên kết",
+      btn_copy_share_draft: "Sao chép lời chia sẻ",
+      copy_fail_msg: "Chưa sao chép được. Bạn có thể chọn và sao chép nội dung bên dưới.",
+      primer_title: "Đưa tin nhiều hơn có đồng nghĩa với nhiều vướng mắc hơn?",
+      primer_story_p1: "Giả sử một tờ báo đăng tin về quy định cấp phép mới. Hôm sau, báo đăng thêm một bài hỏi doanh nghiệp phải nộp giấy tờ gì khi chưa có hướng dẫn cụ thể.",
+      primer_story_p2: "Cả hai bài đều nói về chính sách tài sản số. Bài thứ hai còn nêu một điểm chưa rõ trong cách áp dụng quy định. Đó là điều mô hình tìm khi phân loại bài cho VN-DARU.",
+      primer_story_p3: "VN-DARA cho biết báo chí đưa tin về chính sách nhiều đến đâu. VN-DARU giúp theo dõi mức độ báo chí nhắc đến những điểm còn chưa rõ trong chính sách ấy.",
+      primer_tbl_th_wk: "Tuần",
+      primer_tbl_r1_wk: "3–9/3/2025",
+      primer_tbl_r2_wk: "8–14/9/2025",
+      primer_quote_note: "Tuần tháng 9 có gần gấp đôi số bài về chính sách so với tuần tháng 3. Dù vậy, số bài nêu điểm chưa rõ chưa bằng một nửa.",
+      primer_model_count_note: "Số bài do mô hình phân loại.",
+      primer_scale_note: "Bảng trên dùng số bài, còn biểu đồ dùng điểm. Mỗi chỉ số có mốc 100 riêng (mức trung bình của 308 tuần gốc). Chỉ số ở mức 150 nghĩa là tỷ lệ bài của nhóm đó cao hơn 50% so với mức gốc của chính nó — không phải 150 bài, không phải 150% rủi ro và không so sánh trực tiếp hai điểm để suy ra tỷ trọng bài.",
+      primer_chart_h: "VN-DARU và VN-DARA theo tháng",
+      primer_chart_note: "Di chuột hoặc chạm để xem từng tháng · Mức gốc = 100",
+      primer_leg_u: "VN-DARU theo tháng",
+      primer_leg_a: "VN-DARA theo tháng",
+      primer_leg_m: "Mức gốc = 100 · * tháng có số liệu tạm tính",
+      monthly_tbl_toggle: "Xem số liệu 12 tháng gần nhất",
       th_month_ym: "Tháng",
-      meth_title: "Phương pháp xây dựng, giới hạn đo lường và chính sách phiên bản",
-      meth_sub: "Người sử dụng dữ liệu cần xem rõ định nghĩa đại lượng, sai số phân loại và độ thưa theo tuần trước khi diễn giải biểu đồ hoặc ước lượng mô hình định lượng.",
-      meth_btn_static_page: "Trang phương pháp tĩnh ↗",
-      vsep_web_lbl: "Phiên bản website:",
-      vsep_data_lbl: "Phiên bản dữ liệu cố định:",
-      vsep_legal_lbl: "Ngày rà soát pháp lý thủ công:",
-      m_b1_h: "Định nghĩa chỉ số và phân biệt tiên nghiệm – hậu nghiệm Jeffreys",
-      m_b1_p: "<strong>VN-DARU</strong> đo tỷ suất bài được gắn nhãn nêu bất định pháp lý về tài sản số trên mẫu số trung vị trượt 13 tuần của 10 báo trong nước (<em>Báo Chính phủ, Nhân Dân, CafeF, VnEconomy, Tin Nhanh Chứng Khoán, Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VTV News</em>), quy chuẩn để trung bình 308 tuần gốc bằng <code>100,00</code>. <strong>VN-DARA</strong> đo tỷ suất bài viết về chính sách tài sản số trong nước. <strong>Khoảng hậu nghiệm Jeffreys 95%</strong> được suy ra từ tiên nghiệm không thông tin Jeffreys <code>Gamma(0,5; 0)</code> trên cường độ Poisson, dẫn đến phân phối hậu nghiệm <code>Gamma(Y + 0,5; scale = 1)</code> trên số đếm quan sát <code>Y</code> (với quy ước đặt cận dưới bằng <code>0</code> khi <code>Y = 0</code>). <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) là chỉ số con về cấp phép đã loại trừ bài nêu tên 85 doanh nghiệp mẫu. <strong>ROPE</strong> (<code>±0,10 SD</code>) chỉ dùng cho hệ số hồi quy, không áp dụng cho mức điểm chỉ số.",
-      m_b2_h: "Khai báo sử dụng AI và sai số bộ phân loại trên mẫu đối chứng",
-      m_b2_p: "Bộ phân loại vận hành hàng tuần là mô hình hồi quy logistic đa nhiệm hiệu chuẩn xác suất chạy cục bộ (không gọi LLM đám mây khi cập nhật tự động). Tập huấn luyện <code>N = 400</code> bài được gán nhãn theo codebook bằng <em>Gemini 4</em>; đối chiếu ngoài mẫu thực hiện trên mẫu phân tầng hai pha <code>N = 150</code> bài có gợi ý AI và được hai đồng tác giả trực tiếp chấm, phân xử. Trên mẫu <code>N = 150</code> này, ước lượng precision đối với nhãn DARU đạt <code>0,555</code> và độ nhạy (recall) đạt <code>0,213</code> (khoảng hậu nghiệm 95% <code>[0,09; 0,43]</code>; tỷ lệ dương tính giả <code>g = 0,070</code>). Không suy rộng con số này thành độ chính xác của toàn bộ báo chí ngoài khung từ khóa hay suy ra số bài thật bị bỏ sót mỗi tuần.",
-      m_b3_h: "Độ thưa theo tuần, điểm gãy năm 2024 và đối chiếu GDELT",
-      m_b3_p: "<strong>Độ thưa cao theo tuần:</strong> Có <code>152/308</code> tuần gốc nhận giá trị <code>0</code>; một bài đơn lẻ trong tuần có thể tạo mức điểm khoảng <code>50–70</code> kèm khoảng hậu nghiệm rộng. Người đọc nên ưu tiên bình quân 13 tuần, tháng hoặc quý.<br /><strong>Điểm gãy năm 2024:</strong> Trên số đếm quan sát, tỷ suất bài được gắn nhãn sau điểm gãy gấp <code>3,61</code> lần trước gãy (khoảng hậu nghiệm 95% <code>[2,68; 4,89]</code>, ngày gãy <code>15/07–25/11/2024</code>); khi ước lượng tự do <code>g</code> từ số đếm gộp, tỷ số còn <code>0,91</code> (<code>[0,14; 7,08]</code>).<br /><strong>Đối chiếu GDELT:</strong> Tương quan theo tháng với 47 miền báo chí GDELT ngoài 10 báo chính đạt <code>r = 0,885</code> (theo tuần <code>r = 0,702</code> trên <code>301</code> tuần). Vì được chấm bằng cùng bộ phân loại, đây là kiểm tra độ phủ nguồn tin chứ không phải kiểm định sai số phân loại độc lập.",
-      m_b4_h: "Tách biệt bản nghiên cứu cố định và dữ liệu tạm tính nối tiếp",
-      m_b4_p: "Dữ liệu tách thành hai lớp: <strong>(1) Bản nghiên cứu cố định <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>) và <strong>(2) Dữ liệu tạm tính nối tiếp sau ngày <code>29/11/2026</code></strong> dự kiến cập nhật sáng thứ Hai hàng tuần vào cột một phía <code>VN_DARU_Realtime_OneSided</code>.",
-      rev_log_toggle: "Xem nhật ký kiểm tra mã băm SHA-256 và lịch sử đính chính học thuật",
-      rl_th_cyc: "Kỳ lịch Thứ Hai",
-      rl_th_dt: "Ngày tạo bản ghi",
-      rl_th_ver: "Phiên bản dữ liệu",
-      rl_th_frz: "Tổng tuần v2.3.5",
-      rl_th_prv: "Tổng tuần tạm tính (is_provisional=1)",
-      rl_th_app: "Tuần nối tiếp mới",
-      rl_th_rng: "Tuần ISO đã khóa sổ",
-      rl_th_sha: "Mã băm SHA-256 (VN_DARU_Weekly_Index.csv)",
-      chart_title: "Biểu đồ chuỗi thời gian theo tuần (2021–2026)",
-      chart_sub: "Di chuột hoặc chạm trên biểu đồ để xem điểm tuần ISO, số bài được gắn nhãn và khoảng hậu nghiệm Jeffreys 95%. Các đường gióng đánh dấu ngày ký ban hành (hoặc ngày Quốc hội thông qua) của văn bản quy phạm.",
-      rng_pilot: "2025–2026",
-      rng_custom: "Khoảng tự chọn",
-      rng_all: "Toàn bộ 310 tuần (2021–2026)",
-      ver_title: "Công cụ kiểm chứng số liệu theo khoảng thời gian tùy chọn (Từ ngày / tuần → Đến ngày / tuần)",
-      ver_sub: "Chọn bất kỳ ngày dương lịch hoặc tuần ISO nào để tính trực tiếp từ dữ liệu gốc: trung bình điểm tuần, độ lệch chuẩn, trung vị, khoảng hậu nghiệm Jeffreys 95% cho tỷ suất gộp toàn kỳ, độ thưa, tương quan GDELT, phân rã 10 báo và xuất tệp CSV.",
-      ver_btn_static_page: "Bảng kiểm chứng tĩnh ↗",
-      ver_lbl_start_date: "Từ ngày (tự quy về tuần ISO):",
-      ver_lbl_start_week: "Tuần ISO bắt đầu (Thứ Hai):",
-      ver_lbl_end_date: "Đến ngày (tự quy về tuần ISO):",
-      ver_lbl_end_week: "Tuần ISO kết thúc (Chủ Nhật):",
-      ver_preset_lbl: "Mốc kiểm chứng nhanh:",
-      ver_p_308: "Bản nghiên cứu cố định v2.3.5 (308 tuần)",
-      ver_p_all: "Toàn bộ chuỗi",
-      ver_p_pre: "Trước điểm gãy (01/2021–07/2024)",
-      ver_p_post: "Từ điểm gãy (07/2024–11/2026)",
-      ver_p_law71: "Sau Luật 71 & NQ 05 (06/2025–nay)",
+      led_sec_title: "Các câu hỏi pháp lý đang theo dõi",
+      led_sec_sub: "Hai tác giả đọc và đối chiếu từng câu hỏi với 16 văn bản pháp luật của Việt Nam. Danh sách này được cập nhật độc lập với lượng bài trên báo.",
+      led_date_legal_badge: "Lần rà soát gần nhất · 29/11/2026",
+      led_date_news_badge: "Tuần báo chí mới nhất · 7–13/12/2026",
+      led_date_note: "Trạng thái câu hỏi chỉ thay đổi khi có văn bản pháp luật mới được rà soát, không đổi tự động theo tin tức hằng tuần.",
+      lf_all: "Tất cả (19)",
+      lf_open: "Cần làm rõ (7)",
+      lf_res: "Đã có quy định (12)",
+      pil_lic: "Cấp phép và thí điểm",
+      pil_tax: "Thuế và kế toán",
+      pil_aml: "Phòng, chống rửa tiền và FATF",
+      pil_aml_short: "Phòng, chống rửa tiền",
+      pil_prop: "Tài sản và thanh toán",
+      l19_th_id: "Mã",
+      l19_th_q: "Câu hỏi và đối tượng liên quan",
+      l19_th_pil: "Nhóm chủ đề",
+      l19_th_open: "Ngày bắt đầu theo dõi",
+      l19_th_res: "Căn cứ và phạm vi áp dụng",
+      l19_th_st: "Trạng thái",
+      chart_title: "Biểu đồ chỉ số theo tuần",
+      chart_sub: "Di chuột hoặc chạm vào biểu đồ để xem điểm của từng tuần, số bài và khoảng hậu nghiệm 95%. Các đường dọc đánh dấu ngày ban hành hoặc thông qua văn bản.",
+      rng_pilot: "Từ năm 2025",
+      rng_custom: "Khoảng đang chọn",
+      rng_all: "Toàn bộ 310 tuần",
+      btn_export_png: "Tải ảnh biểu đồ (PNG)",
+      tab_head: "VN-DARU và khoảng 95%",
+      tab_cmp: "So với VN-DARA và GDELT",
+      tab_sub: "Theo nhóm chủ đề",
+      tab_open_q: "Số câu hỏi pháp lý còn mở",
+      tab_spill: "Kết quả mô hình hồi quy",
+      lbl_ma13: "Hiện đường trung bình 13 tuần",
+      eq_table_toggle: "Xem bảng số liệu theo quý",
+      th_q: "Quý",
+      th_lic: "Cấp phép (đã lọc)",
+      th_tax: "Thuế và kế toán",
+      quarterly_footnotes: "<strong>Chú thích:</strong> <em>Cấp phép (đã lọc)</em> đã loại các bài nhắc tên 85 doanh nghiệp trong mẫu nghiên cứu. <em>Thuế và kế toán</em> có số bài theo tuần ít nên xem theo tháng hoặc quý sẽ ổn định hơn. Dấu <code>*</code> ở <code>2026Q4*</code> chỉ đánh dấu quý có chứa các tuần mang cờ số liệu tạm tính.",
+      dash_badge: "Bộ lọc dữ liệu",
+      pbi_title: "Lọc số bài theo năm, giai đoạn, tờ báo và nhóm chủ đề",
+      pbi_reset: "Xóa bộ lọc",
+      pbi_sl_yr: "Năm",
+      pbi_sl_gran: "Xem theo",
+      pbi_gr_q: "Theo quý",
+      pbi_gr_w: "Theo tuần",
+      pbi_sl_reg: "Giai đoạn",
+      pbi_v1_sub: "Chọn một cột để lọc bảng 10 báo theo kỳ đó.",
+      pbi_v2_title: "Số bài theo từng báo",
+      pbi_v2_sub: "Chọn tên một báo để xem riêng số liệu của báo đó.",
+      pbi_v3_title: "Tỷ trọng giữa bốn nhóm chủ đề",
+      pbi_v3_sub: "Chọn một nhóm để lọc danh sách câu hỏi pháp lý bên cạnh.",
+      pbi_v4_title: "Danh sách chi tiết",
+      pbi_v4_sub: "Chọn một dòng để xem câu hỏi pháp lý hoặc các bài báo gần đây.",
+      pbi_mt_led: "19 câu hỏi pháp lý",
+      pbi_mt_news: "Bài báo gần đây",
+      ver_title: "Tra cứu số liệu theo thời gian",
+      ver_sub: "Chọn ngày đầu và ngày cuối để xem điểm chỉ số, số bài và kết quả theo từng báo. Nếu chọn một ngày giữa tuần, bạn sẽ thấy số liệu của cả tuần đó, từ thứ Hai đến Chủ nhật.",
+      ver_btn_static_page: "Đối chiếu số liệu với tệp gốc",
+      ver_lbl_start_date: "Từ ngày",
+      ver_lbl_start_week: "Tuần bắt đầu (thứ Hai)",
+      ver_lbl_end_date: "Đến ngày",
+      ver_lbl_end_week: "Tuần kết thúc (Chủ nhật)",
+      ver_preset_lbl: "Chọn nhanh",
+      ver_p_308: "Bản nghiên cứu v2.3.5 · 308 tuần",
+      ver_p_all: "Tất cả các tuần",
+      ver_p_pre: "Trước mốc 15/7/2024",
+      ver_p_post: "Từ 15/7/2024 đến 29/11/2026",
+      ver_p_law71: "Từ tuần 9/6/2025 đến nay",
       ver_p_13w: "13 tuần gần nhất",
       ver_p_4w: "4 tuần gần nhất",
-      ver_btn_zoom: "🔍 Thu phóng biểu đồ theo kỳ này",
-      ver_btn_copy: "📋 Sao chép thống kê",
-      ver_btn_csv: "↓ Tải CSV kỳ đã chọn",
-      ver_tbl_series_title: "Bảng A. Thống kê mô tả đầy đủ của 7 chuỗi chỉ số trong khoảng thời gian đã chọn",
-      ver_tbl_outlets_title: "Bảng B. Phân rã số đếm trên 10 báo trong nước trong khoảng đã chọn",
-      ver_th_ser: "Chuỗi chỉ số",
-      ver_th_n: "Tuần hợp lệ",
+      ver_btn_zoom: "Xem giai đoạn này trên biểu đồ",
+      ver_btn_copy: "Sao chép kết quả",
+      ver_btn_csv: "Tải dữ liệu giai đoạn này (CSV)",
+      ver_tbl_series_title: "Thống kê các chỉ số trong khoảng thời gian đã chọn",
+      ver_tbl_outlets_title: "Số bài của từng báo trong khoảng thời gian đã chọn",
+      ver_th_ser: "Chỉ số",
+      ver_th_n: "Số tuần có dữ liệu",
       ver_th_mean: "Trung bình",
       ver_th_sd: "Độ lệch chuẩn",
       ver_th_med: "Trung vị",
-      ver_th_pos: "Tuần > 0",
-      ver_th_share: "Tỷ trọng DARU",
-      ver_weekly_toggle: "Xem bảng dữ liệu chi tiết từng tuần ISO trong khoảng đã chọn (bấm vào từng tuần để xem phân rã 10 báo)",
-      ver_th_wk_mon: "Tuần ISO (T2 – CN)",
-      ver_th_jeff: "Jeffreys 95%",
-      btn_export_png: "↓ Xuất ảnh PNG",
-      tab_head: "1. VN-DARU & khoảng Jeffreys 95%",
-      tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
-      tab_sub: "3. Bốn chỉ số thành phần",
-      tab_open_q: "4. Câu hỏi pháp lý còn mở (0–19)",
-      tab_spill: "5. Hệ số hồi quy hậu nghiệm",
-      lbl_ma13: "Làm mượt trung bình trượt 13 tuần (13W-MA)",
-      eq_table_toggle: "Bảng số liệu tương đương theo quý (2025Q1–2026Q4*, phục vụ tra cứu và khả năng truy cập)",
-      th_q: "Quý",
-      th_lic: "Lic-Excl",
-      th_tax: "Thuế/KT*",
-      dash_badge: "Bảng lọc chéo tương tác",
-      pbi_title: "Lọc chéo số đếm bài viết theo năm, giai đoạn pháp lý, 10 báo trong nước và 4 nhóm chủ đề",
-      pbi_reset: "↺ Đặt lại bộ lọc",
-      pbi_sl_yr: "Năm:",
-      pbi_sl_gran: "Đơn vị gộp:",
-      pbi_gr_q: "Theo quý",
-      pbi_gr_w: "Theo tuần",
-      pbi_sl_reg: "Giai đoạn:",
-      pbi_v1_sub: "Di chuột, chạm hoặc chọn cột để lọc chéo bảng 10 báo và xem phân rã số bài.",
-      pbi_v2_title: "2. Số bài được gắn nhãn theo 10 báo trong nước",
-      pbi_v2_sub: "Chọn một đầu báo để lọc riêng chuỗi thời gian của tờ báo đó.",
-      pbi_v3_title: "3. Cơ cấu tương đối 4 chỉ số thành phần",
-      pbi_v3_sub: "Chọn một nhóm chủ đề để lọc bảng câu hỏi pháp lý bên phải.",
-      pbi_v4_title: "4. Bảng tham chiếu chi tiết (chọn dòng để xem chi tiết)",
-      pbi_v4_sub: "Tra cứu nhanh 19 câu hỏi pháp lý cần theo dõi hoặc danh mục URL ứng viên gần nhất.",
-      pbi_mt_led: "19 câu hỏi pháp lý",
-      pbi_mt_news: "URL ứng viên gần nhất",
-      dl_title: "Tải dữ liệu mở, từ điển biến số và cách trích dẫn",
-      dl_sub: "Tất cả tệp CSV mã hóa UTF-8 (dòng kết thúc LF), kiểm tra bất biến mã băm SHA-256 tự động qua GitHub Actions.",
-      dl_btn_catalog_page: "Danh mục dữ liệu tĩnh ↗",
-      btn_full_dict: "Từ điển dữ liệu (DATA_DICTIONARY.md) ↗",
-      dl1_desc: "310 tuần ISO (04/01/2021 – 13/12/2026): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và 19 câu hỏi pháp lý.",
-      dl2_desc: "Bảng số đếm cấp đầu báo (10 báo trong nước × 310 tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía & một phía, số bài viết về chính sách và bài được gắn nhãn nêu bất định.",
-      dl3_desc: "38.089 URL ứng viên (26 cột) kèm cờ phân tầng văn bản và xác suất hiệu chuẩn; không chứa bất kỳ tiêu đề hay nội dung văn bản bài báo có bản quyền nào.",
-      dl4_led_title: "4. Bảng 19 câu hỏi pháp lý (Bản theo dõi & Bản cố định v2.3.5)",
-      dl4_led_desc: "Tách riêng bảng theo dõi đang cập nhật theo các đợt rà soát có ngày xác nhận với bản cố định gắn DOI v2.3.5 ngày 29/11/2026.",
-      dl6_title: "5. Bảng doanh nghiệp niêm yết (nghiên cứu mở rộng)",
-      dl6_desc: "Chỉ tiêu tóm tắt BCTC quý 3/2024 (Vietcap IQ-Insight & Simplize, truy xuất 01/12/2026) và ghi chú công bố công khai có ngày; không cấp lại CC BY cho số liệu BCTC bên thứ ba.",
-      dl5_title: "6. Bảng đối chiếu pháp lý ASEAN – EU MiCA (thí điểm)",
-      dl5_desc: "Bảng mô tả điều khoản vốn, lưu ký, thuế, chế tài của 6 nước ASEAN và EU MiCA (kiểm tra gốc 05/12/2026, đính chính mục thuế Indonesia theo PMK 50/2025 ngày 11/12/2026).",
-      dl_btn_zen308: "↓ Bản cố định v2.3.5 (Zenodo)",
-      dl_btn_csv: "↓ CSV cập nhật",
-      dl_btn_panel: "↓ Tải bảng 10 báo CSV",
-      dl_btn_man: "↓ Tải Manifest CSV",
-      dl_btn_led19: "↓ Bản theo dõi CSV",
-      dl_btn_led19_frozen: "↓ Bản cố định v2.3.5",
-      dl_btn_firms: "↓ Tải bảng 85 DN CSV",
-      dl_btn_asean: "↓ Tải bảng so sánh CSV",
-      lbl_col_dict: "Từ điển cột",
-      dict_inline_toggle: "Tra cứu nhanh từ điển cột chính của VN_DARU_Weekly_Index.csv và trích dẫn nguồn bên thứ ba",
-      dict_th_col: "Tên cột",
+      ver_th_pos: "Số tuần lớn hơn 0",
+      ver_th_share: "Tỷ trọng bài nêu điểm chưa rõ",
+      ver_weekly_toggle: "Xem điểm của từng tuần trong khoảng đã chọn",
+      ver_th_wk_mon: "Tuần (thứ Hai – Chủ nhật)",
+      ver_th_jeff: "Khoảng hậu nghiệm 95%",
+      meth_title: "Phương pháp tính chỉ số và giới hạn sử dụng",
+      meth_sub: "Trước khi dùng số liệu cho nghiên cứu hoặc trích dẫn, hãy xem chỉ số đo điều gì, mô hình có thể sai ở đâu và vì sao nhiều tuần có điểm bằng 0.",
+      meth_btn_static_page: "Đọc trang phương pháp",
+      vsep_web_lbl: "Giao diện",
+      vsep_data_lbl: "Bản dữ liệu cố định",
+      vsep_legal_lbl: "Lần rà soát văn bản gần nhất",
+      m_b1_h: "Cách tính VN-DARU, VN-DARA và khoảng hậu nghiệm 95%",
+      m_b1_p: "<strong>VN-DARU</strong> phản ánh tỷ lệ bài báo có nêu điểm chưa rõ trong quy định về tài sản số trên 10 báo trong nước, sau khi điều chỉnh theo lượng tin trung vị 13 tuần. Mức trung bình của 308 tuần gốc được đặt bằng 100. <strong>VN-DARA</strong> phản ánh tỷ lệ bài báo bàn về chính sách tài sản số. Đi kèm mỗi điểm là <strong>khoảng hậu nghiệm 95%</strong> tính theo phương pháp Jeffreys cho dữ liệu đếm.",
+      m_b2_h: "Mô hình có thể nhầm ở đâu?",
+      m_b2_p: "Hằng tuần, hệ thống dùng mô hình hồi quy logistic chạy cục bộ để phân loại bài viết. Hai tác giả đã rà soát mẫu 150 bài với sự hỗ trợ của AI. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng <strong>55,5%</strong> được xác nhận đúng (precision). Trong số bài có nêu điểm chưa rõ theo rà soát của tác giả, mô hình nhận diện được khoảng <strong>21,3%</strong> (recall, khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). Vì vậy, tuần có điểm 0 vẫn có thể có bài bị bỏ sót.",
+      m_b3_h: "Vì sao nên xem theo 13 tuần và kết quả so sánh nguồn khác",
+      m_b3_p: "Trong 308 tuần gốc, có 152 tuần mô hình không ghi nhận bài nào nêu điểm chưa rõ. Chỉ một bài cũng có thể làm điểm tuần thay đổi đáng kể; hãy xem trung bình 13 tuần để theo dõi diễn biến dài hơn. Nhóm tác giả cũng so sánh với 47 nguồn báo chí khác trong GDELT (tương quan theo tháng <code>r = 0,885</code>, theo tuần <code>r = 0,702</code> trên 301 tuần). Cả hai nhóm nguồn dùng cùng mô hình phân loại, nên phép so sánh này chủ yếu giúp xem kết quả có đổi khi thay nguồn báo hay không.",
+      m_b4_h: "Nên dùng bản dữ liệu nào?",
+      m_b4_p: "Nếu muốn kiểm tra lại kết quả nghiên cứu, hãy tải bản <strong>v2.3.5</strong> trên Zenodo. Bản này gồm <strong>308 tuần</strong> từ 4/1/2021 đến 29/11/2026 và được giữ nguyên như khi công bố. Nếu muốn xem các tuần sau đó, hãy tải tệp cập nhật.",
+      rev_log_toggle: "Xem lịch sử cập nhật và mã kiểm tra tệp",
+      rl_th_cyc: "Kỳ cập nhật thứ Hai",
+      rl_th_dt: "Ngày tạo tệp",
+      rl_th_ver: "Phiên bản gốc",
+      rl_th_frz: "Số tuần bản v2.3.5",
+      rl_th_prv: "Số tuần tạm tính",
+      rl_th_app: "Số tuần bổ sung",
+      rl_th_rng: "Tuần mới nhất đã tính đủ",
+      rl_th_sha: "Mã SHA-256 của tệp chỉ số tuần",
+      dl_title: "Tải dữ liệu và cách trích dẫn",
+      dl_sub: "Các tệp CSV dùng bảng mã UTF-8. Mỗi tệp đều có mã kiểm tra để đối chiếu khi tải về.",
+      dl_btn_catalog_page: "Xem toàn bộ danh mục tệp",
+      btn_full_dict: "Giải thích các cột dữ liệu",
+      dl_hash_toggle: "Kiểm tra tệp tải về",
+      dl1_desc: "Gồm 310 tuần từ 4/1/2021 đến 13/12/2026: điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở.",
+      dl2_desc: "Số liệu theo tuần của 10 báo trong nước, gồm số đường dẫn trong sơ đồ trang, tổng lượng tin đã điều chỉnh, số bài về chính sách và số bài nêu điểm chưa rõ.",
+      dl3_desc: "38.189 đường dẫn bài báo đưa vào phân loại (bản v2.3.5 có 38.089 dòng), kèm kết quả và xác suất của mô hình. Tệp không lưu tiêu đề hay toàn văn bài báo; số dòng của tệp này không phải số bài được tính vào VN-DARU.",
+      dl4_led_title: "4. Bảng 19 câu hỏi pháp lý",
+      dl4_led_desc: "Gồm bản đang theo dõi theo các lần rà soát văn bản mới và bản cố định công bố ngày 29/11/2026 trong bộ dữ liệu v2.3.5.",
+      dl6_title: "5. Dữ liệu 85 doanh nghiệp niêm yết",
+      dl6_desc: "Các chỉ tiêu tài chính quý III/2024 tra cứu qua Vietcap IQ-Insight và Simplize ngày 1/12/2026, kèm ghi chú từ công bố của doanh nghiệp. Giấy phép CC BY 4.0 không áp dụng cho số liệu báo cáo tài chính từ bên thứ ba.",
+      dl5_title: "6. Bảng so sánh quy định tại ASEAN và EU",
+      dl5_desc: "Tổng hợp quy định về vốn, lưu ký, thuế và chế tài tại 6 nước ASEAN và quy định của EU về thị trường tài sản mã hóa (MiCA). Kiểm tra ngày 5/12/2026, đính chính dòng Indonesia theo PMK 50/2025 ngày 11/12/2026.",
+      dl_btn_zen308: "Tải bản v2.3.5 trên Zenodo",
+      dl_btn_csv: "Tải tệp cập nhật (CSV)",
+      dl_btn_panel: "Tải số liệu 10 báo (CSV)",
+      dl_btn_man: "Tải danh sách đường dẫn (CSV)",
+      dl_btn_led19: "Tải bản đang theo dõi (CSV)",
+      dl_btn_led19_frozen: "Tải bản v2.3.5",
+      dl_btn_firms: "Tải tệp 85 doanh nghiệp (CSV)",
+      dl_btn_asean: "Tải bảng so sánh (CSV)",
+      lbl_col_dict: "Xem giải thích cột",
+      dict_inline_toggle: "Xem nhanh các cột chính của tệp chỉ số tuần và nguồn dữ liệu bên thứ ba",
+      dict_th_col: "Cột",
       dict_th_unit: "Đơn vị",
-      dict_th_def: "Định nghĩa & cách tính",
-      dict_th_miss: "Giá trị thiếu",
-      dict_r1_d: "Ngày Thứ Hai đầu tuần ISO (ví dụ <code>2026-11-23</code> là tuần <code>23–29/11/2026</code>).",
-      dict_r2_d: "Chuỗi chính (bản nghiên cứu cố định): tỷ suất bài được gắn nhãn nêu bất định trên mẫu số trung vị 13 tuần hai phía, chuẩn hóa trung bình 308 tuần = 100,00.",
-      dict_r3_d: "Khoảng hậu nghiệm Jeffreys 95% theo phân phối hậu nghiệm <code>Gamma(Y + 0,5; 1)</code> suy từ tiên nghiệm Jeffreys <code>Gamma(0,5; 0)</code> trên số đếm quan sát từng tuần.",
-      dict_r4_d: "Chuỗi quan sát tính trên mẫu số trung vị 13 tuần một phía, dùng cho dữ liệu tạm tính cập nhật sáng thứ Hai.",
-      dict_r5_d: "Chỉ số bài viết về chính sách tài sản số trong nước (chuẩn hóa mức gốc = 100,00).",
-      dict_r6_d: "Số bài báo đã khử trùng lặp trên 10 báo trong nước được gắn nhãn nêu bất định (DARU) và viết về chính sách (DARA).",
-      dict_r7_d: "Chỉ số thành phần về cấp phép & cơ chế thí điểm (<code>Lic-Excl</code>), đã loại trừ bài viết nêu tên 85 doanh nghiệp mẫu.",
-      dict_r8_d: "Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 báo chính, chấm bằng cùng bộ phân loại văn bản.",
-      dict_r9_d: "Số câu hỏi pháp lý còn mở (<code>OPEN</code>) kế thừa từ đợt rà soát pháp lý đã xác nhận gần nhất.",
-      dict_r10_d: "Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của <code>g</code>; không dùng làm chuỗi chính).",
-      dict_m_none: "Không",
-      dict_m_prov: "<code>NaN</code> ở tuần nối tiếp",
-      dict_m_gdelt: "<code>NaN</code> ở 7 tuần thiếu GDELT",
-      dict_u_cnt: "Số bài (n)",
-      dict_u_aux: "Chỉ số phụ",
-      third_party_note: "<strong>Nguồn bên thứ ba & điều khoản bản quyền:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> giai đoạn <code>2021-01-04</code> – <code>2026-11-29</code> (truy xuất cuối <code>02/12/2026</code>). (2) <em>Số liệu BCTC quý 3/2024 của 85 doanh nghiệp:</em> tổng hợp từ công bố công khai qua <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày <code>01/12/2026</code>; không cấp lại giấy phép CC BY 4.0 cho dữ liệu bên thứ ba. (3) <em>Báo chí trong nước:</em> tuyệt đối không phân phối lại tiêu đề hay nội dung văn bản bài báo.",
-      btn_copy: "Sao chép trích dẫn",
-      btn_dl_bib: "↓ .bib",
-      btn_dl_ris: "↓ .ris",
-      btn_dl_cff: "↓ CITATION.cff",
-      cite_tab_press: "Ghi nguồn ngắn",
-      led_sec_title: "19 câu hỏi pháp lý cần theo dõi",
-      led_sec_sub: "Theo dõi thủ công các câu hỏi pháp lý cụ thể độc lập với tần suất báo chí qua 16 văn bản quy phạm pháp luật chính thức của Việt Nam.",
-      led_date_legal_badge: "Ngày rà soát pháp lý thủ công: 29/11/2026",
-      led_date_news_badge: "Tuần dữ liệu tin tức mới nhất: 07–13/12/2026 (Tuần #310 • kỳ 14/12/2026)",
-      led_date_note: "Bảng câu hỏi pháp lý chỉ cập nhật khi nhóm tác giả đối chiếu văn bản quy phạm chính thức mới ban hành, không tự cập nhật theo tin báo chí.",
-      lf_all: "Tất cả (19)",
-      lf_open: "Còn mở — OPEN (7)",
-      lf_res: "Đã có quy định — RESOLVED (12)",
-      l19_th_id: "Mã",
-      l19_th_q: "Câu hỏi pháp lý & chủ thể chịu tác động",
-      l19_th_pil: "Nhóm chủ đề",
-      l19_th_open: "Mốc phát sinh",
-      l19_th_res: "Văn bản giải quyết / ghi chú phạm vi",
-      l19_th_st: "Trạng thái",
-      badge_ongoing_1: "Nghiên cứu mở rộng — bảng dữ liệu phụ trợ",
-      ext_sec_title: "Nghiên cứu mở rộng: Minh họa vốn điều lệ 85 doanh nghiệp niêm yết & Đối chiếu pháp lý ASEAN – EU MiCA",
-      ext_sec_sub: "Phần dữ liệu phụ trợ này đã được tách thêm trang riêng để trang chủ gọn nhẹ, đồng thời giữ nguyên toàn bộ bộ lọc tương tác và đường dẫn neo cũ ngay bên dưới.",
-      ext_btn_page: "Mở trang Nghiên cứu mở rộng ↗",
-      ext_toggle_lbl: "Ẩn / hiện bảng tương tác 85 doanh nghiệp niêm yết và bảng so sánh pháp lý ASEAN – EU MiCA",
-      sim_title: "1. Dữ liệu doanh nghiệp niêm yết: minh họa giả định về quy mô vốn điều lệ quý 3/2024",
-      sim_sub: "Phép minh họa giả định dưới đây đối chiếu vốn điều lệ công ty mẹ niêm yết trên báo cáo tài chính quý 3/2024 với mức vốn pháp định của pháp nhân vận hành sàn (lưu ý: Điều 8 Nghị quyết 05/2025/NQ-CP yêu cầu thành lập pháp nhân độc lập đáp ứng cơ cấu cổ đông tổ chức). Trong phép đối chiếu này, 24/67 doanh nghiệp thuộc ba ngành ngân hàng, chứng khoán và công nghệ (35,8%) có vốn điều lệ từ 10.000 tỷ đồng trở lên, trong đó có 3/28 công ty chứng khoán (10,7%).",
-      btn_dl_85firms: "↓ Tải bảng 85 DN CSV",
-      firm_disclaimer_box: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm trên trang này là của các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào.",
+      dict_th_def: "Ý nghĩa và cách tính",
+      dict_th_miss: "Khi thiếu dữ liệu",
+      dict_r1_d: "Ngày thứ Hai đầu tuần. Ví dụ, <code>2026-11-23</code> là tuần từ 23 đến 29/11/2026.",
+      dict_r2_d: "Chuỗi chính của bản nghiên cứu cố định, tính từ tỷ lệ bài nêu điểm chưa rõ trên tổng lượng tin đã điều chỉnh (trung vị 13 tuần hai phía). Trung bình của 308 tuần gốc bằng 100.",
+      dict_r3_d: "Cận dưới và cận trên của khoảng hậu nghiệm 95% theo phương pháp Jeffreys cho từng tuần.",
+      dict_r4_d: "Chuỗi tính bằng mẫu số trung vị 13 tuần tính lùi về trước, dùng cho các tuần cập nhật sáng thứ Hai.",
+      dict_r5_d: "Chỉ số phản ánh mức độ báo chí đưa tin về chính sách tài sản số trong nước. Mức gốc bằng 100.",
+      dict_r6_d: "Số bài sau khi loại trùng trên 10 báo trong nước, gồm bài nêu điểm chưa rõ và bài về chính sách.",
+      dict_r7_d: "Chỉ số của nhóm chủ đề cấp phép và thí điểm sau khi loại các bài có nhắc tên 85 doanh nghiệp trong mẫu.",
+      dict_r8_d: "Chuỗi so sánh từ 47 nguồn báo chí Việt Nam trong GDELT ngoài 10 báo chính, phân loại bằng cùng mô hình.",
+      dict_r9_d: "Số câu hỏi pháp lý còn mở theo lần rà soát văn bản gần nhất đã được xác nhận.",
+      dict_r10_d: "Chuỗi thử nghiệm có điều chỉnh sai số đo lường. Kết quả nhạy với giả định nên không dùng làm chuỗi chính.",
+      dict_m_none: "Không có",
+      dict_m_prov: "Để trống ở các tuần bổ sung sau bản cố định",
+      dict_m_gdelt: "Để trống ở 7 tuần không có dữ liệu GDELT",
+      dict_u_cnt: "Số bài",
+      dict_u_aux: "Chỉ số thử nghiệm",
+      third_party_note: "Nguồn bên thứ ba và phạm vi giấy phép: Dữ liệu GDELT lấy từ <em>GDELT Project</em> (Leetaru &amp; Schrodt, 2013; truy vấn bảng BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> từ 4/1/2021 đến 29/11/2026, lần cuối ngày 2/12/2026). Số liệu tài chính quý III/2024 của 85 doanh nghiệp lấy từ báo cáo công bố công khai qua <em>Vietcap IQ-Insight</em> và <em>Simplize</em> ngày 1/12/2026; giấy phép CC BY 4.0 không áp dụng cho dữ liệu từ bên thứ ba. Dự án không lưu hay phát hành lại tiêu đề và toàn văn bài báo.",
+      btn_copy: "Sao chép mẫu trích dẫn",
+      btn_dl_bib: "Tải BibTeX (.bib)",
+      btn_dl_ris: "Tải trích dẫn (.ris)",
+      btn_dl_cff: "Tải tệp CITATION.cff",
+      cite_tab_press: "Cách ghi nguồn ngắn",
+      badge_ongoing_1: "Nghiên cứu mở rộng",
+      ext_sec_title: "Vốn của doanh nghiệp niêm yết và quy định về tài sản số tại ASEAN và EU",
+      ext_sec_sub: "Trong 85 doanh nghiệp được khảo sát, có 67 doanh nghiệp thuộc các ngành ngân hàng, chứng khoán và công nghệ. 18 doanh nghiệp ngoài ngành tài chính được dùng làm nhóm đối chứng.",
+      ext_btn_page: "Đọc kết quả nghiên cứu",
+      ext_toggle_lbl: "Xem bảng và bộ lọc ngay tại đây",
+      sim_title: "Vốn điều lệ của 85 doanh nghiệp niêm yết · Quý III/2024",
+      sim_sub: "Bảng dưới đây so sánh vốn điều lệ của công ty mẹ trên báo cáo tài chính quý III/2024 với mức vốn tối thiểu đặt ra cho đơn vị vận hành sàn. Theo Điều 8 Nghị quyết 05/2025/NQ-CP, đơn vị tham gia thí điểm phải lập pháp nhân riêng và đáp ứng cơ cấu cổ đông tổ chức, nên bảng này không đánh giá doanh nghiệp nào đủ điều kiện cấp phép. Ở mẫu 67 doanh nghiệp thuộc ba ngành ngân hàng, chứng khoán và công nghệ, có 24 trong 67 doanh nghiệp (35,8%) đạt đồng thời vốn điều lệ từ 10.000 tỷ đồng và lợi nhuận sau thuế 4 quý dương, trong đó có 3 trong 28 công ty chứng khoán (10,7%).",
+      btn_dl_85firms: "Tải tệp 85 doanh nghiệp (CSV)",
+      firm_disclaimer_box: "Các tác giả trình bày quan điểm cá nhân, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM. Bảng số liệu dưới đây phục vụ nghiên cứu, không phải tư vấn pháp lý, tư vấn đầu tư hay khuyến nghị mua bán cổ phiếu.",
       sec_all: "Tất cả (85)",
       sec_bank: "Ngân hàng (27)",
       sec_brok: "Chứng khoán (28)",
       sec_tech: "Công nghệ (12)",
-      sec_ctrl: "Nhóm đối chứng phi tài chính (18)",
-      sim_search_ph: "Tìm mã cổ phiếu hoặc tên đơn vị (ví dụ: SSI, TCB, VPB, MBB, VCI...)",
-      f_th_ticker: "Mã CK (sàn)",
-      f_th_sector: "Nhóm ngành",
-      f_th_pub: "Ngày công bố BCTC 24Q3",
-      f_th_eq: "Vốn CSH 24Q3 (tỷ VND)",
-      f_th_ch: "Vốn điều lệ 24Q3 (tỷ VND)",
-      f_th_prof: "LNST 4 quý (tỷ VND)",
-      f_th_note: "Thông tin công bố công khai có dẫn nguồn & ngày (đến 29/11/2026)",
-      f_th_pass: "Đối chiếu giả định vốn 24Q3",
-      firm_source_foot: "Nguồn số liệu BCTC quý 3/2024: báo cáo tài chính chuẩn VAS do doanh nghiệp công bố công khai, truy xuất qua Vietcap IQ-Insight và Simplize ngày 01/12/2026 (không áp dụng giấy phép CC BY 4.0 cho dữ liệu BCTC bên thứ ba).",
-      badge_ongoing_2: "Bảng đối chiếu pháp lý thí điểm — nhập liệu thủ công",
-      asean_sec_title: "2. Bảng đối chiếu quy định pháp lý ASEAN và tham chiếu EU MiCA (thí điểm)",
-      asean_sec_sub: "Tổng hợp thủ công bởi Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (kiểm tra gốc ngày 05/12/2026; đính chính có ngày 11/12/2026 tại dòng Indonesia theo PMK 50/2025 hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng tài sản mã hóa không chịu VAT). Sáu quốc gia ASEAN ngoài Việt Nam hiện chỉ có bảng văn bản pháp lý và vụ việc thực thi công khai, chưa có chỉ số tin tức báo chí.",
-      btn_dl_asean_mat: "↓ Tải bảng so sánh 7 khu vực CSV",
-      btn_dl_asean_led: "↓ Tải bảng 36 mục CSV",
-      atab_comp: "1. Bảng đối chiếu quy định vốn, lưu ký, thuế & chế tài",
-      atab_enf: "2. Nhật ký 11 văn bản / vụ việc thực thi công khai",
-      atab_nodes: "3. Phạm vi & phương pháp cập nhật theo nước",
-      ac_th_jur: "Vùng tài phán & cơ quan quản lý",
-      ac_th_cap: "Quy định vốn tối thiểu & cơ cấu sở hữu",
-      ac_th_cust: "Cơ chế tách biệt tài sản khách hàng",
-      ac_th_tax: "Thuế, Travel Rule & chế tài",
-      ac_th_src: "Nguồn (điều, khoản, liên kết)",
-      ac_th_chk: "Trạng thái kiểm chứng & ngày kiểm tra",
-      ef_th_dt: "Ngày văn bản",
-      ef_th_cty: "Quốc gia & mã hồ sơ",
-      ef_th_cat: "Loại biện pháp",
-      ef_th_sum: "Tóm tắt nội dung",
-      ef_th_lnk: "Liên kết & trạng thái kiểm chứng (kiểm tra 05/12/2026)",
-      th_country: "Quốc gia / khu vực",
-      th_regime: "Văn bản pháp lý chính được mã hóa",
-      th_status: "Loại dữ liệu & phương thức cập nhật",
-      rep_title: "Bản tin dữ liệu tuần tự động và tài liệu tóm tắt chính sách",
-      rep_btn_pb01: "Policy Brief số 01 (PDF) ↗",
-      rep_btn_html: "Bản HTML đầy đủ ↗",
-      rep_btn_pdf: "↓ Bản tin PDF",
-      rep_disclosure_static: "<strong>Khai báo bản tin dữ liệu tự động:</strong> Số liệu và câu mô tả dưới đây được tạo tự động bằng mẫu câu định sẵn đã kiểm thử từ tệp dữ liệu và bộ phân loại văn bản, <strong>không gắn chữ ký tác giả</strong>. Do số bài theo tuần lẻ rất thưa (152/308 tuần gốc bằng 0), người đọc nên ưu tiên bình quân 13 tuần hoặc số liệu gộp theo tháng, quý.",
-      rep_outlets_toggle: "Xem bảng số đếm trên 10 báo trong nước trong tuần cuối",
-      rep_th_outlet: "Đầu báo trong nước",
-      rep_th_raw: "Tổng mục XML Sitemap",
-      rep_th_dara: "Bài viết về chính sách (n)",
-      rep_th_daru: "Bài gắn nhãn nêu bất định (n)",
-      ft_lnk_bulletins: "Kho bản tin theo kỳ",
-      ft_lnk_toi: "Hồ sơ Huỳnh Tấn Tới (ORCID)",
+      sec_ctrl: "Nhóm đối chứng (18)",
+      sim_search_ph: "Tìm mã cổ phiếu hoặc tên doanh nghiệp, ví dụ SSI, TCB, VPB…",
+      f_th_ticker: "Mã cổ phiếu và sàn",
+      f_th_sector: "Ngành",
+      f_th_pub: "Ngày công bố quý III/2024",
+      f_th_eq: "Vốn chủ sở hữu (tỷ đồng)",
+      f_th_ch: "Vốn điều lệ (tỷ đồng)",
+      f_th_prof: "Lợi nhuận sau thuế 4 quý (tỷ đồng)",
+      f_th_note: "Thông tin công bố đến ngày 29/11/2026",
+      f_th_pass: "Kết quả so sánh",
+      firm_source_foot: "Số liệu lấy từ báo cáo tài chính quý III/2024 của doanh nghiệp theo chuẩn mực kế toán Việt Nam, tra cứu qua Vietcap IQ-Insight và Simplize ngày 1/12/2026. Giấy phép CC BY 4.0 của dự án không áp dụng cho các số liệu này.",
+      badge_ongoing_2: "Bảng tổng hợp quy định",
+      asean_sec_title: "So sánh quy định tại 6 nước ASEAN và EU",
+      asean_sec_sub: "Bảng so sánh quy định tại Việt Nam, 5 nước ASEAN khác và quy định của EU về thị trường tài sản mã hóa (MiCA), do Huỳnh Tấn Tới và Trần Thị Mỹ Hướng tổng hợp từ văn bản pháp luật (kiểm tra ngày 5/12/2026; đính chính ngày 11/12/2026 ở dòng Indonesia theo PMK 50/2025, hiệu lực 1/8/2025). Chọn một dòng để xem điều khoản và ngày kiểm tra. Travel Rule là yêu cầu về thông tin người chuyển và người nhận đi kèm giao dịch. Với 5 nước ASEAN ngoài Việt Nam, dự án mới tổng hợp văn bản và vụ việc công khai, chưa tính chỉ số báo chí.",
+      btn_dl_asean_mat: "Tải bảng 7 khu vực (CSV)",
+      btn_dl_asean_led: "Tải bảng 36 mục chi tiết (CSV)",
+      atab_comp: "Vốn, lưu ký, thuế và chế tài",
+      atab_enf: "11 văn bản và vụ việc công khai",
+      atab_nodes: "Phạm vi dữ liệu từng nước",
+      ac_th_jur: "Quốc gia hoặc khu vực và cơ quan quản lý",
+      ac_th_cap: "Vốn tối thiểu và tỷ lệ sở hữu",
+      ac_th_cust: "Tách riêng tài sản của khách hàng",
+      ac_th_tax: "Thuế, thông tin giao dịch và chế tài",
+      ac_th_src: "Căn cứ pháp lý",
+      ac_th_chk: "Tình trạng kiểm tra",
+      ef_th_dt: "Ngày ban hành",
+      ef_th_cty: "Quốc gia và mã hồ sơ",
+      ef_th_cat: "Hình thức",
+      ef_th_sum: "Nội dung chính",
+      ef_th_lnk: "Nguồn và ngày kiểm tra",
+      th_country: "Quốc gia hoặc khu vực",
+      th_regime: "Văn bản chính",
+      th_status: "Loại dữ liệu và cách cập nhật",
+      ft_lnk_bulletins: "Bản tin theo tuần",
+      ft_lnk_toi: "Huỳnh Tấn Tới",
       ft_lnk_authors: "Nhóm tác giả",
-      ft_lnk_method: "Phương pháp & giới hạn",
-      ft_lnk_verify: "Kiểm chứng số liệu",
-      ft_lnk_data: "Danh mục dữ liệu & DOI",
+      ft_lnk_method: "Phương pháp",
+      ft_lnk_verify: "Đối chiếu số liệu",
+      ft_lnk_data: "Tải dữ liệu và trích dẫn",
       ft_lnk_ext: "Nghiên cứu mở rộng",
-      ft_authors_names: "Huỳnh Tấn Tới & Trần Thị Mỹ Hướng",
-      footer_disclaimer: "<strong>Miễn trừ trách nhiệm:</strong> Quan điểm học thuật trên trang này là của cá nhân các tác giả, không đại diện cho Agribank hay Trường Đại học Ngân hàng TP. Hồ Chí Minh. Nội dung không phải tư vấn đầu tư hay tư vấn pháp lý và không khuyến nghị mua, bán bất kỳ cổ phiếu nào. Dữ liệu và bản tin tự động được cung cấp nguyên trạng và có thể có sai sót phân loại.",
-      footer_lic: "Bộ dữ liệu chỉ số chính và bảng 19 câu hỏi pháp lý phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC BY 4.0).",
-      footer_contact_lbl: "Liên hệ:",
+      ft_authors_names: "Huỳnh Tấn Tới và Trần Thị Mỹ Hướng",
+      footer_disclaimer: "Các tác giả trình bày quan điểm cá nhân. Nội dung trên trang không đại diện cho Agribank hay Trường Đại học Ngân hàng TP.HCM và không thay thế tư vấn pháp lý hoặc đầu tư.",
+      footer_lic: "Nhóm tác giả công bố bộ chỉ số chính và bảng câu hỏi pháp lý theo giấy phép CC BY 4.0. Khi sử dụng lại, vui lòng ghi nguồn.",
+      footer_contact_lbl: "Liên hệ",
     },
     en: {
       brand_open_tag: "OPEN DATA",
       nav_menu_btn: "Menu",
-      nav_notes: "Notes",
+      nav_notes: "Monday Notes",
       nav_primer: "How to read",
       nav_method: "Methodology",
       nav_chart: "Charts",
       nav_verify: "Verifier",
-      nav_data: "Data",
-      nav_cite: "❝ Cite",
-      nav_ledger: "19 legal questions",
+      nav_data: "Downloads",
+      nav_cite: "How to cite",
+      nav_ledger: "Legal questions",
       nav_ongoing: "Extended research",
-      nav_report: "Data bulletin",
+      nav_report: "Weekly bulletin",
       nav_author_profile: "Huynh Tan Toi",
       site_title: "Digital-Asset Regulatory Uncertainty Index for Vietnam — VN-DARU",
-      site_sub: "Expected update: Monday mornings • 2026-12-14 cycle (310 weeks: 2021-01-04 to 2026-12-13) • Legal review: 2026-11-29",
+      site_sub: "Expected update: Monday mornings",
       hero_h1: "Digital-Asset Regulatory Uncertainty Index for Vietnam",
-      hero_desc: "VN-DARU tracks how domestic newspapers cover unresolved points in Vietnam's digital-asset regulations.",
-      auth_coauthors_prefix: "Dataset co-authors:",
+      hero_desc: "VN-DARU tracks how domestic newspapers cover unresolved points in Vietnam's digital-asset regulations. The index is computed from news and articles across 10 national newspapers.",
+      auth_coauthors_prefix: "Dataset co-authors",
       author_1_display: "Huynh Tan Toi",
       auth_and: "and",
       author_2_display: "Tran Thi My Huong",
-      doi_rel_lbl: "Fixed research release v2.3.5:",
-      doi_con_lbl: "Concept DOI:",
-      doi_cov_lbl: "310 ISO weeks, first week starting 2021-01-04, final week 2026-12-07 to 2026-12-13",
-      hero_legal_rev_lbl: "Legal review:",
-      hero_sched_strip: "<span class=\"sched-pill-ok\">✓ Cycle 2026-12-14</span> Data week <strong>2026-12-07 to 2026-12-13</strong> (Week #310, provisional data) • <span class=\"sched-pill-next\">Expected Monday update: 2026-12-21</span> (after ongoing 7-day week closes)",
-      hero_pts_unit: "points (baseline = 100)",
-      hero_inline_caveat: "Key reading note: Index points are normalized coverage rates (308-week baseline mean = 100), not a risk scale; single-week counts are sparse (152/308 baseline weeks equal zero) and the classifier has bounded error (precision 0.555; recall 0.213 on the N = 150 reviewed sample).",
-      btn_dl_v235: "↓ Fixed research release v2.3.5 (308w)",
-      btn_dl_live_csv: "↓ Rolling CSV (310w · incl. provisional)",
-      btn_open_period_page: "Period permalink ↗",
-      btn_jump_cite: "❝ Cite & DOI",
-      btn_open_dict: "Data dictionary (EN Markdown)",
-      btn_dl_brief: "Policy Brief No. 01 (PDF, EN)",
-      cite_title_inline: "❝ How to cite this open dataset (Zenodo v2.3.5 • DOI: 10.5281/zenodo.24855725 • CC BY 4.0)",
-      btn_repo: "GitHub repository ↗",
-      auth_heading: "Dataset co-authors",
       corr_badge: "Corresponding author",
-      hero_disclaimer_short: "Academic views on this site belong solely to the individual authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing herein constitutes investment or legal advice.",
-      kpi1_lbl: "VN-DARU / 13-week average (2026-09-14 to 2026-12-13)",
-      kpi2_lbl: "Historical peak in observed series (2021–2026)",
-      kpi3_lbl: "19 tracked legal questions (reviewed: 2026-11-29)",
-      hero_13w_chart_title: "Weekly articles labeled as mentioning uncertainty (13 weeks)",
-      hero_13w_tbl_toggle: "Companion 13-week data table",
+      doi_rel_lbl: "Fixed research release v2.3.5",
+      doi_con_lbl: "Concept DOI (all versions)",
+      doi_cov_lbl: "310 ISO weeks, from 2021-01-04 to 2026-12-13",
+      hero_legal_rev_lbl: "Legal review",
+      hero_sched_strip: "Week 2026-12-07 to 2026-12-13 · Cycle 2026-12-14 · Includes provisional data",
+      hero_pts_unit: "points",
+      hero_limits_link: "View index limitations",
+      btn_dl_v235: "Download v2.3.5 release · 308 weeks",
+      btn_dl_live_csv: "Download updated data (CSV)",
+      btn_open_period_page: "Read weekly bulletin",
+      btn_hero_primer: "How to read the index",
+      btn_jump_cite: "How to cite",
+      btn_open_dict: "View column definitions",
+      btn_dl_brief: "Read Policy Brief No. 01 (PDF)",
+      cite_title_inline: "How to cite dataset v2.3.5 (Zenodo · DOI: 10.5281/zenodo.24855725 · CC BY 4.0)",
+      btn_repo: "View source code on GitHub",
+      auth_heading: "Authors",
+      kpi1_lbl: "13-week average VN-DARU",
+      kpi2_lbl: "Highest reading since 2021",
+      kpi3_lbl: "Open legal questions",
+      hero_13w_chart_title: "How many articles mentioned unresolved points each week over the past 13 weeks?",
+      hero_13w_tbl_toggle: "View weekly counts",
       th_policy_n: "Policy articles",
-      th_labeled_u_n: "Labeled uncertainty",
-      mn_eyebrow: "Monday Notes • Signed author commentary",
-      mn_empty_title: "No separate signed author note for this period",
-      mn_empty_body: "VN-DARU strictly separates the <strong>automated data bulletin</strong> (computed deterministically from audited counts) from <strong>Monday Notes</strong> (short 100–200-word notes manually verified against statutory texts, signed, and merged via GitHub by an author). When no signed note is published for a period, only the unsigned automated data bulletin below appears.",
-      mn_btn_author: "Huynh Tan Toi profile & signed notes →",
-      mn_btn_archive: "Period bulletin archive ↗",
-      aside_eyebrow: "From the legal tracker",
+      th_labeled_u_n: "Of which, mentioning unresolved points",
+      th_labeled_u_short: "Uncertainty articles",
+      th_open_q_col: "Open Qs",
+      mn_eyebrow: "Monday Notes",
+      mn_empty_title: "No author note published for this week yet.",
+      mn_empty_body: "The bulletin above is generated automatically from weekly counts. Signed author commentary is published separately when a new note is approved.",
+      mn_btn_author: "Huynh Tan Toi author page",
+      mn_btn_archive: "Browse past bulletins",
+      aside_eyebrow: "Statutory review tracker",
       aside_open_heading: "7 of 19 legal questions remain open",
-      aside_open_p2: "Low newspaper coverage over a few weeks does not imply that an underlying legal question has been resolved.",
-      aside_open_link: "View all 19 tracked legal questions ↓",
-      rep_eyebrow: "Automated data bulletin • Tested deterministic templates",
-      rep_btn_permalink: "Period permalink ↗",
-      share_bar_lbl: "Share stable permalink for this period:",
-      share_utm_lbl: "Optional UTM channel",
-      utm_none: "No UTM",
-      btn_copy_period_url: "🔗 Copy period link",
-      btn_copy_share_draft: "📝 Copy draft share text",
-      primer_title: "Reading VN-DARU and VN-DARA via two 2025 weeks and monthly trends",
-      primer_sub: "Distinguishing policy articles (DARA) from articles labeled as mentioning uncertainty (DARU), alongside monthly aggregates (2021–2026).",
-      primer_r1: "<strong>On article counts (<code>n</code>):</strong> <strong>DARA</strong> counts domestic policy articles on digital assets; <strong>DARU</strong> is the subset labeled as mentioning regulatory uncertainty (pending drafts, unclear licensing, tax, or custody rules; always <code>0 ≤ n_DARU ≤ n_DARA</code>).",
-      primer_r2: "<strong>On index points (<code>VN-DARA</code>, <code>VN-DARU</code>):</strong> Index scores are <strong>normalized coverage rates</strong> over 10-newspaper stabilized output (308-week baseline mean <code>= 100.00</code>) — not raw counts and not a 0–100 risk score.",
-      primer_ex_h: "Two contrasting weeks in 2025 from the baseline dataset",
-      primer_ex_1: "<strong>• Week of 3–9 Mar 2025 (Directive 05/CT-TTg orders draft framework — rules unwritten):</strong> The system recorded <strong>39 policy articles</strong> (<code>VN-DARA = 417.83</code>), including <strong>14 articles labeled as mentioning uncertainty</strong> over <code>11,822</code> standardized articles → <code>VN-DARU = 950.48</code>.",
-      primer_ex_2: "<strong>• Week of 8–14 Sep 2025 (Resolution 05/2025/NQ-CP enacted, establishing pilot rules):</strong> Policy articles rose to <strong>72 stories</strong> (<code>VN-DARA = 724.15</code>), mostly reporting enacted rules; only <strong>6 stories mentioned unresolved points</strong> → <code>VN-DARU = 382.41</code>.",
-      primer_chart_h: "Monthly Trend: VN-DARU and VN-DARA (2021-01 to present)",
-      primer_chart_note: "Hover or tap • Baseline mean = 100",
-      primer_leg_u: "Monthly VN-DARU (articles labeled as mentioning uncertainty)",
-      primer_leg_a: "Monthly VN-DARA (policy articles)",
-      primer_leg_m: "Baseline = 100 (* month includes provisional data)",
-      monthly_tbl_toggle: "Companion monthly data table (trailing 12 months)",
+      aside_open_p2: "Low newspaper volume in a single week does not imply that an underlying legal question has been resolved.",
+      aside_open_link: "View all 19 legal questions",
+      rep_eyebrow: "Automated bulletin",
+      rep_title: "Weekly data bulletin and policy brief",
+      rep_btn_permalink: "Open this week's bulletin page",
+      rep_btn_pb01: "Policy Brief No. 01 (PDF, EN)",
+      rep_btn_html: "Full English HTML",
+      rep_btn_pdf: "Download PDF (EN)",
+      rep_disclosure_static: "This bulletin is generated automatically from weekly data. Signed author commentary is published separately in Monday Notes.",
+      rep_outlets_toggle: "View counts by newspaper",
+      rep_th_outlet: "Newspaper",
+      rep_th_raw: "Sitemap URLs",
+      rep_th_dara: "Policy articles",
+      rep_th_daru: "Uncertainty articles",
+      share_bar_lbl: "Share this week's bulletin",
+      share_utm_lbl: "Optional share tag",
+      utm_none: "Direct link",
+      btn_copy_period_url: "Copy link",
+      btn_copy_share_draft: "Copy share text",
+      copy_fail_msg: "Automatic copy failed. Select and copy the text below.",
+      primer_title: "Does more policy coverage mean more regulatory uncertainty?",
+      primer_story_p1: "Suppose a newspaper reports a new licensing regulation. The next day, it publishes a follow-up asking what documents firms must file while detailed guidelines remain pending.",
+      primer_story_p2: "Both articles cover digital-asset policy. The second article also highlights an unresolved point in applying the rule — which is what the classifier looks for when scoring VN-DARU.",
+      primer_story_p3: "VN-DARA measures how much the press covers digital-asset policy overall. VN-DARU tracks how often that coverage mentions points that remain unclear.",
+      primer_tbl_th_wk: "Week",
+      primer_tbl_r1_wk: "3–9 Mar 2025",
+      primer_tbl_r2_wk: "8–14 Sep 2025",
+      primer_quote_note: "The September week had nearly twice as many policy articles as the March week, yet fewer than half as many articles mentioning unresolved points.",
+      primer_model_count_note: "Article counts classified by the model.",
+      primer_scale_note: "The table shows article counts while the chart plots index points. Each index has its own 100-point baseline (mean across 308 baseline weeks). A score of 150 means that group's coverage rate is 50% above its own baseline — not 150 articles, not 150% risk, and the two index levels cannot be divided directly to infer article shares.",
+      primer_chart_h: "Monthly VN-DARU and VN-DARA",
+      primer_chart_note: "Hover or tap to inspect each month · Baseline = 100",
+      primer_leg_u: "Monthly VN-DARU",
+      primer_leg_a: "Monthly VN-DARA",
+      primer_leg_m: "Baseline = 100 · * month includes provisional data",
+      monthly_tbl_toggle: "View trailing 12 months",
       th_month_ym: "Month",
-      meth_title: "Methodology, measurement limits, and versioning policy",
-      meth_sub: "Users should review estimator definitions, classifier error bounds, and weekly sparsity before interpreting charts or estimating models.",
-      meth_btn_static_page: "Static methodology page ↗",
-      vsep_web_lbl: "Website version:",
-      vsep_data_lbl: "Fixed dataset version:",
-      vsep_legal_lbl: "Manual legal review date:",
-      m_b1_h: "Estimator definitions and Jeffreys prior vs. posterior",
-      m_b1_p: "<strong>VN-DARU</strong> measures the rate of domestic articles labeled as mentioning digital-asset regulatory uncertainty over the 13-week rolling median denominator of 10 national newspapers, normalized so the 308-week baseline mean equals <code>100.00</code>. <strong>VN-DARA</strong> tracks domestic digital-asset policy articles. The <strong>95% Jeffreys posterior interval</strong> derives from the non-informative Jeffreys prior <code>Gamma(0.5, 0)</code> on the Poisson intensity, yielding a <code>Gamma(Y + 0.5, scale = 1)</code> posterior distribution on observed counts <code>Y</code> (with the lower bound clipped to <code>0</code> when <code>Y = 0</code>). <strong>Lic-Excl</strong> (<code>SUB_licensing_Exo</code>) excludes articles naming any of the 85 sample firms. <strong>ROPE</strong> (<code>±0.10 SD</code>) applies solely to regression slopes, never to index levels.",
-      m_b2_h: "AI disclosure and classifier error bounds on reviewed sample",
-      m_b2_p: "Weekly classification runs a local calibrated multi-task logistic regression (zero cloud LLM calls during scheduled runs). The <code>N = 400</code> training pool was coded using <em>Gemini 4</em>; out-of-sample evaluation uses a two-phase stratified <code>N = 150</code> AI-assisted sample reviewed and adjudicated by both co-authors. On this <code>N = 150</code> sample, estimated DARU precision is <code>0.555</code> and sensitivity (recall) is <code>0.213</code> (95% posterior interval <code>[0.09, 0.43]</code>; false-positive rate <code>g = 0.070</code>). Do not extrapolate these figures to overall press accuracy outside the keyword frame or infer exact missed counts per week.",
-      m_b3_h: "Weekly sparsity, 2024 break model, and GDELT comparison",
-      m_b3_p: "<strong>High weekly sparsity:</strong> Exactly <code>152/308</code> baseline weeks equal <code>0</code>; a single article yields ~<code>50–70</code> points with a wide interval. Prefer 13-week, monthly, or quarterly aggregates.<br /><strong>2024 break model:</strong> On observed counts, post-break rates are <code>3.61</code>× pre-break rates (95% interval <code>[2.68, 4.89]</code>, break date <code>15 July – 25 November 2024</code>); when <code>g</code> is estimated freely from aggregate counts, the ratio becomes <code>0.91</code> (<code>[0.14, 7.08]</code>).<br /><strong>GDELT comparison:</strong> Monthly correlation across 47 non-panel GDELT domains is <code>r = 0.885</code> (weekly <code>r = 0.702</code> across <code>301</code> weeks); scored with the same classifier, testing source coverage rather than independent label accuracy.",
-      m_b4_h: "Separating fixed research release from provisional extensions",
-      m_b4_p: "We separate two layers: <strong>(1) Fixed research release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, immutable on Zenodo at DOI <code>10.5281/zenodo.24855725</code>) and <strong>(2) Post-<code>2026-11-29</code> provisional data</strong> expected on Monday mornings in <code>VN_DARU_Realtime_OneSided</code>.",
-      rev_log_toggle: "View SHA-256 verification log and academic errata / changelog",
-      rl_th_cyc: "Monday schedule cycle",
-      rl_th_dt: "Build date",
-      rl_th_ver: "Dataset version",
-      rl_th_frz: "Total v2.3.5 weeks",
-      rl_th_prv: "Total provisional weeks (is_provisional=1)",
-      rl_th_app: "Appended new weeks",
-      rl_th_rng: "Closed ISO week window",
-      rl_th_sha: "SHA-256 (VN_DARU_Weekly_Index.csv)",
-      chart_title: "Weekly time-series chart (2021–2026)",
-      chart_sub: "Hover or tap on the chart to inspect weekly ISO scores, labeled article counts, and 95% Jeffreys posterior intervals. Vertical lines mark official signing or National Assembly passage dates.",
-      rng_pilot: "2025–2026",
-      rng_custom: "Custom slice",
-      rng_all: "All 310 weeks (2021–2026)",
-      ver_title: "Custom Date & ISO-Week Statistical Verifier (From Date / Week → To Date / Week)",
-      ver_sub: "Select any calendar dates or ISO weeks to compute directly from source CSV data: weekly mean, SD, median, pooled full-window 95% Jeffreys posterior interval, sparsity, GDELT correlation, 10-newspaper breakdown, and CSV slice export.",
-      ver_btn_static_page: "Static verification table ↗",
-      ver_lbl_start_date: "From date (maps to ISO week):",
-      ver_lbl_start_week: "Start ISO week (Monday):",
-      ver_lbl_end_date: "To date (maps to ISO week):",
-      ver_lbl_end_week: "End ISO week (Sunday):",
-      ver_preset_lbl: "Quick audit presets:",
-      ver_p_308: "Fixed research release v2.3.5 (308w)",
-      ver_p_all: "Full series",
-      ver_p_pre: "Pre-break (2021-01 to 2024-07)",
-      ver_p_post: "Post-break (2024-07 to 2026-11)",
-      ver_p_law71: "Law 71 & Res. 05 (2025-06 to now)",
+      led_sec_title: "Tracked legal questions",
+      led_sec_sub: "The co-authors manually review each question against 16 Vietnamese statutory instruments on a schedule independent of press volume.",
+      led_date_legal_badge: "Latest legal review · 2026-11-29",
+      led_date_news_badge: "Latest news week · 2026-12-07 to 2026-12-13",
+      led_date_note: "Question status changes only when newly enacted statutory texts are reviewed, never automatically from weekly news.",
+      lf_all: "All (19)",
+      lf_open: "Open (7)",
+      lf_res: "Codified (12)",
+      pil_lic: "Licensing / Sandbox",
+      pil_tax: "Tax & Accounting",
+      pil_aml: "AML / FATF",
+      pil_aml_short: "AML / FATF",
+      pil_prop: "Property & Payment",
+      l19_th_id: "Code",
+      l19_th_q: "Question & affected actor",
+      l19_th_pil: "Topic pillar",
+      l19_th_open: "Tracked since",
+      l19_th_res: "Statutory basis & scope",
+      l19_th_st: "Status",
+      chart_title: "Weekly index time series",
+      chart_sub: "Hover or tap on the chart to inspect weekly scores, article counts, and 95% posterior intervals. Vertical lines mark statutory signing or passage dates.",
+      rng_pilot: "From 2025",
+      rng_custom: "Selected range",
+      rng_all: "All 310 weeks",
+      btn_export_png: "Download chart (PNG)",
+      tab_head: "VN-DARU & 95% interval",
+      tab_cmp: "Compare with VN-DARA & GDELT",
+      tab_sub: "By topic group",
+      tab_open_q: "Open legal questions",
+      tab_spill: "Regression estimates",
+      lbl_ma13: "Show 13-week moving average",
+      eq_table_toggle: "View quarterly data table",
+      th_q: "Quarter",
+      th_lic: "Licensing (filtered)",
+      th_tax: "Tax & accounting",
+      quarterly_footnotes: "<strong>Notes:</strong> <em>Licensing (filtered)</em> excludes articles naming any of the 85 sample firms. <em>Tax &amp; accounting</em> has sparse weekly counts and is more stable at monthly or quarterly frequency. The asterisk on <code>2026Q4*</code> indicates that the quarter contains provisional weeks.",
+      dash_badge: "Data filter",
+      pbi_title: "Filter article counts by year, period, newspaper, and topic group",
+      pbi_reset: "Clear filters",
+      pbi_sl_yr: "Year",
+      pbi_sl_gran: "View by",
+      pbi_gr_q: "Quarter",
+      pbi_gr_w: "Week",
+      pbi_sl_reg: "Period",
+      pbi_v1_sub: "Select a bar to filter the 10-newspaper breakdown to that period.",
+      pbi_v2_title: "Articles by newspaper",
+      pbi_v2_sub: "Select a newspaper to isolate its time series.",
+      pbi_v3_title: "Relative share across four topic groups",
+      pbi_v3_sub: "Select a group to filter the legal questions list on the right.",
+      pbi_v4_title: "Detailed list",
+      pbi_v4_sub: "Select any row to inspect a legal question or recent articles.",
+      pbi_mt_led: "19 legal questions",
+      pbi_mt_news: "Recent articles",
+      ver_title: "Query data by date range",
+      ver_sub: "Choose a start date and end date to inspect index scores, article counts, and per-newspaper totals. Mid-week dates map to their full Monday–Sunday week.",
+      ver_btn_static_page: "Compare with source CSV benchmarks",
+      ver_lbl_start_date: "From date",
+      ver_lbl_start_week: "Start week (Monday)",
+      ver_lbl_end_date: "To date",
+      ver_lbl_end_week: "End week (Sunday)",
+      ver_preset_lbl: "Quick presets",
+      ver_p_308: "v2.3.5 release · 308 weeks",
+      ver_p_all: "All weeks",
+      ver_p_pre: "Before 2024-07-15",
+      ver_p_post: "2024-07-15 to 2026-11-29",
+      ver_p_law71: "From 2025-06-09 to present",
       ver_p_13w: "Trailing 13 weeks",
       ver_p_4w: "Trailing 4 weeks",
-      ver_btn_zoom: "🔍 Zoom main chart to range",
-      ver_btn_copy: "📋 Copy summary stats",
-      ver_btn_csv: "↓ Export range CSV",
-      ver_tbl_series_title: "Table A. Complete descriptive statistics across 7 index series in selected range",
-      ver_tbl_outlets_title: "Table B. 10-newspaper article count breakdown in selected range",
-      ver_th_ser: "Index series",
-      ver_th_n: "Valid weeks",
+      ver_btn_zoom: "Show this range on chart",
+      ver_btn_copy: "Copy results",
+      ver_btn_csv: "Download range data (CSV)",
+      ver_tbl_series_title: "Descriptive statistics across index series in selected range",
+      ver_tbl_outlets_title: "Article counts by newspaper in selected range",
+      ver_th_ser: "Series",
+      ver_th_n: "Weeks with data",
       ver_th_mean: "Mean",
       ver_th_sd: "Std. Dev.",
       ver_th_med: "Median",
       ver_th_pos: "Weeks > 0",
-      ver_th_share: "DARU share",
-      ver_weekly_toggle: "View week-by-week ISO records in selected range (click any week for 10-newspaper details)",
-      ver_th_wk_mon: "ISO Week (Mon – Sun)",
-      ver_th_jeff: "Jeffreys 95%",
-      btn_export_png: "↓ Export PNG",
-      tab_head: "1. VN-DARU & Jeffreys 95% interval",
-      tab_cmp: "2. VN-DARU, VN-DARA & GDELT",
-      tab_sub: "3. Four topic sub-indices",
-      tab_open_q: "4. Open legal questions (0–19)",
-      tab_spill: "5. Posterior regression slopes",
-      lbl_ma13: "Show 13-week moving average (13W-MA)",
-      eq_table_toggle: "Equivalent quarterly data table (2025Q1–2026Q4*, for accessibility and lookup)",
-      th_q: "Quarter",
-      th_lic: "Lic-Excl",
-      th_tax: "Tax/Acct*",
-      dash_badge: "Interactive cross-filter",
-      pbi_title: "Cross-filter article counts by year, legal period, 10 national newspapers, and 4 topic pillars",
-      pbi_reset: "↺ Reset filters",
-      pbi_sl_yr: "Year:",
-      pbi_sl_gran: "Aggregation:",
-      pbi_gr_q: "Quarterly",
-      pbi_gr_w: "Weekly",
-      pbi_sl_reg: "Period:",
-      pbi_v1_sub: "Hover, tap, or select a bar to cross-filter the 10-newspaper breakdown.",
-      pbi_v2_title: "2. Labeled article counts across 10 national newspapers",
-      pbi_v2_sub: "Select a newspaper bar to filter the chart to that outlet's stream.",
-      pbi_v3_title: "3. Relative composition of 4 topic sub-indices",
-      pbi_v3_sub: "Select a topic slice to filter the legal questions table on the right.",
-      pbi_v4_title: "4. Reference table (select any row for details)",
-      pbi_v4_sub: "Browse the 19 tracked legal questions or recent candidate URLs.",
-      pbi_mt_led: "19 legal questions",
-      pbi_mt_news: "Recent candidate URLs",
-      dl_title: "Open data downloads, variable dictionary, and citation",
-      dl_sub: "UTF-8 LF CSV files with immutable SHA-256 checksums verified automatically via GitHub Actions.",
-      dl_btn_catalog_page: "Static data catalog ↗",
-      btn_full_dict: "Data dictionary (DATA_DICTIONARY_EN.md) ↗",
-      dl1_desc: "310 ISO weeks (2021-01-04 to 2026-12-13): primary observed VN-DARU (Baseline = 100), 95% Jeffreys posterior intervals, VN-DARA, sub-indices, GDELT, and 19 tracked legal questions.",
-      dl2_desc: "Newspaper-level weekly counts (10 outlets × 310 weeks): raw sitemap counts, centered & one-sided 13-week medians, policy articles, and uncertainty-labeled articles.",
-      dl3_desc: "38,089 candidate URLs (26 columns) with content-tier flags and calibrated probabilities; zero copyrighted newspaper titles or article text.",
-      dl4_led_title: "4. 19 Tracked Legal Questions (Active Tracker & Fixed v2.3.5 Copy)",
-      dl4_led_desc: "Separates the versioned active legal tracker from the immutable DOI-linked v2.3.5 release snapshot (2026-11-29).",
-      dl6_title: "5. Listed-firm data table (extended research)",
-      dl6_desc: "Summary 2024Q3 VAS balance-sheet items (via Vietcap IQ-Insight & Simplize, accessed 2026-12-01) and dated public disclosures; third-party financial data not relicensed under CC BY.",
-      dl5_title: "6. Comparative ASEAN – EU MiCA legal table (pilot)",
-      dl5_desc: "Descriptive statutory rules on capital, custody, tax, and sanctions across 6 ASEAN jurisdictions and EU MiCA (checked 2026-12-05; dated erratum on Indonesia PMK 50/2025 on 2026-12-11).",
-      dl_btn_zen308: "↓ Fixed v2.3.5 (Zenodo)",
-      dl_btn_csv: "↓ Rolling CSV",
-      dl_btn_panel: "↓ Download 10-outlet CSV",
-      dl_btn_man: "↓ Download Manifest CSV",
-      dl_btn_led19: "↓ Active tracker CSV",
-      dl_btn_led19_frozen: "↓ Fixed v2.3.5 CSV",
-      dl_btn_firms: "↓ Download 85-firm CSV (EN)",
-      dl_btn_asean: "↓ Download comparative CSV",
-      lbl_col_dict: "Column dictionary",
-      dict_inline_toggle: "Quick column dictionary for VN_DARU_Weekly_Index.csv and third-party data provenance",
-      dict_th_col: "Column name",
-      dict_th_unit: "Unit / scale",
-      dict_th_def: "Definition & formula",
-      dict_th_miss: "Missing values",
-      dict_r1_d: "ISO week start date (Monday; e.g., <code>2026-11-23</code> covers <code>2026-11-23</code> to <code>2026-11-29</code>).",
-      dict_r2_d: "Primary series (fixed research release): rate of uncertainty-labeled articles over centered 13-week rolling median, normalized so 308-week mean = 100.00.",
-      dict_r3_d: "95% Jeffreys posterior interval from the <code>Gamma(Y + 0.5, scale = 1)</code> posterior derived under the Jeffreys prior <code>Gamma(0.5, 0)</code> on observed weekly counts.",
-      dict_r4_d: "Observed series over backward-looking one-sided 13-week rolling median, used for provisional Monday updates.",
-      dict_r5_d: "Domestic digital-asset policy-article index (normalized to baseline mean = 100.00).",
-      dict_r6_d: "Weekly deduplicated story counts across 10 national newspapers labeled as mentioning uncertainty (DARU) and policy coverage (DARA).",
-      dict_r7_d: "Licensing & sandbox sub-index (<code>Lic-Excl</code>), excluding articles naming any of the 85 sample listed firms.",
-      dict_r8_d: "Domain-matched series across 47 non-panel Vietnamese news domains in GDELT, scored with the same text classifier.",
-      dict_r9_d: "Count of unresolved (<code>OPEN</code>) statutory questions inherited from the latest confirmed legal review.",
-      dict_r10_d: "Experimental measurement-error-adjusted series under weakly identified free-<code>g</code> priors (not used as primary series).",
+      ver_th_share: "Share of uncertainty articles",
+      ver_weekly_toggle: "View week-by-week scores in selected range",
+      ver_th_wk_mon: "Week (Mon – Sun)",
+      ver_th_jeff: "95% posterior interval",
+      meth_title: "Methodology and limitations",
+      meth_sub: "Before citing or modeling the series, review what the index measures, where the classifier can err, and why many single weeks equal zero.",
+      meth_btn_static_page: "Read methodology page",
+      vsep_web_lbl: "Interface",
+      vsep_data_lbl: "Fixed dataset",
+      vsep_legal_lbl: "Latest legal review",
+      m_b1_h: "How VN-DARU, VN-DARA, and 95% posterior intervals are computed",
+      m_b1_p: "<strong>VN-DARU</strong> measures the rate of articles mentioning unresolved points in digital-asset regulations across 10 domestic newspapers over a 13-week rolling median denominator, scaled so the 308-week baseline mean equals 100. <strong>VN-DARA</strong> measures overall domestic policy coverage. Each reading is paired with a <strong>95% Jeffreys posterior interval</strong> for count data.",
+      m_b2_h: "Where can the model err?",
+      m_b2_p: "Weekly updates run a local probability-calibrated logistic regression. Both co-authors reviewed an AI-assisted sample of 150 articles: estimated precision among articles classified as mentioning unresolved points is <strong>55.5%</strong>, and estimated recall is <strong>21.3%</strong> (95% posterior interval 9.3% to 42.7%). A zero-score week can still contain missed articles.",
+      m_b3_h: "Why use 13-week averages and cross-source checks",
+      m_b3_p: "Across 308 baseline weeks, 152 weeks have zero classified uncertainty articles, so a single story can shift a weekly score substantially; 13-week averages better capture multi-week movement. Comparing against 47 additional Vietnamese news domains in GDELT yields <code>r = 0.885</code> monthly (<code>r = 0.702</code> across 301 weeks) using the same classifier, testing sensitivity to news-source selection.",
+      m_b4_h: "Which dataset version should you download?",
+      m_b4_p: "To replicate research findings, download the immutable <strong>v2.3.5</strong> archive on Zenodo (<strong>308 weeks</strong> from 2021-01-04 to 2026-11-29). To inspect subsequent weeks, download the rolling updated CSV.",
+      rev_log_toggle: "View update history and file checksums",
+      rl_th_cyc: "Monday update cycle",
+      rl_th_dt: "File build date",
+      rl_th_ver: "Base version",
+      rl_th_frz: "v2.3.5 weeks",
+      rl_th_prv: "Provisional weeks",
+      rl_th_app: "Appended weeks",
+      rl_th_rng: "Latest complete week",
+      rl_th_sha: "Weekly CSV SHA-256",
+      dl_title: "Downloads and citation",
+      dl_sub: "UTF-8 CSV files with SHA-256 verification digests.",
+      dl_btn_catalog_page: "View full file catalog",
+      btn_full_dict: "Column definitions",
+      dl_hash_toggle: "Verify downloaded file",
+      dl1_desc: "310 weeks from 2021-01-04 to 2026-12-13: VN-DARU scores, 95% posterior intervals, VN-DARA, 4 topic groups, GDELT series, and open legal question counts.",
+      dl2_desc: "Weekly counts across 10 national newspapers: sitemap URLs, stabilized denominators, policy articles, and uncertainty articles.",
+      dl3_desc: "38,189 classified article URLs (38,089 rows in fixed v2.3.5) with model labels and probabilities. Zero article titles or full text redistributed; row count is candidate URLs, not VN-DARU count.",
+      dl4_led_title: "4. 19 Legal Questions Table",
+      dl4_led_desc: "Includes both the active tracker updated upon confirmed statutory reviews and the immutable 2026-11-29 snapshot in v2.3.5.",
+      dl6_title: "5. 85 Listed Firms Data",
+      dl6_desc: "2024Q3 VAS financial summary metrics retrieved via Vietcap IQ-Insight and Simplize on 2026-12-01, plus dated public disclosures. Excluded from CC BY 4.0 relicensing.",
+      dl5_title: "6. Comparative ASEAN & EU Rules",
+      dl5_desc: "Capital, custody, tax, and sanctions across 6 ASEAN jurisdictions and EU Markets in Crypto-Assets Regulation (MiCA). Checked 2026-12-05; dated erratum on Indonesia PMK 50/2025 on 2026-12-11.",
+      dl_btn_zen308: "Download v2.3.5 on Zenodo",
+      dl_btn_csv: "Download updated CSV",
+      dl_btn_panel: "Download 10-outlet CSV",
+      dl_btn_man: "Download URL manifest (CSV)",
+      dl_btn_led19: "Download active table (CSV)",
+      dl_btn_led19_frozen: "Download v2.3.5 copy",
+      dl_btn_firms: "Download 85-firm CSV (EN)",
+      dl_btn_asean: "Download comparison CSV",
+      lbl_col_dict: "Column definitions",
+      dict_inline_toggle: "Quick column guide for the weekly index file and third-party sources",
+      dict_th_col: "Column",
+      dict_th_unit: "Unit",
+      dict_th_def: "Meaning & formula",
+      dict_th_miss: "When missing",
+      dict_r1_d: "ISO week Monday start date (e.g., <code>2026-11-23</code> covers 23–29 Nov 2026).",
+      dict_r2_d: "Primary series in the fixed release: rate of uncertainty articles over centered 13-week rolling median denominator (308-week mean = 100).",
+      dict_r3_d: "Lower and upper bounds of the weekly 95% Jeffreys posterior interval.",
+      dict_r4_d: "Series using backward-looking one-sided 13-week rolling median denominator for Monday updates.",
+      dict_r5_d: "Domestic digital-asset policy coverage index (baseline mean = 100).",
+      dict_r6_d: "Deduplicated weekly article counts across 10 national newspapers (uncertainty and policy).",
+      dict_r7_d: "Licensing and pilot sub-index excluding articles naming any of the 85 sample firms.",
+      dict_r8_d: "Comparison series across 47 non-panel Vietnamese news domains in GDELT scored with the same classifier.",
+      dict_r9_d: "Count of open legal questions from the latest confirmed statutory review.",
+      dict_r10_d: "Experimental measurement-error-adjusted series; sensitive to assumptions and not used as primary series.",
       dict_m_none: "None",
-      dict_m_prov: "<code>NaN</code> on appended weeks",
-      dict_m_gdelt: "<code>NaN</code> in 7 GDELT drop weeks",
-      dict_u_cnt: "Story count (n)",
-      dict_u_aux: "Auxiliary index",
-      third_party_note: "<strong>Third-party sources & licensing boundaries:</strong> (1) <em>GDELT Project:</em> Leetaru, K., & Schrodt, P. A. (2013), queried from BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code> covering <code>2021-01-04</code> to <code>2026-11-29</code> (retrieved <code>2026-12-02</code>). (2) <em>85-firm 2024Q3 VAS summary items:</em> retrieved from public filings via <em>Vietcap IQ-Insight</em> and <em>Simplize</em> on <code>2026-12-01</code>; excluded from CC BY 4.0 relicensing. (3) <em>Domestic newspapers:</em> zero article titles or body text redistributed.",
+      dict_m_prov: "Blank on post-release appended weeks",
+      dict_m_gdelt: "Blank in 7 weeks without GDELT coverage",
+      dict_u_cnt: "Articles",
+      dict_u_aux: "Experimental index",
+      third_party_note: "Third-party sources & licensing: GDELT data from <em>The GDELT Project</em> (Leetaru &amp; Schrodt, 2013; BigQuery <code>gdelt-bq.gdeltv2.gkg_partitioned</code>, 2021-01-04 to 2026-11-29, accessed 2026-12-02). 2024Q3 financial figures for 85 firms retrieved from public filings via <em>Vietcap IQ-Insight</em> and <em>Simplize</em> on 2026-12-01; CC BY 4.0 does not apply to third-party financial data. Zero newspaper headlines or body text redistributed.",
       btn_copy: "Copy citation",
-      btn_dl_bib: "↓ .bib",
-      btn_dl_ris: "↓ .ris",
-      btn_dl_cff: "↓ CITATION.cff",
+      btn_dl_bib: "Download BibTeX (.bib)",
+      btn_dl_ris: "Download RIS (.ris)",
+      btn_dl_cff: "Download CITATION.cff",
       cite_tab_press: "Short credit",
-      led_sec_title: "19 legal questions to track",
-      led_sec_sub: "Manual tracking of concrete legal questions independent of media volume across 16 official Vietnamese statutory instruments.",
-      led_date_legal_badge: "Manual legal review date: 2026-11-29",
-      led_date_news_badge: "Latest news data week: 2026-12-07 to 2026-12-13 (Week #310 • 2026-12-14 cycle)",
-      led_date_note: "The legal questions table updates only when the authors review newly promulgated statutory instruments, never automatically from press coverage.",
-      lf_all: "All (19)",
-      lf_open: "Open — OPEN (7)",
-      lf_res: "Codified — RESOLVED (12)",
-      l19_th_id: "Code",
-      l19_th_q: "Legal question & affected actor",
-      l19_th_pil: "Topic pillar",
-      l19_th_open: "Opened by",
-      l19_th_res: "Resolving instrument / scope note",
-      l19_th_st: "Status",
-      badge_ongoing_1: "Extended research — auxiliary tables",
-      ext_sec_title: "Extended research: 85 listed firms 2024Q3 charter capital & comparative ASEAN – EU MiCA rules",
-      ext_sec_sub: "These auxiliary tables are also available on a dedicated subpage while keeping all interactive filters and legacy anchor links active below.",
-      ext_btn_page: "Open Extended Research page ↗",
-      ext_toggle_lbl: "Show / hide interactive 85-firm capital table and ASEAN – EU MiCA statutory comparison",
-      sim_title: "1. Listed-firm data: hypothetical illustration of 2024Q3 charter capital scale",
-      sim_sub: "This hypothetical illustration compares parent-company charter capital reported in 2024Q3 VAS financial statements against statutory minimums for exchange operators (note: Article 8 of Resolution 05/2025/NQ-CP requires establishing a separate legal entity meeting institutional shareholding rules). Here, 24/67 banking, brokerage, and tech firms (35.8%) reported charter capital of at least VND 10,000 billion, including 3/28 brokerages (10.7%).",
-      btn_dl_85firms: "↓ Download 85-firm CSV (EN)",
-      firm_disclaimer_box: "<strong>Disclaimer:</strong> Views belong solely to the authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Not investment or legal advice or a security recommendation.",
+      badge_ongoing_1: "Extended research",
+      ext_sec_title: "Listed-firm capital and digital-asset regulations across ASEAN and the EU",
+      ext_sec_sub: "Of the 85 surveyed listed companies, 67 operate in banking, securities brokerage, and technology, while 18 non-financial companies serve as a control group.",
+      ext_btn_page: "Read research summary",
+      ext_toggle_lbl: "View interactive tables and filters here",
+      sim_title: "Charter capital of 85 listed companies · Q3 2024",
+      sim_sub: "Compares parent-company charter capital reported in Q3 2024 VAS financial statements against statutory capital floors for exchange operators. Article 8 of Resolution 05/2025/NQ-CP requires establishing a standalone operating entity meeting institutional ownership rules, so this table never labels any firm eligible for licensing. Across 67 banking, brokerage, and tech firms, 24 of 67 (35.8%) met both the VND 10,000B charter benchmark and positive trailing 4-quarter profit, including 3 of 28 brokerages (10.7%).",
+      btn_dl_85firms: "Download 85-firm CSV (EN)",
+      firm_disclaimer_box: "Views belong solely to the authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Provided for academic research only; not legal, investment, or stock advice.",
       sec_all: "All (85)",
-      sec_bank: "Banks (27)",
-      sec_brok: "Brokerages (28)",
-      sec_tech: "Tech (12)",
-      sec_ctrl: "Non-financial controls (18)",
-      sim_search_ph: "Search ticker or company name (e.g., SSI, TCB, VPB, MBB, VCI...)",
-      f_th_ticker: "Ticker (exchange)",
+      sec_bank: "Banking (27)",
+      sec_brok: "Brokerage (28)",
+      sec_tech: "Technology (12)",
+      sec_ctrl: "Control group (18)",
+      sim_search_ph: "Search ticker or company name, e.g. SSI, TCB, VPB…",
+      f_th_ticker: "Ticker & exchange",
       f_th_sector: "Sector",
-      f_th_pub: "24Q3 filing date",
-      f_th_eq: "24Q3 equity (B VND)",
-      f_th_ch: "24Q3 charter (B VND)",
+      f_th_pub: "Q3 2024 filing date",
+      f_th_eq: "Equity (B VND)",
+      f_th_ch: "Charter capital (B VND)",
       f_th_prof: "4Q net profit (B VND)",
-      f_th_note: "Publicly disclosed information with source & date (as of 2026-11-29)",
-      f_th_pass: "Hypothetical 24Q3 comparison",
-      firm_source_foot: "2024Q3 VAS financial summary source: public corporate filings retrieved via Vietcap IQ-Insight and Simplize on 2026-12-01 (excluded from CC BY 4.0 relicensing).",
-      badge_ongoing_2: "Pilot legal table — manual coding",
-      asean_sec_title: "2. Comparative ASEAN legal rules and EU MiCA reference (pilot)",
-      asean_sec_sub: "Manually compiled by Huynh Tan Toi and Tran Thi My Huong (checked 2026-12-05; dated erratum 2026-12-11 updating Indonesia's tax entry to MoF Reg. PMK 50/2025 effective 2025-08-01: 0.21% final PPh 22 on domestic platforms, crypto-asset transfers VAT-exempt). Non-Vietnam ASEAN entries cover statutory rules and public enforcement actions only.",
-      btn_dl_asean_mat: "↓ Download 7-jurisdiction CSV",
-      btn_dl_asean_led: "↓ Download 36-item CSV",
-      atab_comp: "1. Statutory capital, custody, tax & sanctions table",
-      atab_enf: "2. Log of 11 public supervisory / judicial actions",
-      atab_nodes: "3. Coverage scope & update method by jurisdiction",
+      f_th_note: "Public disclosures through 2026-11-29",
+      f_th_pass: "Comparison result",
+      firm_source_foot: "Retrieved from Q3 2024 corporate VAS financial statements via Vietcap IQ-Insight and Simplize on 2026-12-01. Excluded from CC BY 4.0 relicensing.",
+      badge_ongoing_2: "Statutory comparison",
+      asean_sec_title: "Regulatory comparison across 6 ASEAN jurisdictions and the EU",
+      asean_sec_sub: "Compares rules in Vietnam, 5 other ASEAN jurisdictions, and the EU Markets in Crypto-Assets Regulation (MiCA), compiled by Huynh Tan Toi and Tran Thi My Huong (checked 2026-12-05; dated erratum 2026-12-11 on Indonesia PMK 50/2025). Select any row for statutory clauses and check dates. Travel Rule refers to originator and beneficiary information accompanying transfers.",
+      btn_dl_asean_mat: "Download 7-jurisdiction CSV",
+      btn_dl_asean_led: "Download 36-item CSV",
+      atab_comp: "Capital, custody, tax & sanctions",
+      atab_enf: "11 public regulatory & judicial actions",
+      atab_nodes: "Data scope by jurisdiction",
       ac_th_jur: "Jurisdiction & regulator",
-      ac_th_cap: "Minimum capital & ownership rule",
-      ac_th_cust: "Client-asset segregation rule",
+      ac_th_cap: "Minimum capital & ownership",
+      ac_th_cust: "Client-asset segregation",
       ac_th_tax: "Tax, Travel Rule & sanctions",
-      ac_th_src: "Source (articles, sections, link)",
-      ac_th_chk: "Verification status & check date",
-      ef_th_dt: "Instrument date",
+      ac_th_src: "Statutory basis",
+      ac_th_chk: "Verification status",
+      ef_th_dt: "Issue date",
       ef_th_cty: "Jurisdiction & ID",
       ef_th_cat: "Action type",
       ef_th_sum: "Summary",
-      ef_th_lnk: "Link & verification status (checked 2026-12-05)",
+      ef_th_lnk: "Source & check date",
       th_country: "Jurisdiction",
-      th_regime: "Core statutory instruments coded",
+      th_regime: "Core instruments",
       th_status: "Data type & update method",
-      rep_title: "Automated weekly data bulletin and policy brief",
-      rep_btn_pb01: "Policy Brief No. 01 (PDF, EN) ↗",
-      rep_btn_html: "Full English HTML ↗",
-      rep_btn_pdf: "↓ Bulletin PDF (EN)",
-      rep_disclosure_static: "<strong>Automated data bulletin disclosure:</strong> The figures and descriptive sentences below are generated deterministically from the dataset and text classifier via tested templates, <strong>without an author signature</strong>. Because single-week counts are sparse (152/308 baseline weeks equal zero), readers should rely on 13-week, monthly, or quarterly aggregates.",
-      rep_outlets_toggle: "View 10-newspaper article counts for the latest week",
-      rep_th_outlet: "National newspaper",
-      rep_th_raw: "Raw sitemap URLs",
-      rep_th_dara: "Policy articles (n)",
-      rep_th_daru: "Labeled uncertainty (n)",
-      ft_lnk_bulletins: "Bulletin archive",
-      ft_lnk_toi: "Huynh Tan Toi profile (ORCID)",
-      ft_lnk_authors: "Co-authors",
-      ft_lnk_method: "Methodology & limits",
-      ft_lnk_verify: "Data verifier",
-      ft_lnk_data: "Data catalog & DOI",
+      ft_lnk_bulletins: "Weekly bulletins",
+      ft_lnk_toi: "Huynh Tan Toi",
+      ft_lnk_authors: "Authors",
+      ft_lnk_method: "Methodology",
+      ft_lnk_verify: "Data verification",
+      ft_lnk_data: "Downloads & citation",
       ft_lnk_ext: "Extended research",
-      ft_authors_names: "Huynh Tan Toi & Tran Thi My Huong",
-      footer_disclaimer: "<strong>Disclaimer:</strong> Academic views on this site belong solely to the individual authors and do not represent Agribank or the Banking University of Ho Chi Minh City. Nothing herein constitutes investment or legal advice or a recommendation to buy or sell any security. Data and automated bulletins are provided as is and may contain classification errors.",
-      footer_lic: "Primary index series and the 19-question statutory tracker are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).",
-      footer_contact_lbl: "Contact:",
+      ft_authors_names: "Huynh Tan Toi and Tran Thi My Huong",
+      footer_disclaimer: "The authors express their personal academic views. Content on this site does not represent Agribank or the Banking University of Ho Chi Minh City and does not substitute for legal or investment advice.",
+      footer_lic: "The primary index series and legal questions table are published under CC BY 4.0. Please attribute the source when reusing.",
+      footer_contact_lbl: "Contact",
     },
   };
 
@@ -654,7 +694,7 @@ DO  - 10.5281/zenodo.24855725
 N1  - Concept DOI (latest version): 10.5281/zenodo.24855724
 UR  - https://doi.org/10.5281/zenodo.24855725
 ER  - `,
-    policy_vi: `Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số bất định pháp lý tài sản số Việt Nam (VN-DARU, phiên bản 2.3.5), Huỳnh Tấn Tới & Trần Thị Mỹ Hướng (2026), DOI bản phát hành: https://doi.org/10.5281/zenodo.24855725 (DOI khái niệm: https://doi.org/10.5281/zenodo.24855724).`,
+    policy_vi: `Nguồn dữ liệu: Bộ dữ liệu mở Chỉ số bất định pháp lý về tài sản số tại Việt Nam (VN-DARU, bản v2.3.5), Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (2026), DOI: https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724).`,
     policy_en: `Source: Vietnam Digital-Asset Regulatory Uncertainty Index Open Dataset (VN-DARU, Release v2.3.5), Huynh Tan Toi & Tran Thi My Huong (2026), Release DOI: https://doi.org/10.5281/zenodo.24855725 (Concept DOI: https://doi.org/10.5281/zenodo.24855724).`,
   };
 
@@ -663,6 +703,101 @@ ER  - `,
       return STATE.lang === "vi" ? CITATIONS.policy_vi : CITATIONS.policy_en;
     }
     return CITATIONS[fmt] || CITATIONS.bibtex;
+  }
+
+  function escHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtDmyVi(isoStr) {
+    const p = String(isoStr || "").trim().split("-");
+    if (p.length !== 3) return String(isoStr || "");
+    const d = parseInt(p[2], 10);
+    const m = parseInt(p[1], 10);
+    if (!Number.isFinite(d) || !Number.isFinite(m)) return String(isoStr || "");
+    return `${d}/${m}/${p[0]}`;
+  }
+
+  function fmtWinVi(monIso, sunIso, includeYear = true) {
+    const p1 = String(monIso || "").trim().split("-");
+    const p2 = String(sunIso || "").trim().split("-");
+    if (p1.length !== 3 || p2.length !== 3) return `${monIso} – ${sunIso}`;
+    const d1 = parseInt(p1[2], 10), m1 = parseInt(p1[1], 10), y1 = p1[0];
+    const d2 = parseInt(p2[2], 10), m2 = parseInt(p2[1], 10), y2 = p2[0];
+    const yrS = includeYear ? `/${y2}` : "";
+    if (y1 === y2 && m1 === m2) return `${d1}–${d2}/${m1}${yrS}`;
+    if (y1 === y2) return `${d1}/${m1}–${d2}/${m2}${yrS}`;
+    return `${d1}/${m1}/${y1}–${d2}/${m2}/${y2}`;
+  }
+
+  function fmtSpanFromToVi(startIso, endIso, includeFrom = true) {
+    const p1 = String(startIso || "").trim().split("-");
+    const p2 = String(endIso || "").trim().split("-");
+    if (p1.length !== 3 || p2.length !== 3) return `${startIso} – ${endIso}`;
+    const d1 = parseInt(p1[2], 10), m1 = parseInt(p1[1], 10), y1 = p1[0];
+    const d2 = parseInt(p2[2], 10), m2 = parseInt(p2[1], 10), y2 = p2[0];
+    const pref = includeFrom ? "từ " : "";
+    if (y1 === y2) return `${pref}${d1}/${m1} đến ${d2}/${m2}/${y2}`;
+    return `${pref}${d1}/${m1}/${y1} đến ${d2}/${m2}/${y2}`;
+  }
+
+  function compareScoreToBaseline100(scoreVal, isVi) {
+    if (scoreVal === null || scoreVal === undefined || Number.isNaN(Number(scoreVal))) {
+      return isVi
+        ? "Chưa đủ 13 tuần dữ liệu liên tiếp để tính mức trung bình 13 tuần."
+        : "Fewer than 13 consecutive weeks available to compute the 13-week average.";
+    }
+    const rounded = Number(Number(scoreVal).toFixed(2));
+    if (rounded < 100.0) {
+      return isVi
+        ? "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ thấp hơn mức trung bình của giai đoạn gốc. Nhóm tác giả quy mức trung bình đó về 100 điểm."
+        : "Over these 13 weeks, the rate of articles mentioning unresolved points is lower than the baseline period average, which the authors normalize to 100 points.";
+    }
+    if (rounded > 100.0) {
+      return isVi
+        ? "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ cao hơn mức trung bình của giai đoạn gốc. Nhóm tác giả quy mức trung bình đó về 100 điểm."
+        : "Over these 13 weeks, the rate of articles mentioning unresolved points is higher than the baseline period average, which the authors normalize to 100 points.";
+    }
+    return isVi
+      ? "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ bằng mức gốc. Nhóm tác giả quy mức trung bình của giai đoạn gốc về 100 điểm."
+      : "Over these 13 weeks, the rate of articles mentioning unresolved points equals the 100-point baseline average.";
+  }
+
+  function copyWithFallback(textToCopy, btnEl, successVi, successEn, fallbackBoxId, fallbackInputId) {
+    const fbBox = fallbackBoxId ? document.getElementById(fallbackBoxId) : null;
+    const fbInp = fallbackInputId ? document.getElementById(fallbackInputId) : null;
+    if (fbBox) fbBox.style.display = "none";
+
+    const revealFallback = () => {
+      if (fbBox && fbInp) {
+        fbBox.style.display = "block";
+        fbInp.value = textToCopy;
+        fbInp.focus();
+        fbInp.select();
+      }
+    };
+
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      revealFallback();
+      return;
+    }
+    navigator.clipboard
+      .writeText(textToCopy)
+      .then(() => {
+        if (!btnEl) return;
+        const orig = btnEl.textContent;
+        btnEl.textContent = STATE.lang === "vi" ? successVi : successEn;
+        setTimeout(() => {
+          btnEl.textContent = orig;
+        }, 1800);
+      })
+      .catch(() => {
+        revealFallback();
+      });
   }
 
   function syncLocalizedFileLinks() {
@@ -712,14 +847,6 @@ ER  - `,
     }
   }
 
-  function escHtml(s) {
-    return String(s || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", STATE.theme);
     const btn = document.getElementById("btnTheme");
@@ -761,6 +888,7 @@ ER  - `,
     document.documentElement.lang = STATE.lang;
     document.getElementById("btnVi")?.classList.toggle("active", STATE.lang === "vi");
     document.getElementById("btnEn")?.classList.toggle("active", STATE.lang === "en");
+
     const dict = I18N[STATE.lang];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
@@ -769,8 +897,14 @@ ER  - `,
     const srch = document.getElementById("simSearchInput");
     if (srch && dict.sim_search_ph) srch.placeholder = dict.sim_search_ph;
     document.title = STATE.lang === "vi"
-      ? "Chỉ số bất định pháp lý về tài sản số tại Việt Nam — VN-DARU Dữ liệu mở"
+      ? "VN-DARU – Chỉ số bất định pháp lý về tài sản số tại Việt Nam"
       : "Digital-Asset Regulatory Uncertainty Index for Vietnam — VN-DARU Open Data";
+
+    ["homeShareFallback", "verCopyFallback", "citeCopyFallback"].forEach((id) => {
+      const fb = document.getElementById(id);
+      if (fb) fb.style.display = "none";
+    });
+
     updateHeaderScrollOffset();
     syncLocalizedFileLinks();
     populateMetaAndTables();
@@ -822,16 +956,16 @@ ER  - `,
   window.copyCitation = function () {
     const txt = getCitationText(STATE.citeFmt);
     window.trackPortalEvent("copy_or_dl_citation", { fmt: STATE.citeFmt, note: "clipboard_copy_not_academic_citation" });
-    navigator.clipboard.writeText(txt).then(() => {
-      const b = document.getElementById("btnCopyCite");
-      if (!b) return;
-      const orig = b.innerHTML;
-      b.innerHTML = STATE.lang === "vi" ? "✓ Đã sao chép" : "✓ Copied";
-      setTimeout(() => { b.innerHTML = orig; }, 1600);
-    });
+    copyWithFallback(
+      txt,
+      document.getElementById("btnCopyCite"),
+      "Đã sao chép kết quả.",
+      "Copied.",
+      "citeCopyFallback",
+      "citeCopyFallbackInput"
+    );
   };
 
-  /* Opt-in privacy-preserving event hook (strictly disabled by default; zero PII, zero network calls) */
   window.trackPortalEvent = function (eventName, props) {
     if (!STATE.data?.meta?.analytics_enabled) return;
     if (typeof window.vndaruCustomAnalyticsSink === "function") {
@@ -899,13 +1033,14 @@ ER  - `,
   window.copyCurrentPeriodLink = function () {
     const u = getCurrentPeriodPermalinkWithUtm();
     window.trackPortalEvent("copy_period_link", { url: u });
-    navigator.clipboard.writeText(u).then(() => {
-      const btn = document.getElementById("btnCopyPeriodUrl");
-      if (!btn) return;
-      const orig = btn.textContent;
-      btn.textContent = STATE.lang === "vi" ? "✓ Đã sao chép liên kết" : "✓ Link copied";
-      setTimeout(() => { btn.textContent = orig; }, 1700);
-    });
+    copyWithFallback(
+      u,
+      document.getElementById("btnCopyPeriodUrl"),
+      "Đã sao chép liên kết.",
+      "Link copied.",
+      "homeShareFallback",
+      "homeShareFallbackInput"
+    );
   };
 
   window.copyCurrentPeriodDraft = function () {
@@ -914,18 +1049,42 @@ ER  - `,
     const m = d.meta;
     const isVi = STATE.lang === "vi";
     const u = getCurrentPeriodPermalinkWithUtm();
-    const closeMonIso = m.closing_monday_cycle || addDaysIso(m.period_end_sunday, 1);
-    const draft = isVi
-      ? `[VN-DARU Kỳ ${fmtDmyVi(closeMonIso)} · Tuần ${fmtWinVi(m.period_end_monday, m.period_end_sunday)}] VN-DARU bình quân 13 tuần: ${fmtScoreLocale(m.latest_13w_mean)} điểm (gốc 308 tuần = 100); tuần cuối ghi nhận ${m.latest_n_dara} bài viết về chính sách, ${m.latest_n_daru} bài gắn nhãn nêu bất định. ${m.open_questions_now}/${m.total_questions_now} câu hỏi pháp lý cần theo dõi còn mở.\n${u}`
-      : `[VN-DARU Cycle ${closeMonIso} · Week ${m.period_end_monday} to ${m.period_end_sunday}] 13-week VN-DARU average: ${fmtScoreLocale(m.latest_13w_mean)} points (308-week baseline = 100); latest week recorded ${m.latest_n_dara} policy articles and ${m.latest_n_daru} uncertainty-labeled articles. ${m.open_questions_now}/${m.total_questions_now} tracked legal questions remain open.\n${u}`;
+    const narVi = STATE.report?.narrative?.vi || {};
+    let draft = "";
+    if (isVi && narVi.share_draft_prefix) {
+      draft = `${narVi.share_draft_prefix} ${u}`;
+    } else if (isVi) {
+      const wkShort = fmtWinVi(m.period_end_monday, m.period_end_sunday, false);
+      draft = `Tuần ${wkShort}, mô hình ghi nhận ${m.latest_n_dara} bài về chính sách tài sản số, trong đó có ${m.latest_n_daru} bài nêu điểm chưa rõ. Xem bản tin và căn cứ của từng câu hỏi tại ${u}`;
+    } else {
+      draft = `Week ${m.period_end_monday} to ${m.period_end_sunday}: the model recorded ${m.latest_n_dara} domestic digital-asset policy articles (${m.latest_n_daru} mentioning unresolved points); ${m.open_questions_now}/${m.total_questions_now} tracked legal questions remain open. Read the bulletin at ${u}`;
+    }
     window.trackPortalEvent("copy_period_share_draft", { period: m.period_end_monday });
-    navigator.clipboard.writeText(draft).then(() => {
-      const btn = document.getElementById("btnCopyShareDraft");
-      if (!btn) return;
-      const orig = btn.textContent;
-      btn.textContent = isVi ? "✓ Đã sao chép nội dung nháp" : "✓ Draft copied";
-      setTimeout(() => { btn.textContent = orig; }, 1700);
-    });
+    copyWithFallback(
+      draft,
+      document.getElementById("btnCopyShareDraft"),
+      "Đã sao chép kết quả.",
+      "Share text copied.",
+      "homeShareFallback",
+      "homeShareFallbackInput"
+    );
+  };
+
+  window.openExampleQuestionFromReport = function () {
+    const qid = STATE.report?.narrative?.vi?.legal_example_qid;
+    if (qid) {
+      window.openQuestionDrawer(qid);
+    } else {
+      document.getElementById("statutory-ledger")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  window.revealReportOutletsTable = function () {
+    const det = document.getElementById("repOutletsDetails");
+    if (det) {
+      det.open = true;
+      det.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   };
 
   window.exportChartPNG = function () {
@@ -939,6 +1098,7 @@ ER  - `,
     out.height = srcCanvas.height + (padTop + padBot) * dpr;
     const octx = out.getContext("2d");
     const isDark = STATE.theme === "dark";
+    const isVi = STATE.lang === "vi";
     octx.fillStyle = isDark ? "#0f172a" : "#ffffff";
     octx.fillRect(0, 0, out.width, out.height);
 
@@ -947,17 +1107,30 @@ ER  - `,
     const hCss = out.height / dpr;
     octx.fillStyle = isDark ? "#f1f5f9" : "#0b2545";
     octx.font = "bold 14.5px sans-serif";
-    const modeNames = {
+    const modeNamesVi = {
+      headline: "VN-DARU (bản v2.3.5): Chỉ số tuần, trung bình 13 tuần và khoảng hậu nghiệm 95%",
+      compare: "So sánh VN-DARU với mức độ đưa tin chính sách VN-DARA và nguồn GDELT",
+      subindices: "VN-DARU theo bốn nhóm chủ đề (Cấp phép đã lọc, Thuế & kế toán, Phòng chống rửa tiền, Tài sản & thanh toán)",
+      open_ledger: "Số câu hỏi pháp lý còn cần làm rõ trong 19 câu hỏi theo dõi (2021–2026)",
+      spillover: "Ước lượng hệ số hồi quy hậu nghiệm và khoảng hậu nghiệm 95% (vùng ROPE ±0,10 SD)",
+    };
+    const modeNamesEn = {
       headline: "VN-DARU (v2.3.5): Observed Weekly Index, 13-Week Mean & Jeffreys 95% Interval",
-      compare: "VN-DARU vs. VN-DARA Regulatory Attention vs. Same-Classifier GDELT",
-      subindices: "VN-DARU Topic Sub-Indices (Lic-Excl, AML/FATF, Tax/Accounting, Property/Payment)",
-      open_ledger: "Vietnam 19-Question Statutory Ledger: Count of Open Legal Questions (2021–2026)",
+      compare: "VN-DARU vs. VN-DARA Policy Coverage vs. Same-Classifier GDELT",
+      subindices: "VN-DARU Topic Sub-Indices (Licensing-Filtered, Tax/Acct, AML/FATF, Property/Payment)",
+      open_ledger: "Vietnam 19 Tracked Legal Questions: Count of Open Questions (2021–2026)",
       spillover: "Observed-Series Bayesian Posterior Slopes & 95% Posterior Intervals (±0.10 SD ROPE)",
     };
-    octx.fillText(modeNames[STATE.mode] || "VN-DARU Dataset v2.3.5", 18, 26);
+    octx.fillText((isVi ? modeNamesVi : modeNamesEn)[STATE.mode] || "VN-DARU v2.3.5", 18, 26);
     octx.fillStyle = isDark ? "#94a3b8" : "#64748b";
     octx.font = "12px sans-serif";
-    octx.fillText("Huynh Tan Toi & Tran Thi My Huong (2026) • DOI: 10.5281/zenodo.24855725 • CC-BY 4.0", 18, 45);
+    octx.fillText(
+      isVi
+        ? "Huỳnh Tấn Tới và Trần Thị Mỹ Hướng (2026) · DOI: 10.5281/zenodo.24855725 · CC BY 4.0"
+        : "Huynh Tan Toi & Tran Thi My Huong (2026) · DOI: 10.5281/zenodo.24855725 · CC BY 4.0",
+      18,
+      45
+    );
     octx.restore();
 
     octx.drawImage(srcCanvas, 0, padTop * dpr);
@@ -966,7 +1139,13 @@ ER  - `,
     octx.scale(dpr, dpr);
     octx.fillStyle = isDark ? "#64748b" : "#94a3b8";
     octx.font = "11px sans-serif";
-    octx.fillText("https://vhm43564h.github.io/VN-DARU-2/ • Views are the authors' own; not investment or legal advice.", 18, hCss - 11);
+    octx.fillText(
+      isVi
+        ? "https://vhm43564h.github.io/VN-DARU-2/ · Các tác giả trình bày quan điểm cá nhân; không thay thế tư vấn pháp lý hoặc đầu tư."
+        : "https://vhm43564h.github.io/VN-DARU-2/ · Personal academic views; not legal or investment advice.",
+      18,
+      hCss - 11
+    );
     octx.restore();
 
     const a = document.createElement("a");
@@ -975,17 +1154,10 @@ ER  - `,
     a.click();
   };
 
-  function fmtDmyVi(isoStr) {
-    const p = String(isoStr || "").split("-");
-    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(isoStr || "");
-  }
-
-  function fmtWinVi(monIso, sunIso) {
-    const p1 = String(monIso || "").split("-");
-    const p2 = String(sunIso || "").split("-");
-    if (p1.length !== 3 || p2.length !== 3) return `${monIso} – ${sunIso}`;
-    if (p1[0] === p2[0] && p1[1] === p2[1]) return `${p1[2]}–${p2[2]}/${p2[1]}/${p2[0]}`;
-    return `${p1[2]}/${p1[1]}–${p2[2]}/${p2[1]}/${p2[0]}`;
+  function selectIllustrativeOpenQuestion(d) {
+    const openRows = (d?.ledger_19 || []).filter((r) => r.adjudicated_status === "OPEN");
+    if (!openRows.length) return null;
+    return openRows.find((r) => r.question_id === "Q03") || openRows[0];
   }
 
   function populateMetaAndTables() {
@@ -994,23 +1166,25 @@ ER  - `,
     const m = d.meta;
     const isVi = STATE.lang === "vi";
 
-    // Dynamically synchronize live week count, provisional counts from is_provisional flag, and separate legal review date
     const nWeeks = Number(m.n_weeks || (d.weekly?.week?.length || 308));
     const nApp = Math.max(0, Number(m.n_appended_realtime_weeks ?? (nWeeks - 308)));
     const provArr = Array.isArray(d.weekly?.is_provisional) ? d.weekly.is_provisional : [];
     const frzCap = Math.min(308, provArr.length);
-    let nFrzProv = 0, nTotProv = 0;
+    let nFrzProv = 0, nTotProv = 0, n13Prov = 0;
+    const w13StartIdx = Math.max(0, provArr.length - 13);
     for (let i = 0; i < provArr.length; i++) {
       if (Number(provArr[i]) === 1) {
         nTotProv++;
         if (i < frzCap) nFrzProv++;
+        if (i >= w13StartIdx) n13Prov++;
       }
     }
     if (!provArr.length) {
       nFrzProv = Number(m.n_right_edge_provisional_weeks ?? 4);
       nTotProv = Number(m.n_provisional_weeks ?? (nFrzProv + nApp));
+      n13Prov = Number(m.latest_13w_provisional_weeks ?? nTotProv);
     }
-    const nFrzNonProv = Math.max(0, 308 - nFrzProv);
+
     const legalVerified = m.legal_ledger_vn_verified !== false && Boolean(m.legal_ledger_vn_reviewed_date);
     const legalRevIso = legalVerified ? m.legal_ledger_vn_reviewed_date : "unverified";
     const legalRevVi = legalVerified ? fmtDmyVi(legalRevIso) : "chưa xác minh";
@@ -1019,19 +1193,19 @@ ER  - `,
     const resQ = Number(m.resolved_questions_now ?? (totQ - openQ));
     const openIds = Array.isArray(m.open_question_ids_now) ? m.open_question_ids_now : [];
     const portalVer = m.portal_version || "2.5.0-web";
+    const manFrozenRows = Number(m.manifest_frozen_rows || 38089);
+    const manLiveRows = Number(m.manifest_live_rows || 38189);
 
     const endMon = m.period_end_monday || d.weekly?.week?.[nWeeks - 1] || "2026-11-23";
     const endSun = m.period_end_sunday || "2026-11-29";
     const w13Mon = m.period_13w_start_monday || d.weekly?.week?.[Math.max(0, nWeeks - 13)] || "2026-08-31";
     const endSunVi = fmtDmyVi(endSun);
-    const wkWinVi = fmtWinVi(endMon, endSun);
-    const w13WinVi = fmtWinVi(w13Mon, endSun);
+    const wkWinVi = fmtWinVi(endMon, endSun, true);
+    const w13FromToVi = fmtSpanFromToVi(w13Mon, endSun, true);
     const closeMonIso = m.closing_monday_cycle || addDaysIso(endSun, 1);
-    const ongoingSunIso = m.ongoing_week_sunday || addDaysIso(closeMonIso, 6);
     const nextCronIso = m.next_scheduled_monday || addDaysIso(closeMonIso, 7);
     const closeMonVi = fmtDmyVi(closeMonIso);
     const nextCronVi = fmtDmyVi(nextCronIso);
-    const ongoingWinVi = fmtWinVi(closeMonIso, ongoingSunIso);
 
     const heroLegalEl = document.getElementById("heroLegalRevDate");
     if (heroLegalEl) heroLegalEl.textContent = isVi ? legalRevVi : legalRevIso;
@@ -1056,25 +1230,19 @@ ER  - `,
     };
 
     setI18nDynamic(
-      "site_sub",
-      `Dự kiến cập nhật sáng thứ Hai • Kỳ ${closeMonVi} (${nWeeks} tuần: 04/01/2021 – ${endSunVi}) • Rà soát pháp lý: ${legalRevVi}`,
-      `Expected Monday morning update • Cycle ${closeMonIso} (${nWeeks} weeks: 2021-01-04 to ${endSun}) • Legal review: ${legalRevIso}`
-    );
-    setI18nDynamic(
       "hero_sched_strip",
-      `<span class="sched-pill-ok">✓ Kỳ ${closeMonVi}</span> Tuần dữ liệu <strong>${wkWinVi}</strong> (Tuần #${nWeeks}, ${nTotProv > 0 ? "có dữ liệu tạm tính" : "bản cố định"}) • <span class="sched-pill-next">Dự kiến cập nhật sáng thứ Hai ${nextCronVi}</span> (khi tuần ${ongoingWinVi} kết thúc đủ 7 ngày)`,
-      `<span class="sched-pill-ok">✓ Cycle ${closeMonIso}</span> Data week <strong>${endMon} to ${endSun}</strong> (Week #${nWeeks}, ${nTotProv > 0 ? "provisional data" : "fixed release"}) • <span class="sched-pill-next">Expected Monday morning update: ${nextCronIso}</span> (after ongoing week ${closeMonIso}–${ongoingSunIso} completes 7 days)`
+      `Tuần ${escHtml(wkWinVi)} · Kỳ ${escHtml(closeMonVi)}${nTotProv > 0 ? " · Có số liệu tạm tính" : ""}`,
+      `Week ${escHtml(endMon)} to ${escHtml(endSun)} · Cycle ${escHtml(closeMonIso)}${nTotProv > 0 ? " · Includes provisional data" : ""}`
     );
 
-    // Overdue update warning (never claims updated automatically just because schedule passed!)
     const overdueEl = document.getElementById("overdueUpdateBanner");
     if (overdueEl) {
       const dueMs = Date.parse(`${nextCronIso}T08:00:00+07:00`);
       if (Number.isFinite(dueMs) && Date.now() > dueMs + 7 * 3600 * 1000) {
         overdueEl.style.display = "block";
         overdueEl.innerHTML = isVi
-          ? `<strong>⚠ Cảnh báo chậm lịch dự kiến:</strong> Đã qua khung giờ dự kiến sáng thứ Hai <code>${nextCronVi}</code> nhưng kỳ mới chưa được xuất bản (có thể nguồn báo chí đang lỗi kiểm định hoặc chờ chạy bù). Trang đang phục vụ kỳ hợp lệ gần nhất: <strong>tuần ${wkWinVi}</strong>.`
-          : `<strong>⚠ Scheduled update overdue:</strong> Past the expected Monday morning window (<code>${nextCronIso}</code>) without a newly published week (one or more feeds may have failed health checks). Serving the latest verified data week: <strong>${endMon} to ${endSun}</strong>.`;
+          ? `<strong>Thông báo lịch cập nhật:</strong> Số liệu tuần mới sau kỳ <code>${escHtml(nextCronVi)}</code> đang được kiểm tra. Kỳ gần nhất có đủ dữ liệu là <strong>tuần ${escHtml(wkWinVi)}</strong>.`
+          : `<strong>Update notice:</strong> Data after the scheduled <code>${escHtml(nextCronIso)}</code> window is currently being checked. Showing the latest complete week: <strong>${escHtml(endMon)} to ${escHtml(endSun)}</strong>.`;
       } else {
         overdueEl.style.display = "none";
       }
@@ -1082,119 +1250,96 @@ ER  - `,
 
     setI18nDynamic(
       "doi_cov_lbl",
-      m.period_human_vi || `${nWeeks} tuần ISO, tuần đầu 04/01/2021, tuần cuối ${wkWinVi}`,
-      m.period_human_en || `${nWeeks} ISO weeks, first week starting 2021-01-04, final week ${endMon} to ${endSun}`
-    );
-    setI18nDynamic(
-      "kpi1_lbl",
-      `VN-DARU / Trung bình 13 tuần (${w13WinVi})`,
-      `VN-DARU / 13-week average (${w13Mon} to ${endSun})`
+      escHtml(m.period_human_vi || `${nWeeks} tuần, từ 4/1/2021 đến ${endSunVi}`),
+      escHtml(m.period_human_en || `${nWeeks} ISO weeks, from 2021-01-04 to ${endSun}`)
     );
     setI18nDynamic(
       "kpi3_lbl",
-      `${totQ} câu hỏi pháp lý cần theo dõi (rà soát: ${legalRevVi})`,
-      `${totQ} tracked legal questions (reviewed: ${legalRevIso})`
+      `Câu hỏi pháp lý cần làm rõ (rà soát ngày ${escHtml(legalRevVi)})`,
+      `Open legal questions (reviewed ${escHtml(legalRevIso)})`
     );
-    setI18nDynamic(
-      "nav_ledger",
-      `${totQ} câu hỏi pháp lý`,
-      `${totQ} legal questions`
-    );
-    setI18nDynamic(
-      "led_sec_title",
-      `${totQ} câu hỏi pháp lý cần theo dõi`,
-      `${totQ} legal questions to track`
-    );
-    setI18nDynamic(
-      "lf_all",
-      `Tất cả (${totQ})`,
-      `All (${totQ})`
-    );
-    setI18nDynamic(
-      "lf_open",
-      `Còn mở — OPEN (${openQ})`,
-      `Open — OPEN (${openQ})`
-    );
-    setI18nDynamic(
-      "lf_res",
-      `Đã có quy định — RESOLVED (${resQ})`,
-      `Codified — RESOLVED (${resQ})`
-    );
-    setI18nDynamic(
-      "rng_all",
-      `Toàn bộ ${nWeeks} tuần (2021–2026)`,
-      `All ${nWeeks} weeks (2021–2026)`
-    );
-    setI18nDynamic(
-      "ver_p_all",
-      `Toàn bộ chuỗi (${nWeeks} tuần)`,
-      `Full series (${nWeeks}w)`
-    );
-    setI18nDynamic(
-      "btn_dl_live_csv",
-      nTotProv > 0
-        ? `↓ CSV cập nhật (${nWeeks} tuần · có dữ liệu tạm tính)`
-        : `↓ CSV cập nhật (${nWeeks} tuần)`,
-      nTotProv > 0
-        ? `↓ Rolling CSV (${nWeeks}w · incl. provisional)`
-        : `↓ Rolling CSV (${nWeeks}w)`
-    );
+    setI18nDynamic("lf_all", `Tất cả (${totQ})`, `All (${totQ})`);
+    setI18nDynamic("lf_open", `Cần làm rõ (${openQ})`, `Open (${openQ})`);
+    setI18nDynamic("lf_res", `Đã có quy định (${resQ})`, `Codified (${resQ})`);
+    setI18nDynamic("rng_all", `Toàn bộ ${nWeeks} tuần`, `All ${nWeeks} weeks`);
+    setI18nDynamic("ver_p_all", "Tất cả các tuần", `All weeks (${nWeeks})`);
+    setI18nDynamic("ver_p_pre", "Trước mốc 15/7/2024", "Before 2024-07-15");
+    setI18nDynamic("ver_p_post", "Từ 15/7/2024 đến 29/11/2026", "2024-07-15 to 2026-11-29");
+    setI18nDynamic("ver_p_law71", `Từ tuần 9/6/2025 đến ${escHtml(endSunVi)}`, `From 2025-06-09 to ${escHtml(endSun)}`);
+
     setI18nDynamic(
       "m_b4_p",
-      `Dữ liệu tách thành hai lớp: <strong>(1) Bản nghiên cứu cố định <code>v2.3.5</code></strong> (<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>; gồm <code>${nFrzNonProv}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>${nFrzProv}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) và <strong>(2) Dữ liệu tạm tính nối tiếp sau ngày <code>29/11/2026</code></strong> dự kiến cập nhật sáng thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày vào cột một phía <code>VN_DARU_Realtime_OneSided</code> (hiện có <code>${nApp}</code> tuần nối tiếp đến hết Chủ Nhật <code>${endSunVi}</code>, tổng <code>${nTotProv}</code> dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>${nWeeks}</code> tuần). Phiên bản website hiện tại: <code>${escHtml(portalVer)}</code> • Phiên bản dữ liệu gốc: <code>v2.3.5</code> • Ngày rà soát pháp lý: <code>${escHtml(legalRevVi)}</code>.`,
-      `We separate two layers: <strong>(1) Fixed research release <code>v2.3.5</code></strong> (<code>308</code> ISO weeks from <code>2021-01-04</code> to <code>2026-11-29</code>, immutable on Zenodo at DOI <code>10.5281/zenodo.24855725</code>; comprising <code>${nFrzNonProv}</code> symmetric <code>±6</code>-week centered weeks and <code>${nFrzProv}</code> right-edge boundary rows carrying <code>is_provisional = 1</code>) and <strong>(2) Post-<code>2026-11-29</code> provisional extensions</strong> expected on Monday mornings for completed 7-day ISO weeks in <code>VN_DARU_Realtime_OneSided</code> (currently <code>${nApp}</code> appended week${nApp === 1 ? "" : "s"} through <code>${endSun}</code>, <code>${nTotProv}</code> total <code>is_provisional = 1</code> rows across <code>${nWeeks}</code> weeks). Website version: <code>${escHtml(portalVer)}</code> • Fixed dataset version: <code>v2.3.5</code> • Legal review date: <code>${escHtml(legalRevIso)}</code>.`
+      `Nếu muốn kiểm tra lại kết quả nghiên cứu, hãy tải bản <strong>v2.3.5</strong> trên Zenodo. Bản này gồm <strong>308 tuần</strong> từ 4/1/2021 đến 29/11/2026 và được giữ nguyên như khi công bố (trong đó ${nFrzProv} tuần cuối mang cờ tạm tính). Nếu muốn xem các tuần sau đó, hãy tải tệp cập nhật (hiện có <strong>${nWeeks} tuần</strong> đến ngày ${escHtml(endSunVi)}, gồm ${nApp} tuần bổ sung và tổng cộng ${nTotProv} tuần mang cờ tạm tính).`,
+      `To replicate the research findings, download the immutable <strong>v2.3.5</strong> archive on Zenodo (<strong>308 weeks</strong> from 2021-01-04 to 2026-11-29, including ${nFrzProv} right-edge provisional weeks). To inspect subsequent weeks, download the rolling CSV (currently <strong>${nWeeks} weeks</strong> through ${escHtml(endSun)}, with ${nApp} appended weeks and ${nTotProv} total provisional weeks).`
     );
     setI18nDynamic(
       "led_date_legal_badge",
-      `Ngày rà soát pháp lý thủ công: ${legalRevVi}`,
-      `Manual legal review date: ${legalRevIso}`
+      `Lần rà soát gần nhất · ${escHtml(legalRevVi)}`,
+      `Latest legal review · ${escHtml(legalRevIso)}`
     );
     setI18nDynamic(
       "led_date_news_badge",
-      `Tuần dữ liệu tin tức mới nhất: ${wkWinVi} (Tuần #${nWeeks} • kỳ ${closeMonVi})`,
-      `Latest news data week: ${endMon} to ${endSun} (Week #${nWeeks} • ${closeMonIso} cycle)`
+      `Tuần báo chí mới nhất · ${escHtml(wkWinVi)}`,
+      `Latest news week · ${escHtml(endMon)} to ${escHtml(endSun)}`
     );
     setI18nDynamic(
       "dl1_desc",
       nApp > 0
-        ? `${nWeeks} tuần ISO (04/01/2021 – ${endSunVi}; gồm 308 tuần bản nghiên cứu cố định v2.3.5 + ${nApp} tuần dữ liệu tạm tính nối tiếp, tổng ${nTotProv} dòng có is_provisional = 1): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và ${totQ} câu hỏi pháp lý.`
-        : `308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026; ${nFrzProv} tuần biên phải có is_provisional = 1): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và ${totQ} câu hỏi pháp lý.`,
+        ? `Gồm ${nWeeks} tuần từ 4/1/2021 đến ${escHtml(endSunVi)} (308 tuần trong bản nghiên cứu v2.3.5 và ${nApp} tuần bổ sung; tổng cộng ${nTotProv} tuần mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở.`
+        : `Gồm 308 tuần từ 4/1/2021 đến 29/11/2026 (${nFrzProv} tuần cuối mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở.`,
       nApp > 0
-        ? `${nWeeks} ISO weeks (2021-01-04 to ${endSun}; 308 fixed v2.3.5 weeks + ${nApp} provisional extension${nApp > 1 ? "s" : ""}, ${nTotProv} total rows with is_provisional = 1): primary observed VN-DARU (Baseline = 100), 95% Jeffreys posterior intervals, VN-DARA, sub-indices, GDELT, and ${totQ} tracked legal questions.`
-        : `308 complete ISO weeks (2021-01-04 to 2026-11-29; ${nFrzProv} right-edge rows with is_provisional = 1): primary observed VN-DARU (Baseline = 100), 95% Jeffreys posterior intervals, VN-DARA, sub-indices, GDELT, and ${totQ} tracked legal questions.`
+        ? `Covers ${nWeeks} weeks from 2021-01-04 to ${escHtml(endSun)} (308 fixed v2.3.5 weeks plus ${nApp} appended weeks; ${nTotProv} total provisional weeks): VN-DARU scores, 95% posterior intervals, VN-DARA, 4 topic groups, GDELT, and open legal question counts.`
+        : `Covers 308 weeks from 2021-01-04 to 2026-11-29 (${nFrzProv} right-edge provisional weeks): VN-DARU scores, 95% posterior intervals, VN-DARA, 4 topic groups, GDELT, and open legal question counts.`
     );
     setI18nDynamic(
       "dl2_desc",
-      `Bảng số đếm cấp đầu báo (10 báo trong nước × ${nWeeks} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài viết về chính sách (DARA) và bài được gắn nhãn nêu bất định (DARU).`,
-      `Newspaper-level weekly counts (10 outlets × ${nWeeks} weeks): raw sitemap counts, centered &amp; one-sided 13-week medians, policy articles (DARA), and uncertainty-labeled articles (DARU).`
+      `Số liệu theo tuần của 10 báo trong nước trong ${nWeeks} tuần, gồm số đường dẫn trong sơ đồ trang, tổng lượng tin đã điều chỉnh, số bài về chính sách và số bài nêu điểm chưa rõ.`,
+      `Weekly counts across 10 domestic newspapers over ${nWeeks} weeks: sitemap URLs, stabilized denominators, policy articles, and uncertainty articles.`
     );
     setI18nDynamic(
-      "rep_outlets_toggle",
-      `Xem bảng số đếm trên 10 báo trong nước trong tuần ${wkWinVi}`,
-      `View 10-newspaper article counts for week ${endMon} to ${endSun}`
+      "dl3_desc",
+      `${fmtIntLocale(manLiveRows)} đường dẫn bài báo đưa vào phân loại (bản v2.3.5 có ${fmtIntLocale(manFrozenRows)} dòng), kèm kết quả và xác suất của mô hình. Tệp không lưu tiêu đề hay toàn văn bài báo; số dòng của tệp này không phải số bài được tính vào VN-DARU.`,
+      `${fmtIntLocale(manLiveRows)} classified article URLs (${fmtIntLocale(manFrozenRows)} rows in fixed v2.3.5) with model labels and probabilities. Zero headlines or article text redistributed; row count is candidate URLs, not VN-DARU story count.`
     );
 
-    // Primary 13-Week Score (separate 13w weekly mean vs 13w pooled rate + Jeffreys 95%)
+    // Hero 13-week score, baseline-100 dynamic comparison, pooled score + 95% interval, and conditional provisional caveat
+    const has13Weeks = nWeeks >= 13 && m.latest_13w_mean !== undefined && m.latest_13w_mean !== null;
     const el13 = document.getElementById("kpi13wMean");
+    const span13El = document.getElementById("hero13wSpan");
+    const baseExpEl = document.getElementById("heroBaselineExplain");
+    const cav13El = document.getElementById("heroInlineCaveat");
     const sub13 = document.getElementById("kpi13wSub");
-    if (el13 && m.latest_13w_mean !== undefined) {
-      el13.textContent = fmtScoreLocale(m.latest_13w_mean);
-      const pooledVal = m.latest_13w_pooled !== undefined ? m.latest_13w_pooled : m.latest_13w_mean;
-      const n13A = m.latest_13w_n_dara !== undefined ? m.latest_13w_n_dara : "";
-      if (sub13) {
+
+    if (el13) el13.textContent = has13Weeks ? fmtScoreLocale(m.latest_13w_mean) : (isVi ? "Chưa đủ số liệu" : "Insufficient data");
+    if (span13El) {
+      span13El.textContent = isVi
+        ? `VN-DARU trung bình 13 tuần, ${w13FromToVi}`
+        : `13-week average VN-DARU, from ${w13Mon} to ${endSun}`;
+    }
+    if (baseExpEl) {
+      baseExpEl.textContent = compareScoreToBaseline100(has13Weeks ? m.latest_13w_mean : null, isVi);
+    }
+    if (cav13El) {
+      if (isVi) {
+        const provPart = n13Prov > 0 ? "Số liệu tạm tính có thể thay đổi. " : "";
+        cav13El.textContent = `${provPart}Mô hình có thể bỏ sót hoặc xếp nhầm bài. Điểm số phản ánh cách báo chí đưa tin, không cho biết xác suất gặp rủi ro pháp lý.`;
+      } else {
+        const provPartEn = n13Prov > 0 ? "Provisional figures may be revised. " : "";
+        cav13El.textContent = `${provPartEn}The classifier may miss or misclassify articles. Scores reflect newspaper coverage rates, not the probability of encountering legal risk.`;
+      }
+    }
+    if (sub13) {
+      const hasPooled = m.latest_13w_pooled !== undefined && m.latest_13w_pooled !== null;
+      if (hasPooled) {
         sub13.textContent = isVi
-          ? `${m.latest_13w_mean < 100 ? "Thấp hơn" : "So với"} mức gốc 100 điểm • Chỉ số tỷ suất gộp 13 tuần: ${fmtScoreLocale(pooledVal)} điểm (n = ${m.latest_13w_n_daru} bài được gắn nhãn nêu bất định${n13A !== "" ? ` / ${n13A} bài viết về chính sách` : ""}; khoảng hậu nghiệm Jeffreys 95%: [${fmtScoreLocale(m.latest_13w_ci_lo)}; ${fmtScoreLocale(m.latest_13w_ci_hi)}])`
-          : `${m.latest_13w_mean < 100 ? "Below" : "Compared with"} the 100-point baseline • 13-week pooled rate index: ${fmtScoreLocale(pooledVal)} points (n = ${m.latest_13w_n_daru} uncertainty-labeled articles${n13A !== "" ? ` / ${n13A} policy articles` : ""}; 95% Jeffreys posterior interval: [${fmtScoreLocale(m.latest_13w_ci_lo)}, ${fmtScoreLocale(m.latest_13w_ci_hi)}])`;
+          ? `Điểm gộp 13 tuần: ${fmtScoreLocale(m.latest_13w_pooled)} điểm (khoảng hậu nghiệm 95% của điểm gộp: từ ${fmtScoreLocale(m.latest_13w_ci_lo)} đến ${fmtScoreLocale(m.latest_13w_ci_hi)} điểm · ${m.latest_13w_n_daru} bài nêu điểm chưa rõ trong ${m.latest_13w_n_dara} bài về chính sách)`
+          : `13-week pooled score: ${fmtScoreLocale(m.latest_13w_pooled)} points (95% posterior interval of pooled score: ${fmtScoreLocale(m.latest_13w_ci_lo)} to ${fmtScoreLocale(m.latest_13w_ci_hi)} · ${m.latest_13w_n_daru} uncertainty articles out of ${m.latest_13w_n_dara} policy articles)`;
+      } else {
+        sub13.textContent = isVi ? "Điểm gộp 13 tuần: Chưa đủ số liệu." : "13-week pooled score: Insufficient data.";
       }
     }
 
-    const wkReadoutEl = document.getElementById("heroWeekReadout");
-    if (wkReadoutEl && STATE.report?.narrative) {
-      const narCur = isVi ? STATE.report.narrative.vi : STATE.report.narrative.en;
-      if (narCur?.lead_brief) wkReadoutEl.textContent = narCur.lead_brief;
-    }
-
-    // Historical Peak Card — dynamically attach peak event ONLY when peak_week matches a sourced event!
+    // Historical Peak Card
     const elPk = document.getElementById("kpiPeak");
     const subPk = document.getElementById("kpiPeakSub");
     if (elPk && m.peak_bbd !== undefined) {
@@ -1204,19 +1349,20 @@ ER  - `,
       elPk.textContent = fmtScoreLocale(m.peak_bbd);
       if (subPk) {
         subPk.textContent = isVi
-          ? `Tuần ${fmtWinVi(m.peak_week, pkEnd)}${evVi} • n = ${m.peak_n_daru} bài • Khoảng Jeffreys 95%: [${fmtScoreLocale(m.peak_ci_lo)}; ${fmtScoreLocale(m.peak_ci_hi)}]`
-          : `Week ${m.peak_week} to ${pkEnd}${evEn} • n = ${m.peak_n_daru} articles • Jeffreys 95% interval: [${fmtScoreLocale(m.peak_ci_lo)}, ${fmtScoreLocale(m.peak_ci_hi)}]`;
+          ? `Tuần ${fmtWinVi(m.peak_week, pkEnd)}${evVi} · ${m.peak_n_daru} bài nêu điểm chưa rõ · Khoảng hậu nghiệm 95%: ${fmtScoreLocale(m.peak_ci_lo)} – ${fmtScoreLocale(m.peak_ci_hi)}`
+          : `Week ${m.peak_week} to ${pkEnd}${evEn} · ${m.peak_n_daru} uncertainty articles · 95% posterior interval: ${fmtScoreLocale(m.peak_ci_lo)} – ${fmtScoreLocale(m.peak_ci_hi)}`;
       }
     }
 
+    // Open Legal Questions Card (review date placed right alongside count)
     const elOq = document.getElementById("kpiOpenQ");
     const subOq = document.getElementById("kpiOpenQSub");
     if (elOq && m.open_questions_now !== undefined) {
       elOq.textContent = `${openQ} / ${totQ}`;
       if (subOq) {
         subOq.textContent = isVi
-          ? `${resQ}/${totQ} câu hỏi đã có quy định (Luật 71, NQ 05, TT 15/32/41, NĐ 284) • Rà soát pháp lý thủ công (${legalRevVi}) tách riêng với tuần dữ liệu tin tức (${endSunVi})`
-          : `${resQ}/${totQ} questions codified (Law 71, Res. 05, Circ. 15/32/41, Dec. 284) • Manual legal review (${legalRevIso}) separate from latest news week (${endSun})`;
+          ? `Lần rà soát ngày ${legalRevVi}: ${openQ} câu cần làm rõ, ${resQ} câu đã có quy định (lịch rà soát văn bản tách riêng với tuần báo chí)`
+          : `Reviewed on ${legalRevIso}: ${openQ} open, ${resQ} codified (statutory review schedule is separate from weekly press counts)`;
       }
     }
 
@@ -1231,10 +1377,10 @@ ER  - `,
           const cnt = Number(b.n_daru || 0);
           const hPx = Math.max(3, Math.round((96 * cnt) / maxBar));
           const isPk = cnt === maxBar && cnt > 0;
-          const rngLbl = isVi ? fmtWinVi(b.week_start, b.week_end) : `${b.week_start} → ${b.week_end}`;
+          const rngFull = isVi ? fmtWinVi(b.week_start, b.week_end, true) : `${b.week_start} to ${b.week_end}`;
           const tipStr = isVi
-            ? `${rngLbl} · ${cnt} bài gắn nhãn bất định / ${b.n_dara} bài chính sách (VN-DARU: ${fmtScoreLocale(b.vn_daru)})`
-            : `${rngLbl} · ${cnt} uncertainty-labeled / ${b.n_dara} policy articles (VN-DARU: ${fmtScoreLocale(b.vn_daru)})`;
+            ? `Tuần ${rngFull} · VN-DARU ${fmtScoreLocale(b.vn_daru)} điểm · ${cnt} bài nêu điểm chưa rõ trong ${b.n_dara} bài về chính sách.`
+            : `Week ${rngFull} · VN-DARU ${fmtScoreLocale(b.vn_daru)} points · ${cnt} uncertainty articles out of ${b.n_dara} policy articles.`;
           return `<div class="hbar" tabindex="0" role="listitem" data-bidx="${idx}" title="${escHtml(tipStr)}" aria-label="${escHtml(tipStr)}"><b>${cnt}</b><i class="${isPk ? "hbar-peak" : ""}" style="height:${hPx}px"></i></div>`;
         })
         .join("");
@@ -1243,13 +1389,13 @@ ER  - `,
         const b = bars13[idx];
         if (!b || !hbarsAct) return;
         hbarsEl.querySelectorAll(".hbar").forEach((el, j) => el.classList.toggle("active", j === idx));
-        const rngLbl = isVi ? fmtWinVi(b.week_start, b.week_end) : `${b.week_start}–${b.week_end}`;
+        const rngLbl = isVi ? fmtWinVi(b.week_start, b.week_end, true) : `${b.week_start}–${b.week_end}`;
         hbarsAct.textContent = isVi
-          ? `${rngLbl}: ${b.n_daru} bài bất định / ${b.n_dara} bài chính sách (${fmtScoreLocale(b.vn_daru)} điểm)`
-          : `${rngLbl}: ${b.n_daru} uncertainty / ${b.n_dara} policy (${fmtScoreLocale(b.vn_daru)} pts)`;
+          ? `Tuần ${rngLbl} · VN-DARU ${fmtScoreLocale(b.vn_daru)} điểm · ${b.n_daru} / ${b.n_dara} bài`
+          : `Week ${rngLbl} · VN-DARU ${fmtScoreLocale(b.vn_daru)} pts · ${b.n_daru} / ${b.n_dara} articles`;
       };
       if (hbarsAct) {
-        hbarsAct.textContent = isVi ? "Chạm hoặc chọn cột để xem chi tiết tuần" : "Hover, tap, or focus a bar for week details";
+        hbarsAct.textContent = isVi ? "Chọn một cột để xem tuần đó" : "Select a bar for week details";
       }
       hbarsEl.querySelectorAll(".hbar").forEach((barNode) => {
         const idx = Number(barNode.getAttribute("data-bidx"));
@@ -1266,7 +1412,11 @@ ER  - `,
       });
 
       setI18nDynamic("hero_13w_legend_start", fmtDmyVi(bars13[0].week_start), bars13[0].week_start);
-      setI18nDynamic("hero_13w_legend_mid", `13 tuần · ${m.latest_13w_n_daru} bài`, `13 weeks · ${m.latest_13w_n_daru} articles`);
+      setI18nDynamic(
+        "hero_13w_legend_mid",
+        `13 tuần · ${m.latest_13w_n_daru} bài nêu điểm chưa rõ`,
+        `13 weeks · ${m.latest_13w_n_daru} uncertainty articles`
+      );
       setI18nDynamic("hero_13w_legend_end", fmtDmyVi(bars13[bars13.length - 1].week_end), bars13[bars13.length - 1].week_end);
 
       const h13Body = document.querySelector("#hero13wTable tbody");
@@ -1275,9 +1425,12 @@ ER  - `,
           .slice()
           .reverse()
           .map((b) => {
-            const wLbl = isVi ? fmtWinVi(b.week_start, b.week_end) : `${b.week_start} → ${b.week_end}`;
+            const wLbl = isVi ? fmtWinVi(b.week_start, b.week_end, true) : `${b.week_start} → ${b.week_end}`;
+            const provTag = b.is_provisional
+              ? ` <span class="badge-neutral">${isVi ? "tạm tính" : "provisional"}</span>`
+              : "";
             return `<tr class="pbi-click-row" onclick="openWeekDrawer('${b.week_start}')">
-              <td><strong>${escHtml(wLbl)}</strong>${b.is_provisional ? ' <span class="badge-neutral">prov</span>' : ""}</td>
+              <td><strong>${escHtml(wLbl)}</strong>${provTag}</td>
               <td class="num">${b.n_dara}</td>
               <td class="num"><strong>${b.n_daru}</strong></td>
               <td class="num">${fmtScoreLocale(b.vn_daru)}</td>
@@ -1300,8 +1453,8 @@ ER  - `,
         const pubLbl = isVi ? fmtDmyVi(curNote.published_on) : curNote.published_on;
         const wkNoteLbl = isVi ? fmtWinVi(curNote.week_start, curNote.week_end) : `${curNote.week_start} to ${curNote.week_end}`;
         const srcLinks = (curNote.sources || [])
-          .map((su, si) => `<a href="${escHtml(su)}" target="_blank" rel="noopener">${isVi ? `Nguồn #${si + 1}` : `Source #${si + 1}`}</a>`)
-          .join(" • ");
+          .map((su, si) => `<a href="${escHtml(su)}" target="_blank" rel="noopener">${isVi ? `Tài liệu #${si + 1}` : `Source #${si + 1}`}</a>`)
+          .join(" · ");
         mnBox.setAttribute("data-signed-note", "true");
         mnBox.innerHTML = `
           <h2 class="editorial-h2">${escHtml(curNote.title)}</h2>
@@ -1311,8 +1464,8 @@ ER  - `,
             <div>
               <a href="${escHtml(curNote.author.profile_path)}" class="author-link">${escHtml(authNm)}</a>
               <span style="font-weight:400;color:var(--ink-muted);font-size:12.8px;">
-                • ${isVi ? `Ký ngày ${pubLbl} (kỳ tuần ${wkNoteLbl})` : `Signed ${pubLbl} (week ${wkNoteLbl})`}
-                ${srcLinks ? ` • ${srcLinks}` : ""}
+                · ${isVi ? `Ngày ${pubLbl} (tuần ${wkNoteLbl})` : `Dated ${pubLbl} (week ${wkNoteLbl})`}
+                ${srcLinks ? ` · ${srcLinks}` : ""}
               </span>
             </div>
           </div>`;
@@ -1330,25 +1483,28 @@ ER  - `,
 
     setI18nDynamic(
       "aside_open_heading",
-      `${openQ} trong ${totQ} câu hỏi còn mở`,
-      `${openQ} of ${totQ} legal questions remain open`
+      openQ > 0 ? `${openQ} trong ${totQ} câu hỏi còn cần làm rõ` : `Cả ${totQ} câu hỏi đã có quy định`,
+      openQ > 0 ? `${openQ} of ${totQ} legal questions remain open` : `All ${totQ} tracked questions codified`
     );
-    const firstOpenRow = (d.ledger_19 || []).find((r) => r.adjudicated_status === "OPEN");
-    const exOpenHtmlVi = firstOpenRow
-      ? ` Ví dụ ở <strong>${escHtml(firstOpenRow.question_id)}</strong>: ${escHtml(firstOpenRow.sub_question)}`
-      : "";
-    const exOpenHtmlEn = firstOpenRow
-      ? ` Example (<strong>${escHtml(firstOpenRow.question_id)}</strong>): ${escHtml(firstOpenRow.sub_question)}`
-      : "";
-    setI18nDynamic(
-      "aside_open_p1",
-      `Theo đợt rà soát văn bản quy phạm ngày <strong>${escHtml(legalRevVi)}</strong>, ${openQ} mã câu hỏi vẫn ở trạng thái <code>OPEN</code> (<code>${escHtml(openIds.join(", "))}</code>).${exOpenHtmlVi}`,
-      `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review, ${openQ} questions remain <code>OPEN</code> (<code>${escHtml(openIds.join(", "))}</code>).${exOpenHtmlEn}`
-    );
+    const exOpenRow = selectIllustrativeOpenQuestion(d);
+    if (openQ > 0 && exOpenRow) {
+      const exVi = exOpenRow.short_example_vi || exOpenRow.question_vi || exOpenRow.sub_question;
+      setI18nDynamic(
+        "aside_open_p1",
+        `Ở lần rà soát văn bản ngày <strong>${escHtml(legalRevVi)}</strong>, còn <strong>${openQ}</strong> trong ${totQ} câu hỏi cần làm rõ (<code>${escHtml(openIds.join(", "))}</code>). ${escHtml(exVi)}`,
+        `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review, <strong>${openQ}</strong> of ${totQ} questions remain open (<code>${escHtml(openIds.join(", "))}</code>). Example (<strong>${escHtml(exOpenRow.question_id)}</strong>): ${escHtml(exOpenRow.sub_question)}`
+      );
+    } else if (openQ === 0) {
+      setI18nDynamic(
+        "aside_open_p1",
+        `Ở lần rà soát văn bản ngày <strong>${escHtml(legalRevVi)}</strong>, cả ${totQ} câu hỏi trong phạm vi theo dõi đều đã có quy định.`,
+        `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review, all ${totQ} tracked questions have enacted rules within their defined scope.`
+      );
+    }
     setI18nDynamic(
       "aside_open_link",
-      `Xem đầy đủ ${totQ} câu hỏi pháp lý cần theo dõi ↓`,
-      `View all ${totQ} tracked legal questions ↓`
+      `Xem ${totQ} câu hỏi pháp lý`,
+      `View all ${totQ} legal questions`
     );
 
     // Companion monthly table (trailing 12 months)
@@ -1393,14 +1549,17 @@ ER  - `,
         .map((r) => {
           const rngParts = String(r.latest_week_range || "").split("to");
           const cycIso = r.monday_cycle || (rngParts.length === 2 ? addDaysIso(rngParts[1].trim(), 1) : r.run_date);
+          const rngDisp = isVi && rngParts.length === 2
+            ? fmtWinVi(rngParts[0].trim(), rngParts[1].trim(), true)
+            : r.latest_week_range;
           return `<tr>
-            <td><strong>${escHtml(cycIso)}</strong></td>
-            <td>${escHtml(r.run_date)}</td>
+            <td><strong>${escHtml(isVi ? fmtDmyVi(cycIso) : cycIso)}</strong></td>
+            <td>${escHtml(isVi ? fmtDmyVi(r.run_date) : r.run_date)}</td>
             <td><strong>v${escHtml(r.dataset_version)}</strong></td>
             <td class="num">${r.n_frozen_weeks}</td>
             <td class="num">${r.n_provisional_weeks}</td>
             <td class="num">${r.n_appended_weeks || 0}</td>
-            <td>${escHtml(r.latest_week_range)}</td>
+            <td>${escHtml(rngDisp)}</td>
             <td><code>${escHtml(r.weekly_csv_sha256)}</code></td>
           </tr>`;
         })
@@ -1414,7 +1573,7 @@ ER  - `,
           const t = isVi ? c.title_vi : c.title_en;
           const b = isVi ? c.details_vi : c.details_en;
           return `<div class="cl-item">
-            <div class="cl-head">${escHtml(c.version)} — ${escHtml(t)} <span class="cl-date">(${escHtml(c.date)})</span></div>
+            <div class="cl-head">${escHtml(c.version)} — ${escHtml(t)} <span class="cl-date">(${escHtml(isVi ? fmtDmyVi(c.date) : c.date)})</span></div>
             <div class="cl-body">${escHtml(b)}</div>
           </div>`;
         })
@@ -1443,7 +1602,7 @@ ER  - `,
     renderWeeklyReport();
   }
 
-  /* --- Section 6.2: Pilot Comparative ASEAN Legal Ledger (Descriptive Only, Zero Risk Scores) --- */
+  /* --- Comparative ASEAN & EU MiCA Legal Table --- */
   window.setAseanTab = function (tab, btn) {
     STATE.aseanTab = tab;
     ["Comp", "Enf", "Nodes"].forEach((k) => {
@@ -1463,22 +1622,33 @@ ER  - `,
     if (tbody && Array.isArray(d.asean_capital_7)) {
       tbody.innerHTML = d.asean_capital_7
         .map((r) => {
+          const jName = isVi ? (r.jurisdiction_name_vi || r.jurisdiction_name) : r.jurisdiction_name;
+          const jReg = isVi ? (r.primary_regulator_vi || r.primary_regulator) : r.primary_regulator;
+          const jCap = isVi ? (r.min_capital_rule_vi || r.min_capital_rule) : r.min_capital_rule;
+          const jOwn = isVi ? (r.ownership_and_prudential_rule_vi || r.ownership_and_prudential_rule) : r.ownership_and_prudential_rule;
+          const jCust = isVi ? (r.client_custody_segregation_vi || r.client_custody_segregation) : r.client_custody_segregation;
+          const jTax = isVi ? (r.tax_and_travel_rule_vi || r.tax_and_travel_rule) : r.tax_and_travel_rule;
+          const jSanc = isVi ? (r.unlicensed_sanctions_vi || r.unlicensed_sanctions) : r.unlicensed_sanctions;
+          const jVer = isVi ? (r.verification_note_vi || r.verification_status) : r.verification_status;
+          const chkDateDisp = isVi ? fmtDmyVi(r.last_checked_date) : r.last_checked_date;
+
           const lnkMain = r.primary_source_url
-            ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">${isVi ? "Văn bản chính ↗" : "Primary text ↗"}</a>`
+            ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${isVi ? "Mở văn bản gốc ↗" : "Primary text ↗"}</a>`
             : `<span>${isVi ? "Chưa có liên kết trực tiếp" : "Direct link unverified"}</span>`;
           const secLbl = r.jurisdiction_code === "ID"
-            ? (isVi ? "Thuế PMK 50/2025 ↗" : "PMK 50/2025 Tax ↗")
-            : (isVi ? "Lưu ký/Án lệ ↗" : "Custody/Case law ↗");
-          const lnkCust = r.custody_source_url
-            ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${secLbl}</a>`
+            ? (isVi ? "Quy định thuế PMK 50/2025 ↗" : "PMK 50/2025 Tax ↗")
+            : (isVi ? "Văn bản lưu ký / án lệ ↗" : "Custody / Case law ↗");
+          const lnkCust = r.custody_source_url && r.custody_source_url !== r.primary_source_url
+            ? ` · <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${secLbl}</a>`
             : "";
+
           return `<tr class="pbi-click-row" onclick="openJurDrawer('${escHtml(r.jurisdiction_code)}')">
-            <td><strong>${escHtml(r.jurisdiction_name)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.primary_regulator)}</span></td>
-            <td><strong>${escHtml(r.min_capital_rule)}</strong><br/><span style="font-size:11.5px;color:var(--ink-secondary);">${escHtml(r.ownership_and_prudential_rule)}</span></td>
-            <td>${escHtml(r.client_custody_segregation)}</td>
-            <td>${escHtml(r.tax_and_travel_rule)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${isVi ? "Chế tài" : "Sanctions"}: ${escHtml(r.unlicensed_sanctions)}</span></td>
+            <td><strong>${escHtml(jName)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(jReg)}</span></td>
+            <td><strong>${escHtml(jCap)}</strong><br/><span style="font-size:11.5px;color:var(--ink-secondary);">${escHtml(jOwn)}</span></td>
+            <td>${escHtml(jCust)}</td>
+            <td>${escHtml(jTax)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${isVi ? "Chế tài" : "Sanctions"}: ${escHtml(jSanc)}</span></td>
             <td>${escHtml(r.source_clause_citation)}<br/><span style="font-size:11.5px;">${lnkMain}${lnkCust}</span></td>
-            <td><span style="font-size:11.5px;">${escHtml(r.verification_status)}</span><br/><span class="badge-neutral">${isVi ? "Kiểm tra" : "Checked"}: ${escHtml(r.last_checked_date)}</span></td>
+            <td><span style="font-size:11.5px;">${escHtml(jVer)}</span><br/><span class="badge-neutral">${isVi ? "Kiểm tra" : "Checked"}: ${escHtml(chkDateDisp)}</span></td>
           </tr>`;
         })
         .join("");
@@ -1489,14 +1659,19 @@ ER  - `,
       const enfSorted = d.asean_enforcement.slice().sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
       tbEnf.innerHTML = enfSorted
         .map((e) => {
+          const evDt = isVi ? fmtDmyVi(e.event_date) : e.event_date;
+          const evCty = isVi ? (e.country_vi || e.country) : e.country;
+          const evCat = isVi ? (e.action_category_vi || e.action_category) : e.action_category;
+          const evSum = isVi ? (e.summary_vi || e.summary) : e.summary;
+          const evSt = isVi ? (e.source_status_vi || e.source_verification_status) : e.source_verification_status;
           const lnk = e.verified_url
-            ? `<a href="${escHtml(e.verified_url)}" target="_blank" rel="noopener">${isVi ? "Liên kết nguồn ↗" : "Source link ↗"}</a><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(e.source_verification_status)}</span>`
-            : `<span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(e.source_verification_status || (isVi ? "Chưa kiểm chứng liên kết trực tiếp" : "Direct permalink unverified"))}</span>`;
+            ? `<a href="${escHtml(e.verified_url)}" target="_blank" rel="noopener">${isVi ? "Mở nguồn gốc ↗" : "Source link ↗"}</a><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(evSt)}</span>`
+            : `<span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(evSt || (isVi ? "Chưa có liên kết trực tiếp" : "Direct permalink unverified"))}</span>`;
           return `<tr>
-            <td><strong>${escHtml(e.event_date)}</strong></td>
-            <td><strong>${escHtml(e.country)}</strong> • <code>${escHtml(e.source_id)}</code></td>
-            <td><span class="badge-phase">${escHtml(e.action_category)}</span></td>
-            <td>${escHtml(e.summary)}</td>
+            <td><strong>${escHtml(evDt)}</strong></td>
+            <td><strong>${escHtml(evCty)}</strong> · <code>${escHtml(e.source_id)}</code></td>
+            <td><span class="badge-phase">${escHtml(evCat)}</span></td>
+            <td>${escHtml(evSum)}</td>
             <td>${lnk}</td>
           </tr>`;
         })
@@ -1504,17 +1679,23 @@ ER  - `,
     }
   }
 
-  /* --- Section 6.1: Ongoing Research — Hypothetical 2024Q3 Firm Capital Comparison --- */
-  function firmMeetsHypotheticalRule(firm, reg) {
+  /* --- 85 Listed Firms Capital Comparison (Zero "eligible for licensing" claims) --- */
+  function evaluateFirmConditions(firm, reg) {
     const isFinTech = firm.sector_group === "BANK" || firm.sector_group === "BROKERAGE" || firm.sector_group === "TECH";
-    if (!isFinTech) return false;
     const ch = Number(firm.charter_2024q3_bn) || 0;
     const eq = Number(firm.eq_2024q3_bn) || 0;
     const prof = Number(firm.trailing_profit_2024q3_bn) || 0;
-    if (reg.vnRule) {
-      return ch >= reg.vndBn && prof > 0;
+    if (!isFinTech) {
+      return { isControl: true, meetsAll: false, chOk: false, eqOk: false, profOk: false };
     }
-    return ch >= reg.vndBn && eq >= reg.vndBn;
+    if (reg.vnRule) {
+      const chOk = ch >= reg.vndBn;
+      const profOk = prof > 0;
+      return { isControl: false, meetsAll: chOk && profOk, chOk, eqOk: eq >= reg.vndBn, profOk };
+    }
+    const chOk = ch >= reg.vndBn;
+    const eqOk = eq >= reg.vndBn;
+    return { isControl: false, meetsAll: chOk && eqOk, chOk, eqOk, profOk: prof > 0 };
   }
 
   function renderSimRegimeButtons() {
@@ -1523,7 +1704,7 @@ ER  - `,
     wrap.innerHTML = SIM_REGIMES.map((r, idx) => {
       const lbl = STATE.lang === "vi" ? r.vi : r.en;
       const cls = `sim-pill ${idx === STATE.simRegimeIdx ? "active" : ""}`;
-      return `<button class="${cls}" onclick="setSimRegime(${idx})">${escHtml(lbl)}</button>`;
+      return `<button type="button" class="${cls}" onclick="setSimRegime(${idx})">${escHtml(lbl)}</button>`;
     }).join("");
   }
 
@@ -1549,32 +1730,38 @@ ER  - `,
 
     let passBank = 0, passBrok = 0, passTech = 0;
     allFirms.forEach((f) => {
-      if (firmMeetsHypotheticalRule(f, reg)) {
+      if (evaluateFirmConditions(f, reg).meetsAll) {
         if (f.sector_group === "BANK") passBank++;
         else if (f.sector_group === "BROKERAGE") passBrok++;
         else if (f.sector_group === "TECH") passTech++;
       }
     });
     const passTot = passBank + passBrok + passTech;
+    const pctFmt = (num, den) => fmtScoreLocale((100 * num) / den, 1) + "%";
+
+    const condNote = reg.vnRule
+      ? (isVi ? "Xét đồng thời 2 điều kiện: vốn điều lệ ≥ 10.000 tỷ đồng và lợi nhuận sau thuế 4 quý > 0" : "Evaluates 2 conditions jointly: charter ≥ 10,000B VND and 4Q net profit > 0")
+      : (isVi ? `Xét điều kiện vốn: vốn điều lệ và vốn chủ sở hữu ≥ ${fmtScoreLocale(reg.vndBn)} tỷ đồng` : `Evaluates capital floor: charter and equity ≥ ${fmtScoreLocale(reg.vndBn)}B VND`);
 
     const statsEl = document.getElementById("simStatsStrip");
     if (statsEl) {
       statsEl.innerHTML = `
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Ngân hàng trong mẫu (trên 27)" : "Sample commercial banks (of 27)"}</div>
-          <div class="sim-stat-val">${passBank}/27 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passBank) / 27).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Ngân hàng (trên 27 đơn vị)" : "Banks (of 27 firms)"}</div>
+          <div class="sim-stat-val">${passBank}/27 <span style="font-size:13px;color:var(--ink-muted);">(${pctFmt(passBank, 27)})</span></div>
         </div>
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Công ty chứng khoán trong mẫu (trên 28)" : "Sample securities brokerages (of 28)"}</div>
-          <div class="sim-stat-val">${passBrok}/28 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passBrok) / 28).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Công ty chứng khoán (trên 28 đơn vị)" : "Brokerages (of 28 firms)"}</div>
+          <div class="sim-stat-val">${passBrok}/28 <span style="font-size:13px;color:var(--ink-muted);">(${pctFmt(passBrok, 28)})</span></div>
         </div>
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Doanh nghiệp công nghệ trong mẫu (trên 12)" : "Sample tech firms (of 12)"}</div>
-          <div class="sim-stat-val">${passTech}/12 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passTech) / 12).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Doanh nghiệp công nghệ (trên 12 đơn vị)" : "Tech firms (of 12 firms)"}</div>
+          <div class="sim-stat-val">${passTech}/12 <span style="font-size:13px;color:var(--ink-muted);">(${pctFmt(passTech, 12)})</span></div>
         </div>
         <div class="sim-stat-card">
-          <div class="sim-stat-lbl">${isVi ? "Tổng ba ngành ngân hàng, chứng khoán, công nghệ (trên 67)" : "Combined three sectors (of 67 firms)"}</div>
-          <div class="sim-stat-val">${passTot}/67 <span style="font-size:13px;color:var(--ink-muted);">(${((100 * passTot) / 67).toFixed(1)}%)</span></div>
+          <div class="sim-stat-lbl">${isVi ? "Cộng 3 ngành tài chính – công nghệ (trên 67 đơn vị, tách riêng 18 đối chứng)" : "Combined 3 sectors (of 67 firms, excluding 18 controls)"}</div>
+          <div class="sim-stat-val">${passTot}/67 <span style="font-size:13px;color:var(--ink-muted);">(${pctFmt(passTot, 67)})</span></div>
+          <div style="font-size:11.3px;color:var(--ink-muted);margin-top:3px;">${escHtml(condNote)}</div>
         </div>`;
     }
 
@@ -1588,27 +1775,38 @@ ER  - `,
     if (!tbody) return;
     tbody.innerHTML = filtered
       .map((f) => {
-        const isControl = f.sector_group === "CONTROL";
-        const ok = firmMeetsHypotheticalRule(f, reg);
+        const ev = evaluateFirmConditions(f, reg);
         let statusHtml = "";
-        if (isControl) {
+        if (ev.isControl) {
           statusHtml = `<span class="badge-neutral">${isVi ? "Nhóm đối chứng" : "Control group"}</span>`;
-        } else if (ok) {
-          statusHtml = `<span class="badge-neutral">${isVi ? "Trên mức minh họa" : "Above illustrative level"}</span>`;
+        } else if (reg.vnRule) {
+          const mainLbl = ev.meetsAll
+            ? (isVi ? "Đạt cả 2 điều kiện so sánh" : "Meets both benchmark conditions")
+            : (isVi ? "Chưa đạt đủ 2 điều kiện" : "Below joint benchmark");
+          const subCond = isVi
+            ? `Vốn ≥ 10.000 tỷ: ${ev.chOk ? "Đạt" : "Dưới mức"} · Lãi 4 quý > 0: ${ev.profOk ? "Đạt" : "Chưa đạt"}`
+            : `Charter ≥ 10,000B: ${ev.chOk ? "Met" : "Below"} · 4Q profit > 0: ${ev.profOk ? "Met" : "Not met"}`;
+          statusHtml = `<span class="${ev.meetsAll ? "badge-pass" : "badge-neutral"}">${escHtml(mainLbl)}</span><span class="cond-subnote">${escHtml(subCond)}</span>`;
+        } else if (ev.meetsAll) {
+          statusHtml = `<span class="badge-pass">${isVi ? "Đạt mức vốn so sánh" : "Meets capital benchmark"}</span>`;
         } else {
-          statusHtml = `<span class="badge-neutral">${isVi ? "Dưới mức minh họa" : "Below illustrative level"}</span>`;
+          statusHtml = `<span class="badge-neutral">${isVi ? "Dưới mức vốn so sánh" : "Below capital benchmark"}</span>`;
         }
-        const eq = Number(f.eq_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
-        const ch = Number(f.charter_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
-        const pf = Number(f.trailing_profit_2024q3_bn).toLocaleString(undefined, { maximumFractionDigits: 1 });
+
+        const loc = isVi ? "vi-VN" : "en-US";
+        const eq = Number(f.eq_2024q3_bn).toLocaleString(loc, { maximumFractionDigits: 1 });
+        const ch = Number(f.charter_2024q3_bn).toLocaleString(loc, { maximumFractionDigits: 1 });
+        const pf = Number(f.trailing_profit_2024q3_bn).toLocaleString(loc, { maximumFractionDigits: 1 });
+        const secDisp = (SECTOR_LABELS[f.sector_group] || { vi: f.sector_group, en: f.sector_group })[isVi ? "vi" : "en"];
+        const pubDisp = isVi && f.public_date_2024q3 ? fmtDmyVi(f.public_date_2024q3) : (f.public_date_2024q3 || "—");
         const rawNote = isVi ? f.verified_pilot_consortium_note : (f.verified_pilot_consortium_note_en || f.verified_pilot_consortium_note);
         const note = rawNote
           ? `<span>${escHtml(rawNote)}</span>`
-          : `<span style="color:var(--ink-muted);">${isVi ? "Không ghi nhận công bố dự án sàn riêng đến 29/11/2026" : "No separate exchange filing recorded through 2026-11-29"}</span>`;
+          : `<span style="color:var(--ink-muted);">${isVi ? "Chưa ghi nhận công bố dự án sàn riêng đến ngày 29/11/2026" : "No separate exchange filing recorded through 2026-11-29"}</span>`;
         return `<tr class="pbi-click-row" onclick="openFirmDrawer('${escHtml(f.ticker)}')">
           <td><strong>${escHtml(f.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted);">(${escHtml(f.exchange)})</span><br/><span style="font-size:11px;color:var(--ink-muted);">${escHtml(f.name_en)}</span></td>
-          <td><span class="badge-phase">${escHtml(f.sector_group)}</span></td>
-          <td>${escHtml(f.public_date_2024q3 || "")}</td>
+          <td><span class="badge-phase">${escHtml(secDisp)}</span></td>
+          <td>${escHtml(pubDisp)}</td>
           <td class="num">${eq}</td>
           <td class="num"><strong>${ch}</strong></td>
           <td class="num">${pf}</td>
@@ -1619,7 +1817,7 @@ ER  - `,
       .join("");
   };
 
-  /* --- Section 5: 19-Question Statutory Ledger --- */
+  /* --- 19 Legal Questions Table --- */
   window.setLedFilter = function (flt, btn) {
     STATE.ledFilter = flt;
     document.querySelectorAll("#ledFilterTabs .tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1630,6 +1828,7 @@ ER  - `,
   function renderLedgerExplorer() {
     const d = STATE.data;
     if (!d) return;
+    const isVi = STATE.lang === "vi";
     const l19 = (d.ledger_19 || []).filter((r) => {
       if (STATE.ledFilter === "ALL") return true;
       if (STATE.ledFilter === "OPEN" || STATE.ledFilter === "RESOLVED") return r.adjudicated_status === STATE.ledFilter;
@@ -1641,15 +1840,44 @@ ER  - `,
       tb19.innerHTML = l19
         .map((r) => {
           const isOpen = r.adjudicated_status === "OPEN";
-          const stBadge = isOpen ? `<span class="badge-orange">OPEN</span>` : `<span class="badge-pass">RESOLVED</span>`;
-          const resInfo = r.resolved_doc_clause
-            ? `<strong>${escHtml(r.resolved_doc_clause)}</strong> (${escHtml(r.resolved_date)})<br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.scope_note)}</span>`
-            : `<span style="color:var(--ink-muted);">${escHtml(r.scope_note)}</span>`;
+          const stTxt = isVi ? (isOpen ? "Cần làm rõ" : "Đã có quy định") : r.adjudicated_status;
+          const stBadge = isOpen
+            ? `<span class="badge-orange">${escHtml(stTxt)}</span>`
+            : `<span class="badge-pass">${escHtml(stTxt)}</span>`;
+
+          const qText = isVi ? (r.question_vi || r.sub_question) : r.sub_question;
+          const topicChip = isVi && r.topic_vi ? `<div style="font-size:11.5px;color:var(--teal);font-weight:700;margin-bottom:2px;">${escHtml(r.topic_vi)}</div>` : "";
+          const actorText = isVi ? (r.actor_vi || r.affected_actor) : r.affected_actor;
+          const pilText = isVi ? (r.pillar_vi || PILLAR_LABELS[r.pillar]?.vi || r.pillar) : (PILLAR_LABELS[r.pillar]?.en || r.pillar);
+          const openDt = isVi ? fmtDmyVi(r.open_date) : r.open_date;
+          const openSrc = isVi ? (r.open_source_vi || r.open_source) : r.open_source;
+          const resDoc = isVi ? (r.resolved_doc_clause_vi || r.resolved_doc_clause) : r.resolved_doc_clause;
+          const partDoc = isVi ? (r.partial_doc_clause_vi || "") : "";
+          const scopeTxt = isVi ? (r.scope_note_vi || r.scope_note) : r.scope_note;
+
+          let dateClause = "";
+          if (r.resolved_date) {
+            const bDt = isVi ? fmtDmyVi(r.resolved_date) : r.resolved_date;
+            const eDt = r.effective_date ? (isVi ? fmtDmyVi(r.effective_date) : r.effective_date) : "";
+            dateClause = isVi
+              ? ` <span style="font-size:11.5px;color:var(--ink-secondary);">(Ban hành: ${escHtml(bDt)}${eDt ? ` · Hiệu lực: ${escHtml(eDt)}` : ""})</span>`
+              : ` <span style="font-size:11.5px;color:var(--ink-secondary);">(Issued: ${escHtml(bDt)}${eDt ? ` · Effective: ${escHtml(eDt)}` : ""})</span>`;
+          }
+
+          let resInfo = "";
+          if (resDoc) {
+            resInfo = `<strong>${escHtml(resDoc)}</strong>${dateClause}<br/><span style="font-size:11.8px;color:var(--ink-muted);">${escHtml(scopeTxt)}</span>`;
+          } else if (partDoc) {
+            resInfo = `<span style="font-size:12px;font-weight:600;color:var(--ink-secondary);">${escHtml(partDoc)}</span><br/><span style="font-size:11.8px;color:var(--ink-muted);">${escHtml(scopeTxt)}</span>`;
+          } else {
+            resInfo = `<span style="color:var(--ink-muted);">${escHtml(scopeTxt)}</span>`;
+          }
+
           return `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
             <td><strong>${escHtml(r.question_id)}</strong></td>
-            <td><strong>${escHtml(r.sub_question)}</strong><br/><span style="font-size:11.5px;color:var(--ink-muted);">${STATE.lang === "vi" ? "Chủ thể" : "Actor"}: ${escHtml(r.affected_actor)}</span></td>
-            <td><span class="badge-phase">${escHtml(r.pillar)}</span></td>
-            <td>${escHtml(r.open_date)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(r.open_source)}</span></td>
+            <td>${topicChip}<strong>${escHtml(qText)}</strong><br/><span style="font-size:11.8px;color:var(--ink-muted);">${isVi ? "Liên quan đến" : "Affected actor"}: ${escHtml(actorText)}</span></td>
+            <td><span class="badge-phase">${escHtml(pilText)}</span></td>
+            <td>${escHtml(openDt)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(openSrc)}</span></td>
             <td>${resInfo}</td>
             <td class="num">${stBadge}</td>
           </tr>`;
@@ -1658,44 +1886,152 @@ ER  - `,
     }
   }
 
-  /* --- Section 7: Automated Descriptive Weekly Statistical Summary --- */
+  /* --- 1-Minute Automated Weekly Bulletin --- */
   function renderWeeklyReport() {
     const rep = STATE.report;
     const grid = document.getElementById("repNarrativeGrid");
     if (!rep || !grid) return;
 
     const isVi = STATE.lang === "vi";
-    const nar = isVi ? rep.narrative.vi : rep.narrative.en;
-    const subEl = document.getElementById("repSubtitle");
-    if (subEl) {
-      const cycMon = rep.closing_monday_cycle || addDaysIso(rep.week_end, 1);
-      const nextMon = rep.next_scheduled_monday || addDaysIso(rep.week_end, 8);
-      const ongSun = rep.ongoing_week_end || addDaysIso(cycMon, 6);
-      subEl.textContent = isVi
-        ? `Kỳ lịch Thứ Hai ${fmtDmyVi(cycMon)}: đã chốt tuần hoàn tất ${rep.week_start} đến ${rep.week_end} (tổng N = ${rep.n_total_weeks} tuần ISO) • Tuần đang diễn ra (${fmtWinVi(cycMon, ongSun)}) tự động chốt lúc 08:00 Thứ Hai ${fmtDmyVi(nextMon)} • Tạo tệp: ${rep.generated_at_ict} (${rep.run_origin})`
-        : `Monday ${cycMon} schedule cycle: closed completed ISO week ${rep.week_start} to ${rep.week_end} (total N = ${rep.n_total_weeks} ISO weeks) • Ongoing week (${cycMon} to ${ongSun}) closes automatically on Monday ${nextMon} at 08:00 ICT • File built: ${rep.generated_at_ict} (${rep.run_origin})`;
+    const narVi = rep.narrative?.vi || {};
+    const narEn = rep.narrative?.en || {};
+    const m = rep.metrics || {};
+    const wkRangeVi = fmtWinVi(rep.week_start, rep.week_end, true);
+    const closeMonVi = fmtDmyVi(rep.closing_monday_cycle || addDaysIso(rep.week_end, 1));
+
+    const dtStEl = document.getElementById("repDateStatus");
+    if (dtStEl) {
+      dtStEl.textContent = isVi
+        ? (narVi.date_status_line || `Tuần ${wkRangeVi} · Kỳ ${closeMonVi}${rep.is_provisional_week ? " · Tạm tính" : ""}`)
+        : `Week ${rep.week_start} to ${rep.week_end} · Cycle ${rep.closing_monday_cycle || ""}`;
+    }
+    const badgeEl = document.getElementById("repStatusBadge");
+    if (badgeEl) {
+      badgeEl.textContent = isVi
+        ? (narVi.status_badge || (rep.is_provisional_week ? "Bản tin tự động · Số liệu tạm tính" : "Bản tin tự động · Bản nghiên cứu cố định"))
+        : (rep.is_provisional_week ? "Automated bulletin · Provisional data" : "Automated bulletin · Fixed release");
     }
     const hlEl = document.getElementById("repHeadline");
-    if (hlEl) hlEl.textContent = nar.headline;
+    if (hlEl) {
+      hlEl.textContent = isVi
+        ? (narVi.headline || `Tuần ${wkRangeVi} · Báo chí viết gì về chính sách tài sản số?`)
+        : `Week ${rep.week_start} to ${rep.week_end} · What did newspapers cover on digital-asset policy?`;
+    }
 
-    const cards = isVi
-      ? [
-          { tag: "1. Số liệu chỉ số chính & kiểm tra ngưỡng nhận định", body: nar.p1_exec },
-          { tag: "2. Số liệu các chỉ số thành phần (tham khảo)", body: nar.p2_sub_and_ledger },
-          { tag: "3. Số đếm bài quốc tế & trạng thái sổ cái 19 câu hỏi", body: nar.p3_regime_context },
-          { tag: "4. Giới hạn sai số phân loại & trạng thái phiên bản", body: nar.p4_method_guard },
-        ]
+    // 1-minute story box (shown once, never repeated below)
+    const wsEl = document.getElementById("repWeekStoryStatic");
+    const fwEl = document.getElementById("repFourWeekStatic");
+    const lhEl = document.getElementById("repLegalWhyHeadingStatic");
+    const lpEl = document.getElementById("repLegalWhyParaStatic");
+    const leEl = document.getElementById("repLegalExampleStatic");
+    const btnExEl = document.getElementById("btnRepOpenExampleQ");
+
+    if (isVi) {
+      if (wsEl) wsEl.textContent = narVi.week_story_para || "";
+      if (fwEl) fwEl.textContent = narVi.four_week_para || "";
+      if (lhEl) lhEl.textContent = narVi.legal_why_heading || "";
+      if (lpEl) lpEl.textContent = narVi.legal_why_para || "";
+      if (leEl) {
+        const exP = narVi.legal_example_para || "";
+        leEl.textContent = exP;
+        leEl.style.display = exP ? "block" : "none";
+      }
+      if (btnExEl) {
+        btnExEl.textContent = narVi.legal_cta_label || "Xem bảng câu hỏi pháp lý";
+      }
+    } else {
+      const exRowEn = selectIllustrativeOpenQuestion(STATE.data);
+      const lrIso = rep.legal_review?.reviewed_date || "unverified";
+      if (wsEl) wsEl.textContent = narEn.lead_brief || "";
+      if (fwEl) fwEl.textContent = "";
+      if (lhEl) {
+        lhEl.textContent =
+          Number(m.vn_daru) === 0 && Number(m.open_questions) > 0
+            ? `Why is weekly VN-DARU 0 while ${m.open_questions} legal questions remain open?`
+            : `Press coverage vs. ${m.open_questions} open legal questions`;
+      }
+      if (lpEl) {
+        lpEl.textContent = `A single-week score reflects newspaper classification counts for that week. To determine which regulatory issues remain unresolved, the authors review enacted statutory instruments (as of ${lrIso}, ${m.open_questions} of ${m.total_questions} questions remain open).`;
+      }
+      if (leEl) {
+        if (exRowEn && Number(m.open_questions) > 0) {
+          leEl.textContent = `For example (${exRowEn.question_id}): ${exRowEn.sub_question}`;
+          leEl.style.display = "block";
+        } else {
+          leEl.textContent = "";
+          leEl.style.display = "none";
+        }
+      }
+      if (btnExEl) {
+        btnExEl.textContent = exRowEn && Number(m.open_questions) > 0 ? `Inspect ${exRowEn.question_id} & statutory basis` : "View 19 legal questions";
+      }
+    }
+
+    // Supporting structured blocks: (1) Four topic groups table; (2) Foreign news & Legal questions; (3) Where could numbers err?
+    const tRows = Array.isArray(narVi.topic_rows) && narVi.topic_rows.length
+      ? narVi.topic_rows
       : [
-          { tag: "1. Primary index readout & threshold check", body: nar.p1_exec },
-          { tag: "2. Component sub-index readings", body: nar.p2_sub_and_ledger },
-          { tag: "3. Foreign article counts & 19-question ledger", body: nar.p3_regime_context },
-          { tag: "4. Classifier error bounds & version status", body: nar.p4_method_guard },
+          { code: "SUB_licensing_Exo", label_vi: "Cấp phép và thí điểm (đã lọc tên doanh nghiệp)", label_en: "Firm-excluded licensing & pilot", note_vi: "Đã loại các bài nhắc tên 85 doanh nghiệp trong mẫu nghiên cứu.", week_score: m.sub_licensing_exo, ma13_score: m.ma13_sub_licensing_exo },
+          { code: "SUB_tax_accounting", label_vi: "Thuế và kế toán", label_en: "Tax & accounting", note_vi: "Theo dõi bài về thuế chuyển nhượng, hạch toán và tách riêng tài sản khách hàng.", week_score: m.sub_tax_accounting, ma13_score: m.ma13_sub_tax_accounting },
+          { code: "SUB_aml_fatf", label_vi: "Phòng, chống rửa tiền và FATF", label_en: "AML / FATF & supervision", note_vi: "Theo dõi bài về nhận biết khách hàng, thông tin đi kèm giao dịch và yêu cầu của FATF.", week_score: m.sub_aml_fatf, ma13_score: m.ma13_sub_aml_fatf },
+          { code: "SUB_property_payment", label_vi: "Tài sản và thanh toán", label_en: "Civil property & payment", note_vi: "Theo dõi bài về tư cách tài sản dân sự, biện pháp bảo đảm và phương tiện thanh toán.", week_score: m.sub_property_payment, ma13_score: m.ma13_sub_property_payment },
         ];
 
-    grid.innerHTML = cards
-      .map((c) => `<div class="rep-card"><div class="rep-card-tag">${escHtml(c.tag)}</div><p>${escHtml(c.body)}</p></div>`)
-      .join("");
+    const topicTableHtml = `
+      <div class="rep-card" style="grid-column: 1 / -1;">
+        <div class="rep-card-tag">${isVi ? "Bốn nhóm chủ đề" : "Four topic groups"}</div>
+        <div class="table-scroll" style="margin-top:6px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>${isVi ? "Nhóm chủ đề" : "Topic group"}</th>
+                <th class="num">${isVi ? "Điểm tuần" : "Week score"}</th>
+                <th class="num">${isVi ? "Trung bình 13 tuần" : "13-week average"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tRows
+                .map(
+                  (tr) => `<tr>
+                    <td><strong>${escHtml(isVi ? tr.label_vi : tr.label_en)}</strong>${isVi && tr.note_vi ? `<br/><span style="font-size:11.6px;color:var(--ink-muted);">${escHtml(tr.note_vi)}</span>` : ""}</td>
+                    <td class="num"><strong>${fmtScoreLocale(tr.week_score)}</strong></td>
+                    <td class="num">${fmtScoreLocale(tr.ma13_score)}</td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <details style="margin-top:8px;font-size:12.2px;color:var(--ink-muted);">
+          <summary style="cursor:pointer;color:var(--teal);font-weight:600;">${isVi ? "Xem định nghĩa tên biến" : "View variable codes"}</summary>
+          <div style="margin-top:5px;">${tRows.map((tr) => `<code>${escHtml(tr.code)}</code>: ${escHtml(isVi ? tr.label_vi : tr.label_en)}`).join(" · ")}.</div>
+        </details>
+      </div>`;
 
+    const fgnTxt = isVi
+      ? (narVi.foreign_news_note || `Tuần này có ${m.n_foreign_stories || 0} bài về thị trường hoặc quy định ở nước ngoài. Những bài này nằm ngoài phạm vi VN-DARU.`)
+      : `This week recorded ${m.n_foreign_stories || 0} articles on foreign digital-asset markets or regulations across the 10 outlets. Foreign coverage is excluded from VN-DARU by design.`;
+    const legTxt = isVi
+      ? (narVi.legal_status_note || "")
+      : narEn.p3_regime_context || "";
+    const guardTxt = isVi ? (narVi.p4_method_guard || "") : (narEn.p4_method_guard || "");
+
+    grid.innerHTML =
+      topicTableHtml +
+      `<div class="rep-card">
+        <div class="rep-card-tag">${isVi ? "Tin quốc tế" : "Foreign coverage"}</div>
+        <p>${escHtml(fgnTxt)}</p>
+      </div>
+      <div class="rep-card">
+        <div class="rep-card-tag">${isVi ? "Câu hỏi pháp lý" : "Tracked legal questions"}</div>
+        <p>${escHtml(legTxt)}</p>
+      </div>
+      <div class="rep-card" style="grid-column: 1 / -1;">
+        <div class="rep-card-tag">${isVi ? "Số liệu có thể sai ở đâu?" : "Where could the figures err?"}</div>
+        <p>${escHtml(guardTxt)} <a href="#methodology" style="font-weight:600;">${isVi ? "Xem phương pháp và giới hạn →" : "Read methodology & limitations →"}</a></p>
+      </div>`;
+
+    // Articles for cross-checking (`Bài báo để đối chiếu`)
     const sigBox = document.getElementById("repSignalsBox");
     const wkSigs = Array.isArray(rep.week_signals) ? rep.week_signals.slice(0, 6) : [];
     if (sigBox) {
@@ -1703,18 +2039,19 @@ ER  - `,
         sigBox.style.display = "block";
         sigBox.innerHTML = `
           <div class="rep-sig-head">
-            <span>${isVi ? `Danh mục URL ứng viên trong tuần (${rep.week_start} – ${rep.week_end})` : `Recorded candidate URLs during week (${rep.week_start} – ${rep.week_end})`}</span>
-            <span style="font-weight:600;color:var(--ink-muted);">${isVi ? "Tóm tắt chủ đề do hệ thống sinh tự động từ URL — không phải tiêu đề nguyên văn của báo" : "Automated topic summary from URL slug — not verbatim newspaper headline"}</span>
+            <span>${isVi ? `Bài báo để đối chiếu (tuần ${wkRangeVi})` : `Articles for reference (${rep.week_start} – ${rep.week_end})`}</span>
+            <span style="font-weight:500;color:var(--ink-muted);">${isVi ? "Chủ đề do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc của báo" : "Topic suggested automatically from URL slug — not verbatim newspaper headline"}</span>
           </div>
           <div class="rep-sig-grid">
             ${wkSigs
               .map((s) => {
                 const catTxt = isVi ? s.category_vi : s.category_en;
-                const sumTxt = isVi ? `Tóm tắt: ${s.headline_vi}` : `Summary: ${s.theme_en}`;
+                const sumTxt = isVi ? s.headline_vi : s.theme_en;
                 const outTxt = isVi ? s.outlet_vi : s.outlet_en;
+                const dtTxt = isVi ? fmtDmyVi(s.pub_date) : s.pub_date;
                 return `<div class="rep-sig-pill">
                   <div class="rep-sig-meta">
-                    <span><strong>${escHtml(outTxt)}</strong> • ${escHtml(s.pub_date)}</span>
+                    <span><strong>${escHtml(outTxt)}</strong> · ${escHtml(dtTxt)}</span>
                     <span class="badge-neutral">${escHtml(catTxt)}</span>
                   </div>
                   <a class="rep-sig-link" href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(sumTxt)} ↗</a>
@@ -1732,8 +2069,8 @@ ER  - `,
       outBody.innerHTML = rep.outlets
         .map(
           (o) => `<tr>
-            <td><strong>${escHtml(isVi ? o.name_vi : o.name_en)}</strong> <span style="color:var(--ink-muted);font-size:12px;">(${escHtml(o.code)})</span></td>
-            <td class="num">${o.tot_raw.toLocaleString()}</td>
+            <td><strong>${escHtml(isVi ? o.name_vi : o.name_en)}</strong></td>
+            <td class="num">${fmtIntLocale(o.tot_raw)}</td>
             <td class="num">${o.dara}</td>
             <td class="num"><strong>${o.daru}</strong></td>
           </tr>`
@@ -1752,8 +2089,8 @@ ER  - `,
     if (!canvas) return;
     const wrap = canvas.parentElement;
     const dpr = window.devicePixelRatio || 1;
-    const W = wrap.clientWidth - 16;
-    const H = wrap.clientHeight - 16;
+    const W = Math.max(260, wrap.clientWidth - 16);
+    const H = Math.max(220, wrap.clientHeight - 16);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     const ctx = canvas.getContext("2d");
@@ -1796,13 +2133,13 @@ ER  - `,
       bandHi = rollingMeanNullable(wk.ci_hi, win).slice(startIdx, endExcl);
       series = [
         {
-          label: STATE.lang === "vi" ? "VN-DARU từng tuần (quan sát)" : "Weekly observed VN-DARU",
+          label: STATE.lang === "vi" ? "VN-DARU từng tuần" : "Weekly VN-DARU",
           color: isDark ? "#64748b" : "#94a3b8",
           width: 1.0,
           values: activeDaru.slice(startIdx, endExcl),
         },
         {
-          label: STATE.lang === "vi" ? "VN-DARU (trung bình trượt 13 tuần)" : "VN-DARU (13-week moving mean)",
+          label: STATE.lang === "vi" ? "VN-DARU trung bình 13 tuần" : "VN-DARU (13-week average)",
           color: isDark ? "#38bdf8" : "#0b2545",
           width: 2.35,
           values: rollingMeanNullable(activeDaru, 13).slice(startIdx, endExcl),
@@ -1814,7 +2151,7 @@ ER  - `,
         const baseTailSource = useMA ? rollingMeanNullable(activeDaru, 13) : activeDaru;
         const rtConnected = baseTailSource.map((v, idx) => (idx >= joinFromIdx && firstRtIdx >= 0 ? v : null));
         series.push({
-          label: STATE.lang === "vi" ? "Dòng nối tiếp tạm tính (một phía)" : "Provisional one-sided extension",
+          label: STATE.lang === "vi" ? "Tuần mới cập nhật (tạm tính)" : "Provisional extension",
           color: "#14b8a6",
           width: 2.35,
           values: rtConnected.slice(startIdx, endExcl),
@@ -1822,21 +2159,21 @@ ER  - `,
       }
     } else if (STATE.mode === "compare") {
       series = [
-        { label: STATE.lang === "vi" ? "VN-DARU (10 báo quốc gia)" : "VN-DARU (10 national newspapers)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx, endExcl) },
-        { label: STATE.lang === "vi" ? "VN-DARA (chú ý pháp lý nội địa)" : "VN-DARA (domestic regulatory attention)", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx, endExcl) },
-        { label: STATE.lang === "vi" ? "GDELT 47 miền (cùng bộ phân loại)" : "GDELT 47 domains (same classifier)", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "VN-DARU (10 báo trong nước)" : "VN-DARU (10 domestic newspapers)", color: isDark ? "#38bdf8" : "#0b2545", width: 2.2, values: rollingMeanNullable(activeDaru, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "VN-DARA (đưa tin về chính sách)" : "VN-DARA (policy coverage)", color: "#f59e0b", width: 1.85, values: rollingMeanNullable(wk.dara, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "GDELT 47 nguồn khác (cùng mô hình)" : "GDELT 47 domains (same classifier)", color: "#14b8a6", width: 1.75, values: rollingMeanNullable(wk.gdelt_excl10, win).slice(startIdx, endExcl) },
       ];
     } else if (STATE.mode === "subindices") {
       series = [
-        { label: STATE.lang === "vi" ? "Cấp phép loại trừ tên DN (Lic-Excl)" : "Firm-excluded licensing (Lic-Excl)", color: "#3b82f6", width: 2.2, values: rollingMeanNullable(wk.sub_lic, win).slice(startIdx, endExcl) },
-        { label: "AML / FATF", color: "#a78bfa", width: 1.85, values: rollingMeanNullable(wk.sub_aml, win).slice(startIdx, endExcl) },
-        { label: STATE.lang === "vi" ? "Thuế & kế toán*" : "Tax & accounting*", color: "#f59e0b", width: 1.55, values: rollingMeanNullable(wk.sub_tax, win).slice(startIdx, endExcl) },
-        { label: STATE.lang === "vi" ? "Tài sản & thanh toán*" : "Property & payment*", color: "#14b8a6", width: 1.55, values: rollingMeanNullable(wk.sub_prop, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "Cấp phép và thí điểm (đã lọc)" : "Licensing & pilot (filtered)", color: "#3b82f6", width: 2.2, values: rollingMeanNullable(wk.sub_lic, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "Phòng, chống rửa tiền và FATF" : "AML / FATF", color: "#a78bfa", width: 1.85, values: rollingMeanNullable(wk.sub_aml, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "Thuế và kế toán" : "Tax & accounting", color: "#f59e0b", width: 1.55, values: rollingMeanNullable(wk.sub_tax, win).slice(startIdx, endExcl) },
+        { label: STATE.lang === "vi" ? "Tài sản và thanh toán" : "Property & payment", color: "#14b8a6", width: 1.55, values: rollingMeanNullable(wk.sub_prop, win).slice(startIdx, endExcl) },
       ];
     } else if (isLedgerMode) {
       series = [
         {
-          label: STATE.lang === "vi" ? "Số câu hỏi pháp lý còn mở (trên tổng 19 mục)" : "Open statutory questions (out of 19 items)",
+          label: STATE.lang === "vi" ? "Số câu hỏi pháp lý còn cần làm rõ (trên 19 câu)" : "Open legal questions (out of 19)",
           color: "#dc2626",
           width: 2.5,
           values: (wk.open_q || []).slice(startIdx, endExcl),
@@ -1959,7 +2296,6 @@ ER  - `,
       ctx.stroke();
     });
 
-    // Draw visible dot markers on provisional one-sided extension points so 0.00 readings on the baseline remain clearly visible
     if (hasRealtimeTail && STATE.mode === "headline") {
       const rtSeries = series[series.length - 1];
       if (rtSeries && Array.isArray(rtSeries.values)) {
@@ -2009,15 +2345,10 @@ ER  - `,
     const isViAxis = STATE.lang === "vi";
     const lastWIdx = weeks.length - 1;
     const xRightEdge = xOf(lastWIdx);
-    const fmtCloseMonShort = (monIso) => {
-      const closeIso = addDaysIso(monIso, 7);
-      const p = closeIso.split("-");
-      return isViAxis ? `T2 ${p[2]}/${p[1]}` : `Mon ${p[1]}-${p[2]}`;
-    };
     let lastTickLeft = Infinity;
     if (lastWIdx >= 0) {
-      const closeMonLast = addDaysIso(weeks[lastWIdx], 7);
-      const lastTickLbl = isViAxis ? `Kỳ T2 ${fmtDmyVi(closeMonLast)}` : `Mon ${closeMonLast}`;
+      const endSunLast = addDaysIso(weeks[lastWIdx], 6);
+      const lastTickLbl = isViAxis ? fmtDmyVi(endSunLast) : endSunLast;
       ctx.textAlign = "right";
       ctx.fillText(lastTickLbl, xRightEdge, H - 10);
       lastTickLeft = xRightEdge - ctx.measureText(lastTickLbl).width - 14;
@@ -2026,7 +2357,9 @@ ER  - `,
     ctx.textAlign = "center";
     let prevTickRight = -Infinity;
     for (let i = 0; i < lastWIdx; i += step) {
-      const tickLbl = weeks.length <= 26 ? fmtCloseMonShort(weeks[i]) : addDaysIso(weeks[i], 7).slice(0, 7);
+      const tickLbl = weeks.length <= 26
+        ? (isViAxis ? fmtDmyVi(weeks[i]) : weeks[i])
+        : weeks[i].slice(0, 7);
       const cx = xOf(i);
       const hw = ctx.measureText(tickLbl).width / 2;
       if (cx + hw > lastTickLeft || cx - hw < prevTickRight + 10) continue;
@@ -2036,7 +2369,7 @@ ER  - `,
 
     let legHtml = "";
     if (bandLo) {
-      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>${STATE.lang === "vi" ? "Khoảng Jeffreys 95%" : "Jeffreys 95% interval"}</span>`;
+      legHtml += `<span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>${STATE.lang === "vi" ? "Khoảng hậu nghiệm 95%" : "95% posterior interval"}</span>`;
     }
     legHtml += series
       .map((s) => `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${escHtml(s.label)}</span>`)
@@ -2045,6 +2378,7 @@ ER  - `,
 
     CHART_GEOM = {
       pad, pw, ph, weeks, startIdx, series, evMap,
+      rawActiveDaru: activeDaru.slice(startIdx, endExcl),
       openQ: wk.open_q.slice(startIdx, endExcl),
       ciLo: wk.ci_lo.slice(startIdx, endExcl),
       ciHi: wk.ci_hi.slice(startIdx, endExcl),
@@ -2056,8 +2390,8 @@ ER  - `,
 
   function renderSpilloverBars(ctx, W, H, rows, isDark) {
     if (!rows.length) return;
-    const pad = { l: 335, r: 150, t: 28, b: 36 };
-    const pw = Math.max(120, W - pad.l - pad.r);
+    const pad = { l: Math.min(335, Math.floor(W * 0.44)), r: Math.min(150, Math.floor(W * 0.22)), t: 28, b: 36 };
+    const pw = Math.max(90, W - pad.l - pad.r);
     const ph = H - pad.t - pad.b;
     const xMin = -0.25, xMax = 0.65;
     const xOf = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
@@ -2096,9 +2430,9 @@ ER  - `,
       const lbl = STATE.lang === "vi" ? r.tier_vi : r.tier_en;
       const pDir = r.p_dir !== undefined ? r.p_dir : 0.5;
       ctx.fillStyle = isDark ? "#f1f5f9" : "#0f172a";
-      ctx.font = "11.1px sans-serif";
+      ctx.font = "11px sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(lbl, pad.l - 12, cy + 4);
+      ctx.fillText(lbl, pad.l - 10, cy + 4);
 
       const col = pDir >= 0.975 ? "#1d4ed8" : "#64748b";
       const x0 = xOf(0);
@@ -2119,17 +2453,17 @@ ER  - `,
       ctx.stroke();
 
       ctx.fillStyle = col;
-      ctx.font = "bold 10.6px sans-serif";
+      ctx.font = "bold 10.4px sans-serif";
       ctx.textAlign = "left";
-      const loS = (r.eti_lo !== undefined ? r.eti_lo : r.beta - 1.96 * psd).toFixed(3);
-      const hiS = (r.eti_hi !== undefined ? r.eti_hi : r.beta + 1.96 * psd).toFixed(3);
-      ctx.fillText(`${r.beta.toFixed(3)} [${loS}, ${hiS}]`, Math.max(ciR, x1) + 6, cy + 4);
+      const loS = fmtScoreLocale(r.eti_lo !== undefined ? r.eti_lo : r.beta - 1.96 * psd, 3);
+      const hiS = fmtScoreLocale(r.eti_hi !== undefined ? r.eti_hi : r.beta + 1.96 * psd, 3);
+      ctx.fillText(`${fmtScoreLocale(r.beta, 3)} [${loS}; ${hiS}]`, Math.max(ciR, x1) + 6, cy + 4);
     });
 
     document.getElementById("chartLegend").innerHTML =
       STATE.lang === "vi"
-        ? `<span><strong>Ghi chú:</strong> Thanh ngang biểu thị trung vị hậu nghiệm và khoảng hậu nghiệm 95% trên thang độ lệch chuẩn (SD); vùng màu xanh là vùng tương đương thực tiễn ROPE ±0,10 SD cho tham số hồi quy.</span>`
-        : `<span><strong>Note:</strong> Bars and whiskers display posterior medians and 95% posterior intervals in SD units; the shaded band marks the ±0.10 SD ROPE for regression slopes.</span>`;
+        ? `<span>Thanh ngang biểu thị trung vị hậu nghiệm và khoảng hậu nghiệm 95% theo đơn vị độ lệch chuẩn (SD); vùng xanh là ngưỡng tương đương thực tiễn ROPE ±0,10 SD cho hệ số hồi quy.</span>`
+        : `<span>Bars and whiskers display posterior medians and 95% posterior intervals in SD units; the shaded band marks the ±0.10 SD ROPE for regression slopes.</span>`;
     CHART_GEOM = null;
   }
 
@@ -2145,14 +2479,14 @@ ER  - `,
       const rect = canvas.getBoundingClientRect();
       const mx = clientX - rect.left;
       const my = clientY - rect.top;
-      const { pad, pw, weeks, startIdx, series, evMap, openQ, ciLo, ciHi, nDaru, nDara, isLedgerMode } = CHART_GEOM;
+      const { pad, pw, weeks, series, evMap, rawActiveDaru, openQ, ciLo, ciHi, nDaru, nDara, isLedgerMode } = CHART_GEOM;
       if (mx < pad.l || mx > pad.l + pw) {
         STATE.hoverIdx = null;
         tip.style.display = "none";
         renderChart();
         return;
       }
-      const idx = Math.round(((mx - pad.l) / pw) * (weeks.length - 1));
+      const idx = Math.round(((mx - pad.l) / Math.max(1, pw)) * (weeks.length - 1));
       if (idx < 0 || idx >= weeks.length) return;
       if (STATE.hoverIdx !== idx) {
         STATE.hoverIdx = idx;
@@ -2161,35 +2495,50 @@ ER  - `,
       const isViTip = STATE.lang === "vi";
       const monIso = weeks[idx];
       const sunIso = addDaysIso(monIso, 6);
-      const closeMonIso = addDaysIso(monIso, 7);
-      const wkNo = (startIdx || 0) + idx + 1;
+      const wkRange = isViTip ? fmtWinVi(monIso, sunIso, true) : `${monIso} to ${sunIso}`;
       const totQNow = STATE.data?.meta?.total_questions_now || 19;
-      let html = `<div style="font-weight:700;margin-bottom:2px;color:#38bdf8;">${isViTip ? `Kỳ chốt T2 ${fmtDmyVi(closeMonIso)} (Tuần ISO #${wkNo})` : `Mon ${closeMonIso} Cycle (ISO Week #${wkNo})`}</div>`;
-      html += `<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">${isViTip ? `Tuần dữ liệu (7 ngày): ${fmtWinVi(monIso, sunIso)}` : `7-day ISO window: ${monIso} – ${sunIso}`}</div>`;
+      const rawWkScore = rawActiveDaru?.[idx];
+      let html = "";
+
+      if (!isLedgerMode) {
+        if (rawWkScore === null || rawWkScore === undefined || Number.isNaN(Number(rawWkScore))) {
+          html += `<div style="font-weight:700;color:#fde68a;">${isViTip ? "Chưa có số liệu cho tuần này." : "No data available for this week."}</div>`;
+        } else {
+          const leadLine = isViTip
+            ? `Tuần ${wkRange} · VN-DARU ${fmtScoreLocale(rawWkScore)} điểm · ${nDaru?.[idx] ?? 0} bài nêu điểm chưa rõ trong ${nDara?.[idx] ?? 0} bài về chính sách.`
+            : `Week ${wkRange} · VN-DARU ${fmtScoreLocale(rawWkScore)} points · ${nDaru?.[idx] ?? 0} uncertainty articles out of ${nDara?.[idx] ?? 0} policy articles.`;
+          html += `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">${escHtml(leadLine)}</div>`;
+        }
+      } else {
+        html += `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8;">${isViTip ? `Tuần ${wkRange}` : `Week ${wkRange}`}</div>`;
+      }
+
       series.forEach((s) => {
         const val = s.values[idx];
-        const vStr = val === null || val === undefined ? "NaN" : isLedgerMode ? `${val} / ${totQNow}` : fmtScoreLocale(val);
-        html += `<div>${escHtml(s.label)}: <strong>${vStr}</strong></div>`;
+        const vStr = val === null || val === undefined || Number.isNaN(Number(val))
+          ? (isViTip ? "Chưa có số liệu cho tuần này." : "No data for this week.")
+          : isLedgerMode
+          ? `${val} / ${totQNow}`
+          : `${fmtScoreLocale(val)}${isViTip ? " điểm" : ""}`;
+        html += `<div>${escHtml(s.label)}: <strong>${escHtml(vStr)}</strong></div>`;
       });
-      if (!isLedgerMode && Array.isArray(nDaru) && nDaru[idx] !== undefined) {
-        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">${isViTip ? "Số bài tuần (DARU / DARA)" : "Weekly articles (DARU / DARA)"}: <strong>${nDaru[idx]} / ${nDara?.[idx] ?? 0}</strong></div>`;
-      }
-      if (!isLedgerMode && ciLo && ciLo[idx] !== null) {
-        const sep = isViTip ? "; " : ", ";
-        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Khoảng Jeffreys 95% tuần" : "Weekly Jeffreys 95% interval"}: <strong>[${fmtScoreLocale(ciLo[idx])}${sep}${fmtScoreLocale(ciHi[idx])}]</strong></div>`;
+
+      if (!isLedgerMode && ciLo && ciLo[idx] !== null && ciLo[idx] !== undefined) {
+        html += `<div style="color:#cbd5e1;font-size:11px;margin-top:2px;">${isViTip ? "Khoảng hậu nghiệm 95% của tuần" : "Weekly 95% posterior interval"}: <strong>${fmtScoreLocale(ciLo[idx])} – ${fmtScoreLocale(ciHi[idx])}</strong></div>`;
       }
       if (!isLedgerMode && openQ && openQ[idx] !== undefined) {
-        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Câu hỏi pháp lý còn mở" : "Open legal questions"}: <strong>${openQ[idx]} / ${totQNow}</strong></div>`;
+        html += `<div style="color:#cbd5e1;font-size:11px;">${isViTip ? "Câu hỏi pháp lý cần làm rõ" : "Open legal questions"}: <strong>${openQ[idx]} / ${totQNow}</strong></div>`;
       }
       if (evMap[idx]) {
-        const evTxt = STATE.lang === "vi" ? evMap[idx].vi : evMap[idx].en;
+        const evTxt = isViTip ? evMap[idx].vi : evMap[idx].en;
         html += `<div style="margin-top:5px;padding-top:4px;border-top:1px solid #334155;color:#fde68a;">${escHtml(evTxt)}</div>`;
       }
+
       tip.innerHTML = html;
       tip.style.display = "block";
-      const leftPos = mx + 18 + 285 > rect.width ? mx - 290 : mx + 16;
+      const leftPos = mx + 18 + 290 > rect.width ? mx - 295 : mx + 16;
       tip.style.left = Math.max(8, leftPos) + "px";
-      tip.style.top = Math.max(8, Math.min(rect.height - 140, my - 20)) + "px";
+      tip.style.top = Math.max(8, Math.min(rect.height - 145, my - 20)) + "px";
     };
     canvas.addEventListener("mousemove", (e) => handleMainPointer(e.clientX, e.clientY));
     canvas.addEventListener("touchstart", (e) => {
@@ -2203,17 +2552,22 @@ ER  - `,
       tip.style.display = "none";
       renderChart();
     });
-    window.addEventListener("resize", () => { updateHeaderScrollOffset(); renderMonthlyPrimerChart(); renderChart(); renderPbiTrendVisual(); });
+    window.addEventListener("resize", () => {
+      updateHeaderScrollOffset();
+      renderMonthlyPrimerChart();
+      renderChart();
+      renderPbiTrendVisual();
+    });
   }
 
   /* =========================================================================
-     INTERACTIVE CROSS-FILTERING DASHBOARD (NEUTRAL ACADEMIC TERMINOLOGY)
+     INTERACTIVE CROSS-FILTERING DASHBOARD
      ========================================================================= */
   const OUTLET_NAMES = {
     BaoChinhPhu: { vi: "Báo Chính phủ", en: "Bao Chinh phu", col: "#ef4444" },
     CafeF: { vi: "CafeF", en: "CafeF", col: "#2563eb" },
     VnEconomy: { vi: "VnEconomy", en: "VnEconomy", col: "#0ea5e9" },
-    TinNhanhCK: { vi: "Tin Nhanh CK", en: "Tin Nhanh CK", col: "#6366f1" },
+    TinNhanhCK: { vi: "Tin Nhanh Chứng Khoán", en: "Tin Nhanh CK", col: "#6366f1" },
     TuoiTre: { vi: "Tuổi Trẻ", en: "Tuoi Tre", col: "#14b8a6" },
     ThanhNien: { vi: "Thanh Niên", en: "Thanh Nien", col: "#10b981" },
     DanTri: { vi: "Dân Trí", en: "Dan Tri", col: "#f59e0b" },
@@ -2223,10 +2577,10 @@ ER  - `,
   };
 
   const PILLAR_SPECS = [
-    { key: "Licensing_Sandbox", wkCol: "sub_lic", vi: "Cấp phép (Lic-Excl)", en: "Licensing (Lic-Excl)", col: "#2563eb" },
-    { key: "AML_FATF", wkCol: "sub_aml", vi: "AML / FATF", en: "AML / FATF", col: "#7c3aed" },
-    { key: "Tax_Accounting", wkCol: "sub_tax", vi: "Thuế & kế toán", en: "Tax & accounting", col: "#f59e0b" },
-    { key: "Property_Payment", wkCol: "sub_prop", vi: "Tài sản & thanh toán", en: "Property & payment", col: "#14b8a6" },
+    { key: "Licensing_Sandbox", wkCol: "sub_lic", vi: "Cấp phép và thí điểm (đã lọc)", en: "Licensing & pilot (filtered)", col: "#2563eb" },
+    { key: "AML_FATF", wkCol: "sub_aml", vi: "Phòng, chống rửa tiền và FATF", en: "AML / FATF", col: "#7c3aed" },
+    { key: "Tax_Accounting", wkCol: "sub_tax", vi: "Thuế và kế toán", en: "Tax & accounting", col: "#f59e0b" },
+    { key: "Property_Payment", wkCol: "sub_prop", vi: "Tài sản và thanh toán", en: "Property & payment", col: "#14b8a6" },
   ];
 
   const PBI_REGIMES = [
@@ -2346,21 +2700,24 @@ ER  - `,
       yrEl.innerHTML = yrs
         .map((y) => {
           const lbl = y === "ALL" ? (isVi ? "Tất cả" : "All") : y;
-          return `<button class="pbi-chiclet ${STATE.pbi.year === y ? "active" : ""}" onclick="setPbiYear('${y}')">${lbl}</button>`;
+          return `<button type="button" class="pbi-chiclet ${STATE.pbi.year === y ? "active" : ""}" onclick="setPbiYear('${y}')">${lbl}</button>`;
         })
         .join("");
     }
     const rgEl = document.getElementById("pbiRegimeSlicers");
     if (rgEl) {
       rgEl.innerHTML = PBI_REGIMES.map(
-        (r) => `<button class="pbi-chiclet ${STATE.pbi.regime === r.code ? "active" : ""}" onclick="setPbiRegime('${r.code}')">${isVi ? r.vi : r.en}</button>`
+        (r) => `<button type="button" class="pbi-chiclet ${STATE.pbi.regime === r.code ? "active" : ""}" onclick="setPbiRegime('${r.code}')">${isVi ? r.vi : r.en}</button>`
       ).join("");
     }
 
     const chips = [];
     if (STATE.pbi.year !== "ALL") chips.push(`<span class="pbi-chip" onclick="clearPbiDim('year')">${isVi ? "Năm" : "Year"}: ${STATE.pbi.year} ✕</span>`);
-    if (STATE.pbi.regime !== "ALL") chips.push(`<span class="pbi-chip" onclick="clearPbiDim('regime')">${STATE.pbi.regime} ✕</span>`);
-    if (STATE.pbi.lockedPeriod) chips.push(`<span class="pbi-chip" onclick="clearPbiDim('period')">${STATE.pbi.lockedPeriod} ✕</span>`);
+    if (STATE.pbi.regime !== "ALL") {
+      const ro = PBI_REGIMES.find((x) => x.code === STATE.pbi.regime);
+      chips.push(`<span class="pbi-chip" onclick="clearPbiDim('regime')">${escHtml(ro ? (isVi ? ro.vi : ro.en) : STATE.pbi.regime)} ✕</span>`);
+    }
+    if (STATE.pbi.lockedPeriod) chips.push(`<span class="pbi-chip" onclick="clearPbiDim('period')">${escHtml(STATE.pbi.lockedPeriod)} ✕</span>`);
     if (STATE.pbi.outlet) {
       const onm = OUTLET_NAMES[STATE.pbi.outlet]?.[isVi ? "vi" : "en"] || STATE.pbi.outlet;
       chips.push(`<span class="pbi-chip" onclick="clearPbiDim('outlet')">${escHtml(onm)} ✕</span>`);
@@ -2382,12 +2739,15 @@ ER  - `,
     let sumVal = 0, cntVal = 0, peakVal = -1, peakWk = "--", nZero = 0;
     let sumDaruStories = 0, sumDaraStories = 0, sumRawUrls = 0;
 
+    const muUOutlet = Number(d.meta?.mu_rate_daru_per10k);
     idxs.forEach((i) => {
       let v = activeSeries[i];
       if (STATE.pbi.outlet && cube[STATE.pbi.outlet]) {
         const cU = cube[STATE.pbi.outlet].daru[i] || 0;
-        const cTot = Math.max(cube[STATE.pbi.outlet].tot[i] || 1, 1);
-        v = +((10000 * cU) / cTot * 98.4).toFixed(2);
+        const cTot = Number(cube[STATE.pbi.outlet].tot[i] || 0);
+        v = cTot > 0 && Number.isFinite(muUOutlet) && muUOutlet > 0
+          ? +((1000000 * cU) / (cTot * muUOutlet)).toFixed(2)
+          : null;
       }
       if (v !== null && v !== undefined) {
         sumVal += v;
@@ -2411,7 +2771,7 @@ ER  - `,
       }
     });
 
-    const meanVal = cntVal > 0 ? sumVal / cntVal : 0;
+    const meanVal = cntVal > 0 ? sumVal / cntVal : null;
     const ledPool = (d.ledger_19 || []).filter((r) => !STATE.pbi.pillar || r.pillar === STATE.pbi.pillar);
     const nOpen = ledPool.filter((r) => r.adjudicated_status === "OPEN").length;
     const nRes = ledPool.length - nOpen;
@@ -2420,29 +2780,29 @@ ER  - `,
     if (kpiRow) {
       kpiRow.innerHTML = `
         <div class="pbi-kpi-tile">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Trung bình kỳ đang lọc" : "Filtered period mean"}</div>
-          <div class="pbi-kpi-t-val">${meanVal.toFixed(1)}</div>
-          <div class="pbi-kpi-t-sub">${idxs.length} ${isVi ? "tuần ISO" : "ISO weeks"} (${nZero} ${isVi ? "tuần = 0" : "zero weeks"})</div>
+          <div class="pbi-kpi-t-lbl">${isVi ? "Điểm trung bình kỳ đang lọc" : "Filtered period mean"}</div>
+          <div class="pbi-kpi-t-val">${meanVal !== null ? fmtScoreLocale(meanVal, 1) : "—"}</div>
+          <div class="pbi-kpi-t-sub">${idxs.length} ${isVi ? "tuần" : "weeks"} (${nZero} ${isVi ? "tuần = 0" : "zero weeks"})</div>
         </div>
         <div class="pbi-kpi-tile" style="border-left-color:#dc2626;">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Tổng bài VN-DARU (n)" : "Classified DARU count (n)"}</div>
-          <div class="pbi-kpi-t-val">${sumDaruStories.toLocaleString()}</div>
-          <div class="pbi-kpi-t-sub">${isVi ? "Trên tổng" : "Out of"} ${sumDaraStories.toLocaleString()} ${isVi ? "bài VN-DARA" : "DARA stories"}</div>
+          <div class="pbi-kpi-t-lbl">${isVi ? "Bài nêu điểm chưa rõ" : "Uncertainty articles"}</div>
+          <div class="pbi-kpi-t-val">${fmtIntLocale(sumDaruStories)}</div>
+          <div class="pbi-kpi-t-sub">${isVi ? `Trong ${fmtIntLocale(sumDaraStories)} bài về chính sách` : `Out of ${fmtIntLocale(sumDaraStories)} policy articles`}</div>
         </div>
-        <div class="pbi-kpi-tile" style="border-left-color:#f59e0b;" onclick="openWeekDrawer('${peakWk}')">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Tuần cao nhất trong bộ lọc" : "Highest week in slice"}</div>
-          <div class="pbi-kpi-t-val">${peakVal >= 0 ? peakVal.toFixed(1) : "--"}</div>
-          <div class="pbi-kpi-t-sub">${peakWk !== "--" ? (isVi ? `Tuần ${fmtWinVi(peakWk, addDaysIso(peakWk, 6))}` : `${peakWk} → ${addDaysIso(peakWk, 6)}`) : "--"}</div>
+        <div class="pbi-kpi-tile" style="border-left-color:#f59e0b;" onclick="${peakWk !== "--" ? `openWeekDrawer('${peakWk}')` : ""}">
+          <div class="pbi-kpi-t-lbl">${isVi ? "Tuần có điểm cao nhất" : "Highest week in filter"}</div>
+          <div class="pbi-kpi-t-val">${peakVal >= 0 ? fmtScoreLocale(peakVal, 1) : "—"}</div>
+          <div class="pbi-kpi-t-sub">${peakWk !== "--" ? (isVi ? `Tuần ${fmtWinVi(peakWk, addDaysIso(peakWk, 6))}` : `${peakWk} → ${addDaysIso(peakWk, 6)}`) : "—"}</div>
         </div>
         <div class="pbi-kpi-tile" style="border-left-color:#14b8a6;" onclick="setPbiMatrixTab('ledger')">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Sổ cái câu hỏi pháp lý" : "Statutory ledger items"}</div>
-          <div class="pbi-kpi-t-val">${nOpen} Open / ${nRes} Res</div>
-          <div class="pbi-kpi-t-sub">${isVi ? "Trên nhóm chủ đề đang chọn" : "Within active pillar filter"}</div>
+          <div class="pbi-kpi-t-lbl">${isVi ? "Câu hỏi pháp lý trong nhóm" : "Legal questions in group"}</div>
+          <div class="pbi-kpi-t-val">${isVi ? `${nOpen} mở / ${nRes} đã quy định` : `${nOpen} Open / ${nRes} Codified`}</div>
+          <div class="pbi-kpi-t-sub">${isVi ? "Theo nhóm chủ đề đang chọn" : "Within active topic filter"}</div>
         </div>
         <div class="pbi-kpi-tile" style="border-left-color:#475569;">
-          <div class="pbi-kpi-t-lbl">${isVi ? "Tổng mục XML Sitemap" : "Total sitemap entries"}</div>
-          <div class="pbi-kpi-t-val">${(sumRawUrls / 1000).toFixed(0)}k</div>
-          <div class="pbi-kpi-t-sub">${sumRawUrls.toLocaleString()} URLs</div>
+          <div class="pbi-kpi-t-lbl">${isVi ? "Đường dẫn trong sơ đồ trang" : "Sitemap URLs"}</div>
+          <div class="pbi-kpi-t-val">${fmtIntLocale(Math.round(sumRawUrls / 1000))}${isVi ? " nghìn" : "k"}</div>
+          <div class="pbi-kpi-t-sub">${fmtIntLocale(sumRawUrls)} ${isVi ? "đường dẫn" : "URLs"}</div>
         </div>`;
     }
 
@@ -2460,8 +2820,8 @@ ER  - `,
     const isDark = STATE.theme === "dark";
     const wrap = canvas.parentElement;
     const dpr = window.devicePixelRatio || 1;
-    const W = wrap.clientWidth;
-    const H = wrap.clientHeight;
+    const W = Math.max(240, wrap.clientWidth);
+    const H = Math.max(180, wrap.clientHeight);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     const ctx = canvas.getContext("2d");
@@ -2479,11 +2839,13 @@ ER  - `,
     const tTitle = document.getElementById("pbiVis1Title");
     if (tTitle) {
       let suffix = "";
-      if (outObj) suffix += ` • ${outObj[isVi ? "vi" : "en"]}`;
-      if (pilObj) suffix += ` • ${pilObj[isVi ? "vi" : "en"]}`;
-      tTitle.textContent = (isVi ? "1. Trung bình chỉ số theo kỳ đang lọc" : "1. Period mean index") + suffix;
+      if (outObj) suffix += ` · ${outObj[isVi ? "vi" : "en"]}`;
+      if (pilObj) suffix += ` · ${pilObj[isVi ? "vi" : "en"]}`;
+      tTitle.textContent = (isVi ? "Điểm trung bình theo kỳ đang lọc" : "Period mean index") + suffix;
     }
 
+    const muUTrend = Number(d.meta?.mu_rate_daru_per10k);
+    const muATrend = Number(d.meta?.mu_rate_dara_per10k);
     let buckets = [];
     if (STATE.pbi.gran === "quarter") {
       const qMap = new Map();
@@ -2493,25 +2855,33 @@ ER  - `,
         qMap.get(q).push(i);
       });
       qMap.forEach((arr, q) => {
-        let vals = arr.map((i) => {
+        const vals = [];
+        arr.forEach((i) => {
           if (STATE.pbi.outlet && cube[STATE.pbi.outlet]) {
             const cU = cube[STATE.pbi.outlet].daru[i] || 0;
-            const cT = Math.max(cube[STATE.pbi.outlet].tot[i] || 1, 1);
-            return (10000 * cU) / cT * 98.4;
+            const cT = Number(cube[STATE.pbi.outlet].tot[i] || 0);
+            if (cT > 0 && Number.isFinite(muUTrend) && muUTrend > 0) {
+              vals.push((1000000 * cU) / (cT * muUTrend));
+            }
+            return;
           }
           const src = pilObj ? wk[pilObj.wkCol] : wk.active_daru || wk.bbd;
-          return src[i] || 0;
+          vals.push(src[i] || 0);
         });
-        let daraVals = arr.map((i) => {
+        const daraVals = [];
+        arr.forEach((i) => {
           if (STATE.pbi.outlet && cube[STATE.pbi.outlet]) {
             const cA = cube[STATE.pbi.outlet].dara[i] || 0;
-            const cT = Math.max(cube[STATE.pbi.outlet].tot[i] || 1, 1);
-            return (10000 * cA) / cT * 15.2;
+            const cT = Number(cube[STATE.pbi.outlet].tot[i] || 0);
+            if (cT > 0 && Number.isFinite(muATrend) && muATrend > 0) {
+              daraVals.push((1000000 * cA) / (cT * muATrend));
+            }
+            return;
           }
-          return wk.dara[i] || 0;
+          daraVals.push(wk.dara[i] || 0);
         });
-        const meanV = vals.reduce((a, b) => a + b, 0) / vals.length;
-        const meanA = daraVals.reduce((a, b) => a + b, 0) / daraVals.length;
+        const meanV = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        const meanA = daraVals.length > 0 ? daraVals.reduce((a, b) => a + b, 0) / daraVals.length : 0;
         buckets.push({ key: q, val: +meanV.toFixed(1), line: +meanA.toFixed(1), repWeek: wk.week[arr[arr.length - 1]] });
       });
     } else {
@@ -2520,15 +2890,15 @@ ER  - `,
         if (STATE.pbi.outlet && cube[STATE.pbi.outlet]) {
           const cU = cube[STATE.pbi.outlet].daru[i] || 0;
           const cA = cube[STATE.pbi.outlet].dara[i] || 0;
-          const cT = Math.max(cube[STATE.pbi.outlet].tot[i] || 1, 1);
-          v = (10000 * cU) / cT * 98.4;
-          a = (10000 * cA) / cT * 15.2;
+          const cT = Number(cube[STATE.pbi.outlet].tot[i] || 0);
+          v = cT > 0 && Number.isFinite(muUTrend) && muUTrend > 0 ? (1000000 * cU) / (cT * muUTrend) : 0;
+          a = cT > 0 && Number.isFinite(muATrend) && muATrend > 0 ? (1000000 * cA) / (cT * muATrend) : 0;
         } else {
           const src = pilObj ? wk[pilObj.wkCol] : wk.active_daru || wk.bbd;
           v = src[i] || 0;
           a = wk.dara[i] || 0;
         }
-        return { key: wk.week[i], sunKey: addDaysIso(wk.week[i], 6), wkNo: i + 1, val: +v.toFixed(1), line: +a.toFixed(1), repWeek: wk.week[i] };
+        return { key: wk.week[i], sunKey: addDaysIso(wk.week[i], 6), nDaru: wk.n_daru?.[i] ?? 0, nDara: wk.n_dara?.[i] ?? 0, val: +v.toFixed(1), line: +a.toFixed(1), repWeek: wk.week[i] };
       });
     }
 
@@ -2601,8 +2971,8 @@ ER  - `,
       const bLast = buckets[lastBIdx];
       let lastLbl = bLast.key === "2026Q4" ? "2026Q4*" : bLast.key;
       if (STATE.pbi.gran !== "quarter") {
-        const closeLast = addDaysIso(bLast.key, 7);
-        lastLbl = isVi ? `Kỳ T2 ${fmtDmyVi(closeLast)}` : `Mon ${closeLast}`;
+        const endLast = addDaysIso(bLast.key, 6);
+        lastLbl = isVi ? fmtDmyVi(endLast) : endLast;
       }
       ctx.textAlign = "right";
       ctx.fillText(lastLbl, pad.l + pw, H - 8);
@@ -2615,9 +2985,7 @@ ER  - `,
       const cx = pad.l + i * slotW + slotW * 0.5;
       let lbl = buckets[i].key;
       if (STATE.pbi.gran !== "quarter") {
-        const closeK = addDaysIso(buckets[i].key, 7);
-        const pk = closeK.split("-");
-        lbl = buckets.length <= 26 ? (isVi ? `T2 ${pk[2]}/${pk[1]}` : `Mon ${pk[1]}-${pk[2]}`) : closeK.slice(0, 7);
+        lbl = buckets.length <= 26 ? (isVi ? fmtDmyVi(buckets[i].key) : buckets[i].key) : buckets[i].key.slice(0, 7);
       }
       const hw = ctx.measureText(lbl).width / 2;
       if (cx + hw > pbiLastLeft || cx - hw < pbiPrevRight + 10) continue;
@@ -2646,28 +3014,22 @@ ER  - `,
       const idx = Math.min(buckets.length - 1, Math.max(0, Math.floor((mx - pad.l) / slotW)));
       const b = buckets[idx];
       const isVi = STATE.lang === "vi";
-      const closeMonMeta = STATE.data?.meta?.closing_monday_cycle || "";
-      const bCloseIso = STATE.pbi.gran !== "quarter" ? addDaysIso(b.key, 7) : "";
-      const bSunIso = STATE.pbi.gran !== "quarter" ? (b.sunKey || addDaysIso(b.key, 6)) : "";
-      const headLbl = STATE.pbi.gran === "quarter"
-        ? (b.key === "2026Q4" && closeMonMeta
-            ? (isVi ? `2026Q4* (kỳ chốt T2 ${fmtDmyVi(closeMonMeta)})` : `2026Q4* (Mon ${closeMonMeta} cycle)`)
-            : b.key)
-        : (isVi
-            ? `Kỳ chốt T2 ${fmtDmyVi(bCloseIso)} (Tuần #${b.wkNo || ""})`
-            : `Mon ${bCloseIso} Cycle (Week #${b.wkNo || ""})`);
-      const subWinHtml = STATE.pbi.gran !== "quarter"
-        ? `<div style="font-size:11px;color:#cbd5e1;margin-bottom:2px;">${isVi ? `Chuẩn 7 ngày: ${fmtWinVi(b.key, bSunIso)}` : `7-day ISO: ${b.key} → ${bSunIso}`}</div>`
-        : "";
-      tip.innerHTML = `
-        <div style="font-weight:700;color:#fde047;">${escHtml(headLbl)}</div>
-        ${subWinHtml}
-        <div>VN-DARU: <strong>${b.val.toFixed(1)}</strong></div>
-        <div>VN-DARA: <strong>${b.line.toFixed(1)}</strong></div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${isVi ? "Chọn cột để lọc chéo" : "Click bar to filter"}</div>`;
+      if (STATE.pbi.gran !== "quarter") {
+        const bSunIso = b.sunKey || addDaysIso(b.key, 6);
+        const rng = isVi ? fmtWinVi(b.key, bSunIso, true) : `${b.key} to ${bSunIso}`;
+        tip.innerHTML = isVi
+          ? `<div style="font-weight:700;color:#fde047;">Tuần ${escHtml(rng)} · VN-DARU ${fmtScoreLocale(b.val, 1)} điểm</div><div>${b.nDaru} bài nêu điểm chưa rõ trong ${b.nDara} bài về chính sách · VN-DARA: ${fmtScoreLocale(b.line, 1)}</div>`
+          : `<div style="font-weight:700;color:#fde047;">Week ${escHtml(rng)} · VN-DARU ${fmtScoreLocale(b.val, 1)} pts</div><div>${b.nDaru} uncertainty / ${b.nDara} policy articles · VN-DARA: ${fmtScoreLocale(b.line, 1)}</div>`;
+      } else {
+        const headLbl = b.key === "2026Q4" ? (isVi ? "2026Q4* (có số liệu tạm tính)" : "2026Q4* (provisional)") : b.key;
+        tip.innerHTML = `
+          <div style="font-weight:700;color:#fde047;">${escHtml(headLbl)}</div>
+          <div>VN-DARU: <strong>${fmtScoreLocale(b.val, 1)}</strong></div>
+          <div>VN-DARA: <strong>${fmtScoreLocale(b.line, 1)}</strong></div>`;
+      }
       tip.style.display = "block";
-      tip.style.left = Math.max(8, Math.min(rect.width - 210, mx + 12)) + "px";
-      tip.style.top = Math.max(8, my - 30) + "px";
+      tip.style.left = Math.max(8, Math.min(rect.width - 230, mx + 12)) + "px";
+      tip.style.top = Math.max(8, my - 34) + "px";
     });
 
     canvas.addEventListener("mouseleave", () => {
@@ -2711,10 +3073,13 @@ ER  - `,
       .map((it) => {
         const pct = Math.max(3, (it.u / maxU) * 100);
         const cls = STATE.pbi.outlet ? (STATE.pbi.outlet === it.code ? "selected" : "dimmed") : "";
+        const cntTxt = isVi
+          ? `${it.u} bài chưa rõ <span style="color:var(--ink-muted);font-weight:400;">/ ${it.a}</span>`
+          : `${it.u} DARU <span style="color:var(--ink-muted);font-weight:400;">/ ${it.a}</span>`;
         return `<div class="pbi-ob-row ${cls}" onclick="togglePbiOutlet('${it.code}')">
           <div class="pbi-ob-name" title="${escHtml(it.name)}">${escHtml(it.name)}</div>
           <div class="pbi-ob-track"><div class="pbi-ob-fill" style="width:${pct.toFixed(1)}%;background:${it.col};"></div></div>
-          <div class="pbi-ob-num">${it.u} DARU <span style="color:var(--ink-muted);font-weight:400;">/ ${it.a}</span></div>
+          <div class="pbi-ob-num">${cntTxt}</div>
         </div>`;
       })
       .join("");
@@ -2736,13 +3101,15 @@ ER  - `,
       const avg = idxs.length ? s / idxs.length : 0;
       return { ...p, avg: +avg.toFixed(1) };
     });
-    const totAvg = Math.max(1e-6, vals.reduce((a, b) => a + b.avg, 0));
+    const rawTotAvg = vals.reduce((a, b) => a + b.avg, 0);
+    const hasPosAvg = rawTotAvg > 1e-6;
+    const totAvg = Math.max(1e-6, rawTotAvg);
 
     let cumAngle = -Math.PI / 2;
     const cx = 90, cy = 90, R = 74, rIn = 46;
     const paths = vals
       .map((v) => {
-        const frac = Math.max(0.01, v.avg / totAvg);
+        const frac = hasPosAvg ? Math.max(0.01, v.avg / totAvg) : 0.25;
         const ang = frac * Math.PI * 2;
         const x1 = cx + R * Math.cos(cumAngle);
         const y1 = cy + R * Math.sin(cumAngle);
@@ -2756,26 +3123,26 @@ ER  - `,
         cumAngle += ang;
         const cls = STATE.pbi.pillar ? (STATE.pbi.pillar === v.key ? "selected" : "dimmed") : "";
         const dPath = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${xi1.toFixed(2)} ${yi1.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${xi2.toFixed(2)} ${yi2.toFixed(2)} Z`;
-        return `<path d="${dPath}" fill="${v.col}" class="pbi-slice ${cls}" onclick="togglePbiPillar('${v.key}')"><title>${escHtml(isVi ? v.vi : v.en)}: ${v.avg}</title></path>`;
+        return `<path d="${dPath}" fill="${v.col}" class="pbi-slice ${cls}" onclick="togglePbiPillar('${v.key}')"><title>${escHtml(isVi ? v.vi : v.en)}: ${fmtScoreLocale(v.avg, 1)}</title></path>`;
       })
       .join("");
 
-    const centerLbl = isVi ? "4 chỉ số con" : "4 sub-indices";
-    svgWrap.innerHTML = `<svg viewBox="0 0 180 180" role="img" aria-label="${isVi ? "Cơ cấu tương đối 4 chỉ số thành phần" : "Relative composition of 4 topic sub-indices"}">
+    const centerLbl = isVi ? "4 nhóm chủ đề" : "4 topic groups";
+    svgWrap.innerHTML = `<svg viewBox="0 0 180 180" role="img" aria-label="${isVi ? "Tỷ trọng giữa bốn nhóm chủ đề" : "Relative share across four topic groups"}">
       ${paths}
       <text x="90" y="92" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${escHtml(centerLbl)}</text>
     </svg>`;
 
     legWrap.innerHTML = vals
       .map((v) => {
-        const share = ((100 * v.avg) / totAvg).toFixed(1);
+        const shareStr = hasPosAvg ? `${fmtScoreLocale((100 * v.avg) / totAvg, 1)}%` : "—";
         const cls = STATE.pbi.pillar ? (STATE.pbi.pillar === v.key ? "selected" : "dimmed") : "";
         return `<div class="pbi-dleg-item ${cls}" onclick="togglePbiPillar('${v.key}')">
           <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;">
             <span style="width:10px;height:10px;border-radius:50%;background:${v.col};display:inline-block;"></span>
             ${escHtml(isVi ? v.vi : v.en)}
           </span>
-          <span style="font-variant-numeric:tabular-nums;font-weight:700;">${v.avg.toFixed(1)} <span style="color:var(--ink-muted);font-weight:400;">(${share}%)</span></span>
+          <span style="font-variant-numeric:tabular-nums;font-weight:700;">${fmtScoreLocale(v.avg, 1)} <span style="color:var(--ink-muted);font-weight:400;">(${shareStr})</span></span>
         </div>`;
       })
       .join("");
@@ -2791,32 +3158,41 @@ ER  - `,
     if (tab === "ledger") {
       const rows = (d.ledger_19 || []).filter((r) => !STATE.pbi.pillar || r.pillar === STATE.pbi.pillar);
       box.innerHTML = `<table class="data-table">
-        <thead><tr><th>${isVi ? "Mã" : "Code"}</th><th>${isVi ? "Câu hỏi pháp lý" : "Legal question"}</th><th>${isVi ? "Nhóm" : "Pillar"}</th><th class="num">${isVi ? "Trạng thái" : "Status"}</th></tr></thead>
+        <thead><tr><th>${isVi ? "Mã" : "Code"}</th><th>${isVi ? "Câu hỏi" : "Question"}</th><th>${isVi ? "Nhóm chủ đề" : "Topic"}</th><th class="num">${isVi ? "Trạng thái" : "Status"}</th></tr></thead>
         <tbody>${rows
-          .map(
-            (r) => `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
-            <td><strong>${escHtml(r.question_id)}</strong></td>
-            <td>${escHtml(r.sub_question)}</td>
-            <td><span class="badge-phase">${escHtml(r.pillar)}</span></td>
-            <td class="num"><span class="${r.adjudicated_status === "OPEN" ? "badge-orange" : "badge-pass"}">${escHtml(r.adjudicated_status)}</span></td>
-          </tr>`
-          )
+          .map((r) => {
+            const isOpen = r.adjudicated_status === "OPEN";
+            const qTxt = isVi ? (r.question_vi || r.sub_question) : r.sub_question;
+            const pilTxt = isVi ? (r.pillar_vi || PILLAR_LABELS[r.pillar]?.vi || r.pillar) : (PILLAR_LABELS[r.pillar]?.en || r.pillar);
+            const stTxt = isVi ? (isOpen ? "Cần làm rõ" : "Đã có quy định") : r.adjudicated_status;
+            return `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
+              <td><strong>${escHtml(r.question_id)}</strong></td>
+              <td>${escHtml(qTxt)}</td>
+              <td><span class="badge-phase">${escHtml(pilTxt)}</span></td>
+              <td class="num"><span class="${isOpen ? "badge-orange" : "badge-pass"}">${escHtml(stTxt)}</span></td>
+            </tr>`;
+          })
           .join("")}</tbody></table>`;
     } else {
       const sigPool = (STATE.report?.recent_signals || []).filter(
         (s) => !STATE.pbi.outlet || s.outlet_code === STATE.pbi.outlet
       );
       if (!sigPool.length) {
-        box.innerHTML = `<div style="padding:14px;color:var(--ink-muted);">${isVi ? "Không có URL ứng viên khớp bộ lọc." : "No candidate URLs match the current filter."}</div>`;
+        box.innerHTML = `<div style="padding:14px;color:var(--ink-muted);">${
+          isVi
+            ? "Không tìm thấy bài nào. Thử chọn thêm báo hoặc mở rộng khoảng thời gian."
+            : "No articles found. Try selecting additional newspapers or widening the date range."
+        }</div>`;
       } else {
         box.innerHTML = `<table class="data-table">
-          <thead><tr><th>${isVi ? "Ngày" : "Date"}</th><th>${isVi ? "Đầu báo" : "Newspaper"}</th><th>${isVi ? "Tóm tắt chủ đề tự động từ URL (không phải tiêu đề nguyên văn)" : "Automated topic summary from URL (not verbatim headline)"}</th><th class="num">URL</th></tr></thead>
+          <thead><tr><th>${isVi ? "Ngày" : "Date"}</th><th>${isVi ? "Báo" : "Newspaper"}</th><th>${isVi ? "Chủ đề gợi ý từ đường dẫn (không phải tiêu đề gốc)" : "Topic hint from URL (not verbatim headline)"}</th><th class="num">${isVi ? "Liên kết" : "Link"}</th></tr></thead>
           <tbody>${sigPool
             .map((s) => {
-              const hl = isVi ? `Tóm tắt: ${s.headline_vi}` : `Summary: ${s.theme_en}`;
+              const hl = isVi ? s.headline_vi : s.theme_en;
               const outNm = isVi ? s.outlet_vi : s.outlet_en;
+              const dtDisp = isVi ? fmtDmyVi(s.pub_date) : s.pub_date;
               return `<tr>
-                <td style="white-space:nowrap;">${escHtml(s.pub_date)}</td>
+                <td style="white-space:nowrap;">${escHtml(dtDisp)}</td>
                 <td><strong>${escHtml(outNm)}</strong></td>
                 <td>${escHtml(hl)}</td>
                 <td class="num"><a href="${escHtml(s.url)}" target="_blank" rel="noopener">↗</a></td>
@@ -2827,7 +3203,7 @@ ER  - `,
     }
   }
 
-  /* --- Detail Drawer Openers (Neutral Terminology) --- */
+  /* --- Detail Drawers (100% localized in Vietnamese & English) --- */
   function openDrawer(eyebrow, title, bodyHtml) {
     document.getElementById("pbiDrawerEyebrow").textContent = eyebrow;
     document.getElementById("pbiDrawerTitle").textContent = title;
@@ -2863,18 +3239,21 @@ ER  - `,
 
     const sunStr = addDaysIso(wkStr, 6);
     const closeMonStr = addDaysIso(wkStr, 7);
+    const valUStr = valU !== null && valU !== undefined ? fmtScoreLocale(valU) : (isVi ? "Chưa có số liệu cho tuần này." : "No data");
+    const valAStr = valA !== null && valA !== undefined ? fmtScoreLocale(valA) : (isVi ? "Chưa có số liệu cho tuần này." : "No data");
+
     openDrawer(
-      isVi ? "Chi tiết kỳ chốt Thứ Hai (gộp 7 ngày chuẩn bài báo)" : "Monday release details (paper 7-day ISO aggregate)",
-      `${periodLbl && periodLbl !== wkStr ? periodLbl + " • " : ""}${isVi ? `Kỳ chốt T2 ${fmtDmyVi(closeMonStr)} • Tuần ISO #${idx + 1} (${fmtWinVi(wkStr, sunStr)})` : `Mon ${closeMonStr} Cycle • ISO Week #${idx + 1} (${wkStr} to ${sunStr})`}`,
+      isVi ? `Chi tiết tuần dữ liệu · Kỳ ${fmtDmyVi(closeMonStr)}` : `Weekly data details · Cycle ${closeMonStr}`,
+      `${periodLbl && periodLbl !== wkStr ? periodLbl + " · " : ""}${isVi ? `Tuần ${fmtWinVi(wkStr, sunStr, true)} (tuần thứ ${idx + 1})` : `Week ${wkStr} to ${sunStr} (#${idx + 1})`}`,
       `<div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>VN-DARU</span><strong>${valU !== null ? valU.toFixed(2) : "NaN"}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Khoảng Jeffreys 95%" : "Jeffreys 95% interval"}</span><strong>[${(wk.ci_lo[idx] || 0).toFixed(1)}, ${(wk.ci_hi[idx] || 0).toFixed(1)}]</strong></div>
-        <div class="pbi-d-box"><span>VN-DARA</span><strong>${(valA || 0).toFixed(2)}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Câu hỏi pháp lý mở" : "Open legal questions"}</span><strong>${wk.open_q[idx]} / 19</strong></div>
+        <div class="pbi-d-box"><span>VN-DARU</span><strong>${escHtml(valUStr)}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Khoảng hậu nghiệm 95%" : "95% posterior interval"}</span><strong>${fmtScoreLocale(wk.ci_lo[idx] ?? 0, 1)} – ${fmtScoreLocale(wk.ci_hi[idx] ?? 0, 1)}</strong></div>
+        <div class="pbi-d-box"><span>VN-DARA</span><strong>${escHtml(valAStr)}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Câu hỏi pháp lý cần làm rõ" : "Open legal questions"}</span><strong>${wk.open_q[idx]} / 19</strong></div>
       </div>
-      <div class="pbi-d-sec">${isVi ? "Số đếm trên 10 đầu báo quốc gia" : "Counts across 10 national newspapers"}</div>
-      <table class="data-table"><thead><tr><th>Newspaper</th><th class="num">Sitemap</th><th class="num">DARA (n)</th><th class="num">DARU (n)</th></tr></thead>
-      <tbody>${outRows.map((o) => `<tr><td><strong>${escHtml(o.name)}</strong></td><td class="num">${o.tot.toLocaleString()}</td><td class="num">${o.dara}</td><td class="num"><strong>${o.daru}</strong></td></tr>`).join("")}</tbody></table>`
+      <div class="pbi-d-sec">${isVi ? "Số bài của từng báo trong tuần" : "Counts across 10 national newspapers"}</div>
+      <table class="data-table"><thead><tr><th>${isVi ? "Báo" : "Newspaper"}</th><th class="num">${isVi ? "Đường dẫn sơ đồ trang" : "Sitemap URLs"}</th><th class="num">${isVi ? "Bài về chính sách" : "Policy"}</th><th class="num">${isVi ? "Bài nêu điểm chưa rõ" : "Uncertainty"}</th></tr></thead>
+      <tbody>${outRows.map((o) => `<tr><td><strong>${escHtml(o.name)}</strong></td><td class="num">${fmtIntLocale(o.tot)}</td><td class="num">${o.dara}</td><td class="num"><strong>${o.daru}</strong></td></tr>`).join("")}</tbody></table>`
     );
   };
 
@@ -2886,14 +3265,19 @@ ER  - `,
     const totU = c.daru.reduce((a, b) => a + b, 0);
     const totA = c.dara.reduce((a, b) => a + b, 0);
     const totRaw = c.tot.reduce((a, b) => a + b, 0);
+    const nW = d.weekly?.week?.length || 308;
+    const shareHtml = totA > 0
+      ? `<strong>${fmtScoreLocale((100 * totU) / totA, 1)}%</strong>`
+      : `<strong>—</strong><div style="font-size:11.3px;color:var(--ink-muted);margin-top:3px;">${isVi ? "Không tính được tỷ lệ vì không có bài trong nhóm này." : "Share cannot be computed because there are zero articles in this group."}</div>`;
+
     openDrawer(
-      isVi ? "Thống kê theo đầu báo" : "Newspaper summary",
+      isVi ? "Thống kê theo từng báo" : "Newspaper summary",
       `${OUTLET_NAMES[code][isVi ? "vi" : "en"]} (${code})`,
       `<div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>${isVi ? `Tổng URL Sitemap (${d.weekly?.week?.length || 308}w)` : "Total sitemap URLs"}</span><strong>${totRaw.toLocaleString()}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Tổng bài VN-DARA (n)" : "Total VN-DARA (n)"}</span><strong>${totA.toLocaleString()}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Tổng bài VN-DARU (n)" : "Total VN-DARU (n)"}</span><strong>${totU.toLocaleString()}</strong></div>
-        <div class="pbi-d-box"><span>${isVi ? "Tỷ lệ DARU / DARA" : "Conditional share"}</span><strong>${totA > 0 ? ((100 * totU) / totA).toFixed(1) : "0.0"}%</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? `Số đường dẫn sơ đồ trang (${nW} tuần)` : `Total sitemap URLs (${nW}w)`}</span><strong>${fmtIntLocale(totRaw)}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Bài về chính sách" : "Policy articles"}</span><strong>${fmtIntLocale(totA)}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Bài nêu điểm chưa rõ" : "Uncertainty articles"}</span><strong>${fmtIntLocale(totU)}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Tỷ lệ trong nhóm bài chính sách" : "Share within policy articles"}</span>${shareHtml}</div>
       </div>`
     );
   };
@@ -2902,18 +3286,77 @@ ER  - `,
     const d = STATE.data;
     const r = (d?.ledger_19 || []).find((x) => x.question_id === qid);
     if (!r) return;
+    const isVi = STATE.lang === "vi";
+    const isOpen = r.adjudicated_status === "OPEN";
+    const revDateRaw = d?.meta?.legal_ledger_vn_reviewed_date;
+    const revDateDisp = revDateRaw ? (isVi ? fmtDmyVi(revDateRaw) : revDateRaw) : (isVi ? "chưa xác minh" : "unverified");
+
+    if (!isVi) {
+      openDrawer(
+        "Tracked legal question",
+        `${r.question_id} — ${r.adjudicated_status}`,
+        `<div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escHtml(r.sub_question)}</div>
+        <div class="pbi-d-kv">
+          <div class="pbi-d-box"><span>Status (reviewed ${escHtml(revDateDisp)})</span><strong>${escHtml(r.adjudicated_status)}</strong></div>
+          <div class="pbi-d-box"><span>Topic pillar</span><strong>${escHtml(PILLAR_LABELS[r.pillar]?.en || r.pillar)}</strong></div>
+          <div class="pbi-d-box"><span>Affected actor</span><strong style="font-size:13px;">${escHtml(r.affected_actor)}</strong></div>
+          <div class="pbi-d-box"><span>Tracked since</span><strong style="font-size:13px;">${escHtml(r.open_date)} (${escHtml(r.open_source)})</strong></div>
+        </div>
+        <div class="pbi-d-sec">Statutory basis &amp; dates</div>
+        <p>${r.resolved_doc_clause ? `<strong>${escHtml(r.resolved_doc_clause)}</strong><br/>Promulgated: ${escHtml(r.resolved_date || "—")} · Effective: ${escHtml(r.effective_date || "—")}` : "No resolving statutory clause enacted within the reviewed scope."}</p>
+        <div class="pbi-d-sec">Scope &amp; implementation note</div>
+        <p>${escHtml(r.scope_note)}</p>`
+      );
+      return;
+    }
+
+    // Exact Section 6 line 186 reading order:
+    // 1. Câu hỏi -> 2. Trạng thái kèm ngày rà soát -> 3. Người liên quan -> 4. Căn cứ (tách ngày ban hành & ngày hiệu lực) -> 5. Phạm vi -> 6. Xem nguyên văn tiếng Anh
+    const stTextVi = isOpen ? "Cần làm rõ" : "Đã có quy định";
+    const pilVi = r.pillar_vi || PILLAR_LABELS[r.pillar]?.vi || r.pillar;
+    const openDtVi = fmtDmyVi(r.open_date);
+    const issuedDtVi = r.resolved_date ? fmtDmyVi(r.resolved_date) : "";
+    const effDtVi = r.effective_date ? fmtDmyVi(r.effective_date) : "";
+
+    let basisHtml = `<p style="margin:6px 0;"><strong>Mốc bắt đầu theo dõi:</strong> ngày ${escHtml(openDtVi)} (${escHtml(r.open_source_vi || r.open_source)}).</p>`;
+    if (r.resolved_doc_clause_vi || r.resolved_doc_clause) {
+      basisHtml += `<p style="margin:6px 0;"><strong>Văn bản quy định:</strong> ${escHtml(r.resolved_doc_clause_vi || r.resolved_doc_clause)}.<br/>
+        <strong>Ngày ban hành:</strong> ${escHtml(issuedDtVi || "—")} · <strong>Ngày có hiệu lực:</strong> ${escHtml(effDtVi || "—")}.</p>`;
+    } else if (r.partial_doc_clause_vi) {
+      basisHtml += `<p style="margin:6px 0;"><strong>Văn bản liên quan một phần:</strong> ${escHtml(r.partial_doc_clause_vi)} (chưa có văn bản hướng dẫn đầy đủ cho câu hỏi này).</p>`;
+    }
+
     openDrawer(
-      STATE.lang === "vi" ? "Chi tiết câu hỏi pháp lý" : "Statutory question details",
-      `${r.question_id} — ${r.adjudicated_status}`,
-      `<div style="font-weight:700;font-size:14.5px;margin-bottom:10px;">${escHtml(r.sub_question)}</div>
-      <div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>Pillar</span><strong>${escHtml(r.pillar)}</strong></div>
-        <div class="pbi-d-box"><span>Affected actor</span><strong style="font-size:13px;">${escHtml(r.affected_actor)}</strong></div>
-        <div class="pbi-d-box"><span>Opened</span><strong style="font-size:13px;">${escHtml(r.open_date)} (${escHtml(r.open_source)})</strong></div>
-        <div class="pbi-d-box"><span>Resolved</span><strong style="font-size:13px;">${r.resolved_date ? escHtml(r.resolved_date + " • " + r.resolved_doc_clause) : "OPEN"}</strong></div>
+      `Câu hỏi pháp lý · ${r.topic_vi || r.question_id}`,
+      `${r.question_id} · ${stTextVi}`,
+      `<div style="font-weight:700;font-size:15.5px;line-height:1.45;margin-bottom:12px;color:var(--ink);">${escHtml(r.question_vi || r.sub_question)}</div>
+
+      <div style="background:var(--surface-alt);border:1px solid var(--border-strong);border-radius:7px;padding:10px 12px;margin-bottom:12px;font-size:13.2px;">
+        <div><strong>Trạng thái:</strong> <span class="${isOpen ? "badge-orange" : "badge-pass"}">${escHtml(stTextVi)}</span> · <strong>Ngày rà soát văn bản:</strong> ${escHtml(revDateDisp)}</div>
+        <div style="color:var(--ink-muted);font-size:12px;margin-top:4px;">Đánh giá trong phạm vi câu hỏi nghiên cứu và 16 văn bản đã rà soát; nhãn “Đã có quy định” không khẳng định mọi vướng mắc thực tế khi triển khai đều đã được giải quyết.</div>
       </div>
-      <div class="pbi-d-sec">Scope &amp; implementation note</div>
-      <p>${escHtml(r.scope_note)}</p>`
+
+      <div class="pbi-d-kv">
+        <div class="pbi-d-box"><span>Người và đơn vị liên quan</span><strong style="font-size:13.2px;">${escHtml(r.actor_vi || r.affected_actor)}</strong></div>
+        <div class="pbi-d-box"><span>Nhóm chủ đề</span><strong style="font-size:13.2px;">${escHtml(pilVi)}</strong></div>
+      </div>
+
+      <div class="pbi-d-sec">Căn cứ pháp lý</div>
+      ${basisHtml}
+      <p style="font-size:12px;color:var(--ink-muted);margin:4px 0 10px;">Bản dịch hoặc cách gọi tắt tiêu đề văn bản chỉ giúp tra cứu nhanh, không thay thế nội dung văn bản gốc.</p>
+
+      <div class="pbi-d-sec">Phạm vi và điểm cần lưu ý</div>
+      <p style="margin:6px 0 12px;line-height:1.58;">${escHtml(r.scope_note_vi || r.scope_note)}</p>
+
+      <details class="hash-details" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+        <summary>Xem nguyên văn tiếng Anh</summary>
+        <div style="margin-top:8px;font-size:12.6px;color:var(--ink-secondary);line-height:1.5;">
+          <p style="margin:0 0 6px;"><strong>Original question:</strong> ${escHtml(r.sub_question)}</p>
+          <p style="margin:0 0 6px;"><strong>Affected actor:</strong> ${escHtml(r.affected_actor)}</p>
+          ${r.resolved_doc_clause ? `<p style="margin:0 0 6px;"><strong>Statutory clause:</strong> ${escHtml(r.resolved_doc_clause)}</p>` : ""}
+          <p style="margin:0;"><strong>Scope note:</strong> ${escHtml(r.scope_note)}</p>
+        </div>
+      </details>`
     );
   };
 
@@ -2921,20 +3364,42 @@ ER  - `,
     const d = STATE.data;
     const r = (d?.asean_capital_7 || []).find((x) => x.jurisdiction_code === jcode);
     if (!r) return;
+    const isVi = STATE.lang === "vi";
+
+    if (!isVi) {
+      openDrawer(
+        "Comparative regulatory table",
+        r.jurisdiction_name,
+        `<div class="pbi-d-sec">Primary regulator &amp; source clauses</div>
+        <p><strong>${escHtml(r.primary_regulator)}</strong><br/>${escHtml(r.source_clause_citation)}<br/>
+        ${r.primary_source_url ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Direct source link ↗</a>` : "Direct clause link unverified"}${r.custody_source_url && r.custody_source_url !== r.primary_source_url ? ` · <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${r.jurisdiction_code === "ID" ? "PMK 50/2025 (Kemenkeu JDIH) ↗" : "Secondary legal link ↗"}</a>` : ""}</p>
+        <div class="pbi-d-sec">Minimum capital &amp; ownership rules</div>
+        <p><strong>${escHtml(r.min_capital_rule)}</strong><br/>${escHtml(r.ownership_and_prudential_rule)}</p>
+        <div class="pbi-d-sec">Client-asset segregation</div>
+        <p>${escHtml(r.client_custody_segregation)}</p>
+        <div class="pbi-d-sec">Tax, Travel Rule &amp; sanctions</div>
+        <p>${escHtml(r.tax_and_travel_rule)}<br/><strong>Sanctions:</strong> ${escHtml(r.unlicensed_sanctions)}</p>
+        <div class="pbi-d-sec">Verification &amp; FX note</div>
+        <p style="font-size:12px;color:var(--ink-muted);">${escHtml(r.verification_status)} · Checked: ${escHtml(r.last_checked_date)} (${escHtml(r.compiled_by)})<br/>${escHtml(r.fx_reference)}</p>`
+      );
+      return;
+    }
+
     openDrawer(
-      STATE.lang === "vi" ? "Sổ cái pháp lý so sánh (thí điểm)" : "Comparative legal ledger (pilot)",
-      `${r.jurisdiction_name}`,
-      `<div class="pbi-d-sec">Primary regulator &amp; source clauses</div>
-      <p><strong>${escHtml(r.primary_regulator)}</strong><br/>${escHtml(r.source_clause_citation)}<br/>
-      ${r.primary_source_url ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Direct source link ↗</a>` : "Direct clause link unverified"}${r.custody_source_url && r.custody_source_url !== r.primary_source_url ? ` • <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${r.jurisdiction_code === "ID" ? "PMK 50/2025 (Kemenkeu JDIH) ↗" : "Secondary legal link ↗"}</a>` : ""}</p>
-      <div class="pbi-d-sec">Minimum capital &amp; ownership rules</div>
-      <p><strong>${escHtml(r.min_capital_rule)}</strong><br/>${escHtml(r.ownership_and_prudential_rule)}</p>
-      <div class="pbi-d-sec">Client-asset segregation</div>
-      <p>${escHtml(r.client_custody_segregation)}</p>
-      <div class="pbi-d-sec">Tax, Travel Rule &amp; sanctions</div>
-      <p>${escHtml(r.tax_and_travel_rule)}<br/><strong>Sanctions:</strong> ${escHtml(r.unlicensed_sanctions)}</p>
-      <div class="pbi-d-sec">Provenance &amp; FX note</div>
-      <p style="font-size:12px;color:var(--ink-muted);">${escHtml(r.verification_status)} • Last checked: ${escHtml(r.last_checked_date)} (${escHtml(r.compiled_by)})<br/>${escHtml(r.fx_reference)}</p>`
+      "So sánh quy định khu vực",
+      r.jurisdiction_name_vi || r.jurisdiction_name,
+      `<div class="pbi-d-sec">Cơ quan quản lý và văn bản trích dẫn</div>
+      <p><strong>${escHtml(r.primary_regulator_vi || r.primary_regulator)}</strong><br/>
+      Căn cứ gốc: <code>${escHtml(r.source_clause_citation)}</code><br/>
+      ${r.primary_source_url ? `<a href="${escHtml(r.primary_source_url)}" target="_blank" rel="noopener">Mở văn bản nguồn ↗</a>` : "Chưa có liên kết trực tiếp"}${r.custody_source_url && r.custody_source_url !== r.primary_source_url ? ` · <a href="${escHtml(r.custody_source_url)}" target="_blank" rel="noopener">${r.jurisdiction_code === "ID" ? "Quy định thuế PMK 50/2025 ↗" : "Văn bản lưu ký / án lệ ↗"}</a>` : ""}</p>
+      <div class="pbi-d-sec">Vốn tối thiểu và cơ cấu sở hữu</div>
+      <p><strong>${escHtml(r.min_capital_rule_vi || r.min_capital_rule)}</strong><br/>${escHtml(r.ownership_and_prudential_rule_vi || r.ownership_and_prudential_rule)}</p>
+      <div class="pbi-d-sec">Tách riêng tài sản của khách hàng</div>
+      <p>${escHtml(r.client_custody_segregation_vi || r.client_custody_segregation)}</p>
+      <div class="pbi-d-sec">Thuế, thông tin đi kèm giao dịch (Travel Rule) và chế tài</div>
+      <p>${escHtml(r.tax_and_travel_rule_vi || r.tax_and_travel_rule)}<br/><strong>Chế tài:</strong> ${escHtml(r.unlicensed_sanctions_vi || r.unlicensed_sanctions)}</p>
+      <div class="pbi-d-sec">Ngày kiểm tra và quy đổi tham khảo</div>
+      <p style="font-size:12.4px;color:var(--ink-muted);">${escHtml(r.verification_note_vi || r.verification_status)} · Kiểm tra ngày ${escHtml(fmtDmyVi(r.last_checked_date))}<br/>${escHtml(r.fx_reference_vi || r.fx_reference)}</p>`
     );
   };
 
@@ -2942,21 +3407,45 @@ ER  - `,
     const d = STATE.data;
     const f = (d?.firms_85 || []).find((x) => x.ticker === ticker);
     if (!f) return;
+    const isVi = STATE.lang === "vi";
+    const loc = isVi ? "vi-VN" : "en-US";
+    const reg = SIM_REGIMES[STATE.simRegimeIdx] || SIM_REGIMES[5];
+    const ev = evaluateFirmConditions(f, reg);
+    const pubDisp = isVi && f.public_date_2024q3 ? fmtDmyVi(f.public_date_2024q3) : (f.public_date_2024q3 || "—");
+    const unitLbl = isVi ? "tỷ đồng" : "B VND";
+
+    let condSummaryHtml = "";
+    if (ev.isControl) {
+      condSummaryHtml = isVi ? "Thuộc nhóm 18 doanh nghiệp đối chứng ngoài ngành tài chính." : "Part of the 18 non-financial control companies.";
+    } else if (reg.vnRule) {
+      condSummaryHtml = isVi
+        ? `So với mức tham chiếu Điều 8 Nghị quyết 05/2025/NQ-CP trên số liệu công ty mẹ quý III/2024:<br/>• Vốn điều lệ ≥ 10.000 tỷ đồng: <strong>${ev.chOk ? "Đạt mức vốn so sánh" : "Dưới mức vốn so sánh"}</strong><br/>• Lợi nhuận sau thuế 4 quý > 0: <strong>${ev.profOk ? "Đạt" : "Chưa đạt"}</strong>`
+        : `Compared against the Res. 05 Art. 8 benchmark on Q3 2024 parent-firm figures:<br/>• Charter ≥ 10,000B VND: <strong>${ev.chOk ? "Met" : "Below"}</strong><br/>• 4Q net profit > 0: <strong>${ev.profOk ? "Met" : "Not met"}</strong>`;
+    } else {
+      condSummaryHtml = isVi
+        ? `So với ngưỡng vốn ${fmtScoreLocale(reg.vndBn)} tỷ đồng trên số liệu công ty mẹ quý III/2024: <strong>${ev.meetsAll ? "Đạt mức vốn so sánh" : "Dưới mức vốn so sánh"}</strong>.`
+        : `Compared against the ${fmtScoreLocale(reg.vndBn)}B VND capital benchmark: <strong>${ev.meetsAll ? "Meets capital benchmark" : "Below capital benchmark"}</strong>.`;
+    }
+
     openDrawer(
-      STATE.lang === "vi" ? "Tóm tắt BCTC 2024Q3 công khai (đang nghiên cứu)" : "Public 2024Q3 VAS summary (ongoing research)",
+      isVi ? "Số liệu báo cáo tài chính quý III/2024" : "Public Q3 2024 financial summary",
       `${f.ticker} (${f.exchange}) — ${f.name_en}`,
-      `<div style="background:var(--surface-alt);border-left:3px solid #dc2626;padding:8px 11px;font-size:12px;margin-bottom:12px;">
-        ${STATE.lang === "vi" ? "Không phải tư vấn đầu tư hay khuyến nghị cổ phiếu. Số liệu từ BCTC quý 3/2024 công bố ngày " + escHtml(f.public_date_2024q3) + "." : "Not investment advice or security recommendation. Summary from public 2024Q3 filing dated " + escHtml(f.public_date_2024q3) + "."}
+      `<div style="background:var(--surface-alt);border-left:3px solid #dc2626;padding:8px 11px;font-size:12.4px;margin-bottom:12px;">
+        ${isVi
+          ? "Số liệu từ báo cáo tài chính quý III/2024 công bố ngày " + escHtml(pubDisp) + ". Phép so sánh trên công ty mẹ không kết luận doanh nghiệp đủ điều kiện cấp phép và không phải khuyến nghị cổ phiếu."
+          : "Summary from public Q3 2024 filing dated " + escHtml(pubDisp) + ". Parent-company comparison does not imply licensing eligibility and is not investment advice."}
       </div>
       <div class="pbi-d-kv">
-        <div class="pbi-d-box"><span>2024Q3 Equity</span><strong>${Number(f.eq_2024q3_bn).toLocaleString()} B VND</strong></div>
-        <div class="pbi-d-box"><span>2024Q3 Charter capital</span><strong>${Number(f.charter_2024q3_bn).toLocaleString()} B VND</strong></div>
-        <div class="pbi-d-box"><span>2024Q3 Total assets</span><strong>${Number(f.assets_2024q3_bn).toLocaleString()} B VND</strong></div>
-        <div class="pbi-d-box"><span>Trailing 4Q net profit</span><strong>${Number(f.trailing_profit_2024q3_bn).toLocaleString()} B VND</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Vốn chủ sở hữu quý III/2024" : "Q3 2024 Equity"}</span><strong>${Number(f.eq_2024q3_bn).toLocaleString(loc)} ${unitLbl}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Vốn điều lệ quý III/2024" : "Q3 2024 Charter capital"}</span><strong>${Number(f.charter_2024q3_bn).toLocaleString(loc)} ${unitLbl}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Tổng tài sản quý III/2024" : "Q3 2024 Total assets"}</span><strong>${Number(f.assets_2024q3_bn).toLocaleString(loc)} ${unitLbl}</strong></div>
+        <div class="pbi-d-box"><span>${isVi ? "Lợi nhuận sau thuế 4 quý" : "Trailing 4Q net profit"}</span><strong>${Number(f.trailing_profit_2024q3_bn).toLocaleString(loc)} ${unitLbl}</strong></div>
       </div>
-      <div class="pbi-d-sec">${STATE.lang === "vi" ? "Thông tin công bố công khai có ngày (đến 29/11/2026)" : "Dated public disclosures (through 2026-11-29)"}</div>
-      <p>${escHtml((STATE.lang === "vi" ? f.verified_pilot_consortium_note : (f.verified_pilot_consortium_note_en || f.verified_pilot_consortium_note)) || (STATE.lang === "vi" ? "Không ghi nhận công bố dự án sàn riêng đến 29/11/2026." : "No separate exchange filing recorded through 2026-11-29."))}</p>
-      <p style="font-size:11.5px;color:var(--ink-muted);margin-top:10px;">${escHtml(f.financial_data_source || "")}</p>`
+      <div class="pbi-d-sec">${isVi ? "Kết quả đối chiếu điều kiện" : "Benchmark comparison"}</div>
+      <p style="font-size:13.4px;line-height:1.55;">${condSummaryHtml}</p>
+      <div class="pbi-d-sec">${isVi ? "Thông tin công bố đến ngày 29/11/2026" : "Dated public disclosures (through 2026-11-29)"}</div>
+      <p>${escHtml((isVi ? f.verified_pilot_consortium_note : (f.verified_pilot_consortium_note_en || f.verified_pilot_consortium_note)) || (isVi ? "Chưa ghi nhận công bố dự án sàn riêng đến ngày 29/11/2026." : "No separate exchange filing recorded through 2026-11-29."))}</p>
+      <p style="font-size:11.8px;color:var(--ink-muted);margin-top:10px;">${escHtml(isVi ? "Nguồn: báo cáo tài chính chuẩn mực kế toán Việt Nam, tra cứu qua Vietcap IQ-Insight và Simplize ngày 1/12/2026." : (f.financial_data_source || ""))}</p>`
     );
   };
 
@@ -2974,7 +3463,7 @@ ER  - `,
   });
 
   /* =========================================================================
-     CUSTOM DATE & ISO-WEEK RANGE STATISTICAL VERIFIER (EXACT JEFFREYS & STATS)
+     CUSTOM DATE & WEEK RANGE VERIFIER (NO DUMMY FALLBACKS, SEPARATE POOLED 95%)
      ========================================================================= */
   function addDaysIso(isoDate, days) {
     const p = String(isoDate).split("-").map(Number);
@@ -3059,9 +3548,14 @@ ER  - `,
 
   function jeffreysBoundsScaledJs(yCnt, denomSum, muPer10k) {
     const y = Math.max(0, Number(yCnt) || 0);
+    const dSum = Number(denomSum);
+    const mu = Number(muPer10k);
+    if (!(Number.isFinite(dSum) && dSum > 0 && Number.isFinite(mu) && mu > 0)) {
+      return [null, null];
+    }
     const loC = y === 0 ? 0 : gammaPpf(0.025, y + 0.5);
     const hiC = gammaPpf(0.975, y + 0.5);
-    const mult = (100 * (10000 / Math.max(Number(denomSum) || 1, 1))) / Math.max(Number(muPer10k) || 1e-6, 1e-6);
+    const mult = 1e6 / (dSum * mu);
     return [+(loC * mult).toFixed(2), +(hiC * mult).toFixed(2)];
   }
 
@@ -3197,8 +3691,8 @@ ER  - `,
       const mon = weeks[i];
       const sun = addDaysIso(mon, 6);
       const numStr = String(i + 1).padStart(3, "0");
-      const lblS = isVi ? `#${numStr} • T2 ${fmtDmyVi(mon)} (tuần ${fmtWinVi(mon, sun)})` : `#${numStr} • Mon ${mon} (${mon} to ${sun})`;
-      const lblE = isVi ? `#${numStr} • CN ${fmtDmyVi(sun)} (tuần ${fmtWinVi(mon, sun)})` : `#${numStr} • Sun ${sun} (${mon} to ${sun})`;
+      const lblS = isVi ? `#${numStr} · Thứ Hai ${fmtDmyVi(mon)} (tuần ${fmtWinVi(mon, sun)})` : `#${numStr} · Mon ${mon} (${mon} to ${sun})`;
+      const lblE = isVi ? `#${numStr} · Chủ nhật ${fmtDmyVi(sun)} (tuần ${fmtWinVi(mon, sun)})` : `#${numStr} · Sun ${sun} (${mon} to ${sun})`;
       optsS.push(`<option value="${i}">${escHtml(lblS)}</option>`);
       optsE.push(`<option value="${i}">${escHtml(lblE)}</option>`);
     }
@@ -3295,7 +3789,7 @@ ER  - `,
     const sun = addDaysIso(weeks[STATE.ver.endIdx], 6);
     const customBtn = document.getElementById("btnRngCustom");
     if (customBtn) {
-      customBtn.textContent = STATE.lang === "vi" ? `Kỳ chọn (${fmtWinVi(mon, sun)})` : `Custom (${mon} → ${sun})`;
+      customBtn.textContent = STATE.lang === "vi" ? `Khoảng đang chọn (${fmtWinVi(mon, sun)})` : `Selected (${mon} → ${sun})`;
     }
     window.setRange("custom", customBtn);
     document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3305,13 +3799,14 @@ ER  - `,
 
   window.copyVerifiedSummary = function () {
     if (!LAST_VERIFIED_SUMMARY_TEXT) return;
-    navigator.clipboard.writeText(LAST_VERIFIED_SUMMARY_TEXT).then(() => {
-      const btn = document.getElementById("btnCopyVerSummary");
-      if (!btn) return;
-      const orig = btn.innerHTML;
-      btn.innerHTML = STATE.lang === "vi" ? "✓ Đã sao chép thống kê" : "✓ Stats copied";
-      setTimeout(() => { btn.innerHTML = orig; }, 1600);
-    });
+    copyWithFallback(
+      LAST_VERIFIED_SUMMARY_TEXT,
+      document.getElementById("btnCopyVerSummary"),
+      "Đã sao chép kết quả.",
+      "Results copied.",
+      "verCopyFallback",
+      "verCopyFallbackInput"
+    );
   };
 
   window.exportVerifiedRangeCSV = function () {
@@ -3373,7 +3868,7 @@ ER  - `,
 
     const isVi = STATE.lang === "vi";
     const wk = d.weekly;
-    const m = d.meta;
+    const m = d.meta || {};
     const cube = d.outlets_10_cube || {};
     const s = Math.max(0, Math.min(wk.week.length - 1, STATE.ver.startIdx));
     const e = Math.max(s, Math.min(wk.week.length - 1, STATE.ver.endIdx));
@@ -3384,8 +3879,10 @@ ER  - `,
 
     const fmtN = (v, dig = 2) => {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
-      const sNum = Number(v).toFixed(dig);
-      return isVi ? sNum.replace(".", ",") : sNum;
+      return Number(v).toLocaleString(isVi ? "vi-VN" : "en-US", {
+        minimumFractionDigits: dig,
+        maximumFractionDigits: dig,
+      });
     };
 
     const actSlice = (wk.active_daru || wk.bbd).slice(s, e + 1);
@@ -3405,101 +3902,124 @@ ER  - `,
     const stProp = calcSeriesStats(propSlice, s);
     const stGdelt = calcSeriesStats(gdeltSlice, s);
 
-    // Exact story counts, denominators & provisional counts directly from is_provisional flag
+    // Strict counting — requires verified weekly denominators and mu_rate_daru_per10k from models/v22_scaling_constants.json (zero dummy fallback constants)
     let sumDaruN = 0, sumDaraN = 0, sumFgnN = 0, sumDenom = 0, sumRawSitemap = 0;
-    let nFrozenInSlice = 0, nRealtimeInSlice = 0, nProvInSlice = 0;
+    let nProvInSlice = 0;
+    let hasAllDenom = Array.isArray(wk.denom);
     for (let i = s; i <= e; i++) {
       if (Number(wk.is_provisional?.[i]) === 1) nProvInSlice++;
-      if (wk.bbd[i] !== null && wk.bbd[i] !== undefined) {
-        nFrozenInSlice++;
-      } else {
-        nRealtimeInSlice++;
-      }
       if (Array.isArray(wk.n_daru)) sumDaruN += wk.n_daru[i] || 0;
       else Object.keys(cube).forEach((k) => { sumDaruN += cube[k]?.daru?.[i] || 0; });
       if (Array.isArray(wk.n_dara)) sumDaraN += wk.n_dara[i] || 0;
       else Object.keys(cube).forEach((k) => { sumDaraN += cube[k]?.dara?.[i] || 0; });
       if (Array.isArray(wk.n_fgn)) sumFgnN += wk.n_fgn[i] || 0;
       Object.keys(cube).forEach((k) => { sumRawSitemap += cube[k]?.tot?.[i] || 0; });
-      sumDenom += Array.isArray(wk.denom) ? (wk.denom[i] || 0) : 11400;
+      const di = Array.isArray(wk.denom) ? Number(wk.denom[i]) : NaN;
+      if (Number.isFinite(di) && di > 0) {
+        sumDenom += di;
+      } else {
+        hasAllDenom = false;
+      }
     }
 
-    const muCfg = Number(m.mu_rate_daru_per10k || 0.130198);
-    const [poolCiLo, poolCiHi] = jeffreysBoundsScaledJs(sumDaruN, sumDenom, muCfg);
+    const muCfg = Number(m.mu_rate_daru_per10k);
+    const hasPooledInputs = hasAllDenom && sumDenom > 0 && Number.isFinite(muCfg) && muCfg > 0;
+    const pooledDaru = hasPooledInputs ? (1e6 * sumDaruN) / (sumDenom * muCfg) : null;
+    const [poolCiLo, poolCiHi] = hasPooledInputs ? jeffreysBoundsScaledJs(sumDaruN, sumDenom, muCfg) : [null, null];
+
     const gdeltCorr = calcPearsonR(actSlice, gdeltSlice);
-    const condSharePct = sumDaraN > 0 ? (100 * sumDaruN) / sumDaraN : 0;
-    const zeroPct = stDaru.nValid > 0 ? (100 * stDaru.nZero) / stDaru.nValid : 0;
+    const zeroPct = stDaru.nValid > 0 ? (100 * stDaru.nZero) / stDaru.nValid : null;
 
     const pkIdx = stDaru.peakIdx;
     const pkWeek = wk.week[pkIdx] || startMon;
     const pkSun = addDaysIso(pkWeek, 6);
     const pkStories = Array.isArray(wk.n_daru) ? (wk.n_daru[pkIdx] ?? 0) : 0;
-    const pkCi = `[${fmtN(wk.ci_lo?.[pkIdx])}${isVi ? "; " : ", "}${fmtN(wk.ci_hi?.[pkIdx])}]`;
+    const pkCi = `${fmtN(wk.ci_lo?.[pkIdx])} – ${fmtN(wk.ci_hi?.[pkIdx])}`;
 
     const evsInWindow = (d.events || []).filter((ev) => ev.week >= startMon && ev.week <= endMon);
 
-    // Banner (counts provisional weeks strictly from is_provisional === 1, plus 1-click switch to latest live weeks when viewing frozen308)
+    // Active Window Banner — exact Section 5 lines 163-164 phrasing
     const bannerEl = document.getElementById("verActiveBanner");
     if (bannerEl) {
       const nNewerBeyondSlice = Math.max(0, wk.week.length - 1 - e);
       const latestGlobalSun = addDaysIso(wk.week[wk.week.length - 1], 6);
       const newerHint = nNewerBeyondSlice > 0
         ? (isVi
-            ? ` • <a href="#range-verifier" onclick="applyVerifierPreset('all');return false;" style="color:var(--primary);font-weight:700;text-decoration:underline;">Xem thêm +${nNewerBeyondSlice} tuần cập nhật Thứ Hai mới nhất (đến ${fmtDmyVi(latestGlobalSun)}, Tuần #${wk.week.length}) →</a>`
-            : ` • <a href="#range-verifier" onclick="applyVerifierPreset('all');return false;" style="color:var(--primary);font-weight:700;text-decoration:underline;">Include +${nNewerBeyondSlice} latest Monday live week${nNewerBeyondSlice !== 1 ? "s" : ""} (through ${latestGlobalSun}, Week #${wk.week.length}) →</a>`)
+            ? ` · <a href="#range-verifier" onclick="applyVerifierPreset('all');return false;" style="color:var(--primary);font-weight:700;text-decoration:underline;">Xem thêm ${nNewerBeyondSlice} tuần đến ${fmtDmyVi(latestGlobalSun)}</a>`
+            : ` · <a href="#range-verifier" onclick="applyVerifierPreset('all');return false;" style="color:var(--primary);font-weight:700;text-decoration:underline;">View ${nNewerBeyondSlice} newer week${nNewerBeyondSlice !== 1 ? "s" : ""} through ${latestGlobalSun}</a>`)
         : "";
-      const layerNote = isVi
-        ? `${nFrozenInSlice} tuần v2.3.5 hai phía${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} tuần nối tiếp một phía` : ""} • Đếm từ cờ <code>is_provisional = 1</code>: <strong>${nProvInSlice}</strong> tuần tạm tính${newerHint}`
-        : `${nFrozenInSlice} centered v2.3.5 week${nFrozenInSlice !== 1 ? "s" : ""}${nRealtimeInSlice > 0 ? ` + ${nRealtimeInSlice} one-sided live week${nRealtimeInSlice !== 1 ? "s" : ""}` : ""} • Counted from <code>is_provisional = 1</code>: <strong>${nProvInSlice}</strong> provisional week${nProvInSlice !== 1 ? "s" : ""}${newerHint}`;
       bannerEl.innerHTML = isVi
-        ? `<div><strong>Khoảng đang kiểm chứng:</strong> Tuần ISO <code>#${String(s + 1).padStart(3, "0")}</code> đến <code>#${String(e + 1).padStart(3, "0")}</code> (từ <strong>${fmtDmyVi(startMon)}</strong> đến <strong>${fmtDmyVi(endSun)}</strong> — tổng cộng <strong>${nSpan} tuần ISO</strong>)</div><div style="font-size:12px;color:var(--ink-secondary);">${layerNote}</div>`
-        : `<div><strong>Active verification window:</strong> ISO week <code>#${String(s + 1).padStart(3, "0")}</code> to <code>#${String(e + 1).padStart(3, "0")}</code> (<strong>${startMon}</strong> to <strong>${endSun}</strong> — <strong>${nSpan} ISO week${nSpan !== 1 ? "s" : ""}</strong>)</div><div style="font-size:12px;color:var(--ink-secondary);">${layerNote}</div>`;
+        ? `<div>Đang xem <strong>${nSpan} tuần</strong>, từ <strong>${fmtDmyVi(startMon)}</strong> đến <strong>${fmtDmyVi(endSun)}</strong>. Trong đó có <strong>${nProvInSlice} tuần tạm tính</strong>.${newerHint}</div>`
+        : `<div>Viewing <strong>${nSpan} week${nSpan !== 1 ? "s" : ""}</strong>, from <strong>${startMon}</strong> to <strong>${endSun}</strong>, including <strong>${nProvInSlice} provisional week${nProvInSlice !== 1 ? "s" : ""}</strong>.${newerHint}</div>`;
     }
 
-    // 6 Core KPI Cards
-    const sep = isVi ? "; " : ", ";
+    // Zero-denominator safe formatting (Section 5 line 177)
+    const zeroShareExplain = isVi
+      ? "Không tính được tỷ lệ vì không có bài trong nhóm này."
+      : "Share cannot be computed because there are zero articles in this group.";
+    const condShareHtml = sumDaraN > 0
+      ? `<strong>${fmtN((100 * sumDaruN) / sumDaraN, 1)}%</strong>`
+      : `<strong>—</strong> <span style="color:var(--ink-muted);">(${escHtml(zeroShareExplain)})</span>`;
+    const condSharePlain = sumDaraN > 0
+      ? `${fmtN((100 * sumDaruN) / sumDaraN, 1)}%`
+      : `— (${zeroShareExplain})`;
+
+    const pooledBlockHtml = hasPooledInputs
+      ? `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--border-strong);">
+          <div style="font-size:12px;font-weight:700;color:var(--teal);">${isVi ? "Điểm gộp cả kỳ" : "Pooled full-period score"}: <span style="font-size:16px;color:var(--ink);">${fmtN(pooledDaru)}</span> ${isVi ? "điểm" : "pts"}</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">${isVi ? `Khoảng hậu nghiệm 95% của điểm gộp: <strong>${fmtN(poolCiLo)} – ${fmtN(poolCiHi)}</strong>` : `95% posterior interval of pooled score: <strong>${fmtN(poolCiLo)} – ${fmtN(poolCiHi)}</strong>`}</div>
+        </div>`
+      : `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--border-strong);font-size:12px;color:var(--ink-muted);">
+          ${isVi ? "Điểm gộp cả kỳ: <strong>Chưa đủ số liệu</strong>" : "Pooled full-period score: <strong>Insufficient data</strong>"}
+        </div>`;
+
+    const gdeltValHtml = gdeltCorr.r !== null
+      ? `r = ${fmtN(gdeltCorr.r, 3)} <span style="font-size:12.5px;font-weight:600;color:var(--ink-muted);">(${gdeltCorr.n} ${isVi ? "tuần" : "wks"})</span>`
+      : `<span style="font-size:13.8px;font-weight:600;color:var(--ink-secondary);">${isVi ? "Chưa đủ số tuần để tính tương quan." : "Not enough weeks to compute correlation."}</span>`;
+
     const kpiGrid = document.getElementById("verKpiGrid");
     kpiGrid.innerHTML = `
       <div class="ver-kpi-card">
-        <div class="ver-kpi-lbl">${isVi ? "1. VN-DARU trung bình & khoảng Jeffreys 95% gộp" : "1. Mean VN-DARU & pooled Jeffreys 95%"}</div>
-        <div class="ver-kpi-val">${fmtN(stDaru.mean)} <span style="font-size:13.5px;font-weight:600;color:var(--primary);">[${fmtN(poolCiLo)}${sep}${fmtN(poolCiHi)}]</span></div>
-        <div class="ver-kpi-sub">${isVi ? `Độ lệch chuẩn (SD): <strong>${fmtN(stDaru.sd)}</strong> • Trung vị: <strong>${fmtN(stDaru.median)}</strong> (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})` : `Std. Dev. (SD): <strong>${fmtN(stDaru.sd)}</strong> • Median: <strong>${fmtN(stDaru.median)}</strong> (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`}</div>
+        <div class="ver-kpi-lbl">${isVi ? "Điểm trung bình mỗi tuần" : "Weekly average score"}</div>
+        <div class="ver-kpi-val">${stDaru.nValid > 0 ? `${fmtN(stDaru.mean)} <span style="font-size:13.5px;font-weight:600;color:var(--ink-muted);">${isVi ? "điểm" : "pts"}</span>` : (isVi ? "Chưa đủ số liệu" : "Insufficient data")}</div>
+        <div class="ver-kpi-sub">${isVi ? `Độ lệch chuẩn: <strong>${fmtN(stDaru.sd)}</strong> · Trung vị: <strong>${fmtN(stDaru.median)}</strong> (${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})` : `Std. Dev.: <strong>${fmtN(stDaru.sd)}</strong> · Median: <strong>${fmtN(stDaru.median)}</strong> (${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`}</div>
+        ${pooledBlockHtml}
       </div>
       <div class="ver-kpi-card" style="border-left-color:#dc2626;">
-        <div class="ver-kpi-lbl">${isVi ? "2. Tổng số bài phân loại & tỷ lệ có điều kiện" : "2. Classified article counts & conditional share"}</div>
-        <div class="ver-kpi-val">${sumDaruN.toLocaleString()} <span style="font-size:13.5px;font-weight:600;color:var(--ink-muted);">DARU / ${sumDaraN.toLocaleString()} DARA</span></div>
-        <div class="ver-kpi-sub">${isVi ? `Tỷ trọng DARU/DARA: <strong>${fmtN(condSharePct, 1)}%</strong> • Sitemap 10 báo: <strong>${sumRawSitemap.toLocaleString()}</strong> URL` : `DARU/DARA share: <strong>${fmtN(condSharePct, 1)}%</strong> • 10-outlet sitemaps: <strong>${sumRawSitemap.toLocaleString()}</strong> URLs`}</div>
+        <div class="ver-kpi-lbl">${isVi ? "Số bài do mô hình phân loại" : "Classified article counts"}</div>
+        <div class="ver-kpi-val">${fmtIntLocale(sumDaruN)} <span style="font-size:13.5px;font-weight:600;color:var(--ink-muted);">/ ${fmtIntLocale(sumDaraN)} ${isVi ? "bài chính sách" : "policy articles"}</span></div>
+        <div class="ver-kpi-sub">${isVi ? `Tỷ lệ trong nhóm bài chính sách: ${condShareHtml}<br/>Đường dẫn sơ đồ trang 10 báo: <strong>${fmtIntLocale(sumRawSitemap)}</strong>` : `Share within policy articles: ${condShareHtml}<br/>10-outlet sitemap URLs: <strong>${fmtIntLocale(sumRawSitemap)}</strong>`}</div>
       </div>
       <div class="ver-kpi-card" style="border-left-color:#0f766e;">
-        <div class="ver-kpi-lbl">${isVi ? "3. Độ thưa theo tuần (Sparsity)" : "3. Weekly sparsity (Zero-count weeks)"}</div>
-        <div class="ver-kpi-val">${stDaru.nZero} / ${stDaru.nValid} <span style="font-size:13.5px;font-weight:600;color:var(--teal);">(${fmtN(zeroPct, 1)}% = 0)</span></div>
-        <div class="ver-kpi-sub">${isVi ? `Số tuần có bài bất định (> 0): <strong>${stDaru.nPos}</strong> tuần (${fmtN(100 - zeroPct, 1)}%)` : `Weeks with positive uncertainty (> 0): <strong>${stDaru.nPos}</strong> weeks (${fmtN(100 - zeroPct, 1)}%)`}</div>
+        <div class="ver-kpi-lbl">${isVi ? "Số tuần không ghi nhận bài nêu điểm chưa rõ" : "Weeks with zero uncertainty articles"}</div>
+        <div class="ver-kpi-val">${stDaru.nZero} / ${stDaru.nValid} ${zeroPct !== null ? `<span style="font-size:13.5px;font-weight:600;color:var(--teal);">(${fmtN(zeroPct, 1)}%)</span>` : ""}</div>
+        <div class="ver-kpi-sub">${isVi ? `Số tuần có ít nhất 1 bài nêu điểm chưa rõ: <strong>${stDaru.nPos}</strong> tuần${zeroPct !== null ? ` (${fmtN(100 - zeroPct, 1)}%)` : ""}` : `Weeks with at least 1 uncertainty article: <strong>${stDaru.nPos}</strong>${zeroPct !== null ? ` (${fmtN(100 - zeroPct, 1)}%)` : ""}`}</div>
       </div>
       <div class="ver-kpi-card pbi-click-row" style="border-left-color:#f59e0b;cursor:pointer;" onclick="openWeekDrawer('${pkWeek}')">
-        <div class="ver-kpi-lbl">${isVi ? "4. Đỉnh cao nhất trong khoảng đã chọn" : "4. Peak reading within selected range"}</div>
+        <div class="ver-kpi-lbl">${isVi ? "Tuần có điểm cao nhất" : "Highest-scoring week"}</div>
         <div class="ver-kpi-val">${fmtN(stDaru.max)} <span style="font-size:13px;font-weight:600;color:var(--ink-muted);">(${isVi ? fmtDmyVi(pkWeek) : pkWeek})</span></div>
-        <div class="ver-kpi-sub">${isVi ? `Tuần ${fmtWinVi(pkWeek, pkSun)}: <strong>n = ${pkStories}</strong> bài • Jeffreys 95%: ${pkCi}` : `Week ${pkWeek} to ${pkSun}: <strong>n = ${pkStories}</strong> • Jeffreys 95%: ${pkCi}`}</div>
+        <div class="ver-kpi-sub">${isVi ? `Tuần ${fmtWinVi(pkWeek, pkSun)}: <strong>${pkStories}</strong> bài nêu điểm chưa rõ · Khoảng 95%: ${pkCi}` : `Week ${pkWeek} to ${pkSun}: <strong>${pkStories}</strong> articles · 95% interval: ${pkCi}`}</div>
       </div>
       <div class="ver-kpi-card" style="border-left-color:#6d28d9;">
-        <div class="ver-kpi-lbl">${isVi ? "5. Đối chiếu GDELT (47 miền ngoài 10 báo) & tin quốc tế" : "5. Non-10-outlet GDELT correlation & foreign news"}</div>
-        <div class="ver-kpi-val">${gdeltCorr.r !== null ? (isVi ? `r = ${gdeltCorr.r.toFixed(3).replace(".", ",")}` : `r = ${gdeltCorr.r.toFixed(3)}`) : (isVi ? "Không đủ N" : "Insufficient N")} <span style="font-size:13px;font-weight:600;color:var(--ink-muted);">(N = ${gdeltCorr.n})</span></div>
-        <div class="ver-kpi-sub">${isVi ? `Trung bình GDELT: <strong>${fmtN(stGdelt.mean)}</strong> (${stGdelt.nMissing} tuần thiếu) • Bài quốc tế: <strong>${sumFgnN.toLocaleString()}</strong>` : `GDELT mean: <strong>${fmtN(stGdelt.mean)}</strong> (${stGdelt.nMissing} missing wks) • Foreign reg. stories: <strong>${sumFgnN.toLocaleString()}</strong>`}</div>
+        <div class="ver-kpi-lbl">${isVi ? "So sánh với 47 nguồn GDELT và tin quốc tế" : "47-source GDELT correlation & foreign coverage"}</div>
+        <div class="ver-kpi-val">${gdeltValHtml}</div>
+        <div class="ver-kpi-sub">${isVi ? `Trung bình GDELT: <strong>${fmtN(stGdelt.mean)}</strong> (${stGdelt.nMissing} tuần không có dữ liệu) · Tin quốc tế ngoài chỉ số: <strong>${fmtIntLocale(sumFgnN)}</strong> bài` : `GDELT mean: <strong>${fmtN(stGdelt.mean)}</strong> (${stGdelt.nMissing} missing wks) · Excluded foreign articles: <strong>${fmtIntLocale(sumFgnN)}</strong>`}</div>
       </div>
       <div class="ver-kpi-card" style="border-left-color:#475569;">
-        <div class="ver-kpi-lbl">${isVi ? "6. Sổ cái 19 câu hỏi & mốc pháp lý trong kỳ" : "6. 19-question ledger & statutory milestones in range"}</div>
-        <div class="ver-kpi-val">${openQSlice[0] ?? 0} → ${openQSlice[openQSlice.length - 1] ?? 0} <span style="font-size:13px;font-weight:600;color:var(--ink-muted);">/ 19 OPEN</span></div>
-        <div class="ver-kpi-sub">${evsInWindow.length > 0 ? `<div class="ver-events-strip">${evsInWindow.map((ev) => `<span class="ver-ev-chip" title="${escHtml(isVi ? ev.vi : ev.en)}"><strong>${escHtml(isVi ? ev.code : (ev.code_en || ev.code))}</strong> (${ev.week})</span>`).join("")}</div>` : (isVi ? "Không có mốc ban hành chính trong 8 đường gióng rơi vào khoảng này." : "None of the 8 major charted statutory signing dates fall inside this slice.")}</div>
+        <div class="ver-kpi-lbl">${isVi ? "Câu hỏi còn mở đầu kỳ và cuối kỳ" : "Open legal questions at start and end"}</div>
+        <div class="ver-kpi-val">${openQSlice[0] ?? 0} → ${openQSlice[openQSlice.length - 1] ?? 0} <span style="font-size:13px;font-weight:600;color:var(--ink-muted);">/ 19</span></div>
+        <div class="ver-kpi-sub">${evsInWindow.length > 0 ? `<div class="ver-events-strip">${evsInWindow.map((ev) => `<span class="ver-ev-chip" title="${escHtml(isVi ? ev.vi : ev.en)}"><strong>${escHtml(isVi ? ev.code : (ev.code_en || ev.code))}</strong> (${isVi ? fmtDmyVi(ev.week) : ev.week})</span>`).join("")}</div>` : (isVi ? "Không có mốc chính sách nào trên biểu đồ trong khoảng đã chọn." : "No charted policy milestones fall inside the selected range.")}</div>
       </div>`;
 
     // Table A: 7 Series Descriptive Statistics
     const seriesDefs = [
-      { nmVi: "1. VN-DARU (Bất định pháp lý nội địa — chính)", nmEn: "1. VN-DARU (Domestic uncertainty — primary)", st: stDaru, bold: true },
-      { nmVi: "2. VN-DARA (Chú ý chính sách nội địa)", nmEn: "2. VN-DARA (Domestic regulatory attention)", st: stDara, bold: false },
-      { nmVi: "3. Lic-Excl (Cấp phép loại trừ 85 DN — Paper 3)", nmEn: "3. Lic-Excl (Firm-excluded licensing — Paper 3)", st: stLic, bold: true },
-      { nmVi: "4. AML / FATF & Chế tài (SUB_aml_fatf)", nmEn: "4. AML / FATF & Sanctions (SUB_aml_fatf)", st: stAml, bold: false },
-      { nmVi: "5. Thuế & Kế toán lưu ký (SUB_tax_accounting)", nmEn: "5. Tax & Custody Accounting (SUB_tax_accounting)", st: stTax, bold: false },
-      { nmVi: "6. Quyền tài sản & Thanh toán (SUB_property_payment)", nmEn: "6. Property & Payment Rules (SUB_property_payment)", st: stProp, bold: false },
-      { nmVi: "7. GDELT 47 miền ngoài 10 báo (GDELT_Excl10_DARU)", nmEn: "7. Non-10-outlet GDELT (GDELT_Excl10_DARU)", st: stGdelt, bold: false },
+      { nmVi: "1. VN-DARU (bài nêu điểm chưa rõ — chỉ số chính)", nmEn: "1. VN-DARU (Uncertainty — primary)", st: stDaru, bold: true },
+      { nmVi: "2. VN-DARA (bài về chính sách tài sản số)", nmEn: "2. VN-DARA (Domestic policy coverage)", st: stDara, bold: false },
+      { nmVi: "3. Cấp phép và thí điểm (đã lọc tên 85 doanh nghiệp)", nmEn: "3. Licensing & pilot (85-firm filtered)", st: stLic, bold: true },
+      { nmVi: "4. Phòng, chống rửa tiền và FATF", nmEn: "4. AML / FATF & supervision", st: stAml, bold: false },
+      { nmVi: "5. Thuế và kế toán", nmEn: "5. Tax & custody accounting", st: stTax, bold: false },
+      { nmVi: "6. Tài sản và thanh toán", nmEn: "6. Civil property & payment", st: stProp, bold: false },
+      { nmVi: "7. GDELT (47 nguồn báo chí khác ngoài 10 báo chính)", nmEn: "7. Non-10-outlet GDELT (47 news domains)", st: stGdelt, bold: false },
     ];
     const tbSer = document.querySelector("#verSeriesStatsTable tbody");
     if (tbSer) {
@@ -3507,6 +4027,7 @@ ER  - `,
         .map((row) => {
           const st = row.st;
           const nm = isVi ? row.nmVi : row.nmEn;
+          const posShare = st.nValid > 0 ? `${fmtN((100 * st.nPos) / st.nValid, 0)}%` : "—";
           return `<tr>
             <td>${row.bold ? `<strong>${escHtml(nm)}</strong>` : escHtml(nm)}</td>
             <td class="num">${st.nValid}${st.nMissing > 0 ? ` <span style="font-size:11px;color:var(--ink-muted);">(-${st.nMissing})</span>` : ""}</td>
@@ -3515,13 +4036,13 @@ ER  - `,
             <td class="num">${fmtN(st.median)}</td>
             <td class="num">${fmtN(st.p25)} – ${fmtN(st.p75)}</td>
             <td class="num">${fmtN(st.min)} – ${fmtN(st.max)}</td>
-            <td class="num">${st.nPos}/${st.nValid} <span style="font-size:11px;color:var(--ink-muted);">(${st.nValid > 0 ? fmtN((100 * st.nPos) / st.nValid, 0) : "0"}%)</span></td>
+            <td class="num">${st.nPos}/${st.nValid} <span style="font-size:11px;color:var(--ink-muted);">(${posShare})</span></td>
           </tr>`;
         })
         .join("");
     }
 
-    // Table B: 10 National Newspapers Breakdown in Selected Slice
+    // Table B: 10 National Newspapers Breakdown (zero denominator -> "—" + explanation, never 0,0%)
     const outletRows = Object.keys(OUTLET_NAMES).map((code) => {
       let tot = 0, dara = 0, daru = 0;
       for (let i = s; i <= e; i++) {
@@ -3532,38 +4053,44 @@ ER  - `,
       return { code, name: OUTLET_NAMES[code][isVi ? "vi" : "en"], tot, dara, daru };
     });
     outletRows.sort((a, b) => b.daru - a.daru || b.dara - a.dara || b.tot - a.tot);
-    const totOutDaru = Math.max(1, outletRows.reduce((acc, r) => acc + r.daru, 0));
-    const hasOutDaru = outletRows.some((r) => r.daru > 0);
+    const totOutDaru = outletRows.reduce((acc, r) => acc + r.daru, 0);
+    const hasOutDaru = totOutDaru > 0;
     const tbOut = document.querySelector("#verOutletsTable tbody");
     if (tbOut) {
+      const zeroNoteRow = !hasOutDaru
+        ? `<tr><td colspan="5" style="font-size:12px;color:var(--ink-muted);padding-top:6px;">${escHtml(zeroShareExplain)}</td></tr>`
+        : "";
       tbOut.innerHTML =
         outletRows
           .map((o) => {
-            const sh = hasOutDaru ? (100 * o.daru) / totOutDaru : 0;
+            const shCell = hasOutDaru
+              ? `${fmtN((100 * o.daru) / totOutDaru, 1)}%`
+              : `<span title="${escHtml(zeroShareExplain)}">—</span>`;
             return `<tr class="pbi-click-row" onclick="openOutletDrawer('${o.code}')">
               <td><strong>${escHtml(o.name)}</strong></td>
-              <td class="num">${o.tot.toLocaleString()}</td>
-              <td class="num">${o.dara.toLocaleString()}</td>
-              <td class="num"><strong>${o.daru.toLocaleString()}</strong></td>
-              <td class="num">${fmtN(sh, 1)}%</td>
+              <td class="num">${fmtIntLocale(o.tot)}</td>
+              <td class="num">${fmtIntLocale(o.dara)}</td>
+              <td class="num"><strong>${fmtIntLocale(o.daru)}</strong></td>
+              <td class="num">${shCell}</td>
             </tr>`;
           })
           .join("") +
         `<tr style="background:var(--surface-alt);font-weight:700;">
-          <td>${isVi ? "Tổng cộng 10 báo" : "Total (10 newspapers)"}</td>
-          <td class="num">${sumRawSitemap.toLocaleString()}</td>
-          <td class="num">${sumDaraN.toLocaleString()}</td>
-          <td class="num">${sumDaruN.toLocaleString()}</td>
-          <td class="num">${hasOutDaru ? (isVi ? "100,0%" : "100.0%") : (isVi ? "0,0%" : "0.0%")}</td>
-        </tr>`;
+          <td>${isVi ? "Tổng 10 báo" : "Total (10 newspapers)"}</td>
+          <td class="num">${fmtIntLocale(sumRawSitemap)}</td>
+          <td class="num">${fmtIntLocale(sumDaraN)}</td>
+          <td class="num">${fmtIntLocale(sumDaruN)}</td>
+          <td class="num">${hasOutDaru ? (isVi ? "100,0%" : "100.0%") : `<span title="${escHtml(zeroShareExplain)}">—</span>`}</td>
+        </tr>` +
+        zeroNoteRow;
     }
 
     // Collapsible Week-by-Week Slice Table
     const sumToggle = document.getElementById("verWeeklyToggleSummary");
     if (sumToggle) {
       sumToggle.textContent = isVi
-        ? `Xem bảng dữ liệu chi tiết từng tuần ISO (${nSpan} tuần từ ${fmtDmyVi(startMon)} đến ${fmtDmyVi(endSun)} — bấm vào từng dòng để xem chi tiết 10 báo)`
-        : `View week-by-week ISO records (${nSpan} week${nSpan !== 1 ? "s" : ""} from ${startMon} to ${endSun} — click any row for 10-newspaper details)`;
+        ? `Xem điểm của từng tuần trong khoảng đã chọn (${nSpan} tuần, từ ${fmtDmyVi(startMon)} đến ${fmtDmyVi(endSun)})`
+        : `View week-by-week scores in selected range (${nSpan} week${nSpan !== 1 ? "s" : ""}, from ${startMon} to ${endSun})`;
     }
     const tbWk = document.querySelector("#verWeeklySliceTable tbody");
     if (tbWk) {
@@ -3572,18 +4099,15 @@ ER  - `,
       for (let i = e; i >= s; i--) {
         const mon = wk.week[i];
         const sun = addDaysIso(mon, 6);
-        const closeM = addDaysIso(mon, 7);
-        const isRt = wk.bbd[i] === null || wk.bbd[i] === undefined;
-        const badge = isRt
-          ? ` <span class="badge-orange" style="font-size:10px;">${isVi ? `Kỳ T2 ${fmtDmyVi(closeM).slice(0, 5)}` : `Mon ${closeM.slice(5)}`}</span>`
-          : wk.is_provisional?.[i] === 1
-          ? ` <span class="badge-neutral" style="font-size:10px;">prov</span>`
+        const isProv = Number(wk.is_provisional?.[i]) === 1;
+        const badge = isProv
+          ? ` <span class="badge-neutral" style="font-size:10px;">${isVi ? "tạm tính" : "provisional"}</span>`
           : "";
         wRows.push(`<tr class="pbi-click-row" onclick="openWeekDrawer('${mon}')">
           <td>${i + 1}</td>
           <td style="white-space:nowrap;"><strong>${isVi ? fmtWinVi(mon, sun) : `${mon} → ${sun}`}</strong>${badge}</td>
           <td class="num"><strong>${fmtN(actArr[i])}</strong></td>
-          <td class="num" style="white-space:nowrap;">[${fmtN(wk.ci_lo?.[i])}${sep}${fmtN(wk.ci_hi?.[i])}]</td>
+          <td class="num" style="white-space:nowrap;">${fmtN(wk.ci_lo?.[i])} – ${fmtN(wk.ci_hi?.[i])}</td>
           <td class="num">${wk.n_daru?.[i] ?? 0}</td>
           <td class="num">${fmtN(wk.dara?.[i])}</td>
           <td class="num">${wk.n_dara?.[i] ?? 0}</td>
@@ -3597,26 +4121,41 @@ ER  - `,
       tbWk.innerHTML = wRows.join("");
     }
 
-    // Plain-text summary for 1-click clipboard export
+    // Clipboard text — strictly pairs 95% interval ONLY with Pooled full-period score, never with Weekly average!
+    const pooledClipVi = hasPooledInputs
+      ? `${fmtN(pooledDaru)} điểm (khoảng hậu nghiệm 95% của điểm gộp: ${fmtN(poolCiLo)} – ${fmtN(poolCiHi)})`
+      : "Chưa đủ số liệu";
+    const pooledClipEn = hasPooledInputs
+      ? `${fmtN(pooledDaru)} points (95% posterior interval of pooled score: ${fmtN(poolCiLo)} – ${fmtN(poolCiHi)})`
+      : "Insufficient data";
+    const gdeltClipVi = gdeltCorr.r !== null
+      ? `r = ${fmtN(gdeltCorr.r, 3)} (${gdeltCorr.n} tuần)`
+      : "Chưa đủ số tuần để tính tương quan.";
+    const gdeltClipEn = gdeltCorr.r !== null
+      ? `r = ${fmtN(gdeltCorr.r, 3)} (${gdeltCorr.n} weeks)`
+      : "Not enough weeks to compute correlation.";
+
     LAST_VERIFIED_SUMMARY_TEXT = isVi
       ? [
-          `[VN-DARU Kiểm chứng số liệu theo kỳ] Tuần ISO #${s + 1} đến #${e + 1} (${fmtDmyVi(startMon)} – ${fmtDmyVi(endSun)}; N = ${nSpan} tuần)`,
-          `- VN-DARU: Trung bình = ${fmtN(stDaru.mean)} | Khoảng Jeffreys 95% gộp = [${fmtN(poolCiLo)}; ${fmtN(poolCiHi)}] | SD = ${fmtN(stDaru.sd)} | Trung vị = ${fmtN(stDaru.median)} (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`,
-          `- Số đếm & Độ thưa: n_DARU = ${sumDaruN} / n_DARA = ${sumDaraN} (${fmtN(condSharePct, 1)}%) | Tuần = 0: ${stDaru.nZero}/${stDaru.nValid} (${fmtN(zeroPct, 1)}%) | Đỉnh = ${fmtN(stDaru.max)} (tuần ${pkWeek}, n = ${pkStories})`,
-          `- Chỉ số thành phần (trung bình): Lic-Excl = ${fmtN(stLic.mean)} | AML/FATF = ${fmtN(stAml.mean)} | Thuế/KT = ${fmtN(stTax.mean)} | Tài sản/TT = ${fmtN(stProp.mean)}`,
-          `- Đối chiếu GDELT (47 miền): r = ${gdeltCorr.r !== null ? gdeltCorr.r.toFixed(3).replace(".", ",") : "N/A"} (N = ${gdeltCorr.n} tuần) | Sổ cái câu hỏi mở: ${openQSlice[0]} -> ${openQSlice[openQSlice.length - 1]}/19`,
+          `[VN-DARU Tra cứu số liệu] ${nSpan} tuần, từ ${fmtDmyVi(startMon)} đến ${fmtDmyVi(endSun)} (trong đó có ${nProvInSlice} tuần tạm tính)`,
+          `- Điểm trung bình mỗi tuần: ${fmtN(stDaru.mean)} điểm (độ lệch chuẩn: ${fmtN(stDaru.sd)}; trung vị: ${fmtN(stDaru.median)}; P25–P75: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`,
+          `- Điểm gộp cả kỳ: ${pooledClipVi}`,
+          `- Số bài phân loại: ${sumDaruN} bài nêu điểm chưa rõ trong ${sumDaraN} bài về chính sách (tỷ lệ: ${condSharePlain}) | Số tuần không ghi nhận bài nêu điểm chưa rõ: ${stDaru.nZero}/${stDaru.nValid} | Tuần có điểm cao nhất: ${fmtN(stDaru.max)} điểm (tuần ${fmtWinVi(pkWeek, pkSun)}, ${pkStories} bài)`,
+          `- Trung bình 4 nhóm chủ đề: Cấp phép (đã lọc) = ${fmtN(stLic.mean)} | Phòng, chống rửa tiền và FATF = ${fmtN(stAml.mean)} | Thuế và kế toán = ${fmtN(stTax.mean)} | Tài sản và thanh toán = ${fmtN(stProp.mean)}`,
+          `- So sánh GDELT (47 nguồn): ${gdeltClipVi} | Câu hỏi còn mở đầu kỳ và cuối kỳ: ${openQSlice[0] ?? 0} -> ${openQSlice[openQSlice.length - 1] ?? 0} / 19`,
         ].join("\n")
       : [
-          `[VN-DARU Custom Range Verification] ISO Week #${s + 1} to #${e + 1} (${startMon} to ${endSun}; N = ${nSpan} weeks)`,
-          `- VN-DARU: Mean = ${fmtN(stDaru.mean)} | Pooled Jeffreys 95% = [${fmtN(poolCiLo)}, ${fmtN(poolCiHi)}] | SD = ${fmtN(stDaru.sd)} | Median = ${fmtN(stDaru.median)} (IQR: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`,
-          `- Counts & Sparsity: n_DARU = ${sumDaruN} / n_DARA = ${sumDaraN} (${fmtN(condSharePct, 1)}%) | Zero weeks: ${stDaru.nZero}/${stDaru.nValid} (${fmtN(zeroPct, 1)}%) | Peak = ${fmtN(stDaru.max)} (week ${pkWeek}, n = ${pkStories})`,
-          `- Sub-index means: Lic-Excl = ${fmtN(stLic.mean)} | AML/FATF = ${fmtN(stAml.mean)} | Tax/Acct = ${fmtN(stTax.mean)} | Property/Pay = ${fmtN(stProp.mean)}`,
-          `- Non-10-outlet GDELT correlation: r = ${gdeltCorr.r !== null ? gdeltCorr.r.toFixed(3) : "N/A"} (N = ${gdeltCorr.n} weeks) | Open legal questions: ${openQSlice[0]} -> ${openQSlice[openQSlice.length - 1]}/19`,
+          `[VN-DARU Range Query] ${nSpan} weeks, from ${startMon} to ${endSun} (${nProvInSlice} provisional weeks)`,
+          `- Weekly average score: ${fmtN(stDaru.mean)} points (SD: ${fmtN(stDaru.sd)}; median: ${fmtN(stDaru.median)}; P25–P75: ${fmtN(stDaru.p25)} – ${fmtN(stDaru.p75)})`,
+          `- Pooled full-period score: ${pooledClipEn}`,
+          `- Classified counts: ${sumDaruN} uncertainty articles out of ${sumDaraN} policy articles (share: ${condSharePlain}) | Zero-count weeks: ${stDaru.nZero}/${stDaru.nValid} | Highest week: ${fmtN(stDaru.max)} (week ${pkWeek} to ${pkSun}, ${pkStories} articles)`,
+          `- Topic group averages: Licensing (filtered) = ${fmtN(stLic.mean)} | AML/FATF = ${fmtN(stAml.mean)} | Tax & accounting = ${fmtN(stTax.mean)} | Property & payment = ${fmtN(stProp.mean)}`,
+          `- Non-10-outlet GDELT correlation: ${gdeltClipEn} | Open legal questions (start -> end): ${openQSlice[0] ?? 0} -> ${openQSlice[openQSlice.length - 1] ?? 0} / 19`,
         ].join("\n");
   }
 
   /* =========================================================================
-     UPFRONT MONTHLY PRIMER CHART (PLACED BEFORE METHODOLOGY)
+     MONTHLY PRIMER CHART
      ========================================================================= */
   let MONTHLY_PRIMER_GEOM = null;
 
@@ -3655,7 +4194,7 @@ ER  - `,
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.parentElement.getBoundingClientRect();
-    const W = Math.max(280, rect.width - 8);
+    const W = Math.max(260, rect.width - 8);
     const H = Math.max(210, rect.height - 8);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
@@ -3804,19 +4343,15 @@ ER  - `,
       }
       const r = rows[idx];
       const isVi = STATE.lang === "vi";
-      const fmtV = (x) => fmtScoreLocale(x);
-      const closeMonMeta = STATE.data?.meta?.closing_monday_cycle || "";
       const provTag = r.is_provisional
-        ? (idx === rows.length - 1 && closeMonMeta
-            ? (isVi ? ` (dữ liệu tạm tính — kỳ ${fmtDmyVi(closeMonMeta)}*)` : ` (provisional — ${closeMonMeta} cycle*)`)
-            : (isVi ? " (có dữ liệu tạm tính*)" : " (incl. provisional*)"))
+        ? (isVi ? " (có số liệu tạm tính*)" : " (includes provisional data*)")
         : "";
       tip.innerHTML =
-        `<div style="font-weight:700;color:#38bdf8;margin-bottom:3px;">${isVi ? "Tháng" : "Month"}: ${escHtml(r.ym)}${provTag}</div>` +
-        `<div>VN-DARU: <strong>${fmtV(r.daru)}</strong> <span style="color:#cbd5e1;">(n = ${r.n_daru} ${isVi ? "bài" : "articles"})</span></div>` +
-        `<div>VN-DARA: <strong>${fmtV(r.dara)}</strong> <span style="color:#cbd5e1;">(n = ${r.n_dara} ${isVi ? "bài" : "articles"})</span></div>`;
+        `<div style="font-weight:700;color:#38bdf8;margin-bottom:3px;">${isVi ? "Tháng" : "Month"} ${escHtml(r.ym)}${provTag}</div>` +
+        `<div>VN-DARU: <strong>${fmtScoreLocale(r.daru)}</strong> <span style="color:#cbd5e1;">(${r.n_daru} ${isVi ? "bài nêu điểm chưa rõ" : "uncertainty articles"})</span></div>` +
+        `<div>VN-DARA: <strong>${fmtScoreLocale(r.dara)}</strong> <span style="color:#cbd5e1;">(${r.n_dara} ${isVi ? "bài về chính sách" : "policy articles"})</span></div>`;
       tip.style.display = "block";
-      const leftPos = Math.min(Math.max(8, mx + 12), Math.max(8, rect.width - 250));
+      const leftPos = Math.min(Math.max(8, mx + 12), Math.max(8, rect.width - 255));
       tip.style.left = `${leftPos}px`;
       tip.style.top = `${Math.max(8, my - 68)}px`;
     };
@@ -3834,17 +4369,13 @@ ER  - `,
     });
   }
 
-  function renderAll() {
-    populateMetaAndTables();
-    renderMonthlyPrimerChart();
-    renderPbiStudio();
-    setupPbiTrendEvents();
-    renderAseanSection();
-    renderSimRegimeButtons();
-    renderFirmSimulator();
-    renderLedgerExplorer();
-    renderChart();
-    setupHover();
+  function handleDeepLinkParams() {
+    try {
+      const qParam = new URLSearchParams(window.location.search).get("q");
+      if (qParam && STATE.data?.ledger_19?.some((r) => r.question_id === qParam)) {
+        window.openQuestionDrawer(qParam);
+      }
+    } catch (_) {}
   }
 
   function init() {
@@ -3872,6 +4403,7 @@ ER  - `,
       const qLang = new URLSearchParams(window.location.search).get("lang");
       if (qLang === "en" || qLang === "vi") initLang = qLang;
     } catch (_) {}
+
     if (!STATE.report) {
       fetch("data/vndaru_weekly_report.json?t=" + Date.now(), { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
@@ -3889,6 +4421,7 @@ ER  - `,
       setupMonthlyPrimerEvents();
       setupPbiTrendEvents();
       setupHover();
+      handleDeepLinkParams();
     } else {
       fetch("data/vndaru_portal_data.json?t=" + Date.now(), { cache: "no-store" })
         .then((r) => r.json())
@@ -3898,6 +4431,7 @@ ER  - `,
           setupMonthlyPrimerEvents();
           setupPbiTrendEvents();
           setupHover();
+          handleDeepLinkParams();
         });
     }
   }

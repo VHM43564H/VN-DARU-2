@@ -31,14 +31,14 @@ flowchart TD
 
 ### B. Viết, xem trước và ký xuất bản "Ghi chú thứ Hai" (100–200 chữ)
 1. Trên GitHub Web, mở thư mục [`content/notes/`](content/notes/) → mở tệp mẫu [`_TEMPLATE.vi.md`](content/notes/_TEMPLATE.vi.md) và sao chép nội dung.
-2. Bấm **`Add file` → `Create new file`** → đặt tên **`content/notes/YYYY-MM-DD.vi.md`** (trong đó `YYYY-MM-DD` là ngày **Thứ Hai đầu tuần dữ liệu**, ví dụ `2026-12-07.vi.md`).
-3. Khi đang soạn thảo: giữ `status: draft` (lưu ý: repo GitHub công khai vẫn hiển thị lịch sử tệp, nên chỉ đưa bản thảo không chứa ghi chú nhạy cảm lên repo). Chọn **`Create a new branch for this commit and start a pull request`**.
+2. Bấm **`Add file` → `Create new file`** → đặt tên **`content/notes/YYYY-MM-DD.vi.md`** (trong đó `YYYY-MM-DD` là ngày **thứ Hai đầu tuần dữ liệu**, ví dụ `2026-12-07.vi.md`).
+3. **Bố cục gợi ý khi tác giả tự viết:** Mở bằng một câu hỏi đời thường (ví dụ: *"Nếu dùng tài sản mã hóa để bảo đảm khoản vay, đăng ký ở đâu?"*), dẫn điều khoản hoặc số liệu đã xem, nêu cách hiểu của mình rồi nói rõ điều cần kiểm tra thêm. Giữ `status: draft` khi đang soạn (lưu ý: kho GitHub công khai vẫn hiển thị lịch sử tệp, nên chỉ đưa bản thảo không chứa ghi chú nhạy cảm lên kho). Chọn **`Create a new branch for this commit and start a pull request`**.
 4. Trong trang **Pull Request**, chờ mục kiểm tra **`Pull Request Offline Tests, Clean Build & Preview Artifact`** báo xanh (có thể tải tệp nén `vndaru-pr-preview` trong mục Artifacts của lần chạy để xem trước HTML).
 5. Khi quyết định ký xuất bản: bấm sửa tệp ngay trên nhánh PR, cập nhật 3 trường bắt buộc:
    - `status: approved`
    - `published_on: "YYYY-MM-DD"` (ngày ký thực tế)
    - `approved_by: huynh-tan-toi` (hoặc `tran-thi-my-huong`)
-6. Bấm **`Merge pull request`**. GitHub Actions sẽ tự động dựng lại trang chủ, trang kỳ `/ban-tin/YYYY-MM-DD/`, trang hồ sơ `/tac-gia/huynh-tan-toi/` và `feed.xml` (không quét lại báo chí). *Nếu số liệu kỳ đó bị đính chính sau ngày ký, hệ thống tự chuyển ghi chú sang trạng thái chờ duyệt lại (`needs_reapproval`).*
+6. Bấm **`Merge pull request`**. GitHub Actions sẽ tự động dựng lại trang chủ, trang bản tin `/ban-tin/YYYY-MM-DD/`, trang cá nhân `/tac-gia/huynh-tan-toi/` và `feed.xml` (không quét lại báo chí). *Nếu số liệu kỳ đó được đính chính sau ngày ký, hệ thống tự chuyển ghi chú sang trạng thái chờ duyệt lại (`needs_reapproval`).*
 
 ### C. Cập nhật rà soát 19 câu hỏi pháp lý khi có văn bản quy phạm mới
 1. Tải hoặc sao chép tệp gần nhất trong [`content/legal_reviews/snapshots/`](content/legal_reviews/snapshots/), cập nhật cột `adjudicated_status` (`OPEN` / `RESOLVED`), điều khoản văn bản chính thức và ngày hiệu lực, rồi tải lên thành `content/legal_reviews/snapshots/YYYY-MM-DD.csv` qua **`Add file`**.

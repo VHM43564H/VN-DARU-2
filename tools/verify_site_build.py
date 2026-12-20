@@ -410,6 +410,67 @@ def verify_repository_build(repo_root: Path) -> list[str]:
         except Exception as exc:
             errors.append(f"Invalid docs/feed.xml: {exc}")
 
+    # 9. Vietnamese Editorial Quality, Banned-Jargon & Unresolved-Placeholder Guards
+    banned_vi_phrases = (
+        "mẫu câu định sẵn có kiểm thử",
+        "mẫu câu định sẵn đã kiểm thử",
+        "hợp nhất qua GitHub Pull Request",
+        "hợp nhất qua GitHub",
+        "sổ cái pháp lý",
+        "khóa sổ",
+        "độ thưa",
+        "URL ứng viên",
+        "Lưu ý ngay cạnh số liệu",
+        "Không đủ N",
+    )
+    editorial_scan_files = [
+        docs_dir / "assets" / "app.js",
+        data_dir / "vndaru_weekly_report.json",
+        rep_dir / "VN_DARU_Weekly_Report_Latest.md",
+        rep_dir / "VN_DARU_Weekly_Report_Latest.html",
+        *html_pages,
+    ]
+    if feed_path.is_file():
+        editorial_scan_files.append(feed_path)
+
+    for ef in editorial_scan_files:
+        if not ef.is_file():
+            continue
+        etxt = ef.read_text(encoding="utf-8")
+        rel_ef = ef.relative_to(repo_root)
+        for bp in banned_vi_phrases:
+            if re.search(re.escape(bp), etxt, flags=re.IGNORECASE):
+                errors.append(f"{rel_ef}: contains prohibited legacy jargon {bp!r}")
+
+    rendered_text_files = [
+        rep_dir / "VN_DARU_Weekly_Report_Latest.md",
+        rep_dir / "VN_DARU_Weekly_Report_Latest.html",
+        *html_pages,
+    ]
+    if feed_path.is_file():
+        rendered_text_files.append(feed_path)
+
+    for rf in rendered_text_files:
+        if not rf.is_file():
+            continue
+        rtxt = rf.read_text(encoding="utf-8")
+        clean_rtxt = re.sub(r"<(style|script)\b[^>]*>.*?</\1>", "", rtxt, flags=re.S | re.I)
+        rel_rf = rf.relative_to(repo_root)
+        ph_match = re.search(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}", clean_rtxt)
+        if ph_match:
+            errors.append(f"{rel_rf}: contains unresolved template placeholder {ph_match.group(0)!r}")
+        for bad_tok in ("undefined", "NaN"):
+            if re.search(r"\b" + bad_tok + r"\b", clean_rtxt):
+                errors.append(f"{rel_rf}: contains leaked runtime token {bad_tok!r}")
+
+    led_19_portal = portal_data.get("ledger_19", [])
+    if len(led_19_portal) != 19:
+        errors.append(f"vndaru_portal_data.json ledger_19 expected 19 items, got {len(led_19_portal)}")
+    for q_row in led_19_portal:
+        for req_q_field in ("question_id", "question_vi", "topic_vi", "actor_vi", "status_vi"):
+            if not str(q_row.get(req_q_field) or "").strip():
+                errors.append(f"ledger_19 item {q_row.get('question_id')!r} missing {req_q_field}")
+
     return errors
 
 

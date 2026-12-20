@@ -54,6 +54,8 @@ html[data-theme="dark"] {
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-offset, 76px);
+  overflow-x: hidden;
+  max-width: 100%;
 }
 body {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -62,7 +64,8 @@ body {
   line-height: 1.56;
   font-size: 15.5px;
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: 3px solid #dd8a49;
@@ -779,7 +782,7 @@ canvas#mainChart {
 }
 
 /* Tables & Badges */
-.table-scroll { overflow-x: auto; }
+.table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-scroll-tall { max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
 table.data-table {
   width: 100%;
@@ -1779,7 +1782,7 @@ html[data-theme="dark"] .disclosure-banner {
 }
 @media (max-width: 980px) {
   .primer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .primer-card {
@@ -1790,6 +1793,8 @@ html[data-theme="dark"] .disclosure-banner {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 .primer-list {
   list-style: none;
@@ -2013,8 +2018,16 @@ html[data-theme="dark"] .overdue-banner {
   margin-top: 10px;
   align-items: start;
 }
-.hero-score-col, .hero-bars-col, .monday-note-col, .open-questions-aside, .panel, .kpi-card, .dl-card, .pbi-card, .ver-subbox {
+.hero-score-col, .hero-bars-col, .monday-note-col, .open-questions-aside, .panel, .kpi-card, .dl-card, .pbi-card, .ver-subbox,
+.section-card, .primer-card, .rep-card, .method-card, .ver-kpi-card, .sim-stat-card,
+.hero-grid > *, .kpi-grid > *, .kpi-grid-2 > *, .sim-stats-grid > *, .rep-grid > *,
+.two-col > *, .pbi-kpi-row > *, .pbi-grid > *, .pbi-donut-layout > *, .method-grid > *,
+.ver-ctrl-grid > *, .ver-kpi-grid > *, .ver-split > *, .primer-grid > *, .editorial-split > * {
   min-width: 0;
+  max-width: 100%;
+}
+canvas {
+  max-width: 100%;
 }
 .hero-score-row {
   display: flex;
@@ -2296,4 +2309,106 @@ html[data-theme="dark"] .editorial-split {
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* Editorial Vietnamese Refinement Components */
+.hero-span-inline {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.hero-baseline-explain {
+  margin: 8px 0 6px;
+  font-size: 14.6px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.rep-story-box {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--teal);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin: 12px 0 16px;
+}
+.rep-story-box p {
+  margin: 0 0 10px;
+  font-size: 14.8px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.rep-story-box h3 {
+  margin: 14px 0 7px;
+  font-size: 16.5px;
+  font-family: "Times New Roman", Georgia, serif;
+  color: var(--primary);
+}
+.rep-story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+.primer-prose p {
+  margin: 0 0 10px;
+  font-size: 14.4px;
+  line-height: 1.58;
+  color: var(--ink);
+}
+.primer-quote {
+  margin: 10px 0 6px;
+  padding: 9px 13px;
+  background: var(--surface-alt);
+  border-left: 3.5px solid var(--teal);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.primer-source-note {
+  font-size: 12.4px;
+  color: var(--ink-muted);
+  margin: 4px 0 10px;
+}
+.hash-details {
+  margin-top: 7px;
+  font-size: 12.2px;
+}
+.hash-details summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 600;
+  user-select: none;
+}
+.copy-fallback-box {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+}
+.copy-fallback-msg {
+  margin: 0 0 6px;
+  font-size: 12.6px;
+  font-weight: 600;
+  color: #b45309;
+}
+.copy-fallback-ta {
+  width: 100%;
+  min-height: 58px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: inherit;
+}
+.cond-subnote {
+  display: block;
+  font-size: 11.2px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+  line-height: 1.35;
 }

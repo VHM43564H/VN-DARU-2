@@ -28,7 +28,7 @@ Chuỗi chỉ số theo tuần ISO (Thứ Hai đến Chủ Nhật), gồm `308` 
 | `SUB_tax_accounting` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về chính sách thuế và kế toán tài sản số (khuyến nghị gộp theo tháng/quý do số đếm tuần thưa). | Không |
 | `SUB_property_payment` | Chỉ số (`Mean = 100`) | Chỉ số thành phần về địa vị pháp lý tài sản dân sự và quy định thanh toán (khuyến nghị gộp theo tháng/quý). | Không |
 | `GDELT_Excl10_DARU` | Chỉ số (`Mean = 100`) | Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 đầu báo chính, chấm bằng **cùng bộ phân loại văn bản** (kiểm tra độ phủ nguồn tin, không phải đánh giá bộ phân loại bằng bộ nhãn riêng). | `NaN` ở 7 tuần GDELT thiếu dữ liệu |
-| `open_questions_total` | Số câu hỏi (`0–19`) | Tổng số câu hỏi pháp lý đang ở trạng thái mở (`OPEN`) trong tuần theo Sổ cái 19 câu hỏi (`tab_licensing_open_questions_ledger.csv`). | Không |
+| `open_questions_total` | Số câu hỏi (`0–19`) | Tổng số câu hỏi pháp lý đang ở trạng thái cần làm rõ (`OPEN`) trong tuần theo bảng 19 câu hỏi (`tab_licensing_open_questions_ledger.csv`). | Không |
 | `VN_DARU_ME_experimental` | Chỉ số | Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của tỷ lệ dương tính giả `g`; **không dùng làm chuỗi chính**). | `NaN` ở tuần nối tiếp |
 | `is_provisional` | Cờ `0/1` | `0` = tuần có đủ cửa sổ mẫu số trung vị hai phía `±6` tuần (`304` tuần từ `2021-01-04` đến `2026-10-26`); `1` = tuần biên phải của mẫu 308 tuần (`4` tuần tháng 11/2026) hoặc tuần nối tiếp tạm tính sáng Thứ Hai. | Không |
 
@@ -43,7 +43,7 @@ Bảng số đếm cấp đầu báo (`308` tuần × `10` đầu báo quốc gi
 ---
 
 ## 3. `VN_DARU_Article_Manifest_Public.csv`
-Danh mục `38.089` URL ứng viên (`26` cột), **không chứa bất kỳ cột văn bản bài báo có bản quyền nào** (`title`, `lead`, `body` bị loại bỏ hoàn toàn):
+Danh sách đường dẫn bài báo đưa vào phân loại (`38.089` dòng dữ liệu ở bản cố định `VN_DARU_v23_Article_Manifest_Public.csv`; `38.189` dòng dữ liệu ở bản cập nhật `VN_DARU_Article_Manifest_Public.csv` tính đến kỳ `14/12/2026`, `26` cột), **không chứa bất kỳ cột văn bản bài báo có bản quyền nào** (`title`, `lead`, `body` bị loại bỏ hoàn toàn). Lưu ý: số dòng đường dẫn đưa vào phân loại không phải là số bài được tính vào `VN-DARU`:
 - `pub_date`, `week`, `in_sitemap_10`, `sitemap_paper`, `domain`, `url`, `content_tier` (`full_body` hoặc `title_lead`), `is_unique_paper_story_week`, `mentions_sample_firm`.
 - `prob_1_is_reg` .. `pred_6_crime_only`: Xác suất hiệu chuẩn Platt (`0–1`) và nhãn nhị phân (`0/1`) của 10 đầu ra phân loại.
 
@@ -59,8 +59,8 @@ Bảng theo dõi `19` câu hỏi pháp lý cần theo dõi qua `16` văn bản q
 1. **`tab_b3_v22_firm_consortium_dossiers_85.csv`** (Dữ liệu doanh nghiệp niêm yết — nghiên cứu đang thực hiện):
    - Chứa chỉ tiêu tóm tắt báo cáo tài chính quý 3/2024 chuẩn VAS (`eq_2024q3_bn`, `charter_2024q3_bn`, `assets_2024q3_bn`, `trailing_profit_2024q3_bn`, đơn vị: tỷ VND; kèm ngày công bố `public_date_2024q3`) và ghi chú công bố công khai có dẫn nguồn, ngày (`verified_pilot_consortium_note`).
    - **Nguồn & Điều khoản bản quyền dữ liệu bên thứ ba:** Số liệu tài chính tóm tắt quý 3/2024 được truy xuất từ báo cáo tài chính công bố công khai của 85 doanh nghiệp niêm yết thông qua giao diện dữ liệu công khai của *Vietcap IQ-Insight* và *Simplize* vào ngày `01/12/2026`. Nhóm tác giả chỉ tổng hợp các chỉ tiêu tóm tắt phục vụ tái lập nghiên cứu học thuật và **không cấp giấy phép CC-BY 4.0** đối với dữ liệu tài chính gốc thuộc quyền sở hữu của bên thứ ba.
-2. **`tab_asean_eu_capital_and_custody_comparison.csv`, `tab_asean_daru_harmonized_ledger_36.csv`, `tab_asean_verified_enforcement_events.csv`, `asean_daru_weekly_backlog_308w.csv`** (Sổ cái pháp lý so sánh ASEAN — thí điểm):
-   - Nhập liệu thủ công bởi Huỳnh Tấn Tới & Trần Thị Mỹ Hướng từ văn bản pháp luật và phán quyết công khai của 6 nước ASEAN và EU MiCA; kiểm tra lần cuối ngày `05/12/2026`. Đây là sổ cái văn bản pháp lý, **không phải** chỉ số tin tức báo chí.
+2. **`tab_asean_eu_capital_and_custody_comparison.csv`, `tab_asean_daru_harmonized_ledger_36.csv`, `tab_asean_verified_enforcement_events.csv`, `asean_daru_weekly_backlog_308w.csv`** (Bảng đối chiếu quy định pháp lý ASEAN và EU MiCA — thí điểm):
+   - Nhập liệu thủ công bởi Huỳnh Tấn Tới & Trần Thị Mỹ Hướng từ văn bản pháp luật và phán quyết công khai của 6 nước ASEAN và quy định của EU về thị trường tài sản mã hóa (MiCA); kiểm tra gốc ngày `05/12/2026` (đính chính dòng thuế Indonesia PMK 50/2025 ngày `11/12/2026`). Đây là bảng đối chiếu văn bản pháp lý, **không phải** chỉ số tin tức báo chí.
 3. **`VN_DARU_b3_cleaned_licensing_308wks.csv` & `tab_b3_v23_pre_analysis_deviations.csv`** (Chuỗi cấp phép hiệu chỉnh từ điển & Nhật ký sai lệch phân tích nhánh vi mô `v2.3.6`):
    - `VN_DARU_b3_cleaned_licensing_308wks.csv`: Chuỗi tin tức cấp phép 308 tuần đã tách biệt địa danh `TP.HCM`/HOSE khỏi mã chứng khoán `HCM` và lọc toàn văn tên 85 doanh nghiệp niêm yết cùng các pháp nhân sàn liên kết (`588` bài giữ lại; `r = 0,991` với `SUB_licensing_Exo`).
    - `tab_b3_v23_pre_analysis_deviations.csv`: Nhật ký minh bạch các điểm điều chỉnh sau kế hoạch phân tích Bayes tiền MCMC (`c37f078`) của nghiên cứu nhánh 85 định chế niêm yết (mã nguồn tái lập tại `src_reproduce/branch3_micro/`).

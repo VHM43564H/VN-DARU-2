@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 VN-DARU Open Data Observatory — Self-Contained Bundle Builder & Immutable Checksum Verifier
 -------------------------------------------------------------------------------------------
@@ -14,6 +15,8 @@ P0.4 & P1–P2 Isolation & Integrity Guarantees:
      file modifications.
   5. `--preserve-timestamps` rebuilds reports, HTML, OG cards, and static pages without
      altering crawl dates or legal review dates.
+  6. Synchronizes shared Vietnamese editorial catalog (`content/editorial_vi.json`) across
+     `vndaru_portal_data.json`, pre-JS `docs/index.html`, static subpages, and OG cards.
 """
 
 from __future__ import annotations
@@ -33,13 +36,21 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from editorial_vi import (
+    compare_score_to_baseline_100_vi,
+    enrich_ledger_records_vi,
+    fmt_date_natural_vi,
+    fmt_span_from_to_vi,
+    fmt_week_natural_vi,
+    load_editorial_vi,
+    select_open_question_example,
+)
 from notes_engine import load_authors_registry, load_notes_catalog
 from vndaru_stats import (
     compute_13w_summary,
     extract_validated_weekly_table,
-    fmt_date_vi,
+    fmt_int_vi,
     fmt_num_vi,
-    fmt_week_range_vi,
     jeffreys_bounds_scaled,
     read_and_validate_ledger,
     resolve_approved_legal_review,
@@ -52,6 +63,15 @@ def sha256_file(path: str | Path) -> str:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _count_csv_data_rows(path: str | Path) -> int:
+    """Counts non-header data rows in a UTF-8 CSV without loading columns into memory."""
+    if not os.path.isfile(path):
+        return 0
+    with open(path, "rb") as f:
+        n_lines = sum(1 for line in f if line.strip())
+    return max(0, n_lines - 1)
 
 
 def _load_portal_spillovers(repo_root: str) -> list[dict[str, Any]]:
@@ -93,7 +113,6 @@ def verify_frozen_v235_immutability(repo_root: str) -> None:
         if actual_h != spec["sha256"]:
             errors.append(f"Frozen v2.3.5 SHA-256 altered on {fn}: expected {spec['sha256']}, got {actual_h}")
 
-    # Verify first 308 rows of live Weekly Index and 10-Papers Panel preserve v2.3.5 baseline
     frz_wk_p = os.path.join(dl_dir, "VN_DARU_v23_Weekly_308wks.csv")
     live_wk_p = os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv")
     if os.path.isfile(frz_wk_p) and os.path.isfile(live_wk_p):
@@ -223,6 +242,8 @@ def main() -> None:
         run_readonly_full_check(repo_root)
         return
 
+    editorial_doc = load_editorial_vi(repo_root)
+
     site_cfg_p = os.path.join(models_dir, "site_config.json")
     site_cfg = json.load(open(site_cfg_p, "r", encoding="utf-8")) if os.path.isfile(site_cfg_p) else {}
     portal_version = str(site_cfg.get("portal_version", "2.5.0-web"))
@@ -230,17 +251,17 @@ def main() -> None:
     base_path = "/" + str(site_cfg.get("base_path", "/VN-DARU-2/")).strip("/") + "/"
     portal_url = site_origin + base_path
 
-    # Keep CITATION.cff mirrored inside docs/ and docs/downloads/ with LF line endings
     root_cff = os.path.join(repo_root, "CITATION.cff")
     if os.path.isfile(root_cff):
         cff_bytes = open(root_cff, "rb").read().replace(b"\r\n", b"\n")
         open(os.path.join(repo_root, "docs", "CITATION.cff"), "wb").write(cff_bytes)
         open(os.path.join(dl_dir, "CITATION.cff"), "wb").write(cff_bytes)
 
-    # Sync active public statutory ledger CSV from the latest approved snapshot in review_registry.json
     wk = pd.read_csv(os.path.join(dl_dir, "VN_DARU_Weekly_Index.csv"))
     sc_cfg_p = os.path.join(models_dir, "v22_scaling_constants.json")
-    mu_u_cfg = float(json.load(open(sc_cfg_p, "r", encoding="utf-8"))["mu_rate_daru_per10k"])
+    sc_cfg_obj = json.load(open(sc_cfg_p, "r", encoding="utf-8"))
+    mu_u_cfg = float(sc_cfg_obj["mu_rate_daru_per10k"])
+    mu_a_cfg = float(sc_cfg_obj["mu_rate_dara_per10k"])
     vtab = extract_validated_weekly_table(wk, mu_per10k=mu_u_cfg, n_frozen=308)
 
     period_end_monday = str(vtab["week"].iloc[-1])
@@ -255,7 +276,9 @@ def main() -> None:
     led_info = read_and_validate_ledger(live_ledger_p)
     legal_rev_date = legal_rev["reviewed_date"] if legal_rev["verified"] else None
 
-    # Read validation summary directly from local `docs/downloads/tab_v23_human_validation.csv` (works in clean clones!)
+    manifest_frozen_rows = _count_csv_data_rows(os.path.join(dl_dir, "VN_DARU_v23_Article_Manifest_Public.csv"))
+    manifest_live_rows = _count_csv_data_rows(os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv"))
+
     cv_meta: dict[str, Any] = {
         "llm_training_pool_n": 400,
         "two_phase_human_validation_n": 150,
@@ -333,8 +356,8 @@ def main() -> None:
         "period_end_sunday": period_end_sunday,
         "period_13w_start_monday": str(wk["week"].iloc[max(0, len(wk) - 13)]),
         "period_human_vi": (
-            f"{len(wk)} tuần ISO, tuần đầu 04/01/2021, tuần cuối {fmt_week_range_vi(period_end_monday, period_end_sunday)}"
-            + (f" (308 tuần bản nghiên cứu cố định v2.3.5 + {len(wk) - 308} tuần cập nhật tạm tính)" if len(wk) > 308 else "")
+            f"{len(wk)} tuần, từ 4/1/2021 đến {fmt_date_natural_vi(period_end_sunday)}"
+            + (f" (gồm 308 tuần trong bản nghiên cứu cố định v2.3.5 và {len(wk) - 308} tuần bổ sung)" if len(wk) > 308 else "")
         ),
         "period_human_en": (
             f"{len(wk)} ISO weeks, first week starting 2021-01-04, final week {period_end_monday} to {period_end_sunday}"
@@ -346,6 +369,8 @@ def main() -> None:
         "n_right_edge_provisional_weeks": int((wk.iloc[:308]["is_provisional"] == 1).sum()),
         "n_appended_realtime_weeks": max(0, int(len(wk)) - 308),
         "n_provisional_weeks": int((vtab["is_provisional"] == 1).sum()),
+        "manifest_frozen_rows": manifest_frozen_rows,
+        "manifest_live_rows": manifest_live_rows,
         "closing_monday_cycle": (dt.date.fromisoformat(period_end_sunday) + dt.timedelta(days=1)).isoformat(),
         "ongoing_week_monday": (dt.date.fromisoformat(period_end_sunday) + dt.timedelta(days=1)).isoformat(),
         "ongoing_week_sunday": (dt.date.fromisoformat(period_end_sunday) + dt.timedelta(days=7)).isoformat(),
@@ -458,7 +483,7 @@ def main() -> None:
     for fr in firms_85_records:
         fr["verified_pilot_consortium_note_en"] = firms_85_en_map.get(fr["ticker"], "")
 
-    ledger_19_records = _read_dl_records(
+    ledger_19_raw = _read_dl_records(
         "tab_licensing_open_questions_ledger.csv",
         [
             "question_id",
@@ -474,9 +499,25 @@ def main() -> None:
             "adjudicated_status",
         ],
     )
+    ledger_19_records = enrich_ledger_records_vi(ledger_19_raw, editorial_doc)
+
     asean_cap_7_records = _read_dl_records("tab_asean_eu_capital_and_custody_comparison.csv")
+    cap_vi_map = editorial_doc.get("asean_capital_7_vi", {})
+    for ac_row in asean_cap_7_records:
+        j_code = str(ac_row.get("jurisdiction_code", "")).strip()
+        j_vi = cap_vi_map.get(j_code, {})
+        for k_vi, v_vi in j_vi.items():
+            ac_row[k_vi] = v_vi
+
     asean_led_36_records = _read_dl_records("tab_asean_daru_harmonized_ledger_36.csv")
     asean_enf_records = _read_dl_records("tab_asean_verified_enforcement_events.csv")
+    enf_vi_map = editorial_doc.get("asean_enforcement_vi", {})
+    for ef_row in asean_enf_records:
+        ev_id = str(ef_row.get("event_id", "")).strip()
+        ev_vi = enf_vi_map.get(ev_id, {})
+        for k_vi, v_vi in ev_vi.items():
+            ef_row[k_vi] = v_vi
+
     cap_thresh_records = _read_dl_records("tab_b3_v23_crossborder_capacity_thresholds.csv")
 
     p10_panel_p = os.path.join(dl_dir, "VN_DARU_10Papers_Panel.csv")
@@ -500,20 +541,19 @@ def main() -> None:
     pk_ci_hi = act_ci_hi[pk_idx]
 
     events_list = [
-        {"week": "2024-08-19", "code": "Tọa đàm 08/24", "code_en": "Aug-24 Symp.", "short_vi": "Tọa đàm Cổng TTĐT Chính phủ ngày 21/08/2024", "short_en": "Gov. Portal Symposium 2024-08-21", "vi": "Ngày tổ chức 21/08/2024: Tọa đàm Cổng TTĐT Chính phủ về thuế tài sản số & Dự thảo Luật CNCNS", "en": "Event date 2024-08-21: Gov. Portal symposium on digital-asset taxation & Draft DTI Law"},
-        {"week": "2024-11-18", "code": "QH 11/24", "code_en": "Nov-24 NA", "short_vi": "Kỳ họp thứ 8 Quốc hội khóa XV (18–25/11/2024)", "short_en": "8th NA Session debate (2024-11-18..25)", "vi": "Ngày thảo luận 18–25/11/2024: Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp Công nghệ số", "en": "Session dates 2024-11-18 to 11-25: 8th NA Session plenary debate on Draft DTI Law"},
-        {"week": "2025-03-03", "code": "CT 05", "code_en": "Dir. 05", "short_vi": "Chỉ thị 05/CT-TTg ký ngày 01/03/2025", "short_en": "Directive 05/CT-TTg signed 2025-03-01", "vi": "Ngày ký ban hành 01/03/2025 (tuần ISO 03/03/2025): Chỉ thị 05/CT-TTg giao BTC & NHNN trình khung pháp lý tài sản số", "en": "Signing date 2025-03-01 (ISO week 2025-03-03): PM Directive 05/CT-TTg"},
-        {"week": "2025-06-09", "code": "Luật 71", "code_en": "Law 71", "short_vi": "Luật 71/2025/QH15 thông qua ngày 14/06/2025", "short_en": "Law 71/2025/QH15 passed 2025-06-14", "vi": "Ngày Quốc hội thông qua 14/06/2025 (hiệu lực 01/01/2026): Luật Công nghiệp Công nghệ số 71/2025/QH15", "en": "Passage date 2025-06-14 (effective 2026-01-01): Law No. 71/2025/QH15"},
-        {"week": "2025-09-08", "code": "NQ 05", "code_en": "Res. 05", "short_vi": "Nghị quyết 05/2025/NQ-CP ký ngày 09/09/2025", "short_en": "Resolution 05/2025/NQ-CP signed 2025-09-09", "vi": "Ngày ký ban hành & hiệu lực 09/09/2025: Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa", "en": "Signing & effective date 2025-09-09: Resolution 05/2025/NQ-CP"},
-        {"week": "2026-03-02", "code": "TT 15", "code_en": "Circ. 15", "short_vi": "Thông tư 15/2026/TT-BTC ký ngày 04/03/2026", "short_en": "Circular 15/2026/TT-BTC signed 2026-03-04", "vi": "Ngày ký ban hành 04/03/2026: Thông tư 15/2026/TT-BTC hướng dẫn chế độ kế toán tách biệt tài sản lưu ký", "en": "Signing date 2026-03-04: Circular 15/2026/TT-BTC on custody accounting"},
-        {"week": "2026-03-23", "code": "TT 32", "code_en": "Circ. 32", "short_vi": "Thông tư 32/2026/TT-BTC ký ngày 27/03/2026", "short_en": "Circular 32/2026/TT-BTC signed 2026-03-27", "vi": "Ngày ký ban hành 27/03/2026: Thông tư 32/2026/TT-BTC hướng dẫn thuế đối với giao dịch tài sản mã hóa", "en": "Signing date 2026-03-27: Circular 32/2026/TT-BTC on crypto tax rules"},
-        {"week": "2026-07-13", "code": "NĐ 284", "code_en": "Dec. 284", "short_vi": "Nghị định 284/2026/NĐ-CP ký ngày 16/07/2026", "short_en": "Decree 284/2026/ND-CP signed 2026-07-16", "vi": "Ngày ký ban hành 16/07/2026 (hiệu lực 01/09/2026): Nghị định 284/2026/NĐ-CP quy định xử phạt vi phạm hành chính", "en": "Signing date 2026-07-16 (effective 2026-09-01): Decree 284/2026/ND-CP"},
+        {"week": "2024-08-19", "code": "Tọa đàm 8/24", "code_en": "Aug-24 Symp.", "short_vi": "Tọa đàm Cổng TTĐT Chính phủ ngày 21/8/2024", "short_en": "Gov. Portal Symposium 2024-08-21", "vi": "Ngày tổ chức 21/8/2024: Tọa đàm Cổng TTĐT Chính phủ về thuế tài sản số và Dự thảo Luật Công nghiệp công nghệ số", "en": "Event date 2024-08-21: Gov. Portal symposium on digital-asset taxation & Draft DTI Law"},
+        {"week": "2024-11-18", "code": "QH 11/24", "code_en": "Nov-24 NA", "short_vi": "Kỳ họp thứ 8 Quốc hội khóa XV (18–25/11/2024)", "short_en": "8th NA Session debate (2024-11-18..25)", "vi": "Ngày thảo luận 18–25/11/2024: Kỳ họp thứ 8 Quốc hội khóa XV thảo luận Dự thảo Luật Công nghiệp công nghệ số", "en": "Session dates 2024-11-18 to 11-25: 8th NA Session plenary debate on Draft DTI Law"},
+        {"week": "2025-03-03", "code": "CT 05", "code_en": "Dir. 05", "short_vi": "Chỉ thị 05/CT-TTg ký ngày 1/3/2025", "short_en": "Directive 05/CT-TTg signed 2025-03-01", "vi": "Ngày ban hành 1/3/2025: Chỉ thị 05/CT-TTg giao Bộ Tài chính và Ngân hàng Nhà nước trình khung pháp lý tài sản số", "en": "Signing date 2025-03-01 (ISO week 2025-03-03): PM Directive 05/CT-TTg"},
+        {"week": "2025-06-09", "code": "Luật 71", "code_en": "Law 71", "short_vi": "Luật 71/2025/QH15 thông qua ngày 14/6/2025", "short_en": "Law 71/2025/QH15 passed 2025-06-14", "vi": "Ngày thông qua 14/6/2025 (hiệu lực 1/1/2026): Luật Công nghiệp công nghệ số số 71/2025/QH15", "en": "Passage date 2025-06-14 (effective 2026-01-01): Law No. 71/2025/QH15"},
+        {"week": "2025-09-08", "code": "NQ 05", "code_en": "Res. 05", "short_vi": "Nghị quyết 05/2025/NQ-CP ký ngày 9/9/2025", "short_en": "Resolution 05/2025/NQ-CP signed 2025-09-09", "vi": "Ngày ban hành và hiệu lực 9/9/2025: Nghị quyết 05/2025/NQ-CP thí điểm thị trường tài sản mã hóa", "en": "Signing & effective date 2025-09-09: Resolution 05/2025/NQ-CP"},
+        {"week": "2026-03-02", "code": "TT 15", "code_en": "Circ. 15", "short_vi": "Thông tư 15/2026/TT-BTC ký ngày 4/3/2026", "short_en": "Circular 15/2026/TT-BTC signed 2026-03-04", "vi": "Ngày ban hành 4/3/2026: Thông tư 15/2026/TT-BTC hướng dẫn kế toán và tách riêng tài sản lưu ký", "en": "Signing date 2026-03-04: Circular 15/2026/TT-BTC on custody accounting"},
+        {"week": "2026-03-23", "code": "TT 32", "code_en": "Circ. 32", "short_vi": "Thông tư 32/2026/TT-BTC ký ngày 27/3/2026", "short_en": "Circular 32/2026/TT-BTC signed 2026-03-27", "vi": "Ngày ban hành 27/3/2026: Thông tư 32/2026/TT-BTC hướng dẫn thuế đối với giao dịch tài sản mã hóa", "en": "Signing date 2026-03-27: Circular 32/2026/TT-BTC on crypto tax rules"},
+        {"week": "2026-07-13", "code": "NĐ 284", "code_en": "Dec. 284", "short_vi": "Nghị định 284/2026/NĐ-CP ký ngày 16/7/2026", "short_en": "Decree 284/2026/ND-CP signed 2026-07-16", "vi": "Ngày ban hành 16/7/2026 (hiệu lực 1/9/2026): Nghị định 284/2026/NĐ-CP quy định xử phạt vi phạm hành chính", "en": "Signing date 2026-07-16 (effective 2026-09-01): Decree 284/2026/ND-CP"},
     ]
     matched_pk_ev = next((ev for ev in events_list if ev["week"] == pk_week), None)
     pk_event_vi = matched_pk_ev["short_vi"] if matched_pk_ev else ""
     pk_event_en = matched_pk_ev["short_en"] if matched_pk_ev else ""
 
-    # Revision log management (preserves timestamps on non-crawl rebuilds!)
     def _derive_monday_cycle(rng_str: str) -> str:
         parts = str(rng_str or "").split("to")
         if len(parts) == 2:
@@ -558,7 +598,6 @@ def main() -> None:
         json.dump(existing_runs, f_rl, indent=2, ensure_ascii=False)
         f_rl.write("\n")
 
-    # Monthly series
     monthly_csv_p = os.path.join(dl_dir, "VN_DARU_v23_Monthly_2021_2026.csv")
     monthly_records = []
     if os.path.isfile(monthly_csv_p):
@@ -592,7 +631,6 @@ def main() -> None:
                     }
                 )
 
-    # 13-week labeled-article bar chart array for homepage hero
     bars_13w = []
     for _, vr13 in vtab.iloc[-13:].iterrows():
         wm = str(vr13["week"])
@@ -617,7 +655,6 @@ def main() -> None:
         except Exception:
             prev_gen_utc = None
 
-    # First generate weekly report & period snapshots so notes_engine can verify post-approval data hashes!
     rep_script = os.path.join(repo_root, "scripts", "generate_weekly_report.py")
     if os.path.isfile(rep_script):
         rep_cmd = [sys.executable, rep_script]
@@ -638,6 +675,7 @@ def main() -> None:
             "latest_13w_n_dara": s13["n_dara_13w"],
             "latest_13w_ci_lo": s13["ci13_lo"],
             "latest_13w_ci_hi": s13["ci13_hi"],
+            "latest_13w_provisional_weeks": s13["n_provisional_13w"],
             "latest_bbd": round(float(vtab["active_daru"].iloc[-1]), 2),
             "latest_dara": round(float(vtab["vn_dara"].iloc[-1]), 2),
             "latest_n_daru": int(vtab["n_daru_stories"].iloc[-1]),
@@ -659,9 +697,11 @@ def main() -> None:
             "open_question_ids_now": led_info["open_question_ids"],
             "post_law71_mean": round(float(wk[wk["week"] >= "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
             "pre_law71_mean": round(float(wk[wk["week"] < "2025-06-09"]["VN_DARU"].dropna().mean()), 2),
-            "mu_rate_daru_per10k": round(float(mu_u_cfg), 8),
+            "mu_rate_daru_per10k": float(mu_u_cfg),
+            "mu_rate_dara_per10k": float(mu_a_cfg),
             "analytics_enabled": bool((site_cfg.get("analytics") or {}).get("enabled", False)),
         },
+        "editorial_vi": editorial_doc,
         "authors_profiles": authors_reg,
         "approved_notes": notes_cat["approved_notes"],
         "bars_13w": bars_13w,
@@ -702,53 +742,53 @@ def main() -> None:
         "outlets_10_cube": outlets_10_cube,
         "revision_log": existing_runs,
         "asean_daru": [
-            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Luật 71/2025, NQ 05/2025, TT 15/32/41 & NĐ 284/2026", "regime_en": "Law 71/2025, Res. 05/2025, Circ. 15/32/41 & Dec. 284/2026", "status": f"Chỉ số tin tức {len(wk)} tuần + {led_info['total_questions']} câu hỏi pháp lý", "status_en": f"{len(wk)}-week news index + {led_info['total_questions']}-question legal tracker"},
-            {"iso": "SG", "name_vi": "Singapore", "name_en": "Singapore", "regime": "PSA 2019 (SGD 250k MPI), tín thác lưu ký & [2023] SGHC 199", "regime_en": "PSA 2019 (SGD 250k MPI), statutory custody trust & [2023] SGHC 199", "status": "Bảng đối chiếu pháp lý thí điểm (kiểm tra 05/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
-            {"iso": "TH", "name_vi": "Thái Lan", "name_en": "Thailand", "regime": "Sắc lệnh B.E. 2561 (THB 100M DAX) & SEC Notifications", "regime_en": "Emergency Decree B.E. 2561 (THB 100M DAX) & SEC Notifications", "status": "Bảng đối chiếu pháp lý thí điểm (kiểm tra 05/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
-            {"iso": "PH", "name_vi": "Philippines", "name_en": "Philippines", "regime": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 tạm dừng cấp mới", "regime_en": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 licensing moratorium", "status": "Bảng đối chiếu pháp lý thí điểm (kiểm tra 05/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
-            {"iso": "ID", "name_vi": "Indonesia", "name_en": "Indonesia", "regime": "Luật 4/2023 UU P2SK (chuyển sang OJK, IDR 100B, CFX) & PMK 50/2025 (PPh 22 0,21%, miễn PPN chuyển nhượng tài sản)", "regime_en": "Law 4/2023 UU P2SK (OJK transition, IDR 100B, CFX) & PMK 50/2025 (0.21% PPh 22, crypto transfer VAT-exempt)", "status": "Bảng đối chiếu pháp lý thí điểm (đính chính PMK 50/2025 ngày 11/12/2026)", "status_en": "Pilot statutory comparison (dated erratum on PMK 50/2025: 2026-12-11)"},
-            {"iso": "MY", "name_vi": "Malaysia", "name_en": "Malaysia", "regime": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "regime_en": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "status": "Bảng đối chiếu pháp lý thí điểm (kiểm tra 05/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
-            {"iso": "EU", "name_vi": "Liên minh Châu Âu (MiCA)", "name_en": "European Union (MiCA)", "regime": "Reg. (EU) 2023/1114 (Điều 67, 70, 75 & Phụ lục IV)", "regime_en": "Reg. (EU) 2023/1114 (Arts. 67, 70, 75 & Annex IV)", "status": "Khung tham chiếu pháp lý (kiểm tra 05/12/2026)", "status_en": "Reference statutory benchmark (checked 2026-12-05)"},
+            {"iso": "VN", "name_vi": "Việt Nam (VN-DARU v2.3.5)", "name_en": "Vietnam (VN-DARU v2.3.5)", "regime": "Luật 71/2025/QH15, Nghị quyết 05/2025/NQ-CP, Thông tư 15, 32, 41/2026/TT-BTC và Nghị định 284/2026/NĐ-CP", "regime_en": "Law 71/2025, Res. 05/2025, Circ. 15/32/41 & Dec. 284/2026", "status": f"Chỉ số tin tức {len(wk)} tuần và bảng theo dõi {led_info['total_questions']} câu hỏi pháp lý", "status_en": f"{len(wk)}-week news index + {led_info['total_questions']}-question legal tracker"},
+            {"iso": "SG", "name_vi": "Singapore", "name_en": "Singapore", "regime": "Đạo luật Dịch vụ Thanh toán 2019 (PSA 2019, vốn 250.000 SGD), chế độ ủy thác lưu ký và án lệ [2023] SGHC 199", "regime_en": "PSA 2019 (SGD 250k MPI), statutory custody trust & [2023] SGHC 199", "status": "Bảng so sánh quy định (kiểm tra ngày 5/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
+            {"iso": "TH", "name_vi": "Thái Lan", "name_en": "Thailand", "regime": "Sắc lệnh khẩn cấp về kinh doanh tài sản số B.E. 2561 (vốn sàn 100 triệu THB) và các thông báo của SEC Thái Lan", "regime_en": "Emergency Decree B.E. 2561 (THB 100M DAX) & SEC Notifications", "status": "Bảng so sánh quy định (kiểm tra ngày 5/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
+            {"iso": "PH", "name_vi": "Philippines", "name_en": "Philippines", "regime": "Thông tư BSP 1108 (vốn 50 triệu PHP) và Bản ghi nhớ M-2025-031 gia hạn tạm dừng cấp phép mới", "regime_en": "BSP Circ. 1108 (PHP 50M), Memo M-2025-031 licensing moratorium", "status": "Bảng so sánh quy định (kiểm tra ngày 5/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
+            {"iso": "ID", "name_vi": "Indonesia", "name_en": "Indonesia", "regime": "Luật 4/2023 UU P2SK (chuyển giám sát sang OJK, vốn 100 tỷ IDR) và Quy định Bộ Tài chính PMK 50/2025 (thuế PPh 22 mức 0,21%, miễn thuế GTGT chuyển nhượng)", "regime_en": "Law 4/2023 UU P2SK (OJK transition, IDR 100B, CFX) & PMK 50/2025 (0.21% PPh 22, crypto transfer VAT-exempt)", "status": "Bảng so sánh quy định (đính chính PMK 50/2025 ngày 11/12/2026)", "status_en": "Pilot statutory comparison (dated erratum on PMK 50/2025: 2026-12-11)"},
+            {"iso": "MY", "name_vi": "Malaysia", "name_en": "Malaysia", "regime": "Đạo luật Thị trường vốn và Dịch vụ 2007 (CMSA 2007) và Hướng dẫn thị trường được công nhận của SC Malaysia (Chương 15 DAX)", "regime_en": "CMSA 2007 & SC Guidelines on Recognized Markets (Ch. 15 DAX)", "status": "Bảng so sánh quy định (kiểm tra ngày 5/12/2026)", "status_en": "Pilot statutory comparison (checked 2026-12-05)"},
+            {"iso": "EU", "name_vi": "Liên minh châu Âu — quy định về thị trường tài sản mã hóa (MiCA)", "name_en": "European Union (MiCA)", "regime": "Quy định (EU) 2023/1114 về thị trường tài sản mã hóa (Điều 67, 70, 75 và Phụ lục IV)", "regime_en": "Reg. (EU) 2023/1114 (Arts. 67, 70, 75 & Annex IV)", "status": "Khung tham chiếu pháp lý (kiểm tra ngày 5/12/2026)", "status_en": "Reference statutory benchmark (checked 2026-12-05)"},
         ],
         "changelog": [
             {
                 "version": "v2.5.0-web",
                 "date": "2026-12-20",
-                "title_vi": "Tách bản tin số tự động khỏi Ghi chú thứ Hai có chữ ký, đính chính danh sách mã câu hỏi mở, bảo vệ luồng thu thập và chuẩn hóa đường dẫn tĩnh từng kỳ",
-                "title_en": "Separated automated data bulletin from signed Monday Notes, fixed dynamic open-question IDs & 13-week estimators, added fail-closed crawl guards & static period permalinks",
-                "details_vi": "Nâng cấp tầng cổng dữ liệu và quy trình phát hành (bảo toàn bất biến 100% bản nghiên cứu cố định VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): (1) Sửa tận nguồn scripts/generate_weekly_report.py và scripts/vndaru_stats.py để tách bình quân điểm tuần 13 tuần (41,01) với chỉ số tỷ suất gộp 13 tuần (40,36; khoảng hậu nghiệm Jeffreys 95% [19,97; 73,66]), bỏ phép so sánh 4 tuần với khoảng gộp 13 tuần, đọc động mã câu hỏi pháp lý còn mở từ sổ đăng ký rà soát đã duyệt (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c) và ban hành thông báo đính chính hai chiều ngày 20/12/2026 cho 6 bản lưu trữ Markdown; (2) Bổ sung cơ chế thu thập fail-closed qua thư mục tạm, cô lập hoàn toàn truy cập thư mục cha và tách kiểm tra bất biến v2.3.5 độc lập; (3) Tách Bản tin dữ liệu tự động khỏi Ghi chú thứ Hai có chữ ký tác giả, bổ sung trang hồ sơ học thuật Huỳnh Tấn Tới, đường dẫn tĩnh từng kỳ (/ban-tin/YYYY-MM-DD/), sitemap.xml và feed.xml.",
-                "details_en": "Portal & release pipeline upgrade (preserving 100% byte-for-byte immutability of the frozen VN-DARU v2.3.5 308-week dataset on Zenodo DOI 10.5281/zenodo.24855725): (1) Fixed scripts/generate_weekly_report.py and scripts/vndaru_stats.py at source to separate the 13-week weekly-score mean (41.01) from the 13-week pooled rate index (40.36; 95% Jeffreys posterior interval [19.97, 73.66]), removed the 4-week vs. 13-week interval comparison, read open legal question IDs dynamically from the versioned legal-review registry (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c), and issued a dated bidirectional erratum (2026-12-20) on the 6 historical archived Markdown reports; (2) Added fail-closed staged crawl validation, isolated parent-directory access, and added an independent frozen-v2.3.5 checksum gate; (3) Separated automated bulletins from author-signed Monday Notes and added static period permalinks, author pages, sitemap.xml, and feed.xml.",
+                "title_vi": "Biên tập toàn bộ giao diện tiếng Việt, tách bản tin tự động khỏi Ghi chú thứ Hai có chữ ký tác giả và chuẩn hóa đường dẫn từng tuần",
+                "title_en": "Full Vietnamese editorial overhaul, separated automated bulletin from signed Monday Notes, fixed dynamic open-question IDs & 13-week estimators, and added static period permalinks",
+                "details_vi": "Cập nhật đồng bộ giao diện tiếng Việt, mã nguồn sinh bản tin tuần tự động và các trang chuyên mục (giữ nguyên toàn vẹn bản nghiên cứu cố định VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): (1) Trình bày rõ hai đại lượng 13 tuần gồm điểm trung bình mỗi tuần (41,01) và điểm gộp cả kỳ (40,36; khoảng hậu nghiệm 95% từ 19,97 đến 73,66), cập nhật đủ 19 câu hỏi pháp lý tiếng Việt (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c cần làm rõ ở đợt rà soát ngày 29/11/2026) và gắn thông báo đính chính ngày 20/12/2026 cho các bản lưu trữ cũ; (2) Bổ sung kiểm tra dữ liệu độc lập qua thư mục tạm trước khi cập nhật; (3) Tách bản tin tự động khỏi Ghi chú thứ Hai của tác giả, cập nhật hồ sơ Huỳnh Tấn Tới, trang bản tin theo tuần (/ban-tin/YYYY-MM-DD/), sitemap.xml và feed.xml.",
+                "details_en": "Portal & release pipeline upgrade (preserving 100% byte-for-byte immutability of the frozen VN-DARU v2.3.5 308-week dataset on Zenodo DOI 10.5281/zenodo.24855725): (1) Separated the 13-week weekly-score mean (41.01) from the 13-week pooled rate index (40.36; 95% Jeffreys posterior interval [19.97, 73.66]), added full Vietnamese 19-question catalog, and issued a dated bidirectional erratum (2026-12-20) on historical archived Markdown reports; (2) Added fail-closed staged crawl validation and independent frozen-v2.3.5 checksum gate; (3) Separated automated bulletins from author-signed Monday Notes and refreshed all static pages, OG cards, sitemap.xml, and feed.xml.",
             },
             {
                 "version": "v2.4.3-portal",
                 "date": "2026-12-19",
-                "title_vi": "Chuẩn hóa bóc tách toàn văn HTML kỳ Thứ Hai, chống lưu đệm (cache-busting) và hiển thị rõ chu kỳ khóa sổ tuần ISO",
+                "title_vi": "Cải thiện trích xuất nội dung bài viết cho kỳ cập nhật sáng thứ Hai và gắn mã phiên bản chống lưu đệm",
                 "title_en": "Monday full-body HTML extraction fix, subresource cache-busting, and explicit ISO-week Monday cutoff banner",
-                "details_vi": "Bản vá tầng cổng dữ liệu & luồng nối tiếp tạm tính (giữ nguyên bất biến 100% bộ dữ liệu đóng băng VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): nâng cấp bộ chọn vùng thân bài HTML trong weekly_incremental_update.py và chấm lại 2 tuần tạm tính sau phát hành (#309 và #310), gắn tham số ?v= theo mã băm SHA-256 và hiển thị rõ kỳ lịch Thứ Hai đã khóa sổ.",
+                "details_vi": "Cập nhật luồng thu thập tuần mới (giữ nguyên bộ dữ liệu cố định VN-DARU v2.3.5 · 308 tuần trên Zenodo DOI 10.5281/zenodo.24855725): nâng cấp bộ chọn vùng thân bài HTML trong weekly_incremental_update.py, tính lại 2 tuần bổ sung sau phát hành (#309 và #310) và gắn tham số phiên bản theo mã SHA-256 cho tệp dữ liệu trên web.",
                 "details_en": "Portal & provisional post-release pipeline update (zero modification to frozen VN-DARU v2.3.5 308-week dataset): upgraded HTML body-container selection in weekly_incremental_update.py, added SHA-based ?v= cache-busting, and displayed explicit Monday schedule cycle status.",
             },
             {
                 "version": "v2.4.2-portal",
                 "date": "2026-12-11",
-                "title_vi": "Đính chính có ngày cho bảng đối chiếu pháp lý ASEAN (mục thuế Indonesia PMK 50/2025) & nâng cấp cổng dữ liệu",
+                "title_vi": "Đính chính dòng thuế Indonesia (PMK 50/2025) trên bảng so sánh khu vực và tách hai lựa chọn tải dữ liệu",
                 "title_en": "Dated erratum to pilot Comparative ASEAN Legal Table (Indonesia PMK 50/2025 tax rule) & portal updates",
-                "details_vi": "Đính chính có ngày tại dòng Indonesia theo Quy định Bộ Tài chính Indonesia PMK 50/2025 (hiệu lực 01/08/2025: PPh 22 mức 0,21% trên nền tảng nội địa, chuyển nhượng bản thân tài sản mã hóa không chịu thuế GTGT) và tách hai nút tải bản nghiên cứu cố định v2.3.5 với CSV cập nhật.",
+                "details_vi": "Đính chính có ngày tại dòng Indonesia theo Quy định Bộ Tài chính Indonesia PMK 50/2025 (hiệu lực 1/8/2025: thuế PPh 22 mức 0,21% trên nền tảng trong nước, chuyển nhượng tài sản mã hóa được miễn thuế GTGT) và tách rõ nút tải bản nghiên cứu cố định v2.3.5 với tệp CSV cập nhật.",
                 "details_en": "Dated erratum updating Indonesia row to MoF Regulation PMK 50/2025 (effective 2025-08-01: 0.21% final PPh Art. 22 on domestic platforms, crypto-asset transfers VAT-exempt) and splitting fixed v2.3.5 vs. rolling CSV downloads.",
             },
             {
                 "version": "v2.4.1-portal",
                 "date": "2026-12-05",
-                "title_vi": "Đính chính & chuẩn hóa học thuật cổng dữ liệu (v2.4.1)",
+                "title_vi": "Đưa mức trung bình 13 tuần lên màn hình đầu và bổ sung Concept DOI",
                 "title_en": "Portal methodological & factual corrections (v2.4.1)",
-                "details_vi": "Đổi chỉ tiêu đầu trang sang bình quân 13 tuần, sửa nhãn đỉnh lịch sử 950,48 về đúng tuần 03/03/2025 (Chỉ thị 05/CT-TTg), làm rõ thông tin đăng ký doanh nghiệp LPEX/SCEX đến 29/11/2026 và bổ sung Concept DOI 10.5281/zenodo.24855724.",
+                "details_vi": "Hiển thị điểm trung bình 13 tuần ở đầu trang, đối chiếu mức cao nhất 950,48 vào đúng tuần 3–9/3/2025 (Chỉ thị 05/CT-TTg), cập nhật thông tin đăng ký doanh nghiệp LPEX/SCEX đến ngày 29/11/2026 và bổ sung Concept DOI 10.5281/zenodo.24855724.",
                 "details_en": "Switched primary KPI to 13-week average, matched historical peak 950.48 to week 2025-03-03 (Directive 05/CT-TTg), clarified LPEX/SCEX corporate registry records through 2026-11-29, and added Concept DOI 10.5281/zenodo.24855724.",
             },
             {
                 "version": "v2.3.5-dataset",
                 "date": "2026-12-04",
-                "title_vi": "Phát hành bản nghiên cứu cố định VN-DARU v2.3.5 trên Zenodo",
+                "title_vi": "Công bố bản nghiên cứu cố định VN-DARU v2.3.5 trên Zenodo",
                 "title_en": "Fixed research dataset release VN-DARU v2.3.5 on Zenodo",
-                "details_vi": "Công bố 308 tuần ISO (04/01/2021 – 29/11/2026; DOI 10.5281/zenodo.24855725) với chuỗi tỷ lệ bài quan sát làm chuỗi chính (Mean = 100,00), hoàn tất rà soát N = 150 bài của hai đồng tác giả và bảng 19 câu hỏi pháp lý qua 16 văn bản quy phạm.",
+                "details_vi": "Công bố 308 tuần (4/1/2021 – 29/11/2026; DOI 10.5281/zenodo.24855725) với chuỗi tỷ lệ bài quan sát làm chuỗi chính (mức trung bình gốc = 100), hoàn tất rà soát mẫu 150 bài của hai tác giả và bảng 19 câu hỏi pháp lý qua 16 văn bản.",
                 "details_en": "Archived 308 ISO weeks (2021-01-04 to 2026-11-29; DOI 10.5281/zenodo.24855725) with observed article rates as primary series (Mean = 100.00), co-author-reviewed N = 150 validation sample, and 19-question legal tracker across 16 instruments.",
             },
         ],
@@ -765,7 +805,7 @@ def main() -> None:
     if os.path.isfile(og_script):
         subprocess.check_call([sys.executable, og_script])
 
-    # Synchronize static HTML values in docs/index.html
+    # Synchronize static HTML values in docs/index.html so zero-JS view matches editorial spec
     idx_html_p = os.path.join(repo_root, "docs", "index.html")
     if os.path.isfile(idx_html_p):
         html_txt = open(idx_html_p, "r", encoding="utf-8").read()
@@ -787,7 +827,6 @@ def main() -> None:
                     html_txt,
                 )
 
-        # Update Google Search Console verification slot if configured in models/site_config.json
         gsc_token = str(site_cfg.get("google_site_verification") or "").strip()
         gsc_block = (
             f'<!-- GSC_SLOT_START --><meta name="google-site-verification" content="{_html_lib.escape(gsc_token, quote=True)}" /><!-- GSC_SLOT_END -->'
@@ -796,48 +835,69 @@ def main() -> None:
         )
         html_txt = _re.sub(r"<!-- GSC_SLOT_START -->.*?<!-- GSC_SLOT_END -->", gsc_block, html_txt, flags=_re.S)
 
-        end_mon_dt = dt.date.fromisoformat(pm["period_end_monday"])
         end_sun_dt = dt.date.fromisoformat(pm["period_end_sunday"])
         w13_mon_dt = dt.date.fromisoformat(pm["period_13w_start_monday"])
         close_mon_dt = end_sun_dt + dt.timedelta(days=1)
-        ongoing_sun_dt = close_mon_dt + dt.timedelta(days=6)
-        next_cron_dt = close_mon_dt + dt.timedelta(days=7)
 
         n_w_tot = int(pm["n_weeks"])
         n_w_app = int(pm["n_appended_realtime_weeks"])
-        n_frz_nonprov = int(pm["n_frozen_nonprov_weeks"])
-        n_frz_prov = int(pm["n_right_edge_provisional_weeks"])
         n_tot_prov = int(pm["n_provisional_weeks"])
+        n_13w_prov = int(pm.get("latest_13w_provisional_weeks", n_tot_prov))
         tot_q = int(pm["total_questions_now"])
         open_q = int(pm["open_questions_now"])
         res_q = int(pm["resolved_questions_now"])
-        rev_vi_s = fmt_date_vi(pm["legal_ledger_vn_reviewed_date"]) if pm["legal_ledger_vn_verified"] else "chưa xác minh"
+        rev_vi_s = fmt_date_natural_vi(pm["legal_ledger_vn_reviewed_date"]) if pm["legal_ledger_vn_verified"] else "chưa xác minh"
 
-        end_sun_vi = fmt_date_vi(pm["period_end_sunday"])
-        close_mon_vi = fmt_date_vi(close_mon_dt.isoformat())
-        next_cron_vi = fmt_date_vi(next_cron_dt.isoformat())
-        wk_win_vi = fmt_week_range_vi(pm["period_end_monday"], pm["period_end_sunday"])
-        ongoing_win_vi = fmt_week_range_vi(close_mon_dt.isoformat(), ongoing_sun_dt.isoformat())
-        w13_win_vi = fmt_week_range_vi(w13_mon_dt.isoformat(), pm["period_end_sunday"])
+        end_sun_vi = fmt_date_natural_vi(pm["period_end_sunday"])
+        close_mon_vi = fmt_date_natural_vi(close_mon_dt.isoformat())
+        wk_win_vi = fmt_week_natural_vi(pm["period_end_monday"], pm["period_end_sunday"], include_year=True)
+        w13_from_to_vi = fmt_span_from_to_vi(w13_mon_dt.isoformat(), pm["period_end_sunday"], include_from_word=True)
 
         rep_json_p = os.path.join(data_dir, "vndaru_weekly_report.json")
         rep_obj = json.load(open(rep_json_p, "r", encoding="utf-8")) if os.path.isfile(rep_json_p) else {}
-        rep_hl_s = (rep_obj.get("narrative", {}).get("vi", {}) or {}).get("headline", "")
-        lead_brief_s = (rep_obj.get("narrative", {}).get("vi", {}) or {}).get("lead_brief", "")
+        rep_vi = (rep_obj.get("narrative", {}) or {}).get("vi", {}) or {}
+        rep_hl_s = rep_vi.get("headline", "")
 
         kpi1_val_s = fmt_num_vi(pm["latest_13w_mean"])
+        _, baseline_explain_vi = compare_score_to_baseline_100_vi(pm["latest_13w_mean"])
+        hero_span_line_vi = f"VN-DARU trung bình 13 tuần, {w13_from_to_vi}"
+        if n_13w_prov > 0:
+            hero_caveat_vi = "Số liệu tạm tính có thể thay đổi. Mô hình có thể bỏ sót hoặc xếp nhầm bài. Điểm số phản ánh cách báo chí đưa tin, không cho biết xác suất gặp rủi ro pháp lý."
+        else:
+            hero_caveat_vi = "Mô hình có thể bỏ sót hoặc xếp nhầm bài. Điểm số phản ánh cách báo chí đưa tin, không cho biết xác suất gặp rủi ro pháp lý."
+
         kpi1_sub_s = (
-            f"Thấp hơn mức gốc 100 điểm • Chỉ số tỷ suất gộp 13 tuần: {fmt_num_vi(pm['latest_13w_pooled'])} điểm "
-            f"(n = {pm['latest_13w_n_daru']} bài được gắn nhãn nêu bất định / {pm['latest_13w_n_dara']} bài viết về chính sách; "
-            f"khoảng hậu nghiệm Jeffreys 95%: [{fmt_num_vi(pm['latest_13w_ci_lo'])}; {fmt_num_vi(pm['latest_13w_ci_hi'])}])"
+            f"Điểm gộp 13 tuần: {fmt_num_vi(pm['latest_13w_pooled'])} điểm "
+            f"(khoảng hậu nghiệm 95% của điểm gộp: từ {fmt_num_vi(pm['latest_13w_ci_lo'])} đến {fmt_num_vi(pm['latest_13w_ci_hi'])} điểm · "
+            f"{pm['latest_13w_n_daru']} bài nêu điểm chưa rõ trong {pm['latest_13w_n_dara']} bài về chính sách)"
         )
         pk_end_iso = (dt.date.fromisoformat(pm["peak_week"]) + dt.timedelta(days=6)).isoformat()
         pk_ev_clause = f" ({pm['peak_event_vi']})" if pm["peak_event_vi"] else ""
         kpi_pk_val_s = fmt_num_vi(pm["peak_bbd"])
         kpi_pk_sub_s = (
-            f"Tuần {fmt_week_range_vi(pm['peak_week'], pk_end_iso)}{pk_ev_clause} • "
-            f"n = {pm['peak_n_daru']} bài • Khoảng Jeffreys 95%: [{fmt_num_vi(pm['peak_ci_lo'])}; {fmt_num_vi(pm['peak_ci_hi'])}]"
+            f"Tuần {fmt_week_natural_vi(pm['peak_week'], pk_end_iso)}{pk_ev_clause} · "
+            f"{pm['peak_n_daru']} bài nêu điểm chưa rõ · Khoảng hậu nghiệm 95%: {fmt_num_vi(pm['peak_ci_lo'])} – {fmt_num_vi(pm['peak_ci_hi'])}"
         )
+        kpi_open_sub_s = (
+            f"Lần rà soát ngày {rev_vi_s}: {open_q} câu cần làm rõ, {res_q} câu đã có quy định "
+            "(lịch rà soát văn bản tách riêng với tuần báo chí)"
+        )
+
+        ex_open = select_open_question_example(pm["open_question_ids_now"], editorial_doc, preferred_qid="Q03")
+        if open_q > 0 and ex_open:
+            aside_p1_vi = (
+                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong>, còn <strong>{open_q}</strong> trong {tot_q} câu hỏi cần làm rõ "
+                f"(<code>{_html_lib.escape(', '.join(pm['open_question_ids_now']))}</code>). "
+                f"{_html_lib.escape(ex_open['short_example_vi'])}"
+            )
+        elif open_q == 0:
+            aside_p1_vi = (
+                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong>, cả {tot_q} câu hỏi trong phạm vi theo dõi đều đã có quy định."
+            )
+        else:
+            aside_p1_vi = (
+                f"Ở lần rà soát văn bản ngày <strong>{_html_lib.escape(rev_vi_s)}</strong>, còn <strong>{open_q}</strong> trong {tot_q} câu hỏi cần làm rõ."
+            )
 
         def _set_by_id(src_html: str, elem_id: str, val_html: str) -> str:
             pat = rf'(<([a-zA-Z0-9]+)\b[^>]*\bid="{_re.escape(elem_id)}"[^>]*>)(.*?)(</\2>)'
@@ -845,14 +905,19 @@ def main() -> None:
 
         html_txt = _set_by_id(html_txt, "heroBigScore", kpi1_val_s)
         html_txt = _set_by_id(html_txt, "kpi13wMean", kpi1_val_s)
-        html_txt = _set_by_id(html_txt, "kpi13wSub", kpi1_sub_s)
+        html_txt = _set_by_id(html_txt, "hero13wSpan", _html_lib.escape(hero_span_line_vi))
+        html_txt = _set_by_id(html_txt, "heroBaselineExplain", _html_lib.escape(baseline_explain_vi))
+        html_txt = _set_by_id(html_txt, "heroInlineCaveat", _html_lib.escape(hero_caveat_vi))
+        html_txt = _set_by_id(html_txt, "kpi13wSub", _html_lib.escape(kpi1_sub_s))
         html_txt = _set_by_id(html_txt, "kpiPeak", kpi_pk_val_s)
-        html_txt = _set_by_id(html_txt, "kpiPeakSub", kpi_pk_sub_s)
+        html_txt = _set_by_id(html_txt, "kpiPeakSub", _html_lib.escape(kpi_pk_sub_s))
         html_txt = _set_by_id(html_txt, "kpiOpenQ", f"{open_q} / {tot_q}")
-        html_txt = _set_by_id(html_txt, "heroLegalRevDate", rev_vi_s)
-        html_txt = _set_by_id(html_txt, "vsepLegalDate", rev_vi_s)
+        html_txt = _set_by_id(html_txt, "kpiOpenQSub", _html_lib.escape(kpi_open_sub_s))
+        html_txt = _set_by_id(html_txt, "heroLegalRevDate", _html_lib.escape(rev_vi_s))
+        html_txt = _set_by_id(html_txt, "vsepLegalDate", _html_lib.escape(rev_vi_s))
         html_txt = _set_by_id(html_txt, "vsepPortalVer", _html_lib.escape(portal_version))
         html_txt = _set_by_id(html_txt, "footerPortalVer", _html_lib.escape(portal_version))
+        html_txt = _set_by_id(html_txt, "asideOpenBody", aside_p1_vi)
         html_txt = _set_by_id(html_txt, "sharePeriodUrlText", _html_lib.escape(f"{portal_url}ban-tin/{pm['period_end_monday']}/"))
         html_txt = _re.sub(
             r'(<a\b[^>]*\bid="(?:btnHeroPeriodLink|btnRepPermalink)"[^>]*\bhref=")([^"]*)(")',
@@ -861,16 +926,26 @@ def main() -> None:
         )
         if rep_hl_s:
             html_txt = _set_by_id(html_txt, "repHeadline", _html_lib.escape(rep_hl_s))
-        if lead_brief_s:
-            html_txt = _set_by_id(html_txt, "heroWeekReadout", _html_lib.escape(lead_brief_s))
+        if rep_vi.get("date_status_line"):
+            html_txt = _set_by_id(html_txt, "repDateStatus", _html_lib.escape(rep_vi["date_status_line"]))
+        if rep_vi.get("status_badge"):
+            html_txt = _set_by_id(html_txt, "repStatusBadge", _html_lib.escape(rep_vi["status_badge"]))
+        if rep_vi.get("week_story_para"):
+            html_txt = _set_by_id(html_txt, "repWeekStoryStatic", _html_lib.escape(rep_vi["week_story_para"]))
+        if rep_vi.get("four_week_para"):
+            html_txt = _set_by_id(html_txt, "repFourWeekStatic", _html_lib.escape(rep_vi["four_week_para"]))
+        if rep_vi.get("legal_why_heading"):
+            html_txt = _set_by_id(html_txt, "repLegalWhyHeadingStatic", _html_lib.escape(rep_vi["legal_why_heading"]))
+        if rep_vi.get("legal_why_para"):
+            html_txt = _set_by_id(html_txt, "repLegalWhyParaStatic", _html_lib.escape(rep_vi["legal_why_para"]))
+        html_txt = _set_by_id(html_txt, "repLegalExampleStatic", _html_lib.escape(rep_vi.get("legal_example_para", "")))
 
-        # Render static 13-week bar chart HTML inside `#hero13wBars` so it works even with JS disabled!
         max_bar_n = max([b["n_daru"] for b in bars_13w] + [1])
         bars_static_html = "".join(
             (
                 f'<div class="hbar" tabindex="0" role="listitem" '
-                f'title="{fmt_week_range_vi(b["week_start"], b["week_end"], include_year=False)} · {b["n_daru"]} bài nêu bất định / {b["n_dara"]} bài chính sách" '
-                f'aria-label="{fmt_week_range_vi(b["week_start"], b["week_end"], include_year=False)}: {b["n_daru"]} bài được gắn nhãn nêu bất định">'
+                f'title="Tuần {fmt_week_natural_vi(b["week_start"], b["week_end"], include_year=True)} · VN-DARU {fmt_num_vi(b["vn_daru"])} điểm · {b["n_daru"]} bài nêu điểm chưa rõ trong {b["n_dara"]} bài về chính sách." '
+                f'aria-label="Tuần {fmt_week_natural_vi(b["week_start"], b["week_end"], include_year=False)}: {b["n_daru"]} bài nêu điểm chưa rõ trong {b["n_dara"]} bài về chính sách">'
                 f'<b>{b["n_daru"]}</b>'
                 f'<i class="{"hbar-peak" if (b["n_daru"] == max_bar_n and b["n_daru"] > 0) else ""}" '
                 f'style="height:{max(3, round(96 * b["n_daru"] / max_bar_n))}px"></i></div>'
@@ -891,65 +966,60 @@ def main() -> None:
             pat = rf'(<([a-zA-Z0-9]+)\b[^>]*\bdata-i18n="{_re.escape(key)}"[^>]*>)(.*?)(</\2>)'
             return _re.sub(pat, lambda m: f"{m.group(1)}{val_html}{m.group(4)}", src_html, flags=_re.S)
 
-        site_sub_vi = (
-            f"Dự kiến cập nhật sáng thứ Hai • Kỳ {close_mon_vi} ({n_w_tot} tuần: 04/01/2021 – {end_sun_vi}) • Rà soát pháp lý: {rev_vi_s}"
-        )
-        hero_sched_vi = (
-            f"<span class=\"sched-pill-ok\">✓ Kỳ {close_mon_vi}</span> "
-            f"Tuần dữ liệu <strong>{wk_win_vi}</strong> (Tuần #{n_w_tot}, {'có dữ liệu tạm tính' if pm['n_provisional_weeks'] > 0 else 'bản cố định'}) • "
-            f"<span class=\"sched-pill-next\">Dự kiến cập nhật sáng thứ Hai {next_cron_vi}</span> (khi tuần {ongoing_win_vi} kết thúc đủ 7 ngày)"
-        )
-        btn_live_vi = (
-            f"↓ CSV cập nhật ({n_w_tot} tuần · có dữ liệu tạm tính)"
-            if n_tot_prov > 0
-            else f"↓ CSV cập nhật ({n_w_tot} tuần)"
-        )
+        prov_note_vi = " · Có số liệu tạm tính" if n_tot_prov > 0 else ""
+        hero_sched_vi = f"Tuần {wk_win_vi} · Kỳ {close_mon_vi}{prov_note_vi}"
         m_b4_vi = (
-            f"Dữ liệu tách thành hai lớp: <strong>(1) Bản nghiên cứu cố định <code>v2.3.5</code></strong> "
-            f"(<code>308</code> tuần ISO từ <code>04/01/2021</code> đến <code>29/11/2026</code>, lưu trữ bất biến trên Zenodo tại DOI <code>10.5281/zenodo.24855725</code>; "
-            f"gồm <code>{n_frz_nonprov}</code> tuần có đủ cửa sổ mẫu số trung vị hai phía <code>±6</code> tuần và <code>{n_frz_prov}</code> tuần biên phải mang cờ <code>is_provisional = 1</code>) "
-            f"và <strong>(2) Dữ liệu tạm tính nối tiếp sau ngày <code>29/11/2026</code></strong> dự kiến cập nhật sáng thứ Hai hàng tuần cho các tuần ISO đã hoàn tất đủ 7 ngày vào cột một phía <code>VN_DARU_Realtime_OneSided</code> "
-            f"(hiện có <code>{n_w_app}</code> tuần nối tiếp đến hết Chủ Nhật <code>{end_sun_vi}</code>, tổng <code>{n_tot_prov}</code> dòng mang cờ <code>is_provisional = 1</code> trong tệp <code>{n_w_tot}</code> tuần). "
-            f"Phiên bản website hiện tại: <code>{_html_lib.escape(portal_version)}</code> • Phiên bản dữ liệu gốc: <code>v2.3.5</code> • Ngày rà soát pháp lý: <code>{rev_vi_s}</code>."
+            "Nếu muốn kiểm tra lại kết quả nghiên cứu, hãy tải bản <strong>v2.3.5</strong> trên Zenodo. "
+            "Bản này gồm <strong>308 tuần</strong> từ 4/1/2021 đến 29/11/2026 và được giữ nguyên như khi công bố "
+            "(trong đó 4 tuần cuối mang cờ tạm tính ở biên phải). "
+            f"Nếu muốn xem các tuần sau đó, hãy tải tệp cập nhật (hiện có <strong>{n_w_tot} tuần</strong> đến ngày {end_sun_vi}, "
+            f"gồm {n_w_app} tuần bổ sung và tổng cộng {n_tot_prov} tuần mang cờ tạm tính)."
         )
         dl1_vi = (
-            f"{n_w_tot} tuần ISO (04/01/2021 – {end_sun_vi}; gồm 308 tuần bản nghiên cứu cố định v2.3.5 + {n_w_app} tuần dữ liệu tạm tính nối tiếp, tổng {n_tot_prov} dòng có is_provisional = 1): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và {tot_q} câu hỏi pháp lý."
+            f"Gồm {n_w_tot} tuần từ 4/1/2021 đến {end_sun_vi} (308 tuần trong bản nghiên cứu v2.3.5 và {n_w_app} tuần bổ sung; "
+            f"tổng cộng {n_tot_prov} tuần mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở."
             if n_w_app > 0
-            else f"308 tuần ISO đầy đủ (04/01/2021 – 29/11/2026; {n_frz_prov} tuần biên phải có is_provisional = 1): chuỗi quan sát chính VN-DARU (Gốc = 100), khoảng hậu nghiệm Jeffreys 95%, VN-DARA, 4 chỉ số con, GDELT và {tot_q} câu hỏi pháp lý."
+            else "Gồm 308 tuần từ 4/1/2021 đến 29/11/2026 (4 tuần cuối mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở."
         )
-        dl2_vi = f"Bảng số đếm cấp đầu báo (10 báo trong nước × {n_w_tot} tuần): tổng mục XML Sitemap, mẫu số trung vị 13 tuần hai phía &amp; một phía, số bài viết về chính sách (DARA) và bài được gắn nhãn nêu bất định (DARU)."
+        dl2_vi = f"Số liệu theo tuần của 10 báo trong nước trong {n_w_tot} tuần, gồm số đường dẫn trong sơ đồ trang, tổng lượng tin đã điều chỉnh, số bài về chính sách và số bài nêu điểm chưa rõ."
+        dl3_vi = (
+            f"{fmt_int_vi(manifest_live_rows)} đường dẫn bài báo đưa vào phân loại (bản v2.3.5 có {fmt_int_vi(manifest_frozen_rows)} dòng), "
+            "kèm kết quả và xác suất của mô hình. Tệp không lưu tiêu đề hay toàn văn bài báo; số dòng của tệp này không phải số bài được tính vào VN-DARU."
+        )
 
-        html_txt = _set_i18n_tag(html_txt, "site_sub", site_sub_vi)
-        html_txt = _set_i18n_tag(html_txt, "hero_sched_strip", hero_sched_vi)
-        html_txt = _set_i18n_tag(html_txt, "btn_dl_live_csv", btn_live_vi)
+        html_txt = _set_i18n_tag(html_txt, "site_sub", "Dự kiến cập nhật vào sáng thứ Hai")
+        html_txt = _set_i18n_tag(html_txt, "hero_sched_strip", _html_lib.escape(hero_sched_vi))
+        html_txt = _set_i18n_tag(html_txt, "btn_dl_v235", "Tải bản nghiên cứu v2.3.5 · 308 tuần")
+        html_txt = _set_i18n_tag(html_txt, "btn_dl_live_csv", "Tải số liệu cập nhật (CSV)")
         html_txt = _set_i18n_tag(html_txt, "m_b4_p", m_b4_vi)
-        html_txt = _set_i18n_tag(html_txt, "doi_cov_lbl", pm["period_human_vi"])
-        html_txt = _set_i18n_tag(html_txt, "kpi1_lbl", f"VN-DARU / Trung bình 13 tuần ({w13_win_vi})")
-        html_txt = _set_i18n_tag(html_txt, "kpi3_lbl", f"{tot_q} câu hỏi pháp lý cần theo dõi (rà soát: {rev_vi_s})")
-        html_txt = _set_i18n_tag(html_txt, "led_sec_title", f"{tot_q} câu hỏi pháp lý cần theo dõi")
-        html_txt = _set_i18n_tag(html_txt, "nav_ledger", f"{tot_q} câu hỏi pháp lý")
-        html_txt = _set_i18n_tag(html_txt, "aside_open_heading", f"{open_q} trong {tot_q} câu hỏi còn mở")
-        html_txt = _set_i18n_tag(html_txt, "rng_all", f"Toàn bộ {n_w_tot} tuần (2021–2026)")
-        html_txt = _set_i18n_tag(html_txt, "ver_p_all", f"Toàn bộ chuỗi ({n_w_tot} tuần)")
-        html_txt = _set_i18n_tag(html_txt, "dl1_desc", dl1_vi)
-        html_txt = _set_i18n_tag(html_txt, "dl2_desc", dl2_vi)
-        html_txt = _set_i18n_tag(html_txt, "led_date_legal_badge", f"Ngày rà soát pháp lý thủ công: {rev_vi_s}")
-        html_txt = _set_i18n_tag(html_txt, "led_date_news_badge", f"Tuần dữ liệu tin tức mới nhất: {wk_win_vi} (Tuần #{n_w_tot} • kỳ {close_mon_vi})")
-        html_txt = _set_i18n_tag(html_txt, "rep_outlets_toggle", f"Xem bảng số đếm trên 10 báo trong nước trong tuần {wk_win_vi}")
+        html_txt = _set_i18n_tag(html_txt, "doi_cov_lbl", _html_lib.escape(pm["period_human_vi"]))
+        html_txt = _set_i18n_tag(html_txt, "kpi1_lbl", "VN-DARU trung bình 13 tuần")
+        html_txt = _set_i18n_tag(html_txt, "kpi2_lbl", "Mức cao nhất kể từ 2021")
+        html_txt = _set_i18n_tag(html_txt, "kpi3_lbl", f"Câu hỏi pháp lý cần làm rõ (rà soát ngày {rev_vi_s})")
+        html_txt = _set_i18n_tag(html_txt, "led_sec_title", "Các câu hỏi pháp lý đang theo dõi")
+        html_txt = _set_i18n_tag(html_txt, "nav_ledger", "Câu hỏi pháp lý")
+        html_txt = _set_i18n_tag(html_txt, "aside_open_heading", f"{open_q} trong {tot_q} câu hỏi còn cần làm rõ")
+        html_txt = _set_i18n_tag(html_txt, "rng_all", f"Toàn bộ {n_w_tot} tuần")
+        html_txt = _set_i18n_tag(html_txt, "ver_p_all", "Tất cả các tuần")
+        html_txt = _set_i18n_tag(html_txt, "dl1_desc", _html_lib.escape(dl1_vi))
+        html_txt = _set_i18n_tag(html_txt, "dl2_desc", _html_lib.escape(dl2_vi))
+        html_txt = _set_i18n_tag(html_txt, "dl3_desc", _html_lib.escape(dl3_vi))
+        html_txt = _set_i18n_tag(html_txt, "led_date_legal_badge", f"Lần rà soát gần nhất · {rev_vi_s}")
+        html_txt = _set_i18n_tag(html_txt, "led_date_news_badge", f"Tuần báo chí mới nhất · {wk_win_vi}")
+        html_txt = _set_i18n_tag(html_txt, "rep_outlets_toggle", "Xem số bài của từng báo")
         html_txt = _set_i18n_tag(html_txt, "lf_all", f"Tất cả ({tot_q})")
-        html_txt = _set_i18n_tag(html_txt, "lf_open", f"Còn mở — OPEN ({open_q})")
-        html_txt = _set_i18n_tag(html_txt, "lf_res", f"Đã có quy định — RESOLVED ({res_q})")
-        html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_start", fmt_date_vi(w13_mon_dt.isoformat()))
-        html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_mid", f"13 tuần · {pm['latest_13w_n_daru']} bài")
+        html_txt = _set_i18n_tag(html_txt, "lf_open", f"Cần làm rõ ({open_q})")
+        html_txt = _set_i18n_tag(html_txt, "lf_res", f"Đã có quy định ({res_q})")
+        html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_start", fmt_date_natural_vi(w13_mon_dt.isoformat()))
+        html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_mid", f"13 tuần · {pm['latest_13w_n_daru']} bài nêu điểm chưa rõ")
         html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_end", end_sun_vi)
 
         html_txt = _re.sub(
             r'(<canvas id="mainChart" role="img" aria-label=")([^"]*)(")',
-            rf'\g<1>Biểu đồ chuỗi thời gian chỉ số bất định pháp lý về tài sản số tại Việt Nam VN-DARU từ 04/01/2021 đến {end_sun_vi} ({n_w_tot} tuần ISO), chuẩn hóa mức gốc bằng 100, đỉnh {kpi_pk_val_s} vào tuần {fmt_date_vi(pm["peak_week"])}. Bảng số liệu tương đương theo quý nằm ngay bên dưới.\g<3>',
+            rf'\g<1>Biểu đồ chỉ số bất định pháp lý về tài sản số tại Việt Nam VN-DARU từ 4/1/2021 đến {end_sun_vi} ({n_w_tot} tuần), mức gốc bằng 100, cao nhất {kpi_pk_val_s} điểm vào tuần {fmt_date_natural_vi(pm["peak_week"])}. Bảng số liệu theo quý nằm ngay bên dưới.\g<3>',
             html_txt,
         )
 
-        # Deterministic cache-busting query string
         rep_sha_short = (
             hashlib.sha256(open(os.path.join(data_dir, "vndaru_weekly_report.js"), "rb").read()).hexdigest()[:8]
             if os.path.isfile(os.path.join(data_dir, "vndaru_weekly_report.js"))
@@ -1000,7 +1070,6 @@ def main() -> None:
         )
         open(idx_html_p, "w", encoding="utf-8", newline="\n").write(html_txt)
 
-    # Generate static permalinks, author pages, sitemap.xml, and feed.xml when generator is present
     static_gen = os.path.join(repo_root, "scripts", "generate_static_pages.py")
     if os.path.isfile(static_gen):
         subprocess.check_call([sys.executable, static_gen])
