@@ -1,45 +1,48 @@
 name: VN-DARU Automated Monday Crawl, Report & GitHub Pages Deploy
 
 on:
-  schedule:
-    # Runs automatically every Monday at 08:00 ICT (01:00 UTC):
-    # Crawls completed ISO weeks across the 10 national Vietnamese XML sitemaps,
-    # populates backward-looking one-sided observed columns only (leaving centered
-    # historical VN_DARU and experimental MCMC columns NaN), and generates the
-    # bilingual Weekly Monitoring Report (HTML / PDF / Markdown / JSON).
-    - cron: '0 1 * * 1'
-  workflow_dispatch:
-    inputs:
-      run_incremental_crawl:
-        description: 'Crawl completed ISO weeks into one-sided observed columns & regenerate bilingual weekly report'
-        required: false
-        default: 'true'
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
-    paths:
-      - 'docs/**'
-      - 'scripts/**'
-      - 'models/**'
-      - 'CHANGELOG.md'
+  schedule:
+    # Primary run: every Monday at 08:00 ICT (01:00 UTC)
+    - cron: '0 1 * * 1'
+    # Catch-up verification run: every Monday at 10:17 ICT (03:17 UTC)
+    # Skips if CSV + live Pages already serve the completed ISO week; redeploys without
+    # re-crawling if CSV is up to date but live Pages lagged; crawls only if 08:00 missed.
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      run_incremental_crawl:
+        description: 'Run 10-outlet XML sitemap crawl for completed ISO weeks (set false for UI/template/recovery rebuild without altering crawl or review dates)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
 
+# Default least-privilege permissions; write scopes granted only per trusted job below.
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
-  group: "vndaru-pages-deploy"
+  group: "vndaru-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main-pages' }}"
   cancel-in-progress: false
 
 jobs:
-  update-and-build:
+  pr-verify:
+    name: Pull Request Offline Tests, Clean Build & Preview Artifact
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Checkout VN-DARU repository
+      - name: Checkout PR branch
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -50,41 +53,299 @@ jobs:
       - name: Install pinned dependencies
         run: pip install -r requirements.txt
 
-      - name: Automated Monday / Manual XML Sitemap Crawl & Bilingual Weekly Report Generation
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl != 'false')
-        run: |
-          python -u scripts/weekly_incremental_update.py
+      - name: Run offline unit & regression test suites
+        run: python -m unittest discover -s tests -v
 
-      - name: Strict CI Gate — Verify SHA-256 Checksums, Byte Sizes, Zero Prose & Mean=100
-        run: |
-          python -u scripts/build_portal_bundle.py --verify-checksums
+      - name: Build static portal & reports from repository data (preserving timestamps)
+        run: python -u scripts/build_portal_bundle.py --preserve-timestamps
 
-      - name: Commit & push Monday data & weekly report updates
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_incremental_crawl != 'false')
+      - name: Run independent statistical audit & cross-artifact site verification
+        run: |
+          python -u tools/audit_vndaru.py .
+          python -u scripts/build_portal_bundle.py --check-only
+
+      - name: Upload preview site artifact for PR inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: vndaru-pr-${{ github.event.pull_request.number }}-preview
+          path: docs/
+          retention-days: 14
+
+      - name: Write PR Verification Summary
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          rep = json.loads(pathlib.Path("docs/data/vndaru_weekly_report.json").read_text(encoding="utf-8"))
+          pm = json.loads(pathlib.Path("docs/data/vndaru_portal_data.json").read_text(encoding="utf-8"))["meta"]
+          notes_n = len(json.loads(pathlib.Path("docs/data/vndaru_portal_data.json").read_text(encoding="utf-8")).get("approved_notes", []))
+          summary = (
+              f"## ✅ VN-DARU Pull Request Verification Passed\n\n"
+              f"| Field | Value |\n|---|---|\n"
+              f"| PR Head SHA | `{os.environ.get('GITHUB_SHA', '')[:12]}` |\n"
+              f"| Data Period | `{rep['week_start']}` → `{rep['week_end']}` (`{rep['n_total_weeks']}` weeks) |\n"
+              f"| 13-Week Mean / Pooled | `{rep['metrics']['ma13_daru']:.2f}` / `{rep['metrics']['pooled13_daru']:.2f}` (`[{rep['metrics']['ci13_lo']:.2f}, {rep['metrics']['ci13_hi']:.2f}]`) |\n"
+              f"| Legal Review (`{pm.get('legal_ledger_vn_reviewed_date')}`) | `{pm['open_questions_now']}/{pm['total_questions_now']}` OPEN (`{', '.join(pm['open_question_ids_now'])}`) |\n"
+              f"| Approved Signed Notes | `{notes_n}` |\n"
+              f"| Write / Deploy Permissions | `None (read-only PR gate)` |\n"
+          )
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write(summary)
+          PY
+
+  update-and-build:
+    name: Crawl (Optional), Single Verified Build & Pages Artifact
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      deploy_ready: ${{ steps.finalize.outputs.deploy_ready }}
+      expected_week: ${{ steps.finalize.outputs.expected_week }}
+      expected_csv_sha: ${{ steps.finalize.outputs.expected_csv_sha }}
+      built_sha: ${{ steps.finalize.outputs.built_sha }}
+    steps:
+      - name: Checkout VN-DARU repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Record initial main SHA
+        id: init_sha
+        run: echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+
+      - name: Decide crawl & deploy actions (including 10:17 ICT catch-up check)
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CRON_EXPR: ${{ github.event.schedule }}
+          DISPATCH_CRAWL: ${{ inputs.run_incremental_crawl }}
+        run: |
+          python - <<'PY'
+          import datetime as dt, hashlib, json, os, pathlib, requests, pandas as pd
+
+          ev = os.environ.get("EVENT_NAME", "")
+          cron = os.environ.get("CRON_EXPR", "")
+          disp_crawl = os.environ.get("DISPATCH_CRAWL", "true").lower() != "false"
+
+          ict_now = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()
+          cur_mon = ict_now - dt.timedelta(days=ict_now.weekday())
+          expected_complete_mon = (cur_mon - dt.timedelta(days=7)).isoformat()
+
+          wk_p = pathlib.Path("docs/downloads/VN_DARU_Weekly_Index.csv")
+          wk_df = pd.read_csv(wk_p)
+          csv_last_week = str(wk_df["week"].iloc[-1])
+          csv_sha = hashlib.sha256(wk_p.read_bytes()).hexdigest()
+
+          need_crawl = False
+          preserve_ts = False
+          skip_all = False
+          reason = ""
+
+          if ev == "push":
+              need_crawl = False
+              preserve_ts = False
+              reason = "push_main_rebuild_from_existing_sources"
+          elif ev == "workflow_dispatch":
+              need_crawl = disp_crawl
+              preserve_ts = not disp_crawl
+              reason = "manual_dispatch_with_crawl" if disp_crawl else "manual_dispatch_rebuild_only_preserve_timestamps"
+          elif ev == "schedule":
+              if cron == "17 3 * * 1" and csv_last_week >= expected_complete_mon:
+                  # Repo CSV already has completed ISO week; check if live GitHub Pages is already serving it
+                  live_ok = False
+                  try:
+                      r = requests.get(
+                          f"https://vhm43564h.github.io/VN-DARU-2/downloads/VN_DARU_Metadata.json?_={int(dt.datetime.now().timestamp())}",
+                          timeout=10,
+                      )
+                      if r.status_code == 200:
+                          live_meta = r.json()
+                          live_sha = (live_meta.get("sha256_checksums") or {}).get("VN_DARU_Weekly_Index.csv", "")
+                          if live_meta.get("period_end_monday") == csv_last_week and live_sha == csv_sha:
+                              live_ok = True
+                  except Exception:
+                      live_ok = False
+                  if live_ok:
+                      skip_all = True
+                      reason = f"catchup_noop_already_live_{csv_last_week}"
+                  else:
+                      need_crawl = False
+                      reason = f"catchup_redeploy_without_recrawl_{csv_last_week}"
+              else:
+                  need_crawl = csv_last_week < expected_complete_mon
+                  reason = f"scheduled_crawl_needed_{expected_complete_mon}" if need_crawl else f"scheduled_csv_already_{csv_last_week}"
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"need_crawl={'true' if need_crawl else 'false'}\n")
+              f.write(f"preserve_ts={'true' if preserve_ts else 'false'}\n")
+              f.write(f"skip_all={'true' if skip_all else 'false'}\n")
+              f.write(f"plan_reason={reason}\n")
+          print(f"[PLAN] reason={reason} | need_crawl={need_crawl} | preserve_ts={preserve_ts} | skip_all={skip_all}")
+          PY
+
+      - name: Staged Fail-Closed 10-Outlet XML Sitemap Crawl (Crawl Only)
+        id: crawl_step
+        if: steps.plan.outputs.skip_all != 'true' && steps.plan.outputs.need_crawl == 'true'
+        run: |
+          echo "crawl_started_ict=$(TZ=Asia/Ho_Chi_Minh date '+%Y-%m-%d %H:%M:%S ICT')" >> "$GITHUB_OUTPUT"
+          python -u scripts/weekly_incremental_update.py --crawl-only
+          echo "crawl_finished_ict=$(TZ=Asia/Ho_Chi_Minh date '+%Y-%m-%d %H:%M:%S ICT')" >> "$GITHUB_OUTPUT"
+
+      - name: Single Self-Contained Build of Bundle, Reports, OG Cards & Static Pages
+        id: build_step
+        if: steps.plan.outputs.skip_all != 'true'
+        run: |
+          if [ "${{ steps.plan.outputs.preserve_ts }}" = "true" ]; then
+            python -u scripts/build_portal_bundle.py --preserve-timestamps
+          else
+            python -u scripts/build_portal_bundle.py
+          fi
+          echo "built_at_ict=$(TZ=Asia/Ho_Chi_Minh date '+%Y-%m-%d %H:%M:%S ICT')" >> "$GITHUB_OUTPUT"
+
+      - name: Strict Offline Test Suite, Frozen Checksums, Statistical Audit & Site Verifier
+        id: verify_step
+        if: steps.plan.outputs.skip_all != 'true'
+        run: |
+          python -m unittest discover -s tests -v
+          python -u tools/audit_vndaru.py .
+          python -u scripts/build_portal_bundle.py --check-only
+
+      - name: Commit verified crawl updates safely (re-verifying if main advanced; PR fallback if protected)
+        id: commit_step
+        if: steps.plan.outputs.skip_all != 'true' && steps.plan.outputs.need_crawl == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ steps.init_sha.outputs.base_sha }}
         run: |
           git config user.name "vn-daru-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet docs/ CHANGELOG.md; then
+            echo "push_mode=no_changes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git fetch origin main
+          REMOTE_SHA=$(git rev-parse origin/main)
+          if [ "$REMOTE_SHA" != "$BASE_SHA" ]; then
+            echo "[RACE-GUARD] origin/main advanced ($BASE_SHA -> $REMOTE_SHA) during crawl. Re-applying staged CSVs onto new HEAD and re-running full build + verification before commit!"
+            STAGE_TMP=$(mktemp -d)
+            cp docs/downloads/VN_DARU_Weekly_Index.csv "$STAGE_TMP/"
+            cp docs/downloads/VN_DARU_10Papers_Panel.csv "$STAGE_TMP/"
+            cp docs/downloads/VN_DARU_Article_Manifest_Public.csv "$STAGE_TMP/"
+            [ -f docs/data/crawl_coverage_audit.json ] && cp docs/data/crawl_coverage_audit.json "$STAGE_TMP/"
+            git reset --hard origin/main
+            cp "$STAGE_TMP/VN_DARU_Weekly_Index.csv" docs/downloads/
+            cp "$STAGE_TMP/VN_DARU_10Papers_Panel.csv" docs/downloads/
+            cp "$STAGE_TMP/VN_DARU_Article_Manifest_Public.csv" docs/downloads/
+            [ -f "$STAGE_TMP/crawl_coverage_audit.json" ] && cp "$STAGE_TMP/crawl_coverage_audit.json" docs/data/
+            python -u scripts/build_portal_bundle.py
+            python -m unittest discover -s tests -v
+            python -u tools/audit_vndaru.py .
+            python -u scripts/build_portal_bundle.py --check-only
+          fi
+
+          LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
           git add -A docs/ CHANGELOG.md
-          if ! git diff --cached --quiet; then
-            LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
-            git commit -m "chore(monday-monitor): automated VN-DARU update & bilingual report through ISO week ${LAST_WEEK}"
-            git pull --rebase --autostash origin main
-            git push origin HEAD:main
+          git commit -m "chore(monday-monitor): verified VN-DARU update & bilingual report through ISO week ${LAST_WEEK}"
+
+          if git push origin HEAD:main; then
+            echo "push_mode=direct_main" >> "$GITHUB_OUTPUT"
           else
-            echo "No changes to commit."
+            BR_NAME="auto/monday-update-${LAST_WEEK}-${GITHUB_RUN_ID}"
+            echo "[BRANCH-PROTECTION FALLBACK] Direct push to main declined; proposing verified update via branch ${BR_NAME} and Pull Request."
+            git push origin "HEAD:refs/heads/${BR_NAME}"
+            gh pr create --base main --head "${BR_NAME}" \
+              --title "chore(monday-monitor): verified VN-DARU update through ISO week ${LAST_WEEK}" \
+              --body "Automated Monday update verified by fail-closed 10-outlet crawl gate, frozen v2.3.5 checksum guard, and audit_vndaru.py. Merge to trigger GitHub Pages deployment."
+            echo "push_mode=pull_request_fallback" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Configure GitHub Pages
+        if: steps.plan.outputs.skip_all != 'true' && steps.commit_step.outputs.push_mode != 'pull_request_fallback'
         uses: actions/configure-pages@v5
 
-      - name: Upload docs/ artifact for GitHub Pages
+      - name: Upload verified docs/ artifact for GitHub Pages deployment
+        if: steps.plan.outputs.skip_all != 'true' && steps.commit_step.outputs.push_mode != 'pull_request_fallback'
         uses: actions/upload-pages-artifact@v3
         with:
           path: './docs'
 
+      - name: Archive verified build backup artifact for instant recovery
+        if: steps.plan.outputs.skip_all != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vndaru-verified-site-backup-${{ github.run_id }}
+          path: docs/
+          retention-days: 30
+
+      - name: Finalize outputs & write Run Summary Table
+        id: finalize
+        env:
+          SKIP_ALL: ${{ steps.plan.outputs.skip_all }}
+          PLAN_REASON: ${{ steps.plan.outputs.plan_reason }}
+          PUSH_MODE: ${{ steps.commit_step.outputs.push_mode }}
+          CRAWL_TS: ${{ steps.crawl_step.outputs.crawl_finished_ict }}
+          BUILD_TS: ${{ steps.build_step.outputs.built_at_ict }}
+        run: |
+          HEAD_SHA=$(git rev-parse HEAD)
+          python - <<'PY'
+          import hashlib, json, os, pathlib
+
+          skip_all = os.environ.get("SKIP_ALL") == "true"
+          push_mode = os.environ.get("PUSH_MODE") or "not_applicable"
+          plan_reason = os.environ.get("PLAN_REASON", "")
+          crawl_ts = os.environ.get("CRAWL_TS") or "Skipped (existing CSV)"
+          build_ts = os.environ.get("BUILD_TS") or "Skipped (catch-up no-op)"
+          head_sha = os.popen("git rev-parse HEAD").read().strip()
+
+          wk_p = pathlib.Path("docs/downloads/VN_DARU_Weekly_Index.csv")
+          wk_sha = hashlib.sha256(wk_p.read_bytes()).hexdigest()
+          rep = json.loads(pathlib.Path("docs/data/vndaru_weekly_report.json").read_text(encoding="utf-8"))
+          wk_start = rep["week_start"]
+
+          deploy_ready = (not skip_all) and (push_mode != "pull_request_fallback")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"deploy_ready={'true' if deploy_ready else 'false'}\n")
+              f.write(f"expected_week={wk_start}\n")
+              f.write(f"expected_csv_sha={wk_sha}\n")
+              f.write(f"built_sha={head_sha}\n")
+
+          md = (
+              f"## 📊 VN-DARU Pipeline Summary\n\n"
+              f"| Step / Metric | Result |\n|---|---|\n"
+              f"| Git Commit SHA | `{head_sha[:12]}` |\n"
+              f"| Plan Decision | `{plan_reason}` |\n"
+              f"| Data Period | `{rep['week_start']}` → `{rep['week_end']}` (`{rep['n_total_weeks']}` weeks) |\n"
+              f"| Crawl Completed | `{crawl_ts}` |\n"
+              f"| Bundle & Site Built | `{build_ts}` |\n"
+              f"| Unit Tests & `audit_vndaru.py` | `{'SKIPPED (already live)' if skip_all else 'PASS (0 mismatches)'}` |\n"
+              f"| Frozen `v2.3.5` Checksum Gate | `{'SKIPPED (already live)' if skip_all else 'PASS (27 files + 308 rows immutable)'}` |\n"
+              f"| Repository Push Mode | `{push_mode}` |\n"
+              f"| Ready for Pages Deploy | `{deploy_ready}` |\n"
+          )
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f_s:
+              f_s.write(md)
+          PY
+
   deploy-pages:
+    name: Deploy Verified Artifact to GitHub Pages & Verify Live URL
     needs: update-and-build
+    if: needs.update-and-build.outputs.deploy_ready == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -92,3 +353,53 @@ jobs:
       - name: Deploy VN-DARU Portal to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify live public GitHub Pages serves deployed period & SHA-256
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXP_WEEK: ${{ needs.update-and-build.outputs.expected_week }}
+          EXP_CSV_SHA: ${{ needs.update-and-build.outputs.expected_csv_sha }}
+          BUILT_SHA: ${{ needs.update-and-build.outputs.built_sha }}
+        run: |
+          python - <<'PY'
+          import os, sys, time, requests
+
+          base_url = (os.environ.get("PAGE_URL") or "https://vhm43564h.github.io/VN-DARU-2/").rstrip("/") + "/"
+          exp_week = os.environ["EXP_WEEK"]
+          exp_sha = os.environ["EXP_CSV_SHA"]
+          built_sha = os.environ["BUILT_SHA"]
+
+          verified = False
+          last_detail = ""
+          for attempt in range(1, 10):
+              try:
+                  u = f"{base_url}downloads/VN_DARU_Metadata.json?_={int(time.time())}_{attempt}"
+                  r = requests.get(u, timeout=12, headers={"Cache-Control": "no-cache"})
+                  if r.status_code == 200:
+                      meta = r.json()
+                      got_wk = meta.get("period_end_monday")
+                      got_sha = (meta.get("sha256_checksums") or {}).get("VN_DARU_Weekly_Index.csv", "")
+                      last_detail = f"period={got_wk}, weekly_sha={got_sha[:12]}"
+                      if got_wk == exp_week and got_sha == exp_sha:
+                          verified = True
+                          break
+              except Exception as exc:
+                  last_detail = str(exc)
+              time.sleep(6)
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              if verified:
+                  f.write(
+                      f"## 🌐 Live GitHub Pages Verification Passed\n"
+                      f"- Public URL: `{base_url}`\n"
+                      f"- Deployed Commit SHA: `{built_sha[:12]}`\n"
+                      f"- Live `period_end_monday`: `{exp_week}` (`VN_DARU_Weekly_Index.csv` SHA-256 `{exp_sha[:16]}…` matched)\n"
+                  )
+              else:
+                  f.write(
+                      f"## ❌ Live GitHub Pages Verification Mismatch\n"
+                      f"- Expected `{exp_week}` / `{exp_sha[:16]}…`, last observed `{last_detail}`\n"
+                  )
+          if not verified:
+              sys.exit(1)
+          PY

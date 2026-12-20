@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""
+VN-DARU Cross-Artifact Site, Report, SEO & Editorial Build Verifier
+-------------------------------------------------------------------
+Verifies internal and cross-format consistency across CSVs, JSON/JS bundles,
+Markdown/HTML/PDF Latest bulletins, 1200x630 Open Graph PNGs, static HTML pages,
+JSON-LD schemas, sitemap.xml, feed.xml, and editorial draft-exclusion rules.
+
+Exits 0 when all checks pass, 1 when any mismatch or governance violation is detected.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import re
+import struct
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from bs4 import BeautifulSoup
+import pandas as pd
+
+
+def read_png_dimensions(png_path: Path) -> tuple[int, int]:
+    data = png_path.read_bytes()
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError(f"Not a valid PNG file: {png_path}")
+    width, height = struct.unpack(">II", data[16:24])
+    return int(width), int(height)
+
+
+def verify_pdf_file(pdf_path: Path) -> list[str]:
+    errs: list[str] = []
+    if not pdf_path.is_file():
+        return [f"Missing PDF report: {pdf_path.name}"]
+    raw = pdf_path.read_bytes()
+    if len(raw) < 10_000:
+        errs.append(f"PDF {pdf_path.name} suspiciously small ({len(raw)} bytes)")
+    if not raw.startswith(b"%PDF-"):
+        errs.append(f"PDF {pdf_path.name} missing %PDF- header")
+    if b"%%EOF" not in raw[-2048:]:
+        errs.append(f"PDF {pdf_path.name} missing %%EOF trailer")
+    return errs
+
+
+def map_site_url_to_local_path(url: str, site_base: str, docs_dir: Path) -> Path | None:
+    clean_u = url.split("#", 1)[0].split("?", 1)[0]
+    if not clean_u.startswith(site_base):
+        return None
+    rel = clean_u[len(site_base) :]
+    if not rel or rel.endswith("/"):
+        return docs_dir / rel.strip("/") / "index.html" if rel.strip("/") else docs_dir / "index.html"
+    cand = docs_dir / rel
+    if cand.is_dir():
+        return cand / "index.html"
+    return cand
+
+
+def verify_repository_build(repo_root: Path) -> list[str]:
+    scripts_dir = repo_root / "scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+
+    from notes_engine import inspect_note_file, load_authors_registry, load_notes_catalog  # type: ignore
+    from vndaru_stats import (  # type: ignore
+        compute_13w_summary,
+        extract_validated_weekly_table,
+        fmt_date_vi,
+        fmt_num_en,
+        fmt_num_vi,
+        read_and_validate_ledger,
+        resolve_approved_legal_review,
+    )
+
+    errors: list[str] = []
+    docs_dir = repo_root / "docs"
+    dl_dir = docs_dir / "downloads"
+    data_dir = docs_dir / "data"
+    rep_dir = docs_dir / "reports"
+
+    site_cfg_p = repo_root / "models" / "site_config.json"
+    site_cfg = json.loads(site_cfg_p.read_text(encoding="utf-8")) if site_cfg_p.is_file() else {}
+    site_origin = str(site_cfg.get("site_origin", "https://vhm43564h.github.io")).rstrip("/")
+    base_path = "/" + str(site_cfg.get("base_path", "/VN-DARU-2/")).strip("/") + "/"
+    site_base = site_origin + base_path
+
+    # 1. Source CSV ground truth
+    wk_df = pd.read_csv(dl_dir / "VN_DARU_Weekly_Index.csv")
+    sc_cfg = json.loads((repo_root / "models" / "v22_scaling_constants.json").read_text(encoding="utf-8"))
+    mu_u = float(sc_cfg["mu_rate_daru_per10k"])
+    vtab = extract_validated_weekly_table(wk_df, mu_per10k=mu_u, n_frozen=308)
+    s13 = compute_13w_summary(wk_df, mu_u, n_frozen=308)
+
+    period_end_monday = str(vtab["week"].iloc[-1])
+    period_end_sunday = (dt.date.fromisoformat(period_end_monday) + dt.timedelta(days=6)).isoformat()
+    led_info = read_and_validate_ledger(dl_dir / "tab_licensing_open_questions_ledger.csv")
+    legal_rev = resolve_approved_legal_review(repo_root, as_of_date=period_end_sunday)
+
+    # 2. Metadata & JSON/JS bundle checks
+    meta_json = json.loads((dl_dir / "VN_DARU_Metadata.json").read_text(encoding="utf-8"))
+    portal_json_txt = (data_dir / "vndaru_portal_data.json").read_text(encoding="utf-8").strip()
+    portal_js_txt = (data_dir / "vndaru_portal_data.js").read_text(encoding="utf-8").strip()
+    portal_data = json.loads(portal_json_txt)
+    if not portal_js_txt.startswith("window.VNDARU_DATA = ") or not portal_js_txt.endswith(";"):
+        errors.append("vndaru_portal_data.js wrapper malformed")
+    else:
+        js_inner = portal_js_txt[len("window.VNDARU_DATA = ") : -1].strip()
+        if json.loads(js_inner) != portal_data:
+            errors.append("vndaru_portal_data.js diverges from vndaru_portal_data.json")
+
+    rep_json_txt = (data_dir / "vndaru_weekly_report.json").read_text(encoding="utf-8").strip()
+    rep_js_txt = (data_dir / "vndaru_weekly_report.js").read_text(encoding="utf-8").strip()
+    rep_data = json.loads(rep_json_txt)
+    if not rep_js_txt.startswith("window.VNDARU_WEEKLY_REPORT = ") or not rep_js_txt.endswith(";"):
+        errors.append("vndaru_weekly_report.js wrapper malformed")
+    else:
+        rjs_inner = rep_js_txt[len("window.VNDARU_WEEKLY_REPORT = ") : -1].strip()
+        if json.loads(rjs_inner) != rep_data:
+            errors.append("vndaru_weekly_report.js diverges from vndaru_weekly_report.json")
+
+    pm = portal_data.get("meta", {})
+    rm = rep_data.get("metrics", {})
+
+    if int(meta_json.get("n_weeks", -1)) != len(wk_df) or int(pm.get("n_weeks", -1)) != len(wk_df) or int(rep_data.get("n_total_weeks", -1)) != len(wk_df):
+        errors.append(f"Total week count mismatch across metadata/portal/report vs CSV ({len(wk_df)})")
+    if meta_json.get("period_end_monday") != period_end_monday or rep_data.get("week_start") != period_end_monday:
+        errors.append(f"Latest week_start mismatch vs CSV ({period_end_monday})")
+
+    # Clean-clone self-containment checks (human validation & spillover posteriors must not vanish!)
+    vs = meta_json.get("validation_summary", {})
+    if "stream10_precision_daru" not in vs or "stream10_se_daru" not in vs:
+        errors.append("VN_DARU_Metadata.json lost stream10 human validation metrics (sibling-repo leak)")
+    if not portal_data.get("spillovers"):
+        errors.append("vndaru_portal_data.json has empty spillovers array (clean-clone regression loss)")
+
+    # Key 13-week & legal-review metrics synchronization
+    checks_float = [
+        ("pm.latest_13w_mean", pm.get("latest_13w_mean"), s13["ma13_daru"]),
+        ("rm.ma13_daru", rm.get("ma13_daru"), s13["ma13_daru"]),
+        ("pm.latest_13w_pooled", pm.get("latest_13w_pooled"), s13["pooled13_daru"]),
+        ("rm.pooled13_daru", rm.get("pooled13_daru"), s13["pooled13_daru"]),
+        ("pm.latest_13w_ci_lo", pm.get("latest_13w_ci_lo"), s13["ci13_lo"]),
+        ("rm.ci13_lo", rm.get("ci13_lo"), s13["ci13_lo"]),
+        ("pm.latest_13w_ci_hi", pm.get("latest_13w_ci_hi"), s13["ci13_hi"]),
+        ("rm.ci13_hi", rm.get("ci13_hi"), s13["ci13_hi"]),
+    ]
+    for lbl, got, exp in checks_float:
+        if got is None or abs(float(got) - float(exp)) > 1e-6:
+            errors.append(f"Metric mismatch on {lbl}: got {got}, expected {exp}")
+
+    if pm.get("open_question_ids_now") != led_info["open_question_ids"] or rm.get("open_question_ids") != led_info["open_question_ids"]:
+        errors.append(
+            f"Open question IDs mismatch: portal={pm.get('open_question_ids_now')}, report={rm.get('open_question_ids')}, ledger={led_info['open_question_ids']}"
+        )
+    if legal_rev["verified"]:
+        if pm.get("legal_ledger_vn_reviewed_date") != legal_rev["reviewed_date"]:
+            errors.append(f"Portal legal review date {pm.get('legal_ledger_vn_reviewed_date')} != {legal_rev['reviewed_date']}")
+        if (rep_data.get("legal_review") or {}).get("reviewed_date") != legal_rev["reviewed_date"]:
+            errors.append("Weekly report legal_review.reviewed_date mismatch")
+
+    # Quantitative claim metadata schema check
+    q_claims = rep_data.get("quantitative_claims", [])
+    if len(q_claims) < 5:
+        errors.append("vndaru_weekly_report.json missing structured quantitative_claims array")
+    for qc in q_claims:
+        for req_k in ("claim_id", "period", "metric", "value", "unit", "is_provisional", "verifier_url"):
+            if req_k not in qc:
+                errors.append(f"quantitative_claim missing field {req_k!r}: {qc}")
+        if not str(qc.get("verifier_url", "")).startswith(site_base):
+            errors.append(f"quantitative_claim verifier_url outside site_base: {qc.get('verifier_url')}")
+
+    # 3. Latest Markdown, HTML & PDF report checks
+    md_vi = (rep_dir / "VN_DARU_Weekly_Report_Latest.md").read_text(encoding="utf-8")
+    md_en = (rep_dir / "VN_DARU_Weekly_Report_Latest_EN.md").read_text(encoding="utf-8")
+    html_vi = (rep_dir / "VN_DARU_Weekly_Report_Latest.html").read_text(encoding="utf-8")
+    html_en = (rep_dir / "VN_DARU_Weekly_Report_Latest_EN.html").read_text(encoding="utf-8")
+
+    for name_t, txt_vi in (("Latest.md", md_vi), ("Latest.html", html_vi)):
+        for expected_tok in (
+            fmt_num_vi(s13["ma13_daru"]),
+            fmt_num_vi(s13["pooled13_daru"]),
+            fmt_num_vi(s13["ci13_lo"]),
+            fmt_num_vi(s13["ci13_hi"]),
+            *led_info["open_question_ids"],
+        ):
+            if expected_tok not in txt_vi:
+                errors.append(f"{name_t} missing expected synchronized token {expected_tok!r}")
+        if "Q16" in txt_vi:
+            errors.append(f"{name_t} still contains nonexistent question code Q16")
+        if re.search(r"4\s*tuần[^.]{0,140}nằm trong khoảng", txt_vi, re.I):
+            errors.append(f"{name_t} contains prohibited 4-week vs 13-week within-interval claim")
+
+    for name_t, txt_en in (("Latest_EN.md", md_en), ("Latest_EN.html", html_en)):
+        for expected_tok in (
+            fmt_num_en(s13["ma13_daru"]),
+            fmt_num_en(s13["pooled13_daru"]),
+            fmt_num_en(s13["ci13_lo"]),
+            fmt_num_en(s13["ci13_hi"]),
+            *led_info["open_question_ids"],
+        ):
+            if expected_tok not in txt_en:
+                errors.append(f"{name_t} missing expected synchronized token {expected_tok!r}")
+        if "Q16" in txt_en:
+            errors.append(f"{name_t} still contains nonexistent question code Q16")
+        if re.search(r"4-week[^.]{0,140}(lies within|within the 13-week)", txt_en, re.I):
+            errors.append(f"{name_t} contains prohibited 4-week vs 13-week within-interval claim")
+
+    errors.extend(verify_pdf_file(rep_dir / "VN_DARU_Weekly_Report_Latest.pdf"))
+    errors.extend(verify_pdf_file(rep_dir / "VN_DARU_Weekly_Report_Latest_EN.pdf"))
+
+    # 4. Open Graph PNG 1200x630 checks
+    og_main = docs_dir / "assets" / "og-preview.png"
+    if not og_main.is_file():
+        errors.append("Missing docs/assets/og-preview.png")
+    else:
+        w_og, h_og = read_png_dimensions(og_main)
+        if (w_og, h_og) != (1200, 630):
+            errors.append(f"og-preview.png dimensions {(w_og, h_og)} != (1200, 630)")
+
+    og_period = docs_dir / "assets" / "og" / f"ban-tin-{period_end_monday}.png"
+    if not og_period.is_file():
+        errors.append(f"Missing period OG card: docs/assets/og/ban-tin-{period_end_monday}.png")
+    else:
+        for og_p in sorted((docs_dir / "assets" / "og").glob("ban-tin-*.png")):
+            wp, hp = read_png_dimensions(og_p)
+            if (wp, hp) != (1200, 630):
+                errors.append(f"{og_p.name} dimensions {(wp, hp)} != (1200, 630)")
+
+    # 5. Homepage static HTML & Peak Event Label Check
+    idx_html_p = docs_dir / "index.html"
+    idx_soup = BeautifulSoup(idx_html_p.read_text(encoding="utf-8"), "lxml")
+
+    el_13w = idx_soup.find(id="kpi13wMean")
+    if not el_13w or el_13w.get_text(strip=True) != fmt_num_vi(s13["ma13_daru"]):
+        errors.append(
+            f"docs/index.html #kpi13wMean mismatch: got {el_13w.get_text(strip=True) if el_13w else None}, expected {fmt_num_vi(s13['ma13_daru'])}"
+        )
+    el_open = idx_soup.find(id="kpiOpenQ")
+    exp_open_str = f"{led_info['open_questions']} / {led_info['total_questions']}"
+    if not el_open or el_open.get_text(strip=True) != exp_open_str:
+        errors.append(
+            f"docs/index.html #kpiOpenQ mismatch: got {el_open.get_text(strip=True) if el_open else None}, expected {exp_open_str}"
+        )
+    el_pk_sub = idx_soup.find(id="kpiPeakSub")
+    if el_pk_sub and pm.get("peak_week") != "2025-03-03":
+        pk_sub_txt = el_pk_sub.get_text(" ", strip=True)
+        if "Chỉ thị 05" in pk_sub_txt or "Directive 05" in pk_sub_txt:
+            errors.append(f"docs/index.html #kpiPeakSub hardcoded Directive 05 onto non-matching peak week {pm.get('peak_week')}")
+
+    # 6. Editorial Draft & Unapproved Note Exclusion Check
+    notes_cat = load_notes_catalog(repo_root)
+    authors_map = load_authors_registry(repo_root)
+    withheld_titles: list[str] = []
+    notes_dir = repo_root / "content" / "notes"
+    if notes_dir.is_dir():
+        for md_p in sorted(notes_dir.glob("*.md")):
+            if md_p.name.startswith("_"):
+                continue
+            info = inspect_note_file(md_p, repo_root, authors_map, base_path=base_path)
+            if not info["is_publishable"] and len(info["title"]) >= 12:
+                withheld_titles.append(info["title"])
+
+    for forbidden_dir in (docs_dir / "notes", docs_dir / "content"):
+        if forbidden_dir.exists():
+            errors.append(f"Forbidden raw editorial directory inside public docs/: {forbidden_dir}")
+
+    if withheld_titles:
+        public_check_files = [
+            data_dir / "vndaru_portal_data.json",
+            idx_html_p,
+        ]
+        for extra_f in (docs_dir / "sitemap.xml", docs_dir / "feed.xml"):
+            if extra_f.is_file():
+                public_check_files.append(extra_f)
+        if (docs_dir / "ban-tin").is_dir():
+            public_check_files.extend(sorted((docs_dir / "ban-tin").rglob("*.html")))
+        for pf in public_check_files:
+            ptxt = pf.read_text(encoding="utf-8")
+            for wt in withheld_titles:
+                if wt in ptxt:
+                    errors.append(f"Unapproved/withheld note title {wt!r} leaked into public file {pf.relative_to(repo_root)}")
+
+    # 7. Static HTML Pages, Canonical URLs, OG Images, JSON-LD & hreflang Checks
+    html_pages = [idx_html_p]
+    for sub_folder in ("ban-tin", "tac-gia", "phuong-phap", "kiem-chung", "du-lieu", "nghien-cuu-mo-rong"):
+        sf_p = docs_dir / sub_folder
+        if sf_p.is_dir():
+            html_pages.extend(sorted(sf_p.rglob("index.html")))
+
+    for hp in html_pages:
+        rel_hp = hp.relative_to(repo_root)
+        sp = BeautifulSoup(hp.read_text(encoding="utf-8"), "lxml")
+        if not sp.title or not sp.title.get_text(strip=True):
+            errors.append(f"{rel_hp}: missing <title>")
+        m_desc = sp.find("meta", attrs={"name": "description"})
+        if not m_desc or len(str(m_desc.get("content") or "").strip()) < 25:
+            errors.append(f"{rel_hp}: missing or too-short meta description")
+        h1 = sp.find("h1")
+        if not h1 or not h1.get_text(strip=True):
+            errors.append(f"{rel_hp}: missing static <h1> (no-JS readability check)")
+        canon = sp.find("link", attrs={"rel": "canonical"})
+        canon_href = str(canon.get("href") or "").strip() if canon else ""
+        if not canon_href.startswith(site_base):
+            errors.append(f"{rel_hp}: canonical URL {canon_href!r} must start with {site_base!r}")
+
+        og_img = sp.find("meta", attrs={"property": "og:image"})
+        og_url = str(og_img.get("content") or "").strip() if og_img else ""
+        if not og_url.startswith(site_base):
+            errors.append(f"{rel_hp}: og:image {og_url!r} must start with {site_base!r}")
+        else:
+            local_og = map_site_url_to_local_path(og_url, site_base, docs_dir)
+            if not local_og or not local_og.is_file():
+                errors.append(f"{rel_hp}: og:image target file missing on disk ({og_url})")
+            else:
+                w_i, h_i = read_png_dimensions(local_og)
+                if (w_i, h_i) != (1200, 630):
+                    errors.append(f"{rel_hp}: og:image {local_og.name} is {(w_i, h_i)}, expected (1200, 630)")
+
+        # Root-domain link escape guard (`/foo` without `/VN-DARU-2/` breaks on GitHub Project Pages!)
+        for a_tag in sp.find_all(["a", "link"], href=True):
+            href = str(a_tag["href"]).strip()
+            if href.startswith("/") and not href.startswith(base_path) and not href.startswith("//"):
+                errors.append(f"{rel_hp}: root-relative URL {href!r} escapes project base_path {base_path!r}")
+            if href.startswith(site_origin + "/") and not href.startswith(site_base):
+                errors.append(f"{rel_hp}: absolute URL {href!r} points to github.io root instead of {site_base!r}")
+
+        # hreflang discipline: only valid when distinct language URLs exist
+        hreflangs = sp.find_all("link", attrs={"rel": "alternate", "hreflang": True})
+        if hreflangs:
+            hl_urls = [str(x.get("href") or "").strip() for x in hreflangs if str(x.get("hreflang")).lower() != "x-default"]
+            if len(hl_urls) != len(set(hl_urls)):
+                errors.append(f"{rel_hp}: duplicate hreflang URLs declared without separate language URLs")
+
+        # JSON-LD validation
+        page_has_signed_note = bool(sp.find(attrs={"data-signed-note": "true"}))
+        for ld_tag in sp.find_all("script", attrs={"type": "application/ld+json"}):
+            try:
+                ld_obj = json.loads(ld_tag.string or "")
+            except Exception as exc:
+                errors.append(f"{rel_hp}: invalid JSON-LD ({exc})")
+                continue
+            nodes = ld_obj.get("@graph", [ld_obj]) if isinstance(ld_obj, dict) else (ld_obj if isinstance(ld_obj, list) else [])
+            for node in nodes:
+                if not isinstance(node, dict):
+                    continue
+                ntype = node.get("@type")
+                if ntype == "Dataset" and "24855725" in json.dumps(node):
+                    if node.get("temporalCoverage") != "2021-01-04/2026-11-29":
+                        errors.append(
+                            f"{rel_hp}: Dataset schema linked to DOI v2.3.5 must keep temporalCoverage '2021-01-04/2026-11-29' (got {node.get('temporalCoverage')!r})"
+                        )
+                if ntype in ("Article", "NewsArticle", "BlogPosting", "ScholarlyArticle") and not page_has_signed_note:
+                    errors.append(f"{rel_hp}: Schema.org {ntype} attached to page without an approved human-authored article/note")
+
+    # 8. sitemap.xml & feed.xml checks (when generated)
+    sm_path = docs_dir / "sitemap.xml"
+    if sm_path.is_file():
+        try:
+            sm_root = ET.fromstring(sm_path.read_text(encoding="utf-8"))
+            ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+            locs = [el.text.strip() for el in sm_root.findall("sm:url/sm:loc", ns) if el.text]
+            if not locs:
+                errors.append("docs/sitemap.xml contains zero <loc> entries")
+            if len(locs) != len(set(locs)):
+                errors.append("docs/sitemap.xml contains duplicate URLs")
+            for loc in locs:
+                if not loc.startswith(site_base):
+                    errors.append(f"sitemap.xml URL outside {site_base}: {loc}")
+                if "?" in loc or "#" in loc:
+                    errors.append(f"sitemap.xml must not contain query parameters or fragments: {loc}")
+                mapped = map_site_url_to_local_path(loc, site_base, docs_dir)
+                if not mapped or not mapped.is_file():
+                    errors.append(f"sitemap.xml URL does not resolve to a built file in docs/: {loc}")
+        except Exception as exc:
+            errors.append(f"Invalid docs/sitemap.xml: {exc}")
+
+    feed_path = docs_dir / "feed.xml"
+    if feed_path.is_file():
+        try:
+            fd_root = ET.fromstring(feed_path.read_text(encoding="utf-8"))
+            atom_ns = {"a": "http://www.w3.org/2005/Atom"}
+            links = [el.attrib.get("href", "") for el in fd_root.findall(".//a:link", atom_ns) if el.attrib.get("href")]
+            if not links:
+                errors.append("docs/feed.xml contains zero <link> elements")
+            for lk in links:
+                if not lk.startswith(site_base):
+                    errors.append(f"feed.xml link outside {site_base}: {lk}")
+        except Exception as exc:
+            errors.append(f"Invalid docs/feed.xml: {exc}")
+
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = argv if argv is not None else sys.argv[1:]
+    repo_root = Path(args[0]).resolve() if args else Path(".").resolve()
+    errs = verify_repository_build(repo_root)
+    if errs:
+        for e in errs:
+            print(f"[SITE-VERIFY FAIL] {e}", file=sys.stderr)
+        return 1
+    print("[SITE-VERIFY PASS] All CSV, JSON/JS, HTML, MD, PDF, 1200x630 OG PNG, schema, and draft-isolation checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

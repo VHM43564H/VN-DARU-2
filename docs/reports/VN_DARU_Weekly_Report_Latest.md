@@ -5,7 +5,7 @@
 > *Automated data bulletin disclosure: The figures and descriptive sentences below are generated deterministically from the dataset and text classifier via tested templates, separate from signed author commentary. Because single-week counts are sparse (152/308 baseline weeks equal zero), readers should rely on 13-week, monthly, or quarterly aggregates.*
 
 - **Kỳ chốt Thứ Hai / Closing Monday Cycle:** `2026-12-14` (`14/12/2026`) — Tuần dữ liệu hoàn tất: `2026-12-07` đến `2026-12-13` (`07–13/12/2026`, tổng `N = 310` tuần ISO; gồm `308` tuần bản nghiên cứu cố định và `2` tuần cập nhật)
-- **Thời điểm dựng tệp / File Build Timestamp:** `2026-12-20 13:26 ICT` (`Repository build from current CSV release` • `Dự kiến cập nhật sáng thứ Hai (08:00 ICT / 01:00 UTC)`)
+- **Thời điểm dựng tệp / File Build Timestamp:** `2026-12-20 14:38 ICT` (`Repository build from current CSV release` • `Dự kiến cập nhật sáng thứ Hai (08:00 ICT / 01:00 UTC)`)
 - **Đồng tác giả bộ dữ liệu / Dataset Co-Authors:** Huỳnh Tấn Tới (`0009-0008-2542-6645`) & Trần Thị Mỹ Hướng (`0009-0000-8579-680X`, Tác giả liên hệ)
 - **DOI bản nghiên cứu cố định (`v2.3.5` · 308 tuần):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **Website:** `https://vhm43564h.github.io/VN-DARU-2/`
 
