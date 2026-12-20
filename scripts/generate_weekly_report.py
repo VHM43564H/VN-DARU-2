@@ -95,105 +95,114 @@ DISCLAIMER_EN = (
 )
 
 
-def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
-    """Returns `(category_vi, category_en, summary_vi, summary_en)` — system topic hints from URL, NEVER verbatim titles."""
-    u = str(url).lower()
-    is_vn = int(row.get("pred_2_is_vn_reg", 0)) == 1
-    is_crime = int(row.get("pred_6_crime_only", 0)) == 1 or any(
-        x in u for x in ("lua-dao", "bat-tam-giam", "chiem-doat", "shark-binh")
-    )
-    is_fgn_geo = any(
-        x in u
-        for x in (
-            "han-quoc",
-            "hoa-ky",
-            "sec-",
-            "fed-",
-            "-fed-",
-            "mica",
-            "chau-au",
-            "singapore",
-            "hong-kong",
-            "nhat-ban",
-            "trung-quoc",
-        )
-    )
+def format_model_index_membership(is_vn_reg: int, is_daru: int) -> dict[str, str]:
+    """
+    Deterministically describes which indices the frozen classifier assigned an article to,
+    strictly from `pred_2_is_vn_reg` (VN-DARA) and `pred_3_is_vn_strict_u` (VN-DARU).
+    Never uses URL keywords, personal names, or place names to alter index membership.
+    """
+    in_a = int(is_vn_reg) == 1
+    in_u = int(is_daru) == 1
+    if in_a and in_u:
+        st_vi = "Mô hình xếp bài này vào nhóm chính sách (VN-DARA) và nhóm nêu điểm chưa rõ (VN-DARU)."
+        st_en = "Model classified this article into the policy group (VN-DARA) and unresolved-points group (VN-DARU)."
+    elif in_a and not in_u:
+        st_vi = "Mô hình xếp bài này vào nhóm chính sách (VN-DARA). Bài không thuộc nhóm nêu điểm chưa rõ (VN-DARU)."
+        st_en = "Model classified this article into the policy group (VN-DARA). Not in the unresolved-points group (VN-DARU)."
+    elif (not in_a) and in_u:
+        st_vi = "Mô hình không xếp bài này vào nhóm chính sách (VN-DARA), có cờ nêu điểm chưa rõ."
+        st_en = "Model did not classify into the policy group (VN-DARA); flagged unresolved points."
+    else:
+        st_vi = "Mô hình không xếp bài này vào nhóm chính sách trong nước (ngoài VN-DARA và VN-DARU)."
+        st_en = "Model did not classify this article into the domestic policy group (outside VN-DARA and VN-DARU)."
+    return {
+        "index_status_vi": st_vi,
+        "index_status_en": st_en,
+        "in_dara_vi": "Có" if in_a else "Không",
+        "in_daru_vi": "Có" if in_u else "Không",
+        "in_dara_en": "Yes" if in_a else "No",
+        "in_daru_en": "Yes" if in_u else "No",
+    }
 
-    if is_crime:
-        return (
-            "Vụ việc hình sự / gian lận (ngoài chỉ số)",
-            "Criminal / Fraud Case (Excluded from Index)",
-            "Bài viết về điều tra hoặc cảnh báo hành vi lừa đảo liên quan đến tiền ảo không phép",
-            "article covering investigation or warnings on unlicensed crypto fraud schemes",
-        )
-    if is_fgn_geo or not is_vn:
-        if "han-quoc" in u and ("rua-tien" in u or "san-nuoc-ngoai" in u):
-            return (
-                "Tin quốc tế (Hàn Quốc — phòng, chống rửa tiền)",
-                "Foreign News (South Korea — AML)",
-                "Bài viết về quy định kiểm soát chống rửa tiền đối với giao dịch qua sàn nước ngoài và ví cá nhân tại Hàn Quốc",
-                "article on South Korean anti-money-laundering controls for offshore exchanges and self-hosted wallets",
-            )
-        if "han-quoc" in u:
-            return (
-                "Tin quốc tế (Hàn Quốc)",
-                "Foreign News (South Korea)",
-                "Bài viết về tiến trình xây dựng khung pháp lý tài sản mã hóa tại Hàn Quốc",
-                "article on digital-asset legislative developments in South Korea",
-            )
-        if "fed" in u or "lai-suat" in u:
-            return (
-                "Tin thị trường quốc tế",
-                "Foreign Market Coverage",
-                "Bài viết về diễn biến lãi suất tại Mỹ và biến động giá trên thị trường tài sản mã hóa quốc tế",
-                "article on US interest-rate expectations and global crypto-asset price movements",
-            )
-        return (
-            "Tin quốc tế",
-            "Foreign Regulatory / Market News",
-            "Bài viết đề cập diễn biến pháp lý hoặc thị trường tài sản mã hóa ở nước ngoài",
-            "article covering foreign digital-asset regulatory or market developments",
-        )
-    if any(x in u for x in ("phap-nhan-thuong-mai", "20-ty-dong")):
-        return (
-            "Dự thảo mức phạt pháp nhân (trong nước)",
-            "Draft Corporate Sanctions (Domestic)",
-            "Bài viết về đề xuất mức phạt tiền đối với pháp nhân thương mại vi phạm quy định tài sản mã hóa",
-            "article on proposed monetary fines for corporate entities violating crypto-asset rules",
-        )
-    if any(x in u for x in ("bo-luat-hinh-su", "bo-sung-toi-danh", "toi-danh")):
-        return (
-            "Dự thảo Bộ luật Hình sự (trong nước)",
-            "Draft Penal Code Provisions (Domestic)",
-            "Bài viết về đề xuất bổ sung tội danh liên quan đến tài sản mã hóa trong dự thảo sửa đổi Bộ luật Hình sự",
-            "article on proposals adding crypto-related offenses to the draft amended Penal Code",
-        )
+
+def suggest_url_topic_hint(url: str) -> tuple[str, str]:
+    """
+    Returns `(topic_hint_vi, topic_hint_en)` — cautious topic hint from generic policy terms in URL slug.
+    Strictly decoupled from model classification flags; never uses personal names or geographic names
+    to assert criminal nature, foreign scope, or index inclusion/exclusion.
+    """
+    u = str(url or "").lower()
     if any(x in u for x in ("co-kip-khoi-dong", "khoi-dong", "thang-cuoi-nam")):
         return (
-            "Tiến độ thí điểm (trong nước)",
-            "Pilot Implementation Timeline (Domestic)",
-            "Bài viết thảo luận về tiến độ chuẩn bị và thời điểm vận hành thị trường thí điểm tài sản mã hóa",
-            "article discussing preparation timelines for launching the domestic pilot crypto-asset market",
+            "Gợi ý chủ đề từ đường dẫn: tiến độ chuẩn bị thí điểm thị trường tài sản mã hóa",
+            "URL slug topic hint: preparation timeline for pilot crypto-asset market",
         )
     if any(x in u for x in ("thi-diem", "cap-phep", "nghi-quyet-05", "san-giao-dich", "96-qd")):
         return (
-            "Cấp phép và thí điểm (trong nước)",
-            "Licensing & Pilot Rules (Domestic)",
-            "Bài viết về quy định cấp phép và chuẩn bị hồ sơ tham gia thị trường thí điểm tài sản mã hóa",
-            "article on licensing requirements and application procedures under the pilot framework",
+            "Gợi ý chủ đề từ đường dẫn: quy định cấp phép và thí điểm dịch vụ tài sản mã hóa",
+            "URL slug topic hint: licensing and pilot rules for crypto-asset services",
         )
-    if any(x in u for x in ("thue", "ke-toan", "32-2026", "41-2026", "15-2026")):
+    if any(x in u for x in ("thue", "ke-toan", "32-2026", "41-2026", "15-2026", "uu-dai-thue")):
         return (
-            "Thuế và kế toán (trong nước)",
-            "Tax & Accounting (Domestic)",
-            "Bài viết về quy định thuế chuyển nhượng và hạch toán kế toán đối với tài sản mã hóa",
-            "article on tax withholding and accounting rules for crypto-asset transactions",
+            "Gợi ý chủ đề từ đường dẫn: thuế và hạch toán kế toán đối với tài sản mã hóa",
+            "URL slug topic hint: tax and accounting rules for crypto-assets",
+        )
+    if any(x in u for x in ("rua-tien", "fatf", "travel-rule")):
+        return (
+            "Gợi ý chủ đề từ đường dẫn: phòng, chống rửa tiền đối với giao dịch tài sản mã hóa",
+            "URL slug topic hint: anti-money-laundering controls on crypto transactions",
+        )
+    if any(x in u for x in ("trung-tam-tai-chinh", "tai-chinh-so")):
+        return (
+            "Gợi ý chủ đề từ đường dẫn: định hướng trung tâm tài chính số và tài sản mã hóa",
+            "URL slug topic hint: digital financial center and crypto-asset policy",
+        )
+    if any(x in u for x in ("ngan-hang-nha-nuoc", "canh-bao")):
+        return (
+            "Gợi ý chủ đề từ đường dẫn: thông tin quản lý và cảnh báo về tiền số",
+            "URL slug topic hint: regulatory notice and warning on digital currencies",
+        )
+    if any(x in u for x in ("phap-nhan-thuong-mai", "20-ty-dong", "xu-phat", "284-2026")):
+        return (
+            "Gợi ý chủ đề từ đường dẫn: mức xử phạt hành chính liên quan đến tài sản mã hóa",
+            "URL slug topic hint: administrative sanctions related to crypto-assets",
+        )
+    if any(x in u for x in ("bo-luat-hinh-su", "bo-sung-toi-danh", "toi-danh")):
+        return (
+            "Gợi ý chủ đề từ đường dẫn: đề xuất quy định tội danh liên quan đến tài sản mã hóa",
+            "URL slug topic hint: Penal Code amendment proposals related to crypto-assets",
+        )
+    if any(x in u for x in ("dau-tu-tien-ao", "app-gia", "lua-dao", "bat-tam-giam", "chiem-doat")):
+        return (
+            "Gợi ý chủ đề từ đường dẫn: cảnh báo hoặc vụ việc liên quan đến đầu tư tiền ảo",
+            "URL slug topic hint: warning or case involving virtual-currency investment schemes",
+        )
+    if any(x in u for x in ("lai-suat", "trai-phieu", "quy-huu-tri")):
+        return (
+            "Gợi ý chủ đề từ đường dẫn: diễn biến thị trường tài chính và tài sản mã hóa",
+            "URL slug topic hint: financial market and crypto-asset developments",
         )
     return (
-        "Chính sách tài sản số (trong nước)",
-        "Domestic Digital-Asset Policy",
-        "Bài viết thảo luận quy định quản lý tài sản số trong nước",
-        "article discussing domestic digital-asset regulatory rules",
+        "Gợi ý chủ đề từ đường dẫn: tin, bài có từ khóa liên quan đến tiền số hoặc tài sản mã hóa",
+        "URL slug topic hint: article matching digital-asset or crypto keywords",
+    )
+
+
+def classify_story_theme(url: str, row: pd.Series) -> tuple[str, str, str, str]:
+    """
+    Backward-compatible helper returning `(index_status_vi, index_status_en, topic_hint_vi, topic_hint_en)`.
+    Keeps index membership strictly tied to model columns `pred_2_is_vn_reg` and `pred_3_is_vn_strict_u`.
+    """
+    idx_info = format_model_index_membership(
+        int(row.get("pred_2_is_vn_reg", 0)),
+        int(row.get("pred_3_is_vn_strict_u", 0)),
+    )
+    hint_vi, hint_en = suggest_url_topic_hint(url)
+    return (
+        idx_info["index_status_vi"],
+        idx_info["index_status_en"],
+        hint_vi,
+        hint_en,
     )
 
 
@@ -201,60 +210,104 @@ def extract_recent_media_signals(
     dl_dir: str,
     target_week: str,
     recent_weeks: list[str],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     man_p = os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv")
+    empty_meta = {
+        "total_week_reg_candidates": 0,
+        "total_week_dara": 0,
+        "total_week_daru": 0,
+        "shown_week_signals": 0,
+        "is_truncated": False,
+    }
     if not os.path.isfile(man_p):
-        return [], []
+        return [], [], empty_meta
     df_m = pd.read_csv(man_p, low_memory=False)
     in_sm = df_m["in_sitemap_10"].astype(str).str.lower().isin(["true", "1"])
     df_m = df_m[in_sm].copy()
     if "is_unique_paper_story_week" in df_m.columns:
         df_m = df_m[df_m["is_unique_paper_story_week"].astype(float) == 1.0]
 
-    def _rows_to_signals(sub_df: pd.DataFrame, limit: int = 16) -> list[dict[str, Any]]:
+    def _rows_to_signals(sub_df: pd.DataFrame, limit: int | None = None) -> list[dict[str, Any]]:
         if sub_df.empty:
             return []
         sub_df = sub_df.copy()
+        sub_df["_daru_i"] = sub_df["pred_3_is_vn_strict_u"].astype(int)
+        sub_df["_dara_i"] = sub_df["pred_2_is_vn_reg"].astype(int)
         sub_df["rank_score"] = (
             sub_df["pred_3_is_vn_strict_u"].astype(float) * 3.0
             + sub_df["pred_2_is_vn_reg"].astype(float) * 1.8
             + sub_df["pred_1_is_reg"].astype(float) * 0.9
             + sub_df["prob_3_is_vn_strict_u"].astype(float)
         )
-        sub_df = sub_df.sort_values(["pub_date", "rank_score"], ascending=[False, False]).head(limit)
+        sub_df = sub_df.sort_values(
+            ["_daru_i", "_dara_i", "pub_date", "rank_score"],
+            ascending=[False, False, False, False],
+        )
+        if limit is not None:
+            sub_df = sub_df.head(limit)
         out = []
         for _, r in sub_df.iterrows():
-            cat_vi, cat_en, sum_vi, sum_en = classify_story_theme(r["url"], r)
+            is_vn_reg_val = int(r.get("pred_2_is_vn_reg", 0))
+            is_daru_val = int(r.get("pred_3_is_vn_strict_u", 0))
+            is_crime_val = int(r.get("pred_6_crime_only", 0))
+            idx_info = format_model_index_membership(is_vn_reg_val, is_daru_val)
+            hint_vi, hint_en = suggest_url_topic_hint(str(r.get("url", "")))
             paper_c = str(r.get("sitemap_paper", ""))
-            u_low = str(r.get("url", "")).lower()
-            is_fgn_url = any(
-                x in u_low
-                for x in ("han-quoc", "hoa-ky", "chau-au", "singapore", "hong-kong", "nhat-ban", "trung-quoc", "fed-")
-            )
-            eff_vn_reg = 0 if is_fgn_url else int(r.get("pred_2_is_vn_reg", 0))
+            pub_d = str(r.get("pub_date", ""))
+            out_vi = OUTLET_VI_MAP.get(paper_c, paper_c)
+            out_en = OUTLET_EN_MAP.get(paper_c, paper_c)
             out.append(
                 {
-                    "pub_date": str(r.get("pub_date", "")),
+                    "pub_date": pub_d,
                     "week": str(r.get("week", "")),
                     "outlet_code": paper_c,
-                    "outlet_vi": OUTLET_VI_MAP.get(paper_c, paper_c),
-                    "outlet_en": OUTLET_EN_MAP.get(paper_c, paper_c),
-                    "headline_vi": sum_vi,
-                    "theme_en": sum_en,
-                    "category_vi": cat_vi,
-                    "category_en": cat_en,
-                    "is_vn_reg": eff_vn_reg,
-                    "is_daru": int(r.get("pred_3_is_vn_strict_u", 0)),
-                    "is_crime_only": int(r.get("pred_6_crime_only", 0)),
+                    "outlet_vi": out_vi,
+                    "outlet_en": out_en,
+                    "headline_vi": hint_vi,
+                    "theme_en": hint_en,
+                    "topic_hint_vi": hint_vi,
+                    "topic_hint_en": hint_en,
+                    "category_vi": idx_info["index_status_vi"],
+                    "category_en": idx_info["index_status_en"],
+                    "index_status_vi": idx_info["index_status_vi"],
+                    "index_status_en": idx_info["index_status_en"],
+                    "display_line_vi": f"{out_vi} · {fmt_date_natural_vi(pub_d)} · {idx_info['index_status_vi']}",
+                    "in_dara_vi": idx_info["in_dara_vi"],
+                    "in_daru_vi": idx_info["in_daru_vi"],
+                    "in_dara_en": idx_info["in_dara_en"],
+                    "in_daru_en": idx_info["in_daru_en"],
+                    "is_vn_reg": is_vn_reg_val,
+                    "is_daru": is_daru_val,
+                    "is_crime_only": is_crime_val,
                     "prob_u": round(float(r.get("prob_3_is_vn_strict_u", 0.0)), 2),
                     "url": str(r.get("url", "")),
                 }
             )
         return out
 
-    wk_signals = _rows_to_signals(df_m[(df_m["week"] == target_week) & (df_m["pred_1_is_reg"] == 1)], limit=10)
-    recent_signals = _rows_to_signals(df_m[(df_m["week"].isin(recent_weeks)) & (df_m["pred_1_is_reg"] == 1)], limit=16)
-    return wk_signals, recent_signals
+    wk_sub = df_m[
+        (df_m["week"] == target_week)
+        & ((df_m["pred_1_is_reg"].astype(int) == 1) | (df_m["pred_2_is_vn_reg"].astype(int) == 1))
+    ]
+    total_wk_reg = int(len(wk_sub))
+    total_wk_dara = int((wk_sub["pred_2_is_vn_reg"].astype(int) == 1).sum()) if not wk_sub.empty else 0
+    total_wk_daru = int((wk_sub["pred_3_is_vn_strict_u"].astype(int) == 1).sum()) if not wk_sub.empty else 0
+    # Always preserve 100% of domestic policy (VN-DARA) rows so readers can reconcile every single counted article
+    wk_limit = max(20, total_wk_dara)
+    wk_signals = _rows_to_signals(wk_sub, limit=wk_limit)
+    sig_meta = {
+        "total_week_reg_candidates": total_wk_reg,
+        "total_week_dara": total_wk_dara,
+        "total_week_daru": total_wk_daru,
+        "shown_week_signals": len(wk_signals),
+        "is_truncated": len(wk_signals) < total_wk_reg,
+    }
+    rec_sub = df_m[
+        (df_m["week"].isin(recent_weeks))
+        & ((df_m["pred_1_is_reg"].astype(int) == 1) | (df_m["pred_2_is_vn_reg"].astype(int) == 1))
+    ]
+    recent_signals = _rows_to_signals(rec_sub, limit=20)
+    return wk_signals, recent_signals, sig_meta
 
 
 def _load_site_base_url(repo_root: str | Path | None) -> str:
@@ -441,7 +494,7 @@ def compute_report_statistics(
             )
 
     recent_4_weeks = wk["week"].iloc[-4:].astype(str).tolist()
-    wk_signals, recent_signals = extract_recent_media_signals(dl_dir, wk_start, recent_4_weeks)
+    wk_signals, recent_signals, wk_signals_meta = extract_recent_media_signals(dl_dir, wk_start, recent_4_weeks)
 
     tail_n = min(52, len(wk))
     wk_tail = wk.iloc[-tail_n:].copy()
@@ -683,6 +736,7 @@ def compute_report_statistics(
         "outlets": outlets_breakdown,
         "bars_13w": bars_13w,
         "week_signals": wk_signals,
+        "week_signals_meta": wk_signals_meta,
         "recent_signals": recent_signals,
         "tail52": {
             "weeks": wk_tail["week"].astype(str).tolist(),
@@ -755,7 +809,8 @@ def render_automated_narrative(
     open_codes_en = ", ".join(open_ids) if open_ids else "none"
     rev_date_nat = fmt_date_natural_vi(lr["reviewed_date"]) if (lr.get("verified") and lr.get("reviewed_date")) else "chưa xác minh"
 
-    # 1. Primary weekly sentence & short headline (zero repeated date in short_headline)
+    # 1. Primary weekly sentence & short headline (zero repeated date in headline)
+    is_true_zero_week = (not data_incomplete) and (n_daru == 0) and (round(float(m["vn_daru"]), 2) == 0.0)
     if data_incomplete:
         miss_start = str(stats.get("missing_week_start") or wk_start)
         miss_end = stats.get("missing_week_end")
@@ -763,9 +818,12 @@ def render_automated_narrative(
         week_story_vi = inc_notice["vi"]
         wk_daru_sent_en = inc_notice["en"]
         short_headline_vi = "Đang kiểm tra số liệu tuần mới"
-        headline_vi = f"Tuần {fmt_week_natural_vi(miss_start, miss_end, include_year=True)} · Đang kiểm tra số liệu"
+        headline_vi = "Đang kiểm tra số liệu tuần mới"
     else:
-        headline_vi = f"Tuần {wk_range_vi} · Báo chí viết gì về chính sách tài sản số?"
+        if is_true_zero_week and op_q > 0:
+            headline_vi = f"Vì sao VN-DARU bằng 0 mà vẫn còn {op_q} câu hỏi pháp lý?"
+        else:
+            headline_vi = "Báo chí viết gì về chính sách tài sản số tuần này?"
         if n_dara == 0:
             week_story_vi = "Tuần này, mô hình không ghi nhận bài nào về chính sách tài sản số trong nước trên 10 báo được theo dõi."
             wk_daru_sent_en = "No domestic digital-asset policy articles were recorded across the 10 monitored newspapers."
@@ -851,12 +909,11 @@ def render_automated_narrative(
                 f"(4-week weekly-score mean {fmt_num_en(m['ma4_daru'])}; descriptive count within the 10-newspaper panel)."
             )
 
-    # 3. Dynamic Legal Contrast & Open Question Example
+    # 3. Dynamic Legal Contrast & Open Question Example (never repeating headline verbatim in body)
     ex_q = select_open_question_example(open_ids, editorial_doc, preferred_qid="Q03")
-    is_true_zero_week = (not data_incomplete) and (n_daru == 0) and (round(float(m["vn_daru"]), 2) == 0.0)
 
     if is_true_zero_week and op_q > 0:
-        legal_why_heading = f"Vì sao VN-DARU bằng 0 mà vẫn còn {op_q} câu hỏi pháp lý?"
+        legal_why_heading = "Tin báo chí trong tuần và rà soát văn bản pháp luật"
         if lr.get("verified") and lr.get("reviewed_date"):
             legal_why_para = (
                 f"Điểm 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
@@ -985,15 +1042,15 @@ def render_automated_narrative(
 
     outlets_vi = ", ".join(stats["active_daru_outlets_vi"]) if stats["active_daru_outlets_vi"] else "chưa có báo nào ghi nhận bài trong nhóm này"
     outlets_en = ", ".join(stats["active_daru_outlets_en"]) if stats["active_daru_outlets_en"] else "none"
-    dom_sigs = [s for s in stats.get("week_signals", []) if s["is_vn_reg"] == 1 and s["is_crime_only"] == 0]
+    dom_sigs = [s for s in stats.get("week_signals", []) if s["is_vn_reg"] == 1]
     if dom_sigs:
         dom_list_en = "; ".join(
-            f"{s['outlet_en']} ({s['pub_date']}) — Automated topic summary: {s['theme_en']}"
-            for s in dom_sigs[:3]
+            f"{s['outlet_en']} ({s['pub_date']}) — {s['index_status_en']} ({s['theme_en']})"
+            for s in dom_sigs[:4]
         )
-        dom_note_en = f"Recorded domestic policy articles during the week include: {dom_list_en}."
+        dom_note_en = f"Recorded domestic policy articles (VN-DARA) during the week include: {dom_list_en}."
     else:
-        dom_note_en = "No new domestic policy articles (outside excluded crime/fraud items) were recorded during the week."
+        dom_note_en = "No domestic policy articles (VN-DARA) were recorded during the week."
 
     p1_vi = (
         f"{week_story_vi} {four_week_vi} "
@@ -1052,33 +1109,47 @@ def render_automated_narrative(
         prov_vi_sent = f"Số liệu tuần {wk_range_vi} đang ở diện tạm tính và có thể thay đổi."
         status_lbl_en = "provisional one-sided live extension (is_provisional = 1)"
     elif stats["is_provisional_week"]:
-        prov_vi_sent = f"Tuần {wk_range_vi} nằm ở biên phải của bản v2.3.5 nên mang cờ tạm tính."
-        status_lbl_en = "fixed research release v2.3.5 — provisional right-edge week (is_provisional = 1)"
+        prov_vi_sent = f"Tuần {wk_range_vi} thuộc 4 tuần cuối còn tạm tính của bản v2.3.5."
+        status_lbl_en = "fixed research release v2.3.5 — 4 trailing provisional weeks (is_provisional = 1)"
     else:
         prov_vi_sent = f"Tuần {wk_range_vi} thuộc bản nghiên cứu cố định v2.3.5."
         status_lbl_en = "fixed research release v2.3.5 (is_provisional = 0)"
 
     p4_vi = (
-        f"{prov_vi_sent} Trên mẫu kiểm tra 150 bài, mô hình đạt độ chính xác khoảng 55,5% (precision) "
-        "và nhận diện được khoảng 21,3% số bài có nêu điểm chưa rõ (recall, khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). "
+        f"{prov_vi_sent} Trên mẫu kiểm tra 150 bài, trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, "
+        "khoảng 55,5% được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, "
+        "mô hình tìm được khoảng 21,3% (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). "
         "Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót."
     )
     p4_en = (
         f"Model limits & data status: Week {wk_start} to {wk_end} belongs to the {status_lbl_en}. "
-        f"On the N = 150 AI-assisted co-author-reviewed sample, estimated precision among articles labeled DARU is 0.555 "
-        f"and sensitivity (recall) is 0.213 (wide 95% posterior interval [0.093, 0.427]). These sample estimates do not generalize to "
+        f"On the N = 150 AI-assisted co-author-reviewed sample, among articles the model classified into the unresolved-points group, "
+        f"about 55.5% were confirmed by the authors (precision = 0.555); among articles the authors identified as mentioning unresolved points, "
+        f"the model found about 21.3% (recall = 0.213, 95% posterior interval [0.093, 0.427]). These sample estimates do not generalize to "
         f"site-wide accuracy or exact weekly missed-article counts; VN-DARU tracks relative over-time variation in labeled coverage within the 10-outlet panel."
     )
 
-    date_status_vi = f"Tuần {wk_range_vi} · Kỳ {close_cycle_vi}" + (" · Tạm tính" if stats["is_provisional_week"] else "")
-    status_badge_vi = "Bản tin tự động · Số liệu tạm tính" if stats["is_provisional_week"] else "Bản tin tự động · Bản nghiên cứu cố định"
+    if data_incomplete:
+        miss_lbl_vi = fmt_week_natural_vi(str(stats.get("missing_week_start") or wk_start), stats.get("missing_week_end"), include_year=True)
+        eyebrow_vi = f"Bản tin tự động · Tuần {miss_lbl_vi} · Đang kiểm tra số liệu"
+        status_badge_vi = "Bản tin tự động · Đang kiểm tra số liệu"
+    elif stats["is_provisional_week"]:
+        eyebrow_vi = f"Bản tin tự động · Tuần {wk_range_vi} · Số liệu tạm tính"
+        status_badge_vi = "Bản tin tự động · Số liệu tạm tính"
+    else:
+        eyebrow_vi = f"Bản tin tự động · Tuần {wk_range_vi} · Bản nghiên cứu cố định"
+        status_badge_vi = "Bản tin tự động · Bản nghiên cứu cố định"
+    date_status_vi = eyebrow_vi
+    period_info_vi = f"Kỳ công bố: {close_cycle_vi} · Tuần dữ liệu: {wk_range_vi}"
 
     narrative_vi: dict[str, Any] = {
         "headline": headline_vi,
         "short_headline": short_headline_vi,
         "share_title": f"VN-DARU tuần {wk_range_vi} | {short_headline_vi}",
         "meta_description": week_story_vi,
+        "eyebrow_line": eyebrow_vi,
         "date_status_line": date_status_vi,
+        "period_info_line": period_info_vi,
         "status_badge": status_badge_vi,
         "week_story_para": week_story_vi,
         "four_week_para": four_week_vi,
@@ -1134,7 +1205,6 @@ def build_report_payload(
 def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
     m = payload["metrics"]
     n_vi = payload["narrative"]["vi"]
-    n_en = payload["narrative"]["en"]
     lr = payload["legal_review"]
     wk_range_vi = fmt_week_natural_vi(payload["week_start"], payload["week_end"], include_year=True)
     close_vi = fmt_date_natural_vi(payload["closing_monday_cycle"])
@@ -1148,32 +1218,41 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
         f"| {o['name_vi']} (`{o['code']}`) | {fmt_int_vi(o['tot_raw'])} | {o['dara']} | {o['daru']} |"
         for o in payload["outlets"]
     )
-    sigs = payload.get("week_signals", [])[:8]
+    all_sigs = payload.get("week_signals", [])
+    sig_meta = payload.get("week_signals_meta") or {}
+    tot_reg = int(sig_meta.get("total_week_reg_candidates", len(all_sigs)))
+    sigs = all_sigs[:16]
+    is_partial_sigs = len(sigs) < tot_reg
+    sig_heading_md = "Một số bài để đối chiếu" if is_partial_sigs else "Bài báo để đối chiếu"
     if sigs:
+        sig_note_md = (
+            f"*Hiển thị {len(sigs)} trong {tot_reg} bài đưa vào đối chiếu; cột chỉ số phản ánh đúng nhãn của mô hình, phần gợi ý chủ đề lấy tự động từ đường dẫn (không phải tiêu đề gốc của báo).*\n\n"
+            if is_partial_sigs
+            else "*Cột chỉ số phản ánh đúng kết quả phân loại của mô hình; gợi ý chủ đề lấy tự động từ đường dẫn, không phải tiêu đề gốc của báo.*\n\n"
+        )
+        sig_tbl_rows = "\n".join(
+            f"| {s['outlet_vi']} | {fmt_date_natural_vi(s['pub_date'])} | {s.get('in_dara_vi', 'Có' if s['is_vn_reg'] == 1 else 'Không')} | "
+            f"{s.get('in_daru_vi', 'Có' if s['is_daru'] == 1 else 'Không')} | "
+            f"{s.get('index_status_vi', s['category_vi'])} ({s.get('topic_hint_vi', s['headline_vi']).lower()}) · [Mở bài báo]({s['url']}) |"
+            for s in sigs
+        )
         sig_lines = (
-            "*Chủ đề do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc của báo.*\n\n"
-            + "\n".join(
-                f"- {s['outlet_vi']} · {fmt_date_natural_vi(s['pub_date'])} · {s['category_vi']} — {s['headline_vi'].lower()} ([Mở bài báo]({s['url']}))"
-                for s in sigs
-            )
+            sig_note_md
+            + "| Báo | Ngày đăng | Nhóm chính sách (`VN-DARA`) | Nhóm nêu điểm chưa rõ (`VN-DARU`) | Ghi chú phân loại và đường dẫn |\n"
+            + "|---|---|:---:|:---:|---|\n"
+            + sig_tbl_rows
         )
     else:
         sig_lines = "- Tuần này không có bài báo nào trong danh sách đối chiếu."
 
     ex_para_md = f"\n\n{n_vi['legal_example_para']}" if n_vi.get("legal_example_para") else ""
+    eyebrow_md = n_vi.get("eyebrow_line") or n_vi["date_status_line"]
 
-    md = f"""# {n_vi['headline']}
+    md = f"""**{eyebrow_md}**
 
-- **Thời gian:** {n_vi['date_status_line']} (tổng `{payload['n_total_weeks']}` tuần: `{payload['n_baseline_weeks']}` tuần trong bản nghiên cứu cố định `v2.3.5` và `{payload['n_appended_weeks']}` tuần bổ sung)
-- **Nguồn dữ liệu:** Huỳnh Tấn Tới (`0009-0008-2542-6645`) và Trần Thị Mỹ Hướng (`0009-0000-8579-680X`, Tác giả liên hệ)
-- **DOI bản nghiên cứu cố định (`v2.3.5` · 308 tuần):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **Trang chủ:** `https://vhm43564h.github.io/VN-DARU-2/`
-- **Thông tin tạo tệp:** `{payload['generated_at_ict']}` (`{payload['run_origin']}` · Kỳ `{close_vi}`)
+# {n_vi['headline']}
 
-> **{payload['automation_disclosure_vi']}**
->
-> *{payload['automation_disclosure_en']}*
-
----
+> {payload['automation_disclosure_vi']}
 
 ## Tuần này có gì đáng chú ý?
 
@@ -1210,7 +1289,7 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 
 {n_vi['p4_method_guard']}
 
-## Bài báo để đối chiếu
+## {sig_heading_md}
 
 {sig_lines}
 
@@ -1220,23 +1299,20 @@ def write_markdown_report(payload: dict[str, Any], out_md: str) -> None:
 |---|---:|---:|---:|
 {outlet_lines}
 
----
+## Lời chia sẻ mẫu
 
-## Automated Descriptive Data Readout (English)
-
-1. **Primary Index Readout (13-Week & Single-Week):** {n_en['p1_exec']}
-
-2. **Component Sub-Index Readings:** {n_en['p2_sub_and_ledger']}
-
-3. **Excluded Foreign Coverage & {m['total_questions']} Tracked Legal Questions:** {n_en['p3_regime_context']}
-
-4. **Model Limits & Data Status:** {n_en['p4_method_guard']}
+> {n_vi['share_draft']}
 
 ---
+
+## Thông tin bản tin và lưu ý
+
+- **Kỳ công bố:** `{close_vi}` · **Phạm vi dữ liệu:** `{payload['n_total_weeks']}` tuần (`{payload['n_baseline_weeks']}` tuần trong bản nghiên cứu cố định `v2.3.5` và `{payload['n_appended_weeks']}` tuần bổ sung)
+- **Nguồn dữ liệu:** Huỳnh Tấn Tới (`0009-0008-2542-6645`) và Trần Thị Mỹ Hướng (`0009-0000-8579-680X`, Tác giả liên hệ)
+- **DOI bản nghiên cứu cố định (`v2.3.5` · 308 tuần):** `https://doi.org/10.5281/zenodo.24855725` (Concept DOI: `https://doi.org/10.5281/zenodo.24855724`) | **Trang bản tin:** `https://vhm43564h.github.io/VN-DARU-2/ban-tin/{payload['week_start']}/`
+- **Thông tin tạo tệp:** `{payload['generated_at_ict']}` (`{payload['run_origin']}`)
 
 *{payload['disclaimer_vi']}*
-
-*{payload['disclaimer_en']}*
 """
     with open(out_md, "w", encoding="utf-8", newline="\n") as f:
         f.write(md)
@@ -1252,13 +1328,17 @@ def write_english_markdown_report(payload: dict[str, Any], out_md: str) -> None:
         f"| `{o['code']}` | {o['name_en']} | {fmt_int_en(o['tot_raw'])} | {o['dara']} | **{o['daru']}** |"
         for o in payload["outlets"]
     )
+    all_sigs_en = payload.get("week_signals", [])
+    tot_reg_en = int((payload.get("week_signals_meta") or {}).get("total_week_reg_candidates", len(all_sigs_en)))
+    sigs_en = all_sigs_en[:12]
+    sig_head_en = "Selected Articles for Reference" if len(sigs_en) < tot_reg_en else "Articles for Reference"
     sig_lines = "\n".join(
-        f"- `[{s['pub_date']} • {s['outlet_en']}]` **{s['category_en']}** — Automated topic summary from URL slug: {s['theme_en']} ([Source URL]({s['url']}))"
-        for s in payload.get("week_signals", [])[:6]
+        f"- `{s['outlet_en']} · {s['pub_date']}` — **{s.get('index_status_en', s['category_en'])}** ({s.get('topic_hint_en', s['theme_en'])}; [Source URL]({s['url']}))"
+        for s in sigs_en
     )
     sig_sec = (
-        f"\n## Articles for Reference ({payload['week_start']} to {payload['week_end']})\n"
-        f"*Automated topic summary from URL slug — not verbatim newspaper headline:*\n{sig_lines}\n"
+        f"\n## {sig_head_en} ({payload['week_start']} to {payload['week_end']})\n"
+        f"*Index membership reflects classifier outputs (`VN-DARA` / `VN-DARU`); URL slug topic hints are not verbatim newspaper headlines:*\n{sig_lines}\n"
         if sig_lines
         else ""
     )
@@ -1320,14 +1400,28 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
         f"<td style='text-align:right;font-weight:700;'>{o['daru']}</td></tr>"
         for o in payload["outlets"]
     )
-    sigs = payload.get("week_signals", [])[:8]
-    sig_html = "".join(
-        f"<li><span style='color:#64748b;font-size:12.5px;'>{s['outlet_vi']} · {fmt_date_natural_vi(s['pub_date'])}</span> — "
-        f"<strong>{s['category_vi']}</strong>: {s['headline_vi'].lower()} "
-        f"(<a href='{s['url']}' target='_blank' rel='noopener' style='color:#006859;'>Mở bài báo ↗</a>)</li>"
+    all_sigs_h = payload.get("week_signals", [])
+    tot_reg_h = int((payload.get("week_signals_meta") or {}).get("total_week_reg_candidates", len(all_sigs_h)))
+    sigs = all_sigs_h[:16]
+    is_partial_h = len(sigs) < tot_reg_h
+    sig_sec_title_vi = (
+        f"Một số bài để đối chiếu ({wk_range_vi} · hiển thị {len(sigs)}/{tot_reg_h})"
+        if is_partial_h
+        else f"Bài báo để đối chiếu ({wk_range_vi})"
+    )
+    sig_rows_html = "".join(
+        f"<tr><td><strong>{s['outlet_vi']}</strong></td>"
+        f"<td style='white-space:nowrap;'>{fmt_date_natural_vi(s['pub_date'])}</td>"
+        f"<td style='text-align:center;font-weight:700;'>{s.get('in_dara_vi', 'Có' if s['is_vn_reg'] == 1 else 'Không')}</td>"
+        f"<td style='text-align:center;font-weight:700;'>{s.get('in_daru_vi', 'Có' if s['is_daru'] == 1 else 'Không')}</td>"
+        f"<td>{s.get('index_status_vi', s['category_vi'])}<br/>"
+        f"<span style='color:#64748b;font-size:12.2px;'>{s.get('topic_hint_vi', s['headline_vi'])} · "
+        f"<a href='{s['url']}' target='_blank' rel='noopener' style='color:#006859;'>Mở bài báo ↗</a></span></td></tr>"
         for s in sigs
     )
     ex_html = f"<p style='margin:8px 0 0;'>{n_vi['legal_example_para']}</p>" if n_vi.get("legal_example_para") else ""
+    eyebrow_h = n_vi.get("eyebrow_line") or n_vi["date_status_line"]
+    close_vi_h = fmt_date_natural_vi(payload["closing_monday_cycle"])
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
@@ -1382,11 +1476,11 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
 <body>
   <div class="sheet">
     <div class="banner">
-      <div class="eyebrow">{n_vi['date_status_line']} · {n_vi['status_badge']}</div>
+      <div class="eyebrow">{eyebrow_h}</div>
       <h1>{n_vi['headline']}</h1>
       <div class="meta">
         <span><strong>Nguồn dữ liệu:</strong> Huỳnh Tấn Tới (0009-0008-2542-6645) và Trần Thị Mỹ Hướng (0009-0000-8579-680X, Tác giả liên hệ)</span>
-        <span><a href="https://doi.org/10.5281/zenodo.24855725" style="color:#6edac4;">DOI v2.3.5: 10.5281/zenodo.24855725</a></span>
+        <span>Kỳ công bố: {close_vi_h} · <a href="https://doi.org/10.5281/zenodo.24855725" style="color:#6edac4;">DOI v2.3.5: 10.5281/zenodo.24855725</a></span>
       </div>
     </div>
     <div class="toolbar">
@@ -1450,10 +1544,10 @@ def write_html_report(payload: dict[str, Any], out_html: str) -> None:
       <div class="sec-head"><span>Số liệu có thể sai ở đâu?</span><a href="../phuong-phap/" style="font-size:12.5px;color:#006859;">Xem phương pháp và giới hạn →</a></div>
       <div class="note-box">{n_vi['p4_method_guard']}</div>
 
-      <div class="sec-head"><span>Bài báo để đối chiếu ({wk_range_vi})</span></div>
+      <div class="sec-head"><span>{sig_sec_title_vi}</span></div>
       <div class="sig-box">
-        <div style="color:#455e69;font-size:12.6px;">Chủ đề dưới đây do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.</div>
-        {f"<ul>{sig_html}</ul>" if sig_html else "<p style='margin:8px 0 0;'>Tuần này không có bài báo nào trong danh sách đối chiếu.</p>"}
+        <div style="color:#455e69;font-size:12.6px;">Hai cột chỉ số cho biết kết quả phân loại của mô hình; gợi ý chủ đề lấy tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.</div>
+        {f"<div class='table-wrap'><table><thead><tr><th>Báo</th><th>Ngày</th><th style='text-align:center'>VN-DARA</th><th style='text-align:center'>VN-DARU</th><th>Kết quả phân loại và đường dẫn</th></tr></thead><tbody>{sig_rows_html}</tbody></table></div>" if sig_rows_html else "<p style='margin:8px 0 0;'>Tuần này không có bài báo nào trong danh sách đối chiếu.</p>"}
       </div>
 
       <div class="sec-head"><span>Số bài của từng báo ({wk_range_vi})</span></div>
@@ -1507,11 +1601,15 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
         f"<td style='text-align:right;font-weight:700;'>{o['daru']}</td></tr>"
         for o in payload["outlets"]
     )
+    all_sigs_eh = payload.get("week_signals", [])
+    tot_reg_eh = int((payload.get("week_signals_meta") or {}).get("total_week_reg_candidates", len(all_sigs_eh)))
+    sigs_eh = all_sigs_eh[:12]
+    sig_title_eh = "Selected Articles for Reference" if len(sigs_eh) < tot_reg_eh else "Articles for Reference"
     sig_html = "".join(
         f"<li><span style='color:#64748b;font-size:12px;'>[{s['pub_date']} • {s['outlet_en']}]</span> "
-        f"<strong>{s['category_en']}</strong> — Automated topic summary (from URL slug): {s['theme_en']} "
+        f"<strong>{s.get('index_status_en', s['category_en'])}</strong> — {s.get('topic_hint_en', s['theme_en'])} "
         f"(<a href='{s['url']}' target='_blank' rel='noopener' style='color:#006859;'>Open source article ↗</a>)</li>"
-        for s in payload.get("week_signals", [])[:6]
+        for s in sigs_eh
     )
 
     html_doc = f"""<!DOCTYPE html>
@@ -1604,7 +1702,7 @@ def write_english_html_report(payload: dict[str, Any], out_html: str) -> None:
         <p>{n_en['p2_sub_and_ledger']}</p>
       </div>
 
-      {f"<div class='sig-box'><strong>Articles for Reference ({payload['week_start']} to {payload['week_end']} — automated topic summary from URL slug, not verbatim newspaper headline):</strong><ul>{sig_html}</ul></div>" if sig_html else ""}
+      {f"<div class='sig-box'><strong>{sig_title_eh} ({payload['week_start']} to {payload['week_end']} — model index membership separated from URL slug topic hints):</strong><ul>{sig_html}</ul></div>" if sig_html else ""}
 
       <div class="sec-head">2. EXCLUDED FOREIGN COVERAGE, {m['total_questions']} TRACKED LEGAL QUESTIONS &amp; MODEL LIMITS</div>
       <div class="prose">
@@ -1668,10 +1766,11 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
         ax_ban.set_yticks([])
         for sp in ax_ban.spines.values():
             sp.set_visible(False)
+        eyebrow_pdf = (n_vi.get("eyebrow_line") or n_vi["date_status_line"]).upper()
         ax_ban.text(
             0.02,
             0.76,
-            f"VN-DARU  ·  {n_vi['date_status_line'].upper()}  ·  {n_vi['status_badge'].upper()}",
+            f"VN-DARU  ·  {eyebrow_pdf}",
             color="#6edac4",
             fontsize=7.3,
             fontweight="bold",
@@ -1865,24 +1964,24 @@ def write_pdf_report(payload: dict[str, Any], out_pdf: str) -> None:
                     cell.get_text().set_ha("left")
                     cell.PAD = 0.03
 
-        sigs = payload.get("week_signals", [])[:6]
+        all_sigs_pdf = payload.get("week_signals", [])
+        tot_reg_pdf = int((payload.get("week_signals_meta") or {}).get("total_week_reg_candidates", len(all_sigs_pdf)))
+        sigs = all_sigs_pdf[:5]
+        sig_head_pdf = "MỘT SỐ BÀI ĐỂ ĐỐI CHIẾU" if len(sigs) < tot_reg_pdf else "BÀI BÁO ĐỂ ĐỐI CHIẾU"
         if sigs:
-            sig_body = (
-                "Chủ đề do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc: "
-                + "; ".join(
-                    f"{s['outlet_vi']} ({fmt_date_natural_vi(s['pub_date'])}): {s['headline_vi'].lower()}"
-                    for s in sigs
-                )
-                + "."
+            sig_body = "; ".join(
+                f"{s['outlet_vi']} · {fmt_date_natural_vi(s['pub_date'])} · {s.get('index_status_vi', s['category_vi'])}"
+                for s in sigs
             )
         else:
             sig_body = "Tuần này không có bài báo nào trong danh sách đối chiếu."
 
+        close_vi_pdf = fmt_date_natural_vi(payload["closing_monday_cycle"])
         y2 = 0.475
         for sec_t, body_s in [
-            ("BÀI BÁO ĐỂ ĐỐI CHIẾU", sig_body),
+            (sig_head_pdf, sig_body),
             ("LỜI CHIA SẺ MẪU", n_vi["share_draft"]),
-            ("THÔNG TIN TẠO TỆP VÀ LƯU Ý", f"Bản dựng: {payload['generated_at_ict']} ({payload['run_origin']}). {DISCLAIMER_VI}"),
+            ("THÔNG TIN BẢN TIN VÀ LƯU Ý", f"Kỳ công bố: {close_vi_pdf} · Bản dựng: {payload['generated_at_ict']} ({payload['run_origin']}). {DISCLAIMER_VI}"),
         ]:
             ax_p2.text(0.0, y2, sec_t, color="#102e49", fontsize=7.6, fontweight="bold", va="top", transform=ax_p2.transAxes)
             y2 -= 0.024

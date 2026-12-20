@@ -11,6 +11,8 @@ import unittest
 import pandas as pd
 import yaml
 
+from reference_period import copy_reference_input, REFERENCE_INDEX
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -208,7 +210,7 @@ class TestP0P1PipelineAndEditorial(unittest.TestCase):
                 "VN_DARU_v23_Weekly_308wks.csv",
                 "tab_licensing_open_questions_ledger.csv",
             ):
-                shutil.copy2(REPO_ROOT / "docs" / "downloads" / dl_fn, troot / "docs" / "downloads" / dl_fn)
+                copy_reference_input(REPO_ROOT / "docs" / "downloads" / dl_fn, troot / "docs" / "downloads" / dl_fn)
             for m_fn in ("v22_multitask_models.pkl", "v22_scaling_constants.json", "site_config.json"):
                 shutil.copy2(REPO_ROOT / "models" / m_fn, troot / "models" / m_fn)
             shutil.copy2(
@@ -451,6 +453,17 @@ class TestP0P1PipelineAndEditorial(unittest.TestCase):
                 "trong đó 5 bài tập trung vào ngày 16–17/09 trên 4 đầu báo lớn theo [danh mục bài báo](downloads/VN_DARU_Article_Manifest_Public.csv).\n",
                 encoding="utf-8",
             )
+            # Bind approval to the exact note as well as the dataset.
+            before = inspect_note_file(draft_p, troot, authors_map)
+            self.assertFalse(before["is_publishable"])
+            signed = draft_p.read_text(encoding="utf-8").replace(
+                "data_fingerprint_sha256:", f'note_fingerprint_sha256: "{before["computed_note_fingerprint_sha256"]}"\ndata_fingerprint_sha256:'
+            )
+            for bad in (signed.replace(true_sha, ""), signed.replace('report_id: "2026-12-07"', ''),
+                        signed.replace('ledger_as_of: "2026-11-29"', ''), signed + " Edited body."):
+                draft_p.write_text(bad, encoding="utf-8")
+                self.assertFalse(inspect_note_file(draft_p, troot, authors_map)["is_publishable"])
+            draft_p.write_text(signed, encoding="utf-8")
             cat_ok = load_notes_catalog(troot)
             self.assertEqual(len(cat_ok["approved_notes"]), 1)
             pub_note = cat_ok["approved_notes"][0]

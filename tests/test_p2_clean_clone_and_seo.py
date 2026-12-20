@@ -1,3 +1,4 @@
+import csv
 import datetime as dt
 import hashlib
 import json
@@ -93,7 +94,11 @@ class TestP2CleanCloneSeoAndFaultGates(unittest.TestCase):
             self.assertIn("Huỳnh Tấn Tới", idx_txt)
             self.assertIn("Trần Thị Mỹ Hướng", idx_txt)
             self.assertIn("Huynh, T. T., & Tran, T. M. H.", idx_soup.find(id="citeBox").get_text())
-            self.assertEqual(idx_soup.find(id="kpi13wMean").get_text(strip=True), "41,01")
+            with (clone_dir / "docs/downloads/VN_DARU_Weekly_Index.csv").open(encoding="utf-8-sig") as handle:
+                last13 = list(csv.DictReader(handle))[-13:]
+            self.assertEqual(len(last13), 13)
+            mean = sum(float(row["VN_DARU"] or row["VN_DARU_Realtime_OneSided"]) for row in last13) / 13
+            self.assertEqual(idx_soup.find(id="kpi13wMean").get_text(strip=True), f"{mean:.2f}".replace(".", ","))
             self.assertEqual(len(idx_soup.select(".hbar")), 13)
             self.assertEqual(len(idx_soup.select("#hero13wBars > .hbar")), 13)
 

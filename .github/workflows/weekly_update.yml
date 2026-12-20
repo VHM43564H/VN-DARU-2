@@ -94,7 +94,7 @@ jobs:
 
   update-and-build:
     name: Crawl (Optional), Single Verified Build & Pages Artifact
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -172,7 +172,12 @@ jobs:
                           live_meta = r.json()
                           live_sha = (live_meta.get("sha256_checksums") or {}).get("VN_DARU_Weekly_Index.csv", "")
                           if live_meta.get("period_end_monday") == csv_last_week and live_sha == csv_sha:
-                              live_ok = True
+                              import subprocess
+                              revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+                              base = r.url.split("downloads/")[0]
+                              manifest = requests.get(base + f"data/release.json?t={dt.datetime.now().timestamp()}", timeout=12).json()
+                              live_ok = (manifest.get("revision") == revision
+                                         and manifest.get("files", {}).get("assets/app.js") == hashlib.sha256(pathlib.Path("docs/assets/app.js").read_bytes()).hexdigest())
                   except Exception:
                       live_ok = False
                   if live_ok:
@@ -236,23 +241,10 @@ jobs:
           fi
 
           git fetch origin main
-          REMOTE_SHA=$(git rev-parse origin/main)
+          REMOTE_SHA=$(git rev-parse FETCH_HEAD)
           if [ "$REMOTE_SHA" != "$BASE_SHA" ]; then
-            echo "[RACE-GUARD] origin/main advanced ($BASE_SHA -> $REMOTE_SHA) during crawl. Re-applying staged CSVs onto new HEAD and re-running full build + verification before commit!"
-            STAGE_TMP=$(mktemp -d)
-            cp docs/downloads/VN_DARU_Weekly_Index.csv "$STAGE_TMP/"
-            cp docs/downloads/VN_DARU_10Papers_Panel.csv "$STAGE_TMP/"
-            cp docs/downloads/VN_DARU_Article_Manifest_Public.csv "$STAGE_TMP/"
-            [ -f docs/data/crawl_coverage_audit.json ] && cp docs/data/crawl_coverage_audit.json "$STAGE_TMP/"
-            git reset --hard origin/main
-            cp "$STAGE_TMP/VN_DARU_Weekly_Index.csv" docs/downloads/
-            cp "$STAGE_TMP/VN_DARU_10Papers_Panel.csv" docs/downloads/
-            cp "$STAGE_TMP/VN_DARU_Article_Manifest_Public.csv" docs/downloads/
-            [ -f "$STAGE_TMP/crawl_coverage_audit.json" ] && cp "$STAGE_TMP/crawl_coverage_audit.json" docs/data/
-            python -u scripts/build_portal_bundle.py
-            python -m unittest discover -s tests -v
-            python -u tools/audit_vndaru.py .
-            python -u scripts/build_portal_bundle.py --check-only
+            echo "::error::main advanced during crawl. Stop and rerun from the latest main."
+            exit 1
           fi
 
           LAST_WEEK=$(python -c "import pandas as pd; print(pd.read_csv('docs/downloads/VN_DARU_Weekly_Index.csv')['week'].iloc[-1])")
@@ -270,6 +262,22 @@ jobs:
               --body "Automated Monday update verified by fail-closed 10-outlet crawl gate, frozen v2.3.5 checksum guard, and audit_vndaru.py. Merge to trigger GitHub Pages deployment."
             echo "push_mode=pull_request_fallback" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Bind the deployed files to the verified revision
+        if: steps.plan.outputs.skip_all != 'true' && steps.commit_step.outputs.push_mode != 'pull_request_fallback'
+        run: |
+          set -eu
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" || { echo "::error::main changed before packaging"; exit 1; }
+          python - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          root = pathlib.Path("docs")
+          revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          paths = ("index.html", "assets/app.js", "assets/style.css", "data/vndaru_weekly_report.json",
+                   "tac-gia/huynh-tan-toi/index.html", "sitemap.xml", "downloads/VN_DARU_Weekly_Index.csv")
+          files = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths}
+          (root / "data/release.json").write_text(json.dumps({"revision": revision, "files": files}), encoding="utf-8")
+          PY
 
       - name: Configure GitHub Pages
         if: steps.plan.outputs.skip_all != 'true' && steps.commit_step.outputs.push_mode != 'pull_request_fallback'
@@ -341,7 +349,7 @@ jobs:
   deploy-pages:
     name: Deploy Verified Artifact to GitHub Pages & Verify Live URL
     needs: update-and-build
-    if: needs.update-and-build.outputs.deploy_ready == 'true'
+    if: github.ref == 'refs/heads/main' && needs.update-and-build.outputs.deploy_ready == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -362,7 +370,7 @@ jobs:
           BUILT_SHA: ${{ needs.update-and-build.outputs.built_sha }}
         run: |
           python - <<'PY'
-          import os, sys, time, requests
+          import os, sys, time, json, hashlib, urllib.request
 
           base_url = (os.environ.get("PAGE_URL") or "https://vhm43564h.github.io/VN-DARU-2/").rstrip("/") + "/"
           exp_week = os.environ["EXP_WEEK"]
@@ -373,16 +381,26 @@ jobs:
           last_detail = ""
           for attempt in range(1, 10):
               try:
-                  u = f"{base_url}downloads/VN_DARU_Metadata.json?_={int(time.time())}_{attempt}"
-                  r = requests.get(u, timeout=12, headers={"Cache-Control": "no-cache"})
-                  if r.status_code == 200:
-                      meta = r.json()
-                      got_wk = meta.get("period_end_monday")
-                      got_sha = (meta.get("sha256_checksums") or {}).get("VN_DARU_Weekly_Index.csv", "")
-                      last_detail = f"period={got_wk}, weekly_sha={got_sha[:12]}"
-                      if got_wk == exp_week and got_sha == exp_sha:
-                          verified = True
-                          break
+                  def get_file(path):
+                      url = f"{base_url}{path}?release={built_sha}&try={attempt}"
+                      req = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          return response.read()
+                  release = json.loads(get_file("data/release.json"))
+                  meta = json.loads(get_file("downloads/VN_DARU_Metadata.json"))
+                  files = release.get("files", {})
+                  required = ("index.html", "assets/app.js", "assets/style.css", "data/vndaru_weekly_report.json",
+                              "tac-gia/huynh-tan-toi/index.html", "sitemap.xml", "downloads/VN_DARU_Weekly_Index.csv")
+                  got_sha = (meta.get("sha256_checksums") or {}).get("VN_DARU_Weekly_Index.csv")
+                  if release.get("revision") != built_sha or meta.get("period_end_monday") != exp_week:
+                      raise ValueError("The expected revision or period has not reached Pages")
+                  if got_sha != exp_sha or files.get(required[-1]) != exp_sha:
+                      raise ValueError("Weekly CSV checksum differs from the build")
+                  for path in required:
+                      if hashlib.sha256(get_file(path)).hexdigest() != files.get(path):
+                          raise ValueError(f"Published file differs from artifact: {path}")
+                  verified = True
+                  break
               except Exception as exc:
                   last_detail = str(exc)
               time.sleep(6)

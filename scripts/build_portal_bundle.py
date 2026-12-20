@@ -860,7 +860,7 @@ def main() -> None:
 
         kpi1_val_s = fmt_num_vi(pm["latest_13w_mean"])
         _, baseline_explain_vi = compare_score_to_baseline_100_vi(pm["latest_13w_mean"])
-        hero_span_line_vi = f"VN-DARU trung bình 13 tuần, {w13_from_to_vi}"
+        hero_span_line_vi = w13_from_to_vi[:1].upper() + w13_from_to_vi[1:] if w13_from_to_vi else ""
         if n_13w_prov > 0:
             hero_caveat_vi = "Số liệu tạm tính có thể thay đổi. Mô hình có thể bỏ sót hoặc xếp nhầm bài. Điểm số phản ánh cách báo chí đưa tin, không cho biết xác suất gặp rủi ro pháp lý."
         else:
@@ -926,10 +926,10 @@ def main() -> None:
         )
         if rep_hl_s:
             html_txt = _set_by_id(html_txt, "repHeadline", _html_lib.escape(rep_hl_s))
-        if rep_vi.get("date_status_line"):
-            html_txt = _set_by_id(html_txt, "repDateStatus", _html_lib.escape(rep_vi["date_status_line"]))
-        if rep_vi.get("status_badge"):
-            html_txt = _set_by_id(html_txt, "repStatusBadge", _html_lib.escape(rep_vi["status_badge"]))
+        rep_eyebrow_s = rep_vi.get("eyebrow_line") or rep_vi.get("date_status_line")
+        if rep_eyebrow_s:
+            html_txt = _set_by_id(html_txt, "repDateStatus", _html_lib.escape(rep_eyebrow_s))
+        html_txt = _set_by_id(html_txt, "repCycleInfo", _html_lib.escape(f"Kỳ công bố: {close_mon_vi}"))
         if rep_vi.get("week_story_para"):
             html_txt = _set_by_id(html_txt, "repWeekStoryStatic", _html_lib.escape(rep_vi["week_story_para"]))
         if rep_vi.get("four_week_para"):
@@ -971,15 +971,15 @@ def main() -> None:
         m_b4_vi = (
             "Nếu muốn kiểm tra lại kết quả nghiên cứu, hãy tải bản <strong>v2.3.5</strong> trên Zenodo. "
             "Bản này gồm <strong>308 tuần</strong> từ 4/1/2021 đến 29/11/2026 và được giữ nguyên như khi công bố "
-            "(trong đó 4 tuần cuối mang cờ tạm tính ở biên phải). "
+            "(trong đó 4 tuần cuối còn tạm tính). "
             f"Nếu muốn xem các tuần sau đó, hãy tải tệp cập nhật (hiện có <strong>{n_w_tot} tuần</strong> đến ngày {end_sun_vi}, "
-            f"gồm {n_w_app} tuần bổ sung và tổng cộng {n_tot_prov} tuần mang cờ tạm tính)."
+            f"gồm {n_w_app} tuần bổ sung và tổng cộng {n_tot_prov} tuần còn tạm tính)."
         )
         dl1_vi = (
             f"Gồm {n_w_tot} tuần từ 4/1/2021 đến {end_sun_vi} (308 tuần trong bản nghiên cứu v2.3.5 và {n_w_app} tuần bổ sung; "
-            f"tổng cộng {n_tot_prov} tuần mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở."
+            f"tổng cộng {n_tot_prov} tuần còn tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở."
             if n_w_app > 0
-            else "Gồm 308 tuần từ 4/1/2021 đến 29/11/2026 (4 tuần cuối mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở."
+            else "Gồm 308 tuần từ 4/1/2021 đến 29/11/2026 (4 tuần cuối còn tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở."
         )
         dl2_vi = f"Số liệu theo tuần của 10 báo trong nước trong {n_w_tot} tuần, gồm số đường dẫn trong sơ đồ trang, tổng lượng tin đã điều chỉnh, số bài về chính sách và số bài nêu điểm chưa rõ."
         dl3_vi = (

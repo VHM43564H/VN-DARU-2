@@ -20,6 +20,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from reference_period import copy_reference_input, REFERENCE_INDEX
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 TOOLS_DIR = REPO_ROOT / "tools"
@@ -61,7 +63,7 @@ def _make_fixture_repo(tmp_dir: str) -> Path:
         "VN_DARU_Article_Manifest_Public.csv",
         "tab_licensing_open_questions_ledger.csv",
     ):
-        shutil.copy2(REPO_ROOT / "docs" / "downloads" / fn, dst / "docs" / "downloads" / fn)
+        copy_reference_input(REPO_ROOT / "docs" / "downloads" / fn, dst / "docs" / "downloads" / fn)
 
     shutil.copy2(REPO_ROOT / "models" / "v22_scaling_constants.json", dst / "models" / "v22_scaling_constants.json")
     if (REPO_ROOT / "models" / "site_config.json").is_file():
@@ -82,7 +84,7 @@ def _make_fixture_repo(tmp_dir: str) -> Path:
 class TestP0StatisticsAndLedger(unittest.TestCase):
     def test_01_reference_period_2026_12_14_exact_table(self) -> None:
         """Verifies every exact cell of the 14/12/2026 reference table and audit_vndaru.py exit 0."""
-        payload = build_report_payload(str(REPO_ROOT))
+        payload = build_report_payload(str(REPO_ROOT), target_week_idx=REFERENCE_INDEX)
         m = payload["metrics"]
 
         self.assertEqual(payload["week_start"], "2026-12-07")
@@ -311,7 +313,7 @@ class TestP0StatisticsAndLedger(unittest.TestCase):
         """Verifies genuine zero weeks pass, while missing/non-positive denoms, missing weeks, bad dates, and duplicates fail."""
         import pandas as pd
 
-        wk = pd.read_csv(REPO_ROOT / "docs" / "downloads" / "VN_DARU_Weekly_Index.csv")
+        wk = pd.read_csv(REPO_ROOT / "docs" / "downloads" / "VN_DARU_Weekly_Index.csv").iloc[:REFERENCE_INDEX + 1].copy()
         cfg = json.loads((REPO_ROOT / "models" / "v22_scaling_constants.json").read_text(encoding="utf-8"))
         mu = float(cfg["mu_rate_daru_per10k"])
 

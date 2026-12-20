@@ -30,7 +30,7 @@ Chuỗi chỉ số theo tuần ISO (Thứ Hai đến Chủ Nhật), gồm `308` 
 | `GDELT_Excl10_DARU` | Chỉ số (`Mean = 100`) | Chuỗi đối chiếu trên 47 miền báo chí Việt Nam trong GDELT ngoài 10 đầu báo chính, chấm bằng **cùng bộ phân loại văn bản** (kiểm tra độ phủ nguồn tin, không phải đánh giá bộ phân loại bằng bộ nhãn riêng). | `NaN` ở 7 tuần GDELT thiếu dữ liệu |
 | `open_questions_total` | Số câu hỏi (`0–19`) | Tổng số câu hỏi pháp lý đang ở trạng thái cần làm rõ (`OPEN`) trong tuần theo bảng 19 câu hỏi (`tab_licensing_open_questions_ledger.csv`). | Không |
 | `VN_DARU_ME_experimental` | Chỉ số | Chuỗi thử nghiệm hiệu chỉnh sai số đo lường (chỉ định danh yếu qua dạng hàm của tỷ lệ dương tính giả `g`; **không dùng làm chuỗi chính**). | `NaN` ở tuần nối tiếp |
-| `is_provisional` | Cờ `0/1` | `0` = tuần có đủ cửa sổ mẫu số trung vị hai phía `±6` tuần (`304` tuần từ `2021-01-04` đến `2026-10-26`); `1` = tuần biên phải của mẫu 308 tuần (`4` tuần tháng 11/2026) hoặc tuần nối tiếp tạm tính sáng Thứ Hai. | Không |
+| `is_provisional` | Cờ `0/1` | `0` = tuần có đủ cửa sổ mẫu số trung vị hai phía `±6` tuần (`304` tuần từ `2021-01-04` đến `2026-10-26`); `1` = 4 tuần cuối còn tạm tính của mẫu 308 tuần (tháng 11/2026) hoặc tuần nối tiếp tạm tính sáng Thứ Hai. | Không |
 
 ---
 

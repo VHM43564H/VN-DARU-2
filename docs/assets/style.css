@@ -2032,29 +2032,62 @@ canvas {
 .hero-score-row {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 4px 0 4px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin: 4px 0 2px;
 }
 .hero-big-score {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: normal;
-  font-size: clamp(46px, 4.8vw, 64px);
+  font-size: clamp(44px, 4.8vw, 64px);
   line-height: 1.05;
   color: var(--primary);
   letter-spacing: -1.6px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .hero-score-unit {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.hero-date-range {
+  font-size: 13.8px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin: 0 0 6px;
+}
+.hero-two-ways {
+  margin: 6px 0 9px;
+  padding: 7px 11px;
+  background: var(--surface);
+  border: 1px solid var(--stats-band-border);
+  border-radius: 6px;
+  font-size: 12.8px;
+}
+.hero-two-ways summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 700;
+  user-select: none;
+}
+.hero-two-ways-body {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-strong);
+}
+.hero-two-ways-note {
+  margin: 5px 0 0;
+  font-size: 12.2px;
+  line-height: 1.48;
   color: var(--ink-secondary);
 }
 .hero-pooled-line {
-  font-size: 13.2px;
+  font-size: 13px;
   color: var(--ink);
   font-weight: 600;
-  margin-bottom: 7px;
+  margin-bottom: 4px;
 }
 .hero-week-readout {
   font-size: 14.2px;

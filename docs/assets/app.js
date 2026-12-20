@@ -85,6 +85,9 @@
       hero_legal_rev_lbl: "Rà soát văn bản",
       hero_sched_strip: "Tuần 7–13/12/2026 · Kỳ 14/12/2026 · Có số liệu tạm tính",
       hero_pts_unit: "điểm",
+      hero_two_ways_toggle: "Vì sao có hai cách tính?",
+      hero_two_ways_explain: "Trung bình 13 tuần cộng điểm của từng tuần rồi chia cho 13 nên mỗi tuần có trọng số như nhau. Điểm gộp cộng số bài của cả 13 tuần rồi tính trên tổng lượng tin đã điều chỉnh của 10 báo trong cả kỳ.",
+      hero_two_ways_link: "Xem chi tiết",
       hero_limits_link: "Xem giới hạn của chỉ số",
       btn_dl_v235: "Tải bản nghiên cứu v2.3.5 · 308 tuần",
       btn_dl_live_csv: "Tải số liệu cập nhật (CSV)",
@@ -118,6 +121,7 @@
       rep_title: "Bản tin tuần và tóm tắt chính sách",
       rep_btn_permalink: "Mở trang bản tin tuần này",
       rep_btn_pb01: "Tóm tắt chính sách số 01 (PDF)",
+      rep_btn_pb01_erratum: "Đính chính Policy Brief EN: Q16 → Q12",
       rep_btn_html: "Xem bản đầy đủ (HTML)",
       rep_btn_pdf: "Tải bản PDF",
       rep_disclosure_static: "Bản tin được tạo tự động từ số liệu hằng tuần. Nhận định của tác giả được đăng riêng trong mục Ghi chú thứ Hai.",
@@ -241,7 +245,7 @@
       m_b1_h: "Cách tính VN-DARU, VN-DARA và khoảng hậu nghiệm 95%",
       m_b1_p: "<strong>VN-DARU</strong> phản ánh tỷ lệ bài báo có nêu điểm chưa rõ trong quy định về tài sản số trên 10 báo trong nước, sau khi điều chỉnh theo lượng tin trung vị 13 tuần. Mức trung bình của 308 tuần gốc được đặt bằng 100. <strong>VN-DARA</strong> phản ánh tỷ lệ bài báo bàn về chính sách tài sản số. Đi kèm mỗi điểm là <strong>khoảng hậu nghiệm 95%</strong> tính theo phương pháp Jeffreys cho dữ liệu đếm.",
       m_b2_h: "Mô hình có thể nhầm ở đâu?",
-      m_b2_p: "Hằng tuần, hệ thống dùng mô hình hồi quy logistic chạy cục bộ để phân loại bài viết. Hai tác giả đã rà soát mẫu 150 bài với sự hỗ trợ của AI. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng <strong>55,5%</strong> được xác nhận đúng (precision). Trong số bài có nêu điểm chưa rõ theo rà soát của tác giả, mô hình nhận diện được khoảng <strong>21,3%</strong> (recall, khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). Vì vậy, tuần có điểm 0 vẫn có thể có bài bị bỏ sót.",
+      m_b2_p: "Hằng tuần, hệ thống dùng mô hình hồi quy logistic chạy cục bộ để phân loại bài viết. Hai tác giả đã rà soát mẫu 150 bài với sự hỗ trợ của AI. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng <strong>55,5%</strong> được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng <strong>21,3%</strong> (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót.",
       m_b3_h: "Vì sao nên xem theo 13 tuần và kết quả so sánh nguồn khác",
       m_b3_p: "Trong 308 tuần gốc, có 152 tuần mô hình không ghi nhận bài nào nêu điểm chưa rõ. Chỉ một bài cũng có thể làm điểm tuần thay đổi đáng kể; hãy xem trung bình 13 tuần để theo dõi diễn biến dài hơn. Nhóm tác giả cũng so sánh với 47 nguồn báo chí khác trong GDELT (tương quan theo tháng <code>r = 0,885</code>, theo tuần <code>r = 0,702</code> trên 301 tuần). Cả hai nhóm nguồn dùng cùng mô hình phân loại, nên phép so sánh này chủ yếu giúp xem kết quả có đổi khi thay nguồn báo hay không.",
       m_b4_h: "Nên dùng bản dữ liệu nào?",
@@ -391,6 +395,9 @@
       hero_legal_rev_lbl: "Legal review",
       hero_sched_strip: "Week 2026-12-07 to 2026-12-13 · Cycle 2026-12-14 · Includes provisional data",
       hero_pts_unit: "points",
+      hero_two_ways_toggle: "Why are there two calculation methods?",
+      hero_two_ways_explain: "The 13-week average sums each week's score and divides by 13 (equal weight per week). The pooled score sums article counts over all 13 weeks against the 13-week stabilized newspaper denominator.",
+      hero_two_ways_link: "Read details",
       hero_limits_link: "View index limitations",
       btn_dl_v235: "Download v2.3.5 release · 308 weeks",
       btn_dl_live_csv: "Download updated data (CSV)",
@@ -424,6 +431,7 @@
       rep_title: "Weekly data bulletin and policy brief",
       rep_btn_permalink: "Open this week's bulletin page",
       rep_btn_pb01: "Policy Brief No. 01 (PDF, EN)",
+      rep_btn_pb01_erratum: "Erratum (EN PDF p.2): Q16 → Q12",
       rep_btn_html: "Full English HTML",
       rep_btn_pdf: "Download PDF (EN)",
       rep_disclosure_static: "This bulletin is generated automatically from weekly data. Signed author commentary is published separately in Monday Notes.",
@@ -1269,8 +1277,8 @@ ER  - `,
 
     setI18nDynamic(
       "m_b4_p",
-      `Nếu muốn kiểm tra lại kết quả nghiên cứu, hãy tải bản <strong>v2.3.5</strong> trên Zenodo. Bản này gồm <strong>308 tuần</strong> từ 4/1/2021 đến 29/11/2026 và được giữ nguyên như khi công bố (trong đó ${nFrzProv} tuần cuối mang cờ tạm tính). Nếu muốn xem các tuần sau đó, hãy tải tệp cập nhật (hiện có <strong>${nWeeks} tuần</strong> đến ngày ${escHtml(endSunVi)}, gồm ${nApp} tuần bổ sung và tổng cộng ${nTotProv} tuần mang cờ tạm tính).`,
-      `To replicate the research findings, download the immutable <strong>v2.3.5</strong> archive on Zenodo (<strong>308 weeks</strong> from 2021-01-04 to 2026-11-29, including ${nFrzProv} right-edge provisional weeks). To inspect subsequent weeks, download the rolling CSV (currently <strong>${nWeeks} weeks</strong> through ${escHtml(endSun)}, with ${nApp} appended weeks and ${nTotProv} total provisional weeks).`
+      `Nếu muốn kiểm tra lại kết quả nghiên cứu, hãy tải bản <strong>v2.3.5</strong> trên Zenodo. Bản này gồm <strong>308 tuần</strong> từ 4/1/2021 đến 29/11/2026 và được giữ nguyên như khi công bố (trong đó ${nFrzProv} tuần cuối còn tạm tính). Nếu muốn xem các tuần sau đó, hãy tải tệp cập nhật (hiện có <strong>${nWeeks} tuần</strong> đến ngày ${escHtml(endSunVi)}, gồm ${nApp} tuần bổ sung và tổng cộng ${nTotProv} tuần còn tạm tính).`,
+      `To replicate the research findings, download the immutable <strong>v2.3.5</strong> archive on Zenodo (<strong>308 weeks</strong> from 2021-01-04 to 2026-11-29, including ${nFrzProv} trailing provisional weeks). To inspect subsequent weeks, download the rolling CSV (currently <strong>${nWeeks} weeks</strong> through ${escHtml(endSun)}, with ${nApp} appended weeks and ${nTotProv} total provisional weeks).`
     );
     setI18nDynamic(
       "led_date_legal_badge",
@@ -1285,11 +1293,11 @@ ER  - `,
     setI18nDynamic(
       "dl1_desc",
       nApp > 0
-        ? `Gồm ${nWeeks} tuần từ 4/1/2021 đến ${escHtml(endSunVi)} (308 tuần trong bản nghiên cứu v2.3.5 và ${nApp} tuần bổ sung; tổng cộng ${nTotProv} tuần mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở.`
-        : `Gồm 308 tuần từ 4/1/2021 đến 29/11/2026 (${nFrzProv} tuần cuối mang cờ tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở.`,
+        ? `Gồm ${nWeeks} tuần từ 4/1/2021 đến ${escHtml(endSunVi)} (308 tuần trong bản nghiên cứu v2.3.5 và ${nApp} tuần bổ sung; tổng cộng ${nTotProv} tuần còn tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở.`
+        : `Gồm 308 tuần từ 4/1/2021 đến 29/11/2026 (${nFrzProv} tuần cuối còn tạm tính): điểm VN-DARU, khoảng hậu nghiệm 95%, VN-DARA, 4 nhóm chủ đề, chuỗi GDELT và số câu hỏi pháp lý còn mở.`,
       nApp > 0
         ? `Covers ${nWeeks} weeks from 2021-01-04 to ${escHtml(endSun)} (308 fixed v2.3.5 weeks plus ${nApp} appended weeks; ${nTotProv} total provisional weeks): VN-DARU scores, 95% posterior intervals, VN-DARA, 4 topic groups, GDELT, and open legal question counts.`
-        : `Covers 308 weeks from 2021-01-04 to 2026-11-29 (${nFrzProv} right-edge provisional weeks): VN-DARU scores, 95% posterior intervals, VN-DARA, 4 topic groups, GDELT, and open legal question counts.`
+        : `Covers 308 weeks from 2021-01-04 to 2026-11-29 (${nFrzProv} trailing provisional weeks): VN-DARU scores, 95% posterior intervals, VN-DARA, 4 topic groups, GDELT, and open legal question counts.`
     );
     setI18nDynamic(
       "dl2_desc",
@@ -1312,9 +1320,10 @@ ER  - `,
 
     if (el13) el13.textContent = has13Weeks ? fmtScoreLocale(m.latest_13w_mean) : (isVi ? "Chưa đủ số liệu" : "Insufficient data");
     if (span13El) {
+      const capSpanVi = w13FromToVi ? w13FromToVi.charAt(0).toUpperCase() + w13FromToVi.slice(1) : "";
       span13El.textContent = isVi
-        ? `VN-DARU trung bình 13 tuần, ${w13FromToVi}`
-        : `13-week average VN-DARU, from ${w13Mon} to ${endSun}`;
+        ? capSpanVi
+        : `From ${w13Mon} to ${endSun}`;
     }
     if (baseExpEl) {
       baseExpEl.textContent = compareScoreToBaseline100(has13Weeks ? m.latest_13w_mean : null, isVi);
@@ -1897,28 +1906,30 @@ ER  - `,
     const narEn = rep.narrative?.en || {};
     const m = rep.metrics || {};
     const wkRangeVi = fmtWinVi(rep.week_start, rep.week_end, true);
-    const closeMonVi = fmtDmyVi(rep.closing_monday_cycle || addDaysIso(rep.week_end, 1));
-
+    const closeMonIso = rep.closing_monday_cycle || addDaysIso(rep.week_end, 1);
+    const closeMonVi = fmtDmyVi(closeMonIso);
     const dtStEl = document.getElementById("repDateStatus");
     if (dtStEl) {
+      const fallbackEyebrowVi = `Bản tin tự động · Tuần ${wkRangeVi} · ${rep.is_provisional_week ? "Số liệu tạm tính" : "Bản nghiên cứu cố định"}`;
       dtStEl.textContent = isVi
-        ? (narVi.date_status_line || `Tuần ${wkRangeVi} · Kỳ ${closeMonVi}${rep.is_provisional_week ? " · Tạm tính" : ""}`)
-        : `Week ${rep.week_start} to ${rep.week_end} · Cycle ${rep.closing_monday_cycle || ""}`;
+        ? (narVi.eyebrow_line || narVi.date_status_line || fallbackEyebrowVi)
+        : `Automated bulletin · Week ${rep.week_start} to ${rep.week_end} · ${rep.is_provisional_week ? "Provisional data" : "Fixed release"}`;
     }
-    const badgeEl = document.getElementById("repStatusBadge");
-    if (badgeEl) {
-      badgeEl.textContent = isVi
-        ? (narVi.status_badge || (rep.is_provisional_week ? "Bản tin tự động · Số liệu tạm tính" : "Bản tin tự động · Bản nghiên cứu cố định"))
-        : (rep.is_provisional_week ? "Automated bulletin · Provisional data" : "Automated bulletin · Fixed release");
+    const cycEl = document.getElementById("repCycleInfo");
+    if (cycEl) {
+      cycEl.textContent = isVi ? `Kỳ công bố: ${closeMonVi}` : `Publication cycle: ${closeMonIso}`;
     }
     const hlEl = document.getElementById("repHeadline");
     if (hlEl) {
+      const isZeroHeadline = Number(m.vn_daru) === 0 && Number(m.n_daru_stories) === 0 && Number(m.open_questions) > 0;
       hlEl.textContent = isVi
-        ? (narVi.headline || `Tuần ${wkRangeVi} · Báo chí viết gì về chính sách tài sản số?`)
-        : `Week ${rep.week_start} to ${rep.week_end} · What did newspapers cover on digital-asset policy?`;
+        ? (narVi.headline || (isZeroHeadline ? `Vì sao VN-DARU bằng 0 mà vẫn còn ${m.open_questions} câu hỏi pháp lý?` : "Báo chí viết gì về chính sách tài sản số tuần này?"))
+        : (isZeroHeadline
+            ? `Why is weekly VN-DARU 0 while ${m.open_questions} legal questions remain open?`
+            : "What did newspapers cover on digital-asset policy this week?");
     }
 
-    // 1-minute story box (shown once, never repeated below)
+    // 1-minute story box (shown once, never repeating headline verbatim in body)
     const wsEl = document.getElementById("repWeekStoryStatic");
     const fwEl = document.getElementById("repFourWeekStatic");
     const lhEl = document.getElementById("repLegalWhyHeadingStatic");
@@ -1929,7 +1940,7 @@ ER  - `,
     if (isVi) {
       if (wsEl) wsEl.textContent = narVi.week_story_para || "";
       if (fwEl) fwEl.textContent = narVi.four_week_para || "";
-      if (lhEl) lhEl.textContent = narVi.legal_why_heading || "";
+      if (lhEl) lhEl.textContent = narVi.legal_why_heading || "Tin báo chí trong tuần và rà soát văn bản pháp luật";
       if (lpEl) lpEl.textContent = narVi.legal_why_para || "";
       if (leEl) {
         const exP = narVi.legal_example_para || "";
@@ -1945,10 +1956,7 @@ ER  - `,
       if (wsEl) wsEl.textContent = narEn.lead_brief || "";
       if (fwEl) fwEl.textContent = "";
       if (lhEl) {
-        lhEl.textContent =
-          Number(m.vn_daru) === 0 && Number(m.open_questions) > 0
-            ? `Why is weekly VN-DARU 0 while ${m.open_questions} legal questions remain open?`
-            : `Press coverage vs. ${m.open_questions} open legal questions`;
+        lhEl.textContent = `Weekly press counts vs. statutory review (${m.open_questions} open of ${m.total_questions})`;
       }
       if (lpEl) {
         lpEl.textContent = `A single-week score reflects newspaper classification counts for that week. To determine which regulatory issues remain unresolved, the authors review enacted statutory instruments (as of ${lrIso}, ${m.open_questions} of ${m.total_questions} questions remain open).`;
@@ -2031,33 +2039,59 @@ ER  - `,
         <p>${escHtml(guardTxt)} <a href="#methodology" style="font-weight:600;">${isVi ? "Xem phương pháp và giới hạn →" : "Read methodology & limitations →"}</a></p>
       </div>`;
 
-    // Articles for cross-checking (`Bài báo để đối chiếu`)
+    // Articles for cross-checking (`Bài báo để đối chiếu` / `Một số bài để đối chiếu` when truncated)
     const sigBox = document.getElementById("repSignalsBox");
-    const wkSigs = Array.isArray(rep.week_signals) ? rep.week_signals.slice(0, 6) : [];
+    const allWkSigs = Array.isArray(rep.week_signals) ? rep.week_signals : [];
+    const totWkReg = Number(rep.week_signals_meta?.total_week_reg_candidates ?? allWkSigs.length);
+    const wkSigs = allWkSigs.slice(0, 16);
+    const isPartialWk = wkSigs.length < totWkReg;
     if (sigBox) {
       if (wkSigs.length > 0) {
+        const headVi = isPartialWk
+          ? `Một số bài để đối chiếu (tuần ${wkRangeVi} · hiển thị ${wkSigs.length}/${totWkReg})`
+          : `Bài báo để đối chiếu (tuần ${wkRangeVi})`;
+        const headEn = isPartialWk
+          ? `Selected articles for reference (${rep.week_start} – ${rep.week_end} · ${wkSigs.length}/${totWkReg})`
+          : `Articles for reference (${rep.week_start} – ${rep.week_end})`;
         sigBox.style.display = "block";
         sigBox.innerHTML = `
           <div class="rep-sig-head">
-            <span>${isVi ? `Bài báo để đối chiếu (tuần ${wkRangeVi})` : `Articles for reference (${rep.week_start} – ${rep.week_end})`}</span>
-            <span style="font-weight:500;color:var(--ink-muted);">${isVi ? "Chủ đề do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc của báo" : "Topic suggested automatically from URL slug — not verbatim newspaper headline"}</span>
+            <span>${escHtml(isVi ? headVi : headEn)}</span>
+            <span style="font-weight:500;color:var(--ink-muted);">${isVi ? "Hai cột chỉ số phản ánh đúng nhãn của mô hình; gợi ý chủ đề lấy từ đường dẫn, không phải tiêu đề gốc" : "Index columns show exact model flags; topic hint is derived from URL slug"}</span>
           </div>
-          <div class="rep-sig-grid">
-            ${wkSigs
-              .map((s) => {
-                const catTxt = isVi ? s.category_vi : s.category_en;
-                const sumTxt = isVi ? s.headline_vi : s.theme_en;
-                const outTxt = isVi ? s.outlet_vi : s.outlet_en;
-                const dtTxt = isVi ? fmtDmyVi(s.pub_date) : s.pub_date;
-                return `<div class="rep-sig-pill">
-                  <div class="rep-sig-meta">
-                    <span><strong>${escHtml(outTxt)}</strong> · ${escHtml(dtTxt)}</span>
-                    <span class="badge-neutral">${escHtml(catTxt)}</span>
-                  </div>
-                  <a class="rep-sig-link" href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(sumTxt)} ↗</a>
-                </div>`;
-              })
-              .join("")}
+          <div class="table-scroll" style="margin-top:8px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${isVi ? "Báo và ngày" : "Newspaper & date"}</th>
+                  <th class="num">${isVi ? "Nhóm chính sách (VN-DARA)" : "Policy (VN-DARA)"}</th>
+                  <th class="num">${isVi ? "Nhóm nêu điểm chưa rõ (VN-DARU)" : "Uncertainty (VN-DARU)"}</th>
+                  <th>${isVi ? "Kết quả phân loại và đường dẫn" : "Model classification & URL"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${wkSigs
+                  .map((s) => {
+                    const outTxt = isVi ? s.outlet_vi : s.outlet_en;
+                    const dtTxt = isVi ? fmtDmyVi(s.pub_date) : s.pub_date;
+                    const inDara = isVi
+                      ? (s.in_dara_vi || (Number(s.is_vn_reg) === 1 ? "Có" : "Không"))
+                      : (s.in_dara_en || (Number(s.is_vn_reg) === 1 ? "Yes" : "No"));
+                    const inDaru = isVi
+                      ? (s.in_daru_vi || (Number(s.is_daru) === 1 ? "Có" : "Không"))
+                      : (s.in_daru_en || (Number(s.is_daru) === 1 ? "Yes" : "No"));
+                    const statusTxt = isVi ? (s.index_status_vi || s.category_vi) : (s.index_status_en || s.category_en);
+                    const hintTxt = isVi ? (s.topic_hint_vi || s.headline_vi) : (s.topic_hint_en || s.theme_en);
+                    return `<tr>
+                      <td style="white-space:nowrap;"><strong>${escHtml(outTxt)}</strong> · ${escHtml(dtTxt)}</td>
+                      <td class="num"><span class="${Number(s.is_vn_reg) === 1 ? "badge-pass" : "badge-neutral"}">${escHtml(inDara)}</span></td>
+                      <td class="num"><span class="${Number(s.is_daru) === 1 ? "badge-orange" : "badge-neutral"}">${escHtml(inDaru)}</span></td>
+                      <td>${escHtml(statusTxt)}<br/><span style="font-size:11.8px;color:var(--ink-muted);">${escHtml(hintTxt)} · <a href="${escHtml(s.url)}" target="_blank" rel="noopener">${isVi ? "Mở bài báo ↗" : "Open article ↗"}</a></span></td>
+                    </tr>`;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
           </div>`;
       } else {
         sigBox.style.display = "none";
@@ -3184,17 +3218,24 @@ ER  - `,
             : "No articles found. Try selecting additional newspapers or widening the date range."
         }</div>`;
       } else {
-        box.innerHTML = `<table class="data-table">
-          <thead><tr><th>${isVi ? "Ngày" : "Date"}</th><th>${isVi ? "Báo" : "Newspaper"}</th><th>${isVi ? "Chủ đề gợi ý từ đường dẫn (không phải tiêu đề gốc)" : "Topic hint from URL (not verbatim headline)"}</th><th class="num">${isVi ? "Liên kết" : "Link"}</th></tr></thead>
+        box.innerHTML = `<div style="padding:6px 10px;font-size:11.8px;color:var(--ink-muted);">${
+          isVi ? "Một số bài để đối chiếu (tách riêng nhãn chỉ số của mô hình và chủ đề gợi ý từ đường dẫn)" : "Selected articles for reference (model index flags separated from URL topic hints)"
+        }</div><table class="data-table">
+          <thead><tr><th>${isVi ? "Ngày" : "Date"}</th><th>${isVi ? "Báo" : "Newspaper"}</th><th class="num">VN-DARA</th><th class="num">VN-DARU</th><th>${isVi ? "Phân loại của mô hình & gợi ý đường dẫn" : "Model classification & URL hint"}</th><th class="num">${isVi ? "Liên kết" : "Link"}</th></tr></thead>
           <tbody>${sigPool
             .map((s) => {
-              const hl = isVi ? s.headline_vi : s.theme_en;
+              const st = isVi ? (s.index_status_vi || s.category_vi) : (s.index_status_en || s.category_en);
+              const hl = isVi ? (s.topic_hint_vi || s.headline_vi) : (s.topic_hint_en || s.theme_en);
               const outNm = isVi ? s.outlet_vi : s.outlet_en;
               const dtDisp = isVi ? fmtDmyVi(s.pub_date) : s.pub_date;
+              const daraLbl = isVi ? (Number(s.is_vn_reg) === 1 ? "Có" : "Không") : (Number(s.is_vn_reg) === 1 ? "Yes" : "No");
+              const daruLbl = isVi ? (Number(s.is_daru) === 1 ? "Có" : "Không") : (Number(s.is_daru) === 1 ? "Yes" : "No");
               return `<tr>
                 <td style="white-space:nowrap;">${escHtml(dtDisp)}</td>
                 <td><strong>${escHtml(outNm)}</strong></td>
-                <td>${escHtml(hl)}</td>
+                <td class="num">${escHtml(daraLbl)}</td>
+                <td class="num">${escHtml(daruLbl)}</td>
+                <td>${escHtml(st)}<br/><span style="font-size:11.5px;color:var(--ink-muted);">${escHtml(hl)}</span></td>
                 <td class="num"><a href="${escHtml(s.url)}" target="_blank" rel="noopener">↗</a></td>
               </tr>`;
             })

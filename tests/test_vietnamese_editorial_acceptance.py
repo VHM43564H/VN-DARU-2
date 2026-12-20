@@ -31,6 +31,8 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 import pymupdf
 
+from reference_period import copy_reference_input, REFERENCE_INDEX
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -126,16 +128,16 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
         with pymupdf.open(pdf_path) as doc:
             self.assertEqual(len(doc), 2, "Latest Vietnamese PDF bulletin must fit cleanly on 2 A4 pages")
             pdf_text = "\n".join(page.get_text("text") for page in doc)
+        latest = build_report_payload(str(REPO_ROOT))
+        metrics = latest["metrics"]
+        scores = [f"{metrics[k]:.2f}".replace(".", ",") for k in
+                  ("ma13_daru", "pooled13_daru", "ci13_lo", "ci13_hi")]
         for req_tok in (
             "VN-DARU",
             "Huỳnh Tấn Tới",
             "Trần Thị Mỹ Hướng",
-            "41,01",
-            "40,36",
-            "19,97",
-            "73,66",
-            "Q03",
-            "29/11/2026",
+            *scores,
+            *metrics["open_question_ids"],
             "tổng hợp tự động",
         ):
             self.assertIn(req_tok, pdf_text, f"PDF missing expected Vietnamese token {req_tok!r}")
@@ -150,8 +152,9 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
 
         open_rows = [r for r in ledger_19 if r["adjudicated_status"] == "OPEN"]
         res_rows = [r for r in ledger_19 if r["adjudicated_status"] == "RESOLVED"]
-        self.assertEqual(len(open_rows), 7)
-        self.assertEqual(len(res_rows), 12)
+        current = build_report_payload(str(REPO_ROOT))["metrics"]
+        self.assertEqual(len(open_rows), current["open_questions"])
+        self.assertEqual(len(res_rows), current["resolved_questions"])
 
         by_id = {r["question_id"]: r for r in ledger_19}
         for qid, r in by_id.items():
@@ -169,11 +172,11 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
         self.assertIn("0,1%", by_id["Q08a"]["scope_note_vi"])
         self.assertIn("6 tháng", by_id["Q14c"]["question_vi"])
 
-        base_payload = build_report_payload(str(REPO_ROOT))
+        base_payload = build_report_payload(str(REPO_ROOT), target_week_idx=REFERENCE_INDEX)
 
         # Case A: Reference week (VN-DARU == 0, Q03 open, 7 open questions, review date 29/11 != week 7-13/12)
         nar_a = render_automated_narrative(base_payload, editorial_doc=ed)["vi"]
-        self.assertEqual(nar_a["legal_why_heading"], "Vì sao VN-DARU bằng 0 mà vẫn còn 7 câu hỏi pháp lý?")
+        self.assertEqual(nar_a["headline"], "Vì sao VN-DARU bằng 0 mà vẫn còn 7 câu hỏi pháp lý?")
         self.assertEqual(nar_a["legal_example_qid"], "Q03")
         self.assertIn("Q03", nar_a["legal_cta_label"])
         self.assertIn("29/11/2026", nar_a["legal_status_note"])
@@ -185,7 +188,7 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
         st_b["metrics"]["open_questions"] = 6
         st_b["metrics"]["resolved_questions"] = 13
         nar_b = render_automated_narrative(st_b, editorial_doc=ed)["vi"]
-        self.assertEqual(nar_b["legal_why_heading"], "Vì sao VN-DARU bằng 0 mà vẫn còn 6 câu hỏi pháp lý?")
+        self.assertEqual(nar_b["headline"], "Vì sao VN-DARU bằng 0 mà vẫn còn 6 câu hỏi pháp lý?")
         self.assertEqual(nar_b["legal_example_qid"], "Q07")
         self.assertNotIn("Q03", nar_b["legal_example_para"])
         self.assertNotIn("Q03", nar_b["p3_regime_context"])
@@ -215,6 +218,11 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
         portal = json.loads((REPO_ROOT / "docs" / "data" / "vndaru_portal_data.json").read_text(encoding="utf-8"))
         rep = json.loads((REPO_ROOT / "docs" / "data" / "vndaru_weekly_report.json").read_text(encoding="utf-8"))
         pm = portal["meta"]
+        current = build_report_payload(str(REPO_ROOT))
+        self.assertEqual(rep["week_start"], current["week_start"])
+        for name in ("n_dara_stories", "n_daru_stories", "ma13_daru", "pooled13_daru"):
+            self.assertAlmostEqual(rep["metrics"][name], current["metrics"][name], places=2)
+        rep = build_report_payload(str(REPO_ROOT), target_week_idx=REFERENCE_INDEX)
         rm = rep["metrics"]
 
         # Exact reference period verification
@@ -231,7 +239,10 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
         self.assertEqual(rep["n_appended_weeks"], 2)
         self.assertEqual(rep["n_provisional_total"], 6)
         self.assertEqual(pm["manifest_frozen_rows"], 38089)
-        self.assertEqual(pm["manifest_live_rows"], 38189)
+        with (REPO_ROOT / "docs/downloads/VN_DARU_Article_Manifest_Public.csv").open(encoding="utf-8-sig") as stream:
+            weeks = [r["week"] for r in csv.DictReader(stream)]
+        self.assertEqual(len(weeks), pm["manifest_live_rows"])
+        self.assertEqual(sum(w <= rep["week_start"] for w in weeks), 38189)
 
         # Verify scaling constant consistency & zero legacy hardcoded fallbacks (0.130198 / 11400)
         app_js = (REPO_ROOT / "docs" / "assets" / "app.js").read_text(encoding="utf-8")
@@ -243,7 +254,7 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
         self.assertNotIn("0,13019795", meth_html)
         self.assertIn("1,24593451", meth_html)
         self.assertIn("38.089", dl_html)
-        self.assertIn("38.189", dl_html)
+        self.assertIn(f"{len(weeks):,}".replace(",", "."), dl_html)
         self.assertIn("24", ext_html)
         self.assertIn("67", ext_html)
         self.assertIn("18", ext_html)
@@ -263,7 +274,7 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
                 "VN_DARU_Article_Manifest_Public.csv",
                 "tab_licensing_open_questions_ledger.csv",
             ):
-                shutil.copy2(REPO_ROOT / "docs" / "downloads" / fn, fx / "docs" / "downloads" / fn)
+                copy_reference_input(REPO_ROOT / "docs" / "downloads" / fn, fx / "docs" / "downloads" / fn)
             for mfn in ("v22_scaling_constants.json", "site_config.json"):
                 shutil.copy2(REPO_ROOT / "models" / mfn, fx / "models" / mfn)
             shutil.copy2(REPO_ROOT / "content" / "editorial_vi.json", fx / "content" / "editorial_vi.json")
@@ -352,11 +363,11 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
             write_pdf_report(synth_payload, str(pdf_out))
 
             nvi = synth_payload["narrative"]["vi"]
-            self.assertIn("14–20/12/2026", nvi["headline"])
+            self.assertIn("14–20/12/2026", nvi["date_status_line"])
             self.assertIn("Trong 6 bài về chính sách tài sản số, mô hình xác định 3 bài", nvi["week_story_para"])
             self.assertEqual(nvi["legal_example_qid"], "Q07")
             self.assertIn("19/12/2026", nvi["legal_status_note"])
-            self.assertNotIn("7–13/12/2026", nvi["headline"])
+            self.assertNotIn("7–13/12/2026", nvi["date_status_line"])
             self.assertNotIn("41,01", nvi["p1_exec"])
             with pymupdf.open(pdf_out) as pdoc:
                 self.assertEqual(len(pdoc), 2)
@@ -454,6 +465,14 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
                 "---\n"
                 "Luật Công nghiệp công nghệ số 2025 đã công nhận tài sản số là tài sản dân sự, nhưng đến ngày 29/11/2026 vẫn chưa có quy định riêng hướng dẫn đăng ký biện pháp bảo đảm và cưỡng chế thi hành án đối với khóa riêng tư.\n",
                 encoding="utf-8",
+            )
+            from notes_engine import inspect_note_file, load_authors_registry
+            note_info = inspect_note_file(note_p, clone, load_authors_registry(clone))
+            self.assertFalse(note_info["is_publishable"])
+            note_p.write_text(
+                note_p.read_text(encoding="utf-8").replace(
+                    "data_fingerprint_sha256:", f'note_fingerprint_sha256: "{note_info["computed_note_fingerprint_sha256"]}"\ndata_fingerprint_sha256:'
+                ), encoding="utf-8"
             )
             r_b = subprocess.run(
                 [sys.executable, "scripts/build_portal_bundle.py", "--preserve-timestamps"],

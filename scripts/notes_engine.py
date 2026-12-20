@@ -16,7 +16,9 @@ Enforces strict separation between automated numerical readouts and human-author
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import re
@@ -155,6 +157,37 @@ def load_authors_registry(repo_root: str | Path) -> dict[str, dict[str, Any]]:
     return dict(data.get("authors", {}))
 
 
+def compute_note_fingerprint_sha256(
+    *,
+    week_start: str,
+    report_id: str,
+    language: str,
+    author_id: str,
+    ledger_as_of: str,
+    title: str,
+    sources: list[str],
+    body_raw: str,
+) -> str:
+    """
+    Computes a deterministic SHA-256 content identifier over the note's reviewed metadata and body.
+    Required on `status: approved` notes alongside `data_fingerprint_sha256`, matching `week_start`/`report_id`,
+    and matching `ledger_as_of`. Any missing or mismatched identifier withholds publication (`needs_reapproval`).
+    """
+    cleaned_body = RE_HTML_COMMENT.sub("", str(body_raw or "")).replace("\r\n", "\n").strip()
+    payload = {
+        "week_start": str(week_start or "").strip(),
+        "report_id": str(report_id or "").strip(),
+        "language": str(language or "").strip().lower(),
+        "author_id": str(author_id or "").strip(),
+        "ledger_as_of": str(ledger_as_of or "").strip(),
+        "title": str(title or "").strip(),
+        "sources": [str(s).strip() for s in sources],
+        "body": cleaned_body,
+    }
+    canon = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canon).hexdigest()
+
+
 def inspect_note_file(
     note_path: Path,
     repo_root: Path,
@@ -224,8 +257,29 @@ def inspect_note_file(
         raise ValueError(f"Note {note_path.name}: unknown approved_by {approved_by!r}")
 
     note_data_sha = str(meta.get("data_fingerprint_sha256") or "").strip() or None
+    note_self_sha = str(meta.get("note_fingerprint_sha256") or "").strip() or None
+    computed_note_sha = compute_note_fingerprint_sha256(
+        week_start=week_start,
+        report_id=report_id,
+        language=lang,
+        author_id=author_id,
+        ledger_as_of=ledger_as_of,
+        title=title,
+        sources=[str(s).strip() for s in sources_raw],
+        body_raw=body_raw,
+    )
 
-    # Governance & data-drift evaluation
+    snap_p = repo_root / "docs" / "data" / "period_snapshots" / f"{report_id}.json"
+    snap_sha: str | None = None
+    snap_led_date: str | None = None
+    snap_wk: str | None = None
+    if snap_p.is_file():
+        snap = json.loads(snap_p.read_text(encoding="utf-8"))
+        snap_wk = str(snap.get("week_start") or "").strip() or None
+        snap_sha = str(snap.get("data_fingerprint_sha256") or "").strip() or None
+        snap_led_date = str((snap.get("legal_review") or {}).get("reviewed_date") or "").strip() or None
+
+    # Governance & data-drift evaluation (fail-closed on any missing or mismatched identifier/week/review date)
     is_publishable = False
     hold_reason = None
     effective_status = status
@@ -244,26 +298,42 @@ def inspect_note_file(
     elif not body_html or word_count < 15:
         effective_status = "incomplete"
         hold_reason = "Note body is empty or below minimum editorial length"
+    elif not str(meta.get("report_id") or "").strip():
+        effective_status = "needs_reapproval"
+        hold_reason = "Missing explicit report_id linking this approval to its data week"
+    elif report_id != week_start:
+        effective_status = "needs_reapproval"
+        hold_reason = f"Week mismatch between week_start ({week_start!r}) and report_id ({report_id!r}); requires author re-approval"
+    elif not snap_p.is_file():
+        effective_status = "needs_reapproval"
+        hold_reason = f"Missing period snapshot docs/data/period_snapshots/{report_id}.json"
+    elif snap_wk != week_start:
+        effective_status = "needs_reapproval"
+        hold_reason = f"Snapshot week_start ({snap_wk!r}) does not match note week_start ({week_start!r}); requires author re-approval"
+    elif not ledger_as_of:
+        effective_status = "needs_reapproval"
+        hold_reason = "Missing ledger_as_of legal review date; requires author re-approval"
+    elif not snap_led_date or ledger_as_of != snap_led_date:
+        effective_status = "needs_reapproval"
+        hold_reason = f"Legal review date mismatch ({ledger_as_of!r} != {snap_led_date!r}); requires author re-check"
+    elif not note_data_sha:
+        effective_status = "needs_reapproval"
+        hold_reason = "Missing data_fingerprint_sha256; requires author approval bound to period data fingerprint"
+    elif not re.fullmatch(r"[0-9a-f]{64}", note_data_sha) or note_data_sha != snap_sha:
+        effective_status = "needs_reapproval"
+        hold_reason = (
+            f"Underlying period data missing or changed after approval (note sha={(note_data_sha or '')[:12]} != snapshot sha={(snap_sha or '')[:12]})"
+        )
+    elif not note_self_sha:
+        effective_status = "needs_reapproval"
+        hold_reason = "Missing note_fingerprint_sha256; requires author approval bound to note content fingerprint"
+    elif note_self_sha != computed_note_sha:
+        effective_status = "needs_reapproval"
+        hold_reason = (
+            f"Note text or metadata modified after approval (declared={note_self_sha[:12]} != actual={computed_note_sha[:12]}); requires author re-approval"
+        )
     else:
-        # Check period snapshot binding & post-approval data drift
-        snap_p = repo_root / "docs" / "data" / "period_snapshots" / f"{report_id}.json"
-        if not snap_p.is_file():
-            effective_status = "needs_reapproval"
-            hold_reason = f"Missing period snapshot docs/data/period_snapshots/{report_id}.json"
-        else:
-            snap = json.loads(snap_p.read_text(encoding="utf-8"))
-            snap_sha = snap.get("data_fingerprint_sha256")
-            snap_led_date = (snap.get("legal_review") or {}).get("reviewed_date")
-            if note_data_sha and snap_sha and note_data_sha != snap_sha:
-                effective_status = "needs_reapproval"
-                hold_reason = (
-                    f"Underlying period data changed after approval (note sha={note_data_sha[:12]} != snapshot sha={snap_sha[:12]})"
-                )
-            elif ledger_as_of and snap_led_date and ledger_as_of != snap_led_date:
-                effective_status = "needs_reapproval"
-                hold_reason = f"Legal review date changed ({ledger_as_of} != {snap_led_date}); requires author re-check"
-            else:
-                is_publishable = True
+        is_publishable = True
 
     author_obj = authors_map[author_id]
     approver_obj = authors_map.get(approved_by) if approved_by else None
@@ -281,6 +351,10 @@ def inspect_note_file(
         "published_on": published_on,
         "ledger_as_of": ledger_as_of or None,
         "data_fingerprint_sha256": note_data_sha,
+        "note_fingerprint_sha256": note_self_sha,
+        "computed_note_fingerprint_sha256": computed_note_sha,
+        "expected_data_fingerprint_sha256": snap_sha,
+        "expected_ledger_as_of": snap_led_date,
         "title": title,
         "excerpt": excerpt,
         "word_count": word_count,
@@ -340,6 +414,9 @@ def load_notes_catalog(repo_root: str | Path) -> dict[str, Any]:
                 "status_effective": info["status_effective"],
                 "is_publishable": info["is_publishable"],
                 "hold_reason": info["hold_reason"],
+                "computed_note_fingerprint_sha256": info["computed_note_fingerprint_sha256"],
+                "expected_data_fingerprint_sha256": info["expected_data_fingerprint_sha256"],
+                "expected_ledger_as_of": info["expected_ledger_as_of"],
             }
         )
         if info["is_publishable"]:
@@ -347,7 +424,16 @@ def load_notes_catalog(repo_root: str | Path) -> dict[str, Any]:
             pub_item = {
                 k: v
                 for k, v in info.items()
-                if k not in ("file_name", "status_declared", "is_publishable", "hold_reason")
+                if k
+                not in (
+                    "file_name",
+                    "status_declared",
+                    "is_publishable",
+                    "hold_reason",
+                    "computed_note_fingerprint_sha256",
+                    "expected_data_fingerprint_sha256",
+                    "expected_ledger_as_of",
+                )
             }
             approved_public.append(pub_item)
 
@@ -356,3 +442,39 @@ def load_notes_catalog(repo_root: str | Path) -> dict[str, Any]:
         "approved_notes": approved_public,
         "audit_summary": internal_audit,
     }
+
+
+def _main_cli() -> None:
+    parser = argparse.ArgumentParser(description="Inspect or compute exact approval fingerprints for VN-DARU Monday Notes.")
+    parser.add_argument("note_file", nargs="?", help="Optional path to a single note Markdown file")
+    parser.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[1]), help="Repository root")
+    args = parser.parse_args()
+
+    root = Path(args.repo_root).resolve()
+    if args.note_file:
+        authors_map = load_authors_registry(root)
+        info = inspect_note_file(Path(args.note_file).resolve(), root, authors_map)
+        out = {
+            "file_name": info["file_name"],
+            "status_declared": info["status_declared"],
+            "status_effective": info["status_effective"],
+            "is_publishable": info["is_publishable"],
+            "hold_reason": info["hold_reason"],
+            "week_start": info["week_start"],
+            "report_id": info["report_id"],
+            "ledger_as_of": info["ledger_as_of"],
+            "expected_ledger_as_of": info["expected_ledger_as_of"],
+            "data_fingerprint_sha256": info["data_fingerprint_sha256"],
+            "expected_data_fingerprint_sha256": info["expected_data_fingerprint_sha256"],
+            "note_fingerprint_sha256": info["note_fingerprint_sha256"],
+            "computed_note_fingerprint_sha256": info["computed_note_fingerprint_sha256"],
+            "word_count": info["word_count"],
+        }
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    else:
+        cat = load_notes_catalog(root)
+        print(json.dumps(cat["audit_summary"], indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    _main_cli()

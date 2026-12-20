@@ -352,17 +352,29 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         )
         topic_var_defs = " · ".join(f"<code>{_esc(tr['code'])}</code>: {_esc(tr['label_vi'])}" for tr in topic_rows)
 
-        sigs = snap.get("week_signals", [])[:8]
+        all_sigs_sp = snap.get("week_signals", [])
+        tot_reg_sp = int((snap.get("week_signals_meta") or {}).get("total_week_reg_candidates", len(all_sigs_sp)))
+        sigs = all_sigs_sp[:16]
+        is_partial_sp = len(sigs) < tot_reg_sp
+        sig_sec_heading_sp = (
+            f"Một số bài để đối chiếu (hiển thị {len(sigs)} / {tot_reg_sp} bài)"
+            if is_partial_sp
+            else "Bài báo để đối chiếu"
+        )
         if sigs:
+            sig_rows_sp = "".join(
+                f"<tr><td><strong>{_esc(s['outlet_vi'])}</strong></td>"
+                f"<td style=\"white-space:nowrap;\">{_esc(fmt_date_natural_vi(s['pub_date']))}</td>"
+                f"<td style=\"text-align:center;font-weight:700;\">{_esc(s.get('in_dara_vi', 'Có' if s.get('is_vn_reg') == 1 else 'Không'))}</td>"
+                f"<td style=\"text-align:center;font-weight:700;\">{_esc(s.get('in_daru_vi', 'Có' if s.get('is_daru') == 1 else 'Không'))}</td>"
+                f"<td>{_esc(s.get('index_status_vi', s['category_vi']))}<br/>"
+                f"<small style=\"color:#455e69;\">{_esc(s.get('topic_hint_vi', s['headline_vi']))} · "
+                f"<a href=\"{_esc(s['url'])}\" target=\"_blank\" rel=\"noopener\">Mở bài báo ↗</a></small></td></tr>"
+                for s in sigs
+            )
             sigs_html = (
-                "<p style='margin:0 0 8px;font-size:13.8px;color:#455e69;'>Chủ đề dưới đây do hệ thống gợi ý tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.</p><ul>"
-                + "".join(
-                    f"<li><strong>{_esc(s['outlet_vi'])}</strong> · {_esc(fmt_date_natural_vi(s['pub_date']))} — "
-                    f"{_esc(s['category_vi'])}: {_esc(s['headline_vi'].lower())} "
-                    f"(<a href=\"{_esc(s['url'])}\" target=\"_blank\" rel=\"noopener\">Mở bài báo ↗</a>)</li>"
-                    for s in sigs
-                )
-                + "</ul>"
+                "<p style='margin:0 0 8px;font-size:13.8px;color:#455e69;'>Hai cột chỉ số phản ánh đúng nhãn của mô hình; phần gợi ý chủ đề lấy tự động từ đường dẫn, không phải tiêu đề gốc của bài báo.</p>"
+                f"<div class=\"table-scroll\"><table><thead><tr><th>Báo</th><th>Ngày đăng</th><th style=\"text-align:center;\">VN-DARA</th><th style=\"text-align:center;\">VN-DARU</th><th>Kết quả phân loại và đường dẫn</th></tr></thead><tbody>{sig_rows_sp}</tbody></table></div>"
             )
         else:
             sigs_html = "<p style='margin:0;color:#455e69;'>Tuần này không có bài báo nào trong danh sách đối chiếu.</p>"
@@ -424,14 +436,17 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         legal_href = f"{base_path}?q={_esc(ex_qid)}#statutory-ledger" if ex_qid else f"{base_path}#statutory-ledger"
         legal_example_html = f"<p>{_esc(nar_vi['legal_example_para'])}</p>" if nar_vi.get("legal_example_para") else ""
 
+        eyebrow_sp = nar_vi.get("eyebrow_line") or (
+            f"Bản tin tự động · Tuần {wk_range_vi} · " + ("Số liệu tạm tính" if snap.get("is_provisional_week") else "Bản nghiên cứu cố định")
+        )
         body = f"""
     <section class="intro">
-      <div class="eyebrow">{_esc(nar_vi.get('date_status_line', f'Tuần {wk_range_vi}'))}</div>
-      <h1>{_esc(nar_vi.get('headline', f'Tuần {wk_range_vi} · Báo chí viết gì về chính sách tài sản số?'))}</h1>
+      <div class="eyebrow">{_esc(eyebrow_sp)}</div>
+      <h1>{_esc(nar_vi.get('headline', 'Báo chí viết gì về chính sách tài sản số tuần này?'))}</h1>
       <div class="meta-line">
-        <span class="badge">{_esc(nar_vi.get('status_badge', 'Bản tin tự động'))}</span>
-        <span>·</span>
         <span>Nguồn dữ liệu: <a href="{base_path}tac-gia/huynh-tan-toi/"><strong>Huỳnh Tấn Tới</strong></a> và <a href="{base_path}tac-gia/#tran-thi-my-huong"><strong>Trần Thị Mỹ Hướng</strong></a> · Đồng tác giả bộ dữ liệu</span>
+        <span>·</span>
+        <span>Kỳ công bố: {_esc(fmt_date_natural_vi(close_mon))}</span>
       </div>
     </section>
 
@@ -466,7 +481,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
           <span>13 tuần · {m['n_daru_13w']} bài</span>
           <span>{_esc(fmt_date_natural_vi(wk_end))}</span>
         </div>
-        <details class="fold">
+      <details class="fold">
           <summary>Xem số liệu từng tuần</summary>
           <div class="table-scroll">
             <table>
@@ -512,7 +527,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
     </section>
 
     <section class="card" id="bai-bao-doi-chieu">
-      <h2>Bài báo để đối chiếu</h2>
+      <h2>{_esc(sig_sec_heading_sp)}</h2>
       {sigs_html}
     </section>
 
@@ -701,11 +716,11 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
 
     toi_bio_vi = toi.get(
         "bio_vi",
-        "Huỳnh Tấn Tới công tác tại Agribank, TP.HCM. Anh nghiên cứu pháp luật trong lĩnh vực tài chính, ngân hàng và tài sản số. Anh cùng Trần Thị Mỹ Hướng xây dựng VN-DARU để theo dõi cách báo chí đưa tin về những điểm chưa rõ trong quy định về tài sản số. Hai tác giả cũng đọc các văn bản pháp luật để xem những câu hỏi nào đã có lời giải.",
+        "Huỳnh Tấn Tới nghiên cứu pháp luật về tài chính, ngân hàng và tài sản số. Anh cùng Trần Thị Mỹ Hướng xây dựng VN-DARU để theo dõi những vướng mắc mà báo chí đề cập và đối chiếu chúng với văn bản pháp luật.",
     )
     huong_bio_vi = huong.get(
         "bio_vi",
-        "Trần Thị Mỹ Hướng công tác tại Khoa Luật Kinh tế, Trường Đại học Ngân hàng TP.HCM. Chị nghiên cứu pháp luật kinh tế, quản trị các định chế tài chính và việc thực hiện thí điểm thị trường tài sản mã hóa. Chị là tác giả liên hệ của nghiên cứu.",
+        "Trần Thị Mỹ Hướng nghiên cứu pháp luật kinh tế, quản trị các định chế tài chính và việc thực hiện thí điểm thị trường tài sản mã hóa. Chị là tác giả liên hệ của nghiên cứu.",
     )
     rev_nat_s = fmt_date_natural_vi(pm.get("legal_ledger_vn_reviewed_date")) if pm.get("legal_ledger_vn_verified") else "chưa xác minh"
 
@@ -748,7 +763,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         <ul>
           <li><strong>Bộ dữ liệu VN-DARU và VN-DARA (bản v2.3.5 · 308 tuần, 2021–2026):</strong> Đồng tác giả cùng <a href="{base_path}tac-gia/#tran-thi-my-huong">Trần Thị Mỹ Hướng</a> (Tác giả liên hệ). <a href="https://doi.org/10.5281/zenodo.24855725" target="_blank" rel="noopener">Xem bản đã công bố trên Zenodo</a> (DOI: <code>10.5281/zenodo.24855725</code> · Concept DOI: <a href="https://doi.org/10.5281/zenodo.24855724" target="_blank" rel="noopener">10.5281/zenodo.24855724</a>).</li>
           <li><strong>Bảng 19 câu hỏi pháp lý về tài sản số tại Việt Nam:</strong> Hai tác giả đối chiếu từng câu hỏi với 16 văn bản pháp luật. Bảng này có lịch cập nhật riêng (lần rà soát gần nhất: ngày <strong>{_esc(rev_nat_s)}</strong>). <a href="{base_path}#statutory-ledger">Xem bảng 19 câu hỏi ↗</a></li>
-          <li><strong>Tóm tắt chính sách số 01 (2026H2):</strong> <a href="{base_path}downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf">Đọc bản tiếng Việt (PDF)</a> · <a href="{base_path}downloads/VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf">English Version (PDF)</a>.</li>
+          <li><strong>Tóm tắt chính sách số 01 (2026H2):</strong> <a href="{base_path}downloads/VN_DARU_Policy_Brief_Issue01_2026H2.pdf">Đọc bản tiếng Việt (PDF)</a> · <a href="{base_path}downloads/VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf">English Version (PDF)</a> (<a href="{base_path}{ERRATUM_REL_HREF}#policy-brief-issue01-en">Đính chính trang 2: Q16 → Q12</a>).</li>
         </ul>
       </section>
 
@@ -815,14 +830,14 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         <div class="eyebrow">{_esc(toi['role_vi'])}</div>
         <h2><a href="{base_path}tac-gia/huynh-tan-toi/">{_esc(toi['name_vi'])}</a></h2>
         <p>{_esc(toi_bio_vi)}</p>
-        <p><a href="{_esc(toi['orcid_url'])}" target="_blank" rel="noopener">ORCID · {_esc(toi['orcid'])}</a><br/>Email: <a href="mailto:{_esc(toi['email'])}">{_esc(toi['email'])}</a></p>
+        <p>{_esc(toi['affiliation_vi'])} · <a href="{_esc(toi['orcid_url'])}" target="_blank" rel="noopener">ORCID · {_esc(toi['orcid'])}</a><br/>Email: <a href="mailto:{_esc(toi['email'])}">{_esc(toi['email'])}</a></p>
         <p><a class="btn" href="{base_path}tac-gia/huynh-tan-toi/">Mở trang Huỳnh Tấn Tới →</a></p>
       </section>
       <section class="card" id="tran-thi-my-huong">
         <div class="eyebrow">{_esc(huong['role_vi'])}</div>
         <h2>{_esc(huong['name_vi'])}</h2>
         <p>{_esc(huong_bio_vi)}</p>
-        <p><a href="{_esc(huong['orcid_url'])}" target="_blank" rel="noopener">ORCID · {_esc(huong['orcid'])}</a><br/>Email (Tác giả liên hệ): <a href="mailto:{_esc(huong['email'])}">{_esc(huong['email'])}</a></p>
+        <p>{_esc(huong['affiliation_vi'])} · <a href="{_esc(huong['orcid_url'])}" target="_blank" rel="noopener">ORCID · {_esc(huong['orcid'])}</a><br/>Email (Tác giả liên hệ): <a href="mailto:{_esc(huong['email'])}">{_esc(huong['email'])}</a></p>
       </section>
     </div>
     <section class="card">
@@ -875,7 +890,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
       <details class="fold">
         <summary>Xem cách tính</summary>
         <p style="margin:10px 0 8px;"><strong>1. Tỷ suất trên 10.000 bài và quy về mốc 100:</strong> Ở tuần <code>t</code>, gọi <code>Y_t</code> là số bài đã khử trùng lặp trên 10 báo được phân loại là có nêu điểm chưa rõ, và <code>D_t</code> là tổng lượng tin đã điều chỉnh của 10 báo. Tỷ suất trên 10.000 bài là <code>r_t = 10.000 × Y_t / D_t</code>. Trên 308 tuần gốc (4/1/2021 – 29/11/2026), mức trung bình chuẩn hóa đọc trực tiếp từ <code>models/v22_scaling_constants.json</code> là <code>mu_rate_daru_per10k = {_esc(mu_rate_vi_8dec)}</code> bài trên 10.000 bài. Điểm tuần được tính bằng <code>VN-DARU_t = 100 × r_t / mu_rate_daru_per10k = 10^6 × Y_t / (D_t × mu_rate_daru_per10k)</code>.</p>
-        <p style="margin:8px 0;"><strong>2. Cách tính trung vị điều chỉnh lượng tin (<code>D_t</code>):</strong> Với các tuần thuộc bản nghiên cứu cố định có đủ dữ liệu hai phía, mỗi báo dùng trung vị trượt 13 tuần đối xứng (<code>±6</code> tuần quanh tuần <code>t</code>) rồi cộng 10 báo thành <code>tot_10papers_stab</code>. Với các tuần mới cập nhật sáng thứ Hai (và 4 tuần biên phải của bản v2.3.5), mẫu số chỉ dùng dữ liệu đã có đến cuối tuần đó (trung vị 13 tuần một phía <code>tot_10papers_onesided</code>) và đánh dấu <code>is_provisional = 1</code>.</p>
+        <p style="margin:8px 0;"><strong>2. Cách tính trung vị điều chỉnh lượng tin (<code>D_t</code>):</strong> Với các tuần thuộc bản nghiên cứu cố định có đủ dữ liệu hai phía, mỗi báo dùng trung vị trượt 13 tuần đối xứng (<code>±6</code> tuần quanh tuần <code>t</code>) rồi cộng 10 báo thành <code>tot_10papers_stab</code>. Với các tuần mới cập nhật sáng thứ Hai (và 4 tuần cuối còn tạm tính của bản v2.3.5), mẫu số chỉ dùng dữ liệu đã có đến cuối tuần đó (trung vị 13 tuần một phía <code>tot_10papers_onesided</code>) và đánh dấu <code>is_provisional = 1</code>.</p>
         <p style="margin:8px 0 0;"><strong>3. Phân phối hậu nghiệm Jeffreys và quy ước khi số bài bằng 0:</strong> Trên mô hình đếm Poisson với tiên nghiệm không thông tin Jeffreys <code>Gamma(0,5; 0)</code> cho cường độ, phân phối hậu nghiệm của tổng số bài <code>Y</code> trong một tuần hoặc một kỳ gộp là <code>Gamma(Y + 0,5; scale = 1)</code>, sau đó nhân với hệ số quy đổi <code>10^6 / (D × mu_rate_daru_per10k)</code>. Khi <code>Y = 0</code>, cận dưới của khoảng 95% được quy ước đặt bằng <code>0,00</code> và cận trên lấy phân vị <code>97,5%</code> của <code>Gamma(0,5; 1)</code>.</p>
       </details>
     </section>
@@ -883,8 +898,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
     <section class="card" id="mo-hinh-nham-o-dau">
       <h2>Mô hình có thể nhầm ở đâu?</h2>
       <p>Hai tác giả đã rà soát mẫu 150 bài với sự hỗ trợ của AI. Kết quả đối chiếu cho thấy mô hình gặp hai loại sai số.</p>
-      <p>Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, tỷ lệ được tác giả xác nhận đúng ước tính là <strong>55,5%</strong> (precision).</p>
-      <p>Trong số bài được tác giả xác định là có nêu điểm chưa rõ, mô hình tìm được khoảng <strong>21,3%</strong> (recall). Ước lượng này còn khá bất định, với khoảng hậu nghiệm 95% từ <strong>9,3% đến 42,7%</strong>.</p>
+      <p>Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng <strong>55,5%</strong> được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng <strong>21,3%</strong> (khoảng hậu nghiệm 95% từ <strong>9,3% đến 42,7%</strong>).</p>
       <p>Vì vậy, một tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót. Kết quả trên mẫu kiểm tra chưa cho biết chính xác mô hình bỏ sót bao nhiêu bài trong từng tuần.</p>
 
       <details class="fold" open>
@@ -903,7 +917,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
       <h2>Nên tải bản nào?</h2>
       <p>Nếu muốn kiểm tra lại kết quả nghiên cứu, hãy tải bản <strong>v2.3.5</strong> trên Zenodo (<a href="https://doi.org/10.5281/zenodo.24855725" target="_blank" rel="noopener">DOI: 10.5281/zenodo.24855725</a>; DOI chung cho mọi phiên bản: <a href="https://doi.org/10.5281/zenodo.24855724" target="_blank" rel="noopener">10.5281/zenodo.24855724</a>). Bản này gồm <strong>308 tuần từ 4/1/2021 đến 29/11/2026</strong> và được giữ nguyên như khi công bố.</p>
       <p>Nếu muốn xem các tuần sau đó, hãy tải tệp cập nhật tại trang <a href="{base_path}du-lieu/">Tải dữ liệu và trích dẫn</a>. Với tuần mới, nhóm tác giả chỉ dùng dữ liệu đã có đến cuối tuần đó để điều chỉnh lượng tin. Bảng ghi rõ những tuần nào còn tạm tính.</p>
-      <p style="font-size:14.4px;color:#374f5d;">Lưu ý: Ngay trong 308 tuần của bản v2.3.5 cũng đã có <code>{pm['n_right_edge_provisional_weeks']}</code> tuần cuối mang cờ tạm tính (<code>is_provisional = 1</code>). Khi có thêm <code>{pm['n_appended_realtime_weeks']}</code> tuần bổ sung sau ngày 29/11/2026, tổng số dòng mang cờ tạm tính trong tệp <code>{pm['n_weeks']}</code> tuần là <code>{pm['n_provisional_weeks']}</code> tuần — không đồng nhất số tuần bổ sung với tổng số tuần tạm tính. Khi trích dẫn các tuần mới từ tệp cập nhật, hãy ghi rõ tên tệp, kỳ tuần cuối và ngày truy cập thay vì gắn riêng DOI của bản cố định 308 tuần cho các tuần sau ngày 29/11/2026.</p>
+      <p style="font-size:14.4px;color:#374f5d;">Lưu ý: Ngay trong 308 tuần của bản v2.3.5 cũng có <code>{pm['n_right_edge_provisional_weeks']}</code> tuần cuối còn tạm tính (<code>is_provisional = 1</code>). Khi có thêm <code>{pm['n_appended_realtime_weeks']}</code> tuần bổ sung sau ngày 29/11/2026, tổng số dòng tạm tính trong tệp <code>{pm['n_weeks']}</code> tuần là <code>{pm['n_provisional_weeks']}</code> tuần — không đồng nhất số tuần bổ sung với tổng số tuần tạm tính. Khi trích dẫn các tuần mới từ tệp cập nhật, hãy ghi rõ tên tệp, kỳ tuần cuối và ngày truy cập thay vì gắn riêng DOI của bản cố định 308 tuần cho các tuần sau ngày 29/11/2026.</p>
       <p><a class="btn" href="{base_path}du-lieu/">Mở trang tải dữ liệu</a> <a class="btn btn-sec" href="{base_path}downloads/DATA_DICTIONARY.md">Xem giải thích các cột dữ liệu</a></p>
     </section>
 """
@@ -993,6 +1007,8 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         ("tab_licensing_open_questions_ledger.csv", f"Bảng {pm['total_questions_now']} câu hỏi pháp lý theo lần rà soát gần nhất (ngày {rev_nat_s})"),
         ("tab_b3_v22_firm_consortium_dossiers_85.csv", "Dữ liệu vốn điều lệ và lợi nhuận quý III/2024 của 85 doanh nghiệp niêm yết (tra cứu ngày 1/12/2026; không áp dụng giấy phép CC BY 4.0 cho số liệu BCTC bên thứ ba)"),
         ("tab_asean_eu_capital_and_custody_comparison.csv", "Bảng so sánh quy định về vốn, lưu ký và thuế tại Việt Nam, 5 nước ASEAN khác và EU (đính chính dòng Indonesia ngày 11/12/2026)"),
+        ("VN_DARU_Policy_Brief_Issue01_2026H2.pdf", "Tóm tắt chính sách số 01 bản tiếng Việt (PDF thuộc bản lưu Zenodo v2.3.5)"),
+        ("VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf", "Tóm tắt chính sách số 01 bản tiếng Anh (PDF thuộc bản lưu Zenodo v2.3.5 — xem đính chính Q16 thành Q12 ở bên dưới)"),
         ("DATA_DICTIONARY.md", "Giải thích các cột dữ liệu bằng tiếng Việt (Markdown)"),
         ("DATA_DICTIONARY_EN.md", "Giải thích các cột dữ liệu bằng tiếng Anh (Markdown)"),
         ("VN_DARU_Citation.bib", "Tệp trích dẫn BibTeX (.bib)"),
@@ -1066,6 +1082,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
           <tbody>{dl_rows_html}</tbody>
         </table>
       </div>
+      <p><a href="{base_path}{ERRATUM_REL_HREF}#policy-brief-issue01-en">Đính chính trang 2 bản tiếng Anh của Tóm tắt chính sách số 01</a> · Mã đúng là Q12 thay cho Q16. Tệp gốc trên Zenodo được giữ nguyên.</p>
       <details class="fold">
         <summary>Kiểm tra tệp tải về</summary>
         <p style="margin:8px 0;font-size:13.8px;color:#374f5d;">Đối chiếu mã băm SHA-256 bên dưới để chắc chắn tệp tải về không bị lỗi hoặc thay đổi:</p>

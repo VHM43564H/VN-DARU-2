@@ -93,7 +93,7 @@
   },
   "sha256_checksums": {
     "CITATION.cff": "ceb8b2feb6e9c9642c39cfcae32c79bfc9d42b2eea91ec8e53d59d8b571e57c0",
-    "DATA_DICTIONARY.md": "28c986f6bca2514b93b2093e0e9a95aef0aff36c4364cac0c638399d0032e9b6",
+    "DATA_DICTIONARY.md": "6645d9ae700dfbff9fb8db4ab806bf3b89b6375ed0c5102b1f9658a83060d072",
     "DATA_DICTIONARY_EN.md": "e4e88d69253f17a54deddd368b3ff1299c22b0f52388f3f153c698ea5e7787dd",
     "VN_DARU_10Papers_Panel.csv": "f06066da5df0f4c1141a1ac0957dc35f39dc1e2598e0a609890f1646e49f0551",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
@@ -144,8 +144,8 @@
     },
     {
       "file": "DATA_DICTIONARY.md",
-      "bytes": 11776,
-      "sha256": "28c986f6bca2514b93b2093e0e9a95aef0aff36c4364cac0c638399d0032e9b6"
+      "bytes": 11778,
+      "sha256": "6645d9ae700dfbff9fb8db4ab806bf3b89b6375ed0c5102b1f9658a83060d072"
     },
     {
       "file": "DATA_DICTIONARY_EN.md",
