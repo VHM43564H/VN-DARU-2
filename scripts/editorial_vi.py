@@ -70,16 +70,16 @@ def compare_score_to_baseline_100_vi(score_2dec: float | None) -> tuple[str, str
     if rounded < 100.00:
         return (
             "thấp hơn",
-            "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ thấp hơn mức trung bình của giai đoạn gốc. Nhóm tác giả quy mức trung bình đó về 100 điểm.",
+            "100 là mức trung bình của 308 tuần gốc. Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ thấp hơn mức trung bình của giai đoạn gốc.",
         )
     if rounded > 100.00:
         return (
             "cao hơn",
-            "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ cao hơn mức trung bình của giai đoạn gốc. Nhóm tác giả quy mức trung bình đó về 100 điểm.",
+            "100 là mức trung bình của 308 tuần gốc. Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ cao hơn mức trung bình của giai đoạn gốc.",
         )
     return (
         "bằng mức gốc",
-        "Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ bằng mức gốc. Nhóm tác giả quy mức trung bình của giai đoạn gốc về 100 điểm.",
+        "100 là mức trung bình của 308 tuần gốc. Trong 13 tuần này, tỷ lệ bài đề cập đến những điểm chưa rõ bằng mức trung bình của giai đoạn gốc.",
     )
 
 
