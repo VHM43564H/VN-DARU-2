@@ -46,6 +46,10 @@ flowchart TD
 1. Tải hoặc sao chép tệp gần nhất trong [`content/legal_reviews/snapshots/`](content/legal_reviews/snapshots/), cập nhật cột `adjudicated_status` (`OPEN` / `RESOLVED`), điều khoản văn bản chính thức và ngày hiệu lực, rồi tải lên thành `content/legal_reviews/snapshots/YYYY-MM-DD.csv` qua **`Add file`**.
 2. Sửa [`content/legal_reviews/review_registry.json`](content/legal_reviews/review_registry.json) trên cùng nhánh PR: thêm bản ghi mới (ngày rà soát, người rà soát, nguồn văn bản, mã SHA-256). Tạo PR để hệ thống tự kiểm tra mã trùng/lạ trước khi bấm **Merge**.
 
+3. **Danh sách văn bản mới:** tệp [`content/legal_reviews/instrument_watch.json`](content/legal_reviews/instrument_watch.json) ghi các văn bản mà lần rà soát gần nhất chưa xét. Câu hỏi đang mở đã có văn bản trả lời sẽ hiện "Có quy định mới, chờ xác nhận" cho đến khi hai tác giả duyệt lần rà soát mới.
+4. **Khi hai tác giả đã xác nhận:** bản ghi mới trong `review_registry.json` phải có đủ hai người trong `reviewers` và liệt kê mã các văn bản đã xét trong `instruments_considered` (ví dụ `["BLHS-36-2026-QH16", "LUAT-23-2026-QH16"]`). Thiếu một trong hai, hệ thống chặn xuất bản.
+5. **Mỗi sáng thứ Hai:** xem cảnh báo màu vàng trong lần chạy Actions hoặc tệp `docs/data/legal_watch_queue.json`. Đó là các bài báo nhắc tới văn bản vừa ban hành. Nếu văn bản liên quan đến 19 câu hỏi, thêm vào `instrument_watch.json`; sau đó cập nhật `press_triaged_through` thành ngày đã xem đến.
+
 ### D. Dựng lại giao diện hoặc phục hồi nhanh mà không thu thập lại dữ liệu
 - Vào thẻ **Actions** → chọn workflow → bấm **`Run workflow`** → đặt **`run_incremental_crawl = false`** → bấm nút chạy. Hệ thống dựng lại HTML/PDF/ảnh từ dữ liệu CSV hiện có và **giữ nguyên thời điểm thu thập cũng như ngày rà soát pháp lý**.
 

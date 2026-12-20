@@ -4,6 +4,14 @@ All notable data releases, methodological audits, and automated weekly updates t
 
 ---
 
+## [v2.5.1-web] — 2026-12-20 (Q14b correction & content guards)
+- Frozen `v2.3.5` release files and all 308 baseline rows unchanged.
+- **Legal table:** `content/legal_reviews/instrument_watch.json` lists instruments a review has not considered. `Q14b` moves to `PENDING_CONFIRMATION` (Penal Code 36/2026/QH16, Art. 190). `Q10a`, `Q10b` and `Q11` gain new legal bases. `open_questions_total` for live week `2026-12-07` corrected from 7 to 6.
+- **Scope guard:** from week `2026-12-14`, articles covering only foreign rules no longer count in `VN_DARA` / `VN_DARU` (`method_version = v2.3.5-realtime-obs-only+scope1`). The homepage reports the 13-week mean without confirmed misclassified articles.
+- **Disclosure:** method page states that final labels equal the AI pre-fill in 1,050 of 1,050 cells of the N = 150 sample.
+- **Reader CSV:** `VN_DARU_Weekly_Simple.csv` has one score column that reproduces the homepage mean.
+- **Gates:** `verify_site_build.py` and `audit_vndaru.py` block publication when any of the above drifts.
+
 ## [v2.4.3-portal] — 2026-12-19 (Monday Cron Full-Body HTML Fix, Subresource Cache-Busting & Explicit Monday Cycle Indicator)
 - **Authors:** Huynh Tan Toi (*Agribank, Ho Chi Minh City*) & Tran Thi My Huong (*Banking University of Ho Chi Minh City*).
 - **Monday Pipeline & Portal Fixes (Portal & Provisional Post-`2026-11-29` Layer Only; Zero Modification to Frozen `VN-DARU v2.3.5` 308-Week Dataset on Zenodo DOI `10.5281/zenodo.24855725`):**

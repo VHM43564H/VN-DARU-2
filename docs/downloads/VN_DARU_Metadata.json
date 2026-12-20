@@ -2,7 +2,7 @@
   "index_family": "VN-DARU",
   "canonical_title": "VN-DARU and VN-DARA: Weekly and Monthly Indices of Digital-Asset Regulatory Uncertainty and Regulatory Attention in Vietnam, 2021-2026 (Release v2.3.5)",
   "version": "2.3.5",
-  "portal_version": "2.5.0-web",
+  "portal_version": "2.5.1-web",
   "authors": [
     {
       "name": "Huynh Tan Toi",
@@ -45,6 +45,145 @@
   "next_scheduled_monday": "2026-12-21",
   "legal_ledger_vn_reviewed_date": "2026-11-29",
   "legal_ledger_vn_verified": true,
+  "legal_watch": {
+    "checked_on": "2026-12-20",
+    "checked_on_vi": "20/12/2026",
+    "pending_question_ids": [
+      "Q14b"
+    ],
+    "updated_question_ids": [
+      "Q10a",
+      "Q10b",
+      "Q11"
+    ],
+    "line_vi": "Cập nhật văn bản ngày 20/12/2026: 1 câu vừa có quy định mới, đang chờ hai tác giả xác nhận (Q14b); 3 câu có thêm căn cứ mới (Q10a, Q10b, Q11).",
+    "line_en": "Instrument update 2026-12-20: 1 newly answered by an enacted instrument, awaiting co-author confirmation (Q14b); 3 with an updated legal basis (Q10a, Q10b, Q11).",
+    "instruments": [
+      {
+        "id": "BLHS-36-2026-QH16",
+        "title_vi": "Bộ luật Hình sự số 36/2026/QH16",
+        "title_en": "Penal Code No. 36/2026/QH16",
+        "issued_date": "2026-11-20",
+        "effective_date": "2027-03-01",
+        "source_url": "https://luatvietnam.vn/hinh-su/bo-luat-hinh-su-2026-so-36-2026-qh16-459101-d1.html",
+        "affects": [
+          {
+            "question_id": "Q14b",
+            "effect": "answers_question",
+            "clause_vi": "Bộ luật Hình sự số 36/2026/QH16 (Điều 190)",
+            "clause_en": "Penal Code No. 36/2026/QH16 (Art. 190)",
+            "note_vi": "Điều 190 quy định tội danh riêng về tài sản mã hóa, gồm cả thao túng thị trường, cung cấp dịch vụ trái phép và làm trung gian cho giao dịch trái pháp luật. Bộ luật có hiệu lực từ ngày 1/3/2027. Trạng thái đang chờ hai tác giả xác nhận.",
+            "note_en": "Art. 190 creates a dedicated crypto-asset offence covering market manipulation, unauthorized services and intermediating unlawful transactions; effective 2027-03-01. Status awaits co-author confirmation."
+          }
+        ]
+      },
+      {
+        "id": "LUAT-23-2026-QH16",
+        "title_vi": "Luật số 23/2026/QH16 (sửa đổi Luật Phòng, chống rửa tiền)",
+        "title_en": "Law No. 23/2026/QH16 (amending the AML Law)",
+        "issued_date": "2026-08-24",
+        "effective_date": "2026-12-01",
+        "source_url": "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Luat-sua-doi-Ngan-hang-Nha-nuoc-Viet-Nam-Luat-Phong-chong-rua-tien-2026-so-23-2026-QH16-709712.aspx",
+        "affects": [
+          {
+            "question_id": "Q10a",
+            "effect": "updates_basis",
+            "note_vi": "Luật 23/2026/QH16 (hiệu lực 1/12/2026) đưa dịch vụ tài sản mã hóa vào nhóm đối tượng báo cáo và bổ sung 15 dấu hiệu đáng ngờ tại Điều 33a.",
+            "note_en": "Law 23/2026/QH16 (effective 2026-12-01) makes crypto-asset services reporting entities and adds 15 red flags in Art. 33a."
+          },
+          {
+            "question_id": "Q10b",
+            "effect": "updates_basis",
+            "note_vi": "Luật 23/2026/QH16 đã sửa khung phòng, chống rửa tiền từ 1/12/2026. Câu hỏi về thông tin đi kèm giao dịch vẫn để mở cho đến khi đối chiếu xong Nghị định 427/2026/NĐ-CP và Thông tư 58/2026/TT-NHNN.",
+            "note_en": "Law 23/2026/QH16 amended the AML framework from 2026-12-01. The Travel Rule item stays open until Decree 427/2026 and Circular 58/2026 have been checked."
+          }
+        ]
+      },
+      {
+        "id": "ND-427-2026",
+        "title_vi": "Nghị định 427/2026/NĐ-CP",
+        "title_en": "Decree 427/2026/ND-CP",
+        "issued_date": "2026-11-30",
+        "effective_date": "2026-12-01",
+        "source_url": "https://luatvietnam.vn/tin-van-ban-moi/tu-01-12-2026-giao-dich-tai-san-ma-hoa-tu-1000-usd-thuoc-truong-hop-phai-nhan-biet-khach-hang-186-116492-article.html",
+        "affects": [
+          {
+            "question_id": "Q10a",
+            "effect": "updates_basis",
+            "note_vi": "Nghị định 427/2026/NĐ-CP yêu cầu nhận biết khách hàng khi người chưa có tài khoản, hoặc không giao dịch trong 6 tháng, giao dịch tài sản mã hóa từ 1.000 USD trong một ngày.",
+            "note_en": "Decree 427/2026/ND-CP requires CDD for occasional or 6-month-dormant customers transacting USD 1,000 or more in crypto-assets in one day."
+          }
+        ]
+      },
+      {
+        "id": "TT-58-2026-NHNN",
+        "title_vi": "Thông tư 58/2026/TT-NHNN",
+        "title_en": "Circular 58/2026/TT-NHNN",
+        "issued_date": "2026-11-30",
+        "effective_date": "2026-12-01",
+        "source_url": "https://baodautu.vn/siet-chat-quy-trinh-chong-rua-tien-tu-bao-hiem-nhan-tho-den-tai-san-ma-hoa-d753469.html",
+        "affects": [
+          {
+            "question_id": "Q10a",
+            "effect": "updates_basis",
+            "note_vi": "Thông tư 58/2026/TT-NHNN bổ sung mẫu báo cáo giao dịch đáng ngờ riêng cho tài sản mã hóa.",
+            "note_en": "Circular 58/2026/TT-NHNN adds a dedicated crypto-asset suspicious-transaction report form."
+          }
+        ]
+      },
+      {
+        "id": "ND-323-2025",
+        "title_vi": "Nghị định 323/2025/NĐ-CP về Trung tâm tài chính quốc tế",
+        "title_en": "Decree 323/2025/ND-CP on the International Financial Centre",
+        "issued_date": "2025-12-18",
+        "effective_date": "",
+        "source_url": "https://tapchikinhtetaichinh.vn/tam-nghi-dinh-xay-dung-trung-tam-tai-chinh-quoc-te-tai-viet-nam-133507.html",
+        "affects": [
+          {
+            "question_id": "Q11",
+            "effect": "updates_basis",
+            "replaces_note": true,
+            "note_vi": "Tám nghị định về Trung tâm tài chính quốc tế (số 323 đến 330/2025/NĐ-CP) đã ban hành. Nghị định 323/2025/NĐ-CP giao Cơ quan điều hành tại TP.HCM và Đà Nẵng ban hành cơ chế thử nghiệm có kiểm soát. Câu hỏi vẫn để mở vì chưa đối chiếu được quy chế cụ thể đối với tài sản số.",
+            "note_en": "Eight IFC decrees (323-330/2025/ND-CP) are in place. Decree 323/2025/ND-CP empowers the HCMC and Da Nang operating authorities to issue sandbox rules; the item stays open until their digital-asset rules have been checked."
+          }
+        ]
+      },
+      {
+        "id": "TT-165-2026-BTC",
+        "title_vi": "Thông tư 165/2026/TT-BTC về báo cáo, công bố thông tin trên thị trường tài sản mã hóa",
+        "title_en": "Circular 165/2026/TT-BTC on reporting and disclosure in the crypto-asset market",
+        "issued_date": "2026-10-31",
+        "effective_date": "2026-12-18",
+        "source_url": "https://baotintuc.vn/thi-diem-san-tai-san-ma-hoa-dua-giao-dich-vao-khuon-kho-minh-bach-post1412352.html",
+        "affects": []
+      }
+    ]
+  },
+  "legal_press_queue_n": 0,
+  "scope_check_13w": {
+    "n_positive_13w": 9,
+    "n_foreign_confirmed": 2,
+    "unreviewed_urls": [],
+    "ma13_without_foreign": 32.06,
+    "articles": [
+      {
+        "week": "2026-11-09",
+        "url": "https://www.tinnhanhchungkhoan.vn/han-quoc-de-xuat-lui-danh-thue-thu-nhap-tu-tai-san-ma-hoa-sang-nam-2029-post401035.html"
+      },
+      {
+        "week": "2026-11-23",
+        "url": "https://vtv.vn/han-quoc-lap-khuon-kho-phap-ly-cho-tai-san-ma-hoa-100261123160817852.htm"
+      }
+    ],
+    "line_vi": "Trong 9 bài được tính ở kỳ này, có 2 bài chỉ nói về quy định của Hàn Quốc mà mô hình xếp nhầm. Nếu bỏ các bài đó, trung bình 13 tuần là 32,06 điểm.",
+    "line_en": "Of the 9 articles counted in this window, 2 cover only South Korea and were misclassified. Without them the 13-week mean would be 32.06."
+  },
+  "label_provenance_150": {
+    "n_articles": 150,
+    "n_cells": 1050,
+    "n_cells_equal_ai": 1050,
+    "n_adjudicated": 19
+  },
   "legal_ledger_asean_reviewed_date": "2026-12-11",
   "frozen_v235_release": {
     "version": "2.3.5",
@@ -93,8 +232,8 @@
   },
   "sha256_checksums": {
     "CITATION.cff": "ceb8b2feb6e9c9642c39cfcae32c79bfc9d42b2eea91ec8e53d59d8b571e57c0",
-    "DATA_DICTIONARY.md": "6645d9ae700dfbff9fb8db4ab806bf3b89b6375ed0c5102b1f9658a83060d072",
-    "DATA_DICTIONARY_EN.md": "e4e88d69253f17a54deddd368b3ff1299c22b0f52388f3f153c698ea5e7787dd",
+    "DATA_DICTIONARY.md": "391f792db88d80426180d7d9abcf423ddfc9c6c0de2e578253bfda2bc55e2825",
+    "DATA_DICTIONARY_EN.md": "4df1493434adc44840e110722a3e4bf7bcf27e630d22b7b9fa40aafbf4e746ed",
     "VN_DARU_10Papers_Panel.csv": "f06066da5df0f4c1141a1ac0957dc35f39dc1e2598e0a609890f1646e49f0551",
     "VN_DARU_2_Policy_Brief_Latest.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Article_Manifest_Public.csv": "915a2c39b3c4a9fc2502257f3c025ad070709528d38a718e1a2aebba3e9ef310",
@@ -102,7 +241,8 @@
     "VN_DARU_Citation.ris": "edaaee68cfa641cd2c430bcbe70a6602aeb6c88a3908f34238b14fad63b61563",
     "VN_DARU_Policy_Brief_Issue01_2026H2.pdf": "84f457a5c094abcdae9347e88f4840f7cc1c3c0d621998111aa7d07745f96173",
     "VN_DARU_Policy_Brief_Issue01_2026H2_EN.pdf": "a049936af41332b66f3f58fc3436ad3cf4154ec60bf2e6619a35064960963dc2",
-    "VN_DARU_Weekly_Index.csv": "d8b62132149844013c90fc81e903614d32c656419082207c6e4c804e157c5c64",
+    "VN_DARU_Weekly_Index.csv": "d53c96d37a4bf2276fb7892e14ec21d8424efaf48804e1685553e674ca7244f1",
+    "VN_DARU_Weekly_Simple.csv": "7c6533360d3f6e03ec6cd4a77dac6260321ada18e2b83d42e1598aefd4687b43",
     "VN_DARU_b3_cleaned_licensing_308wks.csv": "fd0b2920ad8400e065555be1c9a2e0004a1547d27bcf49e1eaf98d26d9cc6c04",
     "VN_DARU_v23_10Papers_Panel_308wks.csv": "95c6120094ea03a7f18909ccc6aa82a1eed298f74c1e4749bed998f06ceb9918",
     "VN_DARU_v23_Article_Manifest_Public.csv": "14311594d7553e8fc4f4b9b671d9e22ef1e05b2caf2d9b293144e444204ac5ad",
@@ -119,7 +259,7 @@
     "tab_b3_v22_firm_consortium_dossiers_85_EN.csv": "10b1488a0b6c26b2613d2aca209b19a1546201c7fa7fe137060abc4ed8ffc786",
     "tab_b3_v23_crossborder_capacity_thresholds.csv": "1815ff53abcf9ab64268e7192d32f8952332fbc64e495ea3320614df431a12e8",
     "tab_b3_v23_pre_analysis_deviations.csv": "a213acf3b639cf34e110a0cbc8355cdb3a96f4cb6c393b1f8c132e42cce79207",
-    "tab_licensing_open_questions_ledger.csv": "a707ba93be937c30f66043fcbc5f99bb539e618e1724e78a6ef7e3fe97096bb1",
+    "tab_licensing_open_questions_ledger.csv": "2b6d4c9e35df7435de7b8f3245bb2eb9fdd53ab63e241a9efac3309d592a4e43",
     "tab_statutory_calendar_official.csv": "090ef8ee0a1cb242790241fec96a08784c271ca473625ad43b8030a5fe24f9b5",
     "tab_v23_coauthor_19_adjudications.csv": "3c54e843c15ad1702febcf572d9ea9911b5f0c73b2460721d91363ab744bf1c5",
     "tab_v23_conditional_share_by_tier.csv": "c02fc38ed054f159cf53f419b94eb59ecb493b4ca94f17446c3b9167eb7a2eae",
@@ -144,13 +284,13 @@
     },
     {
       "file": "DATA_DICTIONARY.md",
-      "bytes": 11778,
-      "sha256": "6645d9ae700dfbff9fb8db4ab806bf3b89b6375ed0c5102b1f9658a83060d072"
+      "bytes": 12555,
+      "sha256": "391f792db88d80426180d7d9abcf423ddfc9c6c0de2e578253bfda2bc55e2825"
     },
     {
       "file": "DATA_DICTIONARY_EN.md",
-      "bytes": 10652,
-      "sha256": "e4e88d69253f17a54deddd368b3ff1299c22b0f52388f3f153c698ea5e7787dd"
+      "bytes": 11337,
+      "sha256": "4df1493434adc44840e110722a3e4bf7bcf27e630d22b7b9fa40aafbf4e746ed"
     },
     {
       "file": "VN_DARU_10Papers_Panel.csv",
@@ -190,7 +330,12 @@
     {
       "file": "VN_DARU_Weekly_Index.csv",
       "bytes": 163008,
-      "sha256": "d8b62132149844013c90fc81e903614d32c656419082207c6e4c804e157c5c64"
+      "sha256": "d53c96d37a4bf2276fb7892e14ec21d8424efaf48804e1685553e674ca7244f1"
+    },
+    {
+      "file": "VN_DARU_Weekly_Simple.csv",
+      "bytes": 12909,
+      "sha256": "7c6533360d3f6e03ec6cd4a77dac6260321ada18e2b83d42e1598aefd4687b43"
     },
     {
       "file": "VN_DARU_b3_cleaned_licensing_308wks.csv",
@@ -274,8 +419,8 @@
     },
     {
       "file": "tab_licensing_open_questions_ledger.csv",
-      "bytes": 6761,
-      "sha256": "a707ba93be937c30f66043fcbc5f99bb539e618e1724e78a6ef7e3fe97096bb1"
+      "bytes": 7607,
+      "sha256": "2b6d4c9e35df7435de7b8f3245bb2eb9fdd53ab63e241a9efac3309d592a4e43"
     },
     {
       "file": "tab_statutory_calendar_official.csv",

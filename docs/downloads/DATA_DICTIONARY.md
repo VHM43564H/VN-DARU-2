@@ -8,6 +8,17 @@
 
 ---
 
+## 0. `VN_DARU_Weekly_Simple.csv` (tệp rút gọn)
+Mỗi tuần một dòng, có một cột điểm duy nhất và không có ô điểm trống. Trung bình cộng 13 dòng cuối của `diem_vn_daru` bằng số trên trang chủ.
+
+| Cột | Ý nghĩa |
+|---|---|
+| `tuan_bat_dau`, `tuan_ket_thuc` | Thứ Hai và Chủ nhật của tuần |
+| `diem_vn_daru` | Điểm tuần (mốc 100 là trung bình 308 tuần gốc). Tuần gốc lấy từ `VN_DARU`, tuần bổ sung lấy từ `VN_DARU_Realtime_OneSided` |
+| `trung_binh_13_tuan` | Trung bình cộng của 13 tuần gần nhất; trống ở 12 tuần đầu |
+| `so_bai_chinh_sach`, `so_bai_neu_diem_chua_ro` | Số bài theo phân loại của mô hình |
+| `tam_tinh` | 1 nếu số liệu còn tạm tính |
+
 ## 1. `VN_DARU_Weekly_Index.csv` (Bản sao định danh: `VN_DARU_v23_Weekly_308wks.csv`)
 Chuỗi chỉ số theo tuần ISO (Thứ Hai đến Chủ Nhật), gồm `308` tuần đóng băng và các dòng nối tiếp tạm tính (nếu có). Giá trị thiếu được ký hiệu là `NaN` (chuỗi rỗng trong CSV).
 

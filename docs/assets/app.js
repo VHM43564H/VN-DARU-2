@@ -161,7 +161,7 @@
       monthly_tbl_toggle: "Xem số liệu 12 tháng gần nhất",
       th_month_ym: "Tháng",
       led_sec_title: "Các câu hỏi pháp lý đang theo dõi",
-      led_sec_sub: "Hai tác giả đọc và đối chiếu từng câu hỏi với 16 văn bản pháp luật của Việt Nam. Danh sách này được cập nhật độc lập với lượng bài trên báo.",
+      led_sec_sub: "Hai tác giả đối chiếu từng câu hỏi với 16 văn bản pháp luật của Việt Nam. Văn bản mới phát hiện sau lần rà soát được ghi kèm ngày cập nhật và chờ hai tác giả xác nhận.",
       led_date_legal_badge: "Lần rà soát gần nhất · 29/11/2026",
       led_date_news_badge: "Tuần báo chí mới nhất · 7–13/12/2026",
       led_date_note: "Trạng thái câu hỏi chỉ thay đổi khi có văn bản pháp luật mới được rà soát, không đổi tự động theo tin tức hằng tuần.",
@@ -196,6 +196,8 @@
       th_lic: "Cấp phép (đã lọc)",
       th_tax: "Thuế và kế toán",
       quarterly_footnotes: "<strong>Chú thích:</strong> <em>Cấp phép (đã lọc)</em> đã loại các bài nhắc tên 85 doanh nghiệp trong mẫu nghiên cứu. <em>Thuế và kế toán</em> có số bài theo tuần ít nên xem theo tháng hoặc quý sẽ ổn định hơn. Dấu <code>*</code> ở <code>2026Q4*</code> chỉ đánh dấu quý có chứa các tuần mang cờ số liệu tạm tính.",
+      fold_dashboard: "Mở bộ lọc số bài theo năm, báo và chủ đề",
+      fold_verifier: "Mở phần tra cứu số liệu theo thời gian",
       dash_badge: "Bộ lọc dữ liệu",
       pbi_title: "Lọc số bài theo năm, giai đoạn, tờ báo và nhóm chủ đề",
       pbi_reset: "Xóa bộ lọc",
@@ -477,7 +479,7 @@
       monthly_tbl_toggle: "View trailing 12 months",
       th_month_ym: "Month",
       led_sec_title: "Tracked legal questions",
-      led_sec_sub: "The co-authors manually review each question against 16 Vietnamese statutory instruments on a schedule independent of press volume.",
+      led_sec_sub: "The co-authors review each question against 16 Vietnamese statutory instruments. Instruments found after that review are shown with their update date and await co-author confirmation.",
       led_date_legal_badge: "Latest legal review · 2026-11-29",
       led_date_news_badge: "Latest news week · 2026-12-07 to 2026-12-13",
       led_date_note: "Question status changes only when newly enacted statutory texts are reviewed, never automatically from weekly news.",
@@ -512,6 +514,8 @@
       th_lic: "Licensing (filtered)",
       th_tax: "Tax & accounting",
       quarterly_footnotes: "<strong>Notes:</strong> <em>Licensing (filtered)</em> excludes articles naming any of the 85 sample firms. <em>Tax &amp; accounting</em> has sparse weekly counts and is more stable at monthly or quarterly frequency. The asterisk on <code>2026Q4*</code> indicates that the quarter contains provisional weeks.",
+      fold_dashboard: "Open article-count filters by year, outlet and topic",
+      fold_verifier: "Open the date-range lookup",
       dash_badge: "Data filter",
       pbi_title: "Filter article counts by year, period, newspaper, and topic group",
       pbi_reset: "Clear filters",
@@ -1220,6 +1224,13 @@ ER  - `,
     a.click();
   };
 
+  const LEDGER_STATUS = {
+    OPEN: { vi: "Cần làm rõ", en: "OPEN", cls: "badge-orange" },
+    PENDING_CONFIRMATION: { vi: "Có quy định mới, chờ xác nhận", en: "New rule, awaiting confirmation", cls: "badge-pending" },
+    RESOLVED: { vi: "Đã có quy định", en: "RESOLVED", cls: "badge-pass" },
+  };
+  const ledgerStatus = (r) => LEDGER_STATUS[r.adjudicated_status] || LEDGER_STATUS.OPEN;
+
   function selectIllustrativeOpenQuestion(d) {
     const openRows = (d?.ledger_19 || []).filter((r) => r.adjudicated_status === "OPEN");
     if (!openRows.length) return null;
@@ -1257,6 +1268,13 @@ ER  - `,
     const totQ = Number(m.total_questions_now || (d.ledger_19?.length || 19));
     const openQ = Number(m.open_questions_now ?? 7);
     const resQ = Number(m.resolved_questions_now ?? (totQ - openQ));
+    const pendQ = Number(m.other_questions_now || 0);
+    const lw = m.legal_watch && m.legal_watch.checked_on ? m.legal_watch : null;
+    const revFullVi = lw ? `${legalRevVi}, cập nhật ngày ${lw.checked_on_vi}` : legalRevVi;
+    const revFullEn = lw ? `${legalRevIso}, updated ${lw.checked_on}` : legalRevIso;
+    const queueN = Number(m.legal_press_queue_n || 0);
+    const lwTailVi = `${lw?.line_vi ? ` ${lw.line_vi}` : ""}${queueN ? ` Có ${queueN} bài báo mới nhắc tới văn bản vừa ban hành, đang chờ đối chiếu.` : ""}`;
+    const lwTailEn = `${lw?.line_en ? ` ${lw.line_en}` : ""}${queueN ? ` ${queueN} recent article(s) mention newly issued instruments and await checking.` : ""}`;
     const openIds = Array.isArray(m.open_question_ids_now) ? m.open_question_ids_now : [];
     const portalVer = m.portal_version || "2.5.0-web";
     const manFrozenRows = Number(m.manifest_frozen_rows || 38089);
@@ -1321,12 +1339,31 @@ ER  - `,
     );
     setI18nDynamic(
       "kpi3_lbl",
-      `Câu hỏi pháp lý cần làm rõ (rà soát ngày ${escHtml(legalRevVi)})`,
-      `Open legal questions (reviewed ${escHtml(legalRevIso)})`
+      `Câu hỏi pháp lý cần làm rõ (rà soát ngày ${escHtml(revFullVi)})`,
+      `Open legal questions (reviewed ${escHtml(revFullEn)})`
     );
     setI18nDynamic("lf_all", `Tất cả (${totQ})`, `All (${totQ})`);
     setI18nDynamic("lf_open", `Cần làm rõ (${openQ})`, `Open (${openQ})`);
     setI18nDynamic("lf_res", `Đã có quy định (${resQ})`, `Codified (${resQ})`);
+    const btnPend = document.getElementById("btnLfPending");
+    if (btnPend) {
+      btnPend.hidden = pendQ === 0;
+      btnPend.textContent = isVi ? `Chờ xác nhận (${pendQ})` : `Awaiting confirmation (${pendQ})`;
+    }
+    const scopeEl = document.getElementById("heroScopeNote");
+    if (scopeEl) {
+      const sc = m.scope_check_13w || {};
+      scopeEl.textContent = (isVi ? sc.line_vi : sc.line_en) || "";
+      scopeEl.hidden = !scopeEl.textContent;
+    }
+    const provEl = document.getElementById("labelProvenanceNote");
+    const lp = m.label_provenance_150;
+    if (provEl && lp) {
+      const nf = (x) => Number(x).toLocaleString(isVi ? "vi-VN" : "en-US");
+      provEl.textContent = isVi
+        ? `Sau khi phân xử, nhãn cuối cùng trùng với gợi ý ban đầu của AI ở ${nf(lp.n_cells_equal_ai)}/${nf(lp.n_cells)} ô nhãn. Vì vậy hai tỷ lệ trên cũng phụ thuộc vào chất lượng gợi ý của AI.`
+        : `After adjudication, the final labels equal the initial AI suggestions in ${nf(lp.n_cells_equal_ai)} of ${nf(lp.n_cells)} label cells, so both rates above also depend on the quality of those suggestions.`;
+    }
     setI18nDynamic("rng_all", `Toàn bộ ${nWeeks} tuần`, `All ${nWeeks} weeks`);
     setI18nDynamic("ver_p_all", "Tất cả các tuần", `All weeks (${nWeeks})`);
     setI18nDynamic("ver_p_pre", "Trước mốc 15/7/2024", "Before 2024-07-15");
@@ -1340,8 +1377,8 @@ ER  - `,
     );
     setI18nDynamic(
       "led_date_legal_badge",
-      `Lần rà soát gần nhất · ${escHtml(legalRevVi)}`,
-      `Latest legal review · ${escHtml(legalRevIso)}`
+      `Lần rà soát gần nhất · ${escHtml(revFullVi)}`,
+      `Latest legal review · ${escHtml(revFullEn)}`
     );
     setI18nDynamic(
       "led_date_news_badge",
@@ -1462,8 +1499,8 @@ ER  - `,
       elOq.textContent = `${openQ} / ${totQ}`;
       if (subOq) {
         subOq.textContent = isVi
-          ? `Lần rà soát ngày ${legalRevVi}: ${openQ} câu cần làm rõ, ${resQ} câu đã có quy định (lịch rà soát văn bản tách riêng với tuần báo chí)`
-          : `Reviewed on ${legalRevIso}: ${openQ} open, ${resQ} codified (statutory review schedule is separate from weekly press counts)`;
+          ? `Lần rà soát ngày ${revFullVi}: ${openQ} câu cần làm rõ, ${pendQ ? `${pendQ} câu vừa có quy định mới đang chờ xác nhận, ` : ""}${resQ} câu đã có quy định (lịch rà soát văn bản tách riêng với tuần báo chí)`
+          : `Reviewed on ${revFullEn}: ${openQ} open, ${pendQ ? `${pendQ} newly answered and awaiting confirmation, ` : ""}${resQ} codified (statutory review schedule is separate from weekly press counts)`;
       }
     }
 
@@ -1646,8 +1683,8 @@ ER  - `,
     if (openQ > 0) {
       setI18nDynamic(
         "aside_open_p1",
-        `Ở lần rà soát văn bản ngày <strong>${escHtml(legalRevVi)}</strong> (tách riêng với tuần báo chí ${escHtml(wkWinVi)}), có ${resQ} câu hỏi đã có quy định và <strong>${openQ}</strong> câu hỏi còn cần làm rõ (<code>${escHtml(openIds.join(", "))}</code>).`,
-        `As of the <strong>${escHtml(legalRevIso)}</strong> statutory review (separate from news week ${escHtml(endMon)} to ${escHtml(endSun)}), ${resQ} questions are codified and <strong>${openQ}</strong> remain open (<code>${escHtml(openIds.join(", "))}</code>).`
+        `Ở lần rà soát văn bản ngày <strong>${escHtml(revFullVi)}</strong> (tách riêng với tuần báo chí ${escHtml(wkWinVi)}), có ${resQ} câu hỏi đã có quy định và <strong>${openQ}</strong> câu hỏi còn cần làm rõ (<code>${escHtml(openIds.join(", "))}</code>).${escHtml(lwTailVi)}`,
+        `As of the <strong>${escHtml(revFullEn)}</strong> statutory review (separate from news week ${escHtml(endMon)} to ${escHtml(endSun)}), ${resQ} questions are codified and <strong>${openQ}</strong> remain open (<code>${escHtml(openIds.join(", "))}</code>).${escHtml(lwTailEn)}`
       );
     } else {
       setI18nDynamic(
@@ -1986,7 +2023,7 @@ ER  - `,
     const isVi = STATE.lang === "vi";
     const l19 = (d.ledger_19 || []).filter((r) => {
       if (STATE.ledFilter === "ALL") return true;
-      if (STATE.ledFilter === "OPEN" || STATE.ledFilter === "RESOLVED") return r.adjudicated_status === STATE.ledFilter;
+      if (STATE.ledFilter in LEDGER_STATUS) return r.adjudicated_status === STATE.ledFilter;
       return r.pillar === STATE.ledFilter;
     });
 
@@ -1994,11 +2031,8 @@ ER  - `,
     if (tb19) {
       tb19.innerHTML = l19
         .map((r) => {
-          const isOpen = r.adjudicated_status === "OPEN";
-          const stTxt = isVi ? (isOpen ? "Cần làm rõ" : "Đã có quy định") : r.adjudicated_status;
-          const stBadge = isOpen
-            ? `<span class="badge-orange">${escHtml(stTxt)}</span>`
-            : `<span class="badge-pass">${escHtml(stTxt)}</span>`;
+          const stDef = ledgerStatus(r);
+          const stBadge = `<span class="${stDef.cls}">${escHtml(isVi ? stDef.vi : stDef.en)}</span>`;
 
           const qText = isVi ? (r.question_vi || r.sub_question) : r.sub_question;
           const topicChip = isVi && r.topic_vi ? `<div style="font-size:11.5px;color:var(--teal);font-weight:700;margin-bottom:2px;">${escHtml(r.topic_vi)}</div>` : "";
@@ -3082,7 +3116,8 @@ ER  - `,
     const meanVal = cntVal > 0 ? sumVal / cntVal : null;
     const ledPool = (d.ledger_19 || []).filter((r) => !STATE.pbi.pillar || r.pillar === STATE.pbi.pillar);
     const nOpen = ledPool.filter((r) => r.adjudicated_status === "OPEN").length;
-    const nRes = ledPool.length - nOpen;
+    const nPend = ledPool.filter((r) => r.adjudicated_status === "PENDING_CONFIRMATION").length;
+    const nRes = ledPool.length - nOpen - nPend;
 
     const kpiRow = document.getElementById("pbiKpiRow");
     if (kpiRow) {
@@ -3469,15 +3504,14 @@ ER  - `,
         <thead><tr><th>${isVi ? "Mã" : "Code"}</th><th>${isVi ? "Câu hỏi" : "Question"}</th><th>${isVi ? "Nhóm chủ đề" : "Topic"}</th><th class="num">${isVi ? "Trạng thái" : "Status"}</th></tr></thead>
         <tbody>${rows
           .map((r) => {
-            const isOpen = r.adjudicated_status === "OPEN";
+            const stDef = ledgerStatus(r);
             const qTxt = isVi ? (r.question_vi || r.sub_question) : r.sub_question;
             const pilTxt = isVi ? (r.pillar_vi || PILLAR_LABELS[r.pillar]?.vi || r.pillar) : (PILLAR_LABELS[r.pillar]?.en || r.pillar);
-            const stTxt = isVi ? (isOpen ? "Cần làm rõ" : "Đã có quy định") : r.adjudicated_status;
             return `<tr class="pbi-click-row" onclick="openQuestionDrawer('${escHtml(r.question_id)}')">
               <td><strong>${escHtml(r.question_id)}</strong></td>
               <td>${escHtml(qTxt)}</td>
               <td><span class="badge-phase">${escHtml(pilTxt)}</span></td>
-              <td class="num"><span class="${isOpen ? "badge-orange" : "badge-pass"}">${escHtml(stTxt)}</span></td>
+              <td class="num"><span class="${stDef.cls}">${escHtml(isVi ? stDef.vi : stDef.en)}</span></td>
             </tr>`;
           })
           .join("")}</tbody></table>`;
@@ -3602,17 +3636,28 @@ ER  - `,
     const r = (d?.ledger_19 || []).find((x) => x.question_id === qid);
     if (!r) return;
     const isVi = STATE.lang === "vi";
-    const isOpen = r.adjudicated_status === "OPEN";
+    const stDef = ledgerStatus(r);
     const revDateRaw = d?.meta?.legal_ledger_vn_reviewed_date;
-    const revDateDisp = revDateRaw ? (isVi ? fmtDmyVi(revDateRaw) : revDateRaw) : (isVi ? "chưa xác minh" : "unverified");
+    const updRaw = (r.watch_sources || []).length ? d?.meta?.legal_watch?.checked_on : "";
+    const revDateDisp = revDateRaw
+      ? (isVi
+          ? `${fmtDmyVi(revDateRaw)}${updRaw ? `, cập nhật ngày ${fmtDmyVi(updRaw)}` : ""}`
+          : `${revDateRaw}${updRaw ? `, updated ${updRaw}` : ""}`)
+      : (isVi ? "chưa xác minh" : "unverified");
+    const watchLinks = (r.watch_sources || [])
+      .map((s) => `<li><a href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(isVi ? s.title_vi : s.title_en)}</a></li>`)
+      .join("");
+    const watchHtml = watchLinks
+      ? `<div class="pbi-d-sec">${isVi ? "Văn bản mới cập nhật" : "Newly tracked instruments"}</div><ul>${watchLinks}</ul>`
+      : "";
 
     if (!isVi) {
       openDrawer(
         "Tracked legal question",
-        `${r.question_id} — ${r.adjudicated_status}`,
+        `${r.question_id} — ${stDef.en}`,
         `<div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escHtml(r.sub_question)}</div>
         <div class="pbi-d-kv">
-          <div class="pbi-d-box"><span>Status (reviewed ${escHtml(revDateDisp)})</span><strong>${escHtml(r.adjudicated_status)}</strong></div>
+          <div class="pbi-d-box"><span>Status (reviewed ${escHtml(revDateDisp)})</span><strong>${escHtml(stDef.en)}</strong></div>
           <div class="pbi-d-box"><span>Topic pillar</span><strong>${escHtml(PILLAR_LABELS[r.pillar]?.en || r.pillar)}</strong></div>
           <div class="pbi-d-box"><span>Affected actor</span><strong style="font-size:13px;">${escHtml(r.affected_actor)}</strong></div>
           <div class="pbi-d-box"><span>Tracked since</span><strong style="font-size:13px;">${escHtml(r.open_date)} (${escHtml(r.open_source)})</strong></div>
@@ -3620,14 +3665,14 @@ ER  - `,
         <div class="pbi-d-sec">Statutory basis &amp; dates</div>
         <p>${r.resolved_doc_clause ? `<strong>${escHtml(r.resolved_doc_clause)}</strong><br/>Promulgated: ${escHtml(r.resolved_date || "—")} · Effective: ${escHtml(r.effective_date || "—")}` : "No resolving statutory clause enacted within the reviewed scope."}</p>
         <div class="pbi-d-sec">Scope &amp; implementation note</div>
-        <p>${escHtml(r.scope_note)}</p>`
+        <p>${escHtml(r.scope_note)}</p>${watchHtml}`
       );
       return;
     }
 
     // Exact Section 6 line 186 reading order:
     // 1. Câu hỏi -> 2. Trạng thái kèm ngày rà soát -> 3. Người liên quan -> 4. Căn cứ (tách ngày ban hành & ngày hiệu lực) -> 5. Phạm vi -> 6. Xem nguyên văn tiếng Anh
-    const stTextVi = isOpen ? "Cần làm rõ" : "Đã có quy định";
+    const stTextVi = stDef.vi;
     const pilVi = r.pillar_vi || PILLAR_LABELS[r.pillar]?.vi || r.pillar;
     const openDtVi = fmtDmyVi(r.open_date);
     const issuedDtVi = r.resolved_date ? fmtDmyVi(r.resolved_date) : "";
@@ -3647,7 +3692,7 @@ ER  - `,
       `<div style="font-weight:700;font-size:15.5px;line-height:1.45;margin-bottom:12px;color:var(--ink);">${escHtml(r.question_vi || r.sub_question)}</div>
 
       <div style="background:var(--surface-alt);border:1px solid var(--border-strong);border-radius:7px;padding:10px 12px;margin-bottom:12px;font-size:13.2px;">
-        <div><strong>Trạng thái:</strong> <span class="${isOpen ? "badge-orange" : "badge-pass"}">${escHtml(stTextVi)}</span> · <strong>Ngày rà soát văn bản:</strong> ${escHtml(revDateDisp)}</div>
+        <div><strong>Trạng thái:</strong> <span class="${stDef.cls}">${escHtml(stTextVi)}</span> · <strong>Ngày rà soát văn bản:</strong> ${escHtml(revDateDisp)}</div>
         <div style="color:var(--ink-muted);font-size:12px;margin-top:4px;">Đánh giá trong phạm vi câu hỏi nghiên cứu và 16 văn bản đã rà soát; nhãn “Đã có quy định” không khẳng định mọi vướng mắc thực tế khi triển khai đều đã được giải quyết.</div>
       </div>
 
@@ -3658,6 +3703,7 @@ ER  - `,
 
       <div class="pbi-d-sec">Căn cứ pháp lý</div>
       ${basisHtml}
+      ${watchHtml}
       <p style="font-size:12px;color:var(--ink-muted);margin:4px 0 10px;">Bản dịch hoặc cách gọi tắt tiêu đề văn bản chỉ giúp tra cứu nhanh, không thay thế nội dung văn bản gốc.</p>
 
       <div class="pbi-d-sec">Phạm vi và điểm cần lưu ý</div>
@@ -4756,8 +4802,31 @@ ER  - `,
       } else if (h === "#changedetails") {
         const cdet = document.getElementById("changeDetails");
         if (cdet && !cdet.hidden) cdet.open = true;
+      } else if (h === "#interactive-dashboard" || h === "#range-verifier") {
+        const fold = document.getElementById(h === "#range-verifier" ? "foldVerifier" : "foldDashboard");
+        if (fold) fold.open = true;
+        document.getElementById(h.slice(1))?.scrollIntoView({ block: "start" });
       }
     };
+    // Long tools start folded on phones and open on wide screens; a link to them always opens them.
+    const wideScreen = window.matchMedia("(min-width: 900px)").matches;
+    ["foldDashboard", "foldVerifier"].forEach((fid) => {
+      const fold = document.getElementById(fid);
+      if (!fold) return;
+      fold.open = wideScreen;
+      fold.addEventListener("toggle", () => {
+        if (fold.open && STATE.data) window.dispatchEvent(new Event("resize"));
+        if (fold.open && STATE.data && fid === "foldDashboard") renderPbiStudio();
+      });
+    });
+    document.addEventListener("click", (ev) => {
+      const a = ev.target.closest?.('a[href="#interactive-dashboard"], a[href="#range-verifier"], a[href="#ongoing-research"]');
+      if (a && a.getAttribute("href") === window.location.hash) ensureExtOpenForHash();
+    });
+    if (!wideScreen) {
+      STATE.ledFilter = "OPEN";
+      document.querySelectorAll("#ledFilterTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.i18n === "lf_open"));
+    }
     ensureExtOpenForHash();
     window.addEventListener("hashchange", ensureExtOpenForHash);
 

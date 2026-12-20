@@ -91,9 +91,15 @@ def main(root):
     hi=gamma.ppf(.975,n13+.5)*mul
     ids=[r["question_id"] for r in ledger]
     check(len(ids)==len(set(ids)) and all(ids),"Invalid ledger IDs")
-    check(all(r["adjudicated_status"] in ("OPEN","RESOLVED") for r in ledger),"Review new ledger status")
+    check(all(r["adjudicated_status"] in ("OPEN","RESOLVED","PENDING_CONFIRMATION") for r in ledger),"Review new ledger status")
     open_ids=[r["question_id"] for r in ledger if r["adjudicated_status"]=="OPEN"]
-    expected=dict(vn_daru=scores[-1],vn_dara=num(wk[-1]["VN_DARA"]),n_daru_stories=counts[-1],n_dara_stories=count(wk[-1]["n_dara_stories"]),ma4_daru=u4,ma13_daru=u13,n_daru_4w=n4,n_daru_13w=n13,n_dara_13w=sum(count(r["n_dara_stories"]) for r in wk[-13:]),ci13_lo=lo,ci13_hi=hi,open_questions=len(open_ids),total_questions=len(ids),resolved_questions=len(ids)-len(open_ids))
+    expected=dict(vn_daru=scores[-1],vn_dara=num(wk[-1]["VN_DARA"]),n_daru_stories=counts[-1],n_dara_stories=count(wk[-1]["n_dara_stories"]),ma4_daru=u4,ma13_daru=u13,n_daru_4w=n4,n_daru_13w=n13,n_dara_13w=sum(count(r["n_dara_stories"]) for r in wk[-13:]),ci13_lo=lo,ci13_hi=hi,open_questions=len(open_ids),total_questions=len(ids),resolved_questions=sum(r["adjudicated_status"]=="RESOLVED" for r in ledger))
+    # The reader CSV must reproduce the headline numbers with a plain average of its single score column
+    simple = list(rows(dl / "VN_DARU_Weekly_Simple.csv")) if (dl / "VN_DARU_Weekly_Simple.csv").is_file() else []
+    if simple:
+        check([r["tuan_bat_dau"] for r in simple]==[r["week"] for r in wk], "Reader CSV weeks differ from weekly index")
+        check(all(r["diem_vn_daru"] for r in simple), "Reader CSV has a blank score")
+        check(abs(mean(num(r["diem_vn_daru"]) for r in simple[-13:])-u13)<=.0011, "Reader CSV does not reproduce the 13-week mean")
     for k,v in expected.items():
         check(abs(num(meta["metrics"][k])-v)<=.005001,f"Report {k} expected {v:.2f}, got {meta['metrics'][k]}")
     for lang in ("vi","en"):

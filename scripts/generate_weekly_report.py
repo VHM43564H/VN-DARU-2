@@ -58,6 +58,7 @@ from vndaru_stats import (
     jeffreys_bounds_scaled_raw,
     read_and_validate_ledger,
     resolve_approved_legal_review,
+    resolve_effective_ledger,
 )
 from weekly_change import (
     build_change_13w_narrative,
@@ -495,7 +496,11 @@ def compute_report_statistics(
         }
         ledger_csv_to_read = dl_ledger_path
 
-    led_info = read_and_validate_ledger(ledger_csv_to_read)
+    legal_watch: dict[str, Any] = {}
+    if legal_rev["verified"] and legal_rev["csv_path"]:
+        led_info, legal_watch, _ = resolve_effective_ledger(repo_root, legal_rev, wk_start, wk_end)
+    else:
+        led_info = read_and_validate_ledger(ledger_csv_to_read)
     if dl_ledger_path.is_file() and Path(ledger_csv_to_read).resolve() != dl_ledger_path.resolve():
         dl_led_info = read_and_validate_ledger(dl_ledger_path)
         if target_week_idx == len(wk_full) - 1 and dl_led_info["open_question_ids"] != led_info["open_question_ids"]:
@@ -729,6 +734,7 @@ def compute_report_statistics(
             "change_summary_vi": legal_rev.get("change_summary_vi", ""),
             "change_summary_en": legal_rev.get("change_summary_en", ""),
         },
+        "legal_watch": legal_watch,
         "change_13w": change_13w,
         "followup_question": followup_q,
         "next_week_question": cur_q_rec,
@@ -868,6 +874,10 @@ def render_automated_narrative(
     open_codes_en = ", ".join(open_ids) if open_ids else "none"
     rev_date_nat = fmt_date_natural_vi(lr["reviewed_date"]) if (lr.get("verified") and lr.get("reviewed_date")) else "chưa xác minh"
 
+    upd_nat = (stats.get("legal_watch") or {}).get("checked_on_vi", "")
+    if upd_nat:
+        rev_date_nat = f"{rev_date_nat}, cập nhật ngày {upd_nat}"
+
     # 1. Primary weekly sentence & short headline (zero repeated date in headline)
     is_true_zero_week = (not data_incomplete) and (n_daru == 0) and (round(float(m["vn_daru"]), 2) == 0.0)
     if data_incomplete:
@@ -976,7 +986,7 @@ def render_automated_narrative(
         if lr.get("verified") and lr.get("reviewed_date"):
             legal_why_para = (
                 f"Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. "
-                f"Lần rà soát ngày {rev_date_nat} cho thấy {op_q} trong {tot_q} câu hỏi vẫn còn mở."
+                f"Lần rà soát ngày {rev_date_nat}{',' if upd_nat else ''} cho thấy {op_q} trong {tot_q} câu hỏi vẫn còn mở."
             )
         else:
             legal_why_para = (
@@ -1055,7 +1065,7 @@ def render_automated_narrative(
     else:
         foreign_news_note_vi = f"Tuần này có {n_fgn} bài về thị trường hoặc quy định ở nước ngoài. Những bài này nằm ngoài phạm vi VN-DARU."
 
-    other_vi_clause = f", {other_q} câu ở trạng thái khác" if other_q > 0 else ""
+    other_vi_clause = f", {other_q} câu vừa có quy định mới đang chờ hai tác giả xác nhận" if other_q > 0 else ""
     if op_q > 0:
         legal_status_note_vi = (
             f"Ở lần rà soát văn bản ngày {rev_date_nat} (tách riêng với tuần báo chí {wk_range_vi}), "
@@ -1151,11 +1161,12 @@ def render_automated_narrative(
     )
 
     p3_vi = f"{foreign_news_note_vi} {legal_status_note_vi}"
+    upd_en = f" with instrument update {stats['legal_watch']['checked_on']}" if upd_nat else ""
     if lr["verified"] and lr["reviewed_date"]:
-        rev_en_lbl = f"latest confirmed manual legal review dated {lr['reviewed_date']}, separate from news data week {wk_start} to {wk_end}"
+        rev_en_lbl = f"latest confirmed manual legal review dated {lr['reviewed_date']}{upd_en}, separate from news data week {wk_start} to {wk_end}"
     else:
         rev_en_lbl = "manual legal review date for this report period: unverified (read directly from current ledger CSV)"
-    other_en_clause = f", {other_q}/{tot_q} items in other statuses," if other_q > 0 else ""
+    other_en_clause = f", {other_q}/{tot_q} newly answered by an enacted instrument and awaiting co-author confirmation," if other_q > 0 else ""
     p3_en = (
         f"Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled {m['n_foreign_stories']} this week "
         f"({fmt_num_en(m['foreign_rate_per10k'])} per 10,000 articles; 13-week mean: {fmt_num_en(m['foreign_rate_ma13_per10k'])} per 10,000 articles; "
@@ -1175,7 +1186,7 @@ def render_automated_narrative(
         status_lbl_en = "fixed research release v2.3.5 (is_provisional = 0)"
 
     p4_vi = (
-        f"{prov_vi_sent} Hai tác giả đã kiểm tra 150 bài. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, "
+        f"{prov_vi_sent} Hai tác giả đã kiểm tra 150 bài với sự hỗ trợ của AI. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, "
         "khoảng 55,5% được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, "
         "mô hình tìm được khoảng 21,3% (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). "
         "Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót."
@@ -1293,6 +1304,7 @@ def render_automated_narrative(
         "topic_rows": topic_rows,
         "foreign_news_note": foreign_news_note_vi,
         "legal_status_note": legal_status_note_vi,
+        "legal_watch_line": (stats.get("legal_watch") or {}).get("line_vi", ""),
         "share_draft_prefix": share_draft_prefix,
         "share_draft": share_draft_full,
         "p1_exec": p1_vi,
@@ -1324,6 +1336,7 @@ def render_automated_narrative(
         "articles_cta_mode": articles_cta_mode,
         "p1_exec": p1_en,
         "p2_sub_and_ledger": p2_en,
+        "legal_watch_line": (stats.get("legal_watch") or {}).get("line_en", ""),
         "p3_regime_context": p3_en,
         "p4_method_guard": p4_en,
     }

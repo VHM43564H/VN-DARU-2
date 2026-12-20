@@ -36,6 +36,16 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from content_guards import (
+    QUEUE_REL,
+    READER_CSV,
+    enrich_rows_with_watch_vi,
+    label_provenance,
+    load_legal_watch,
+    reader_csv_bytes,
+    scan_press_for_instruments,
+    scope_sensitivity,
+)
 from editorial_vi import (
     compare_score_to_baseline_100_vi,
     enrich_ledger_records_vi,
@@ -54,6 +64,7 @@ from vndaru_stats import (
     jeffreys_bounds_scaled,
     read_and_validate_ledger,
     resolve_approved_legal_review,
+    resolve_effective_ledger,
 )
 
 
@@ -269,12 +280,45 @@ def main() -> None:
 
     legal_rev = resolve_approved_legal_review(repo_root, as_of_date=period_end_sunday)
     live_ledger_p = Path(dl_dir) / "tab_licensing_open_questions_ledger.csv"
+    legal_watch: dict[str, Any] = {}
     if legal_rev["verified"] and legal_rev["csv_path"] and Path(legal_rev["csv_path"]).resolve() != live_ledger_p.resolve():
-        snap_bytes = Path(legal_rev["csv_path"]).read_bytes().replace(b"\r\n", b"\n")
+        _, legal_watch, snap_bytes = resolve_effective_ledger(repo_root, legal_rev, period_end_monday, period_end_sunday)
         if not live_ledger_p.is_file() or live_ledger_p.read_bytes() != snap_bytes:
             live_ledger_p.write_bytes(snap_bytes)
     led_info = read_and_validate_ledger(live_ledger_p)
     legal_rev_date = legal_rev["reviewed_date"] if legal_rev["verified"] else None
+
+    # Reader CSV: one score column that reproduces the 13-week mean on the homepage
+    Path(dl_dir, READER_CSV).write_bytes(
+        reader_csv_bytes(
+            [
+                {"week": str(r["week"]), "score": float(r["active_daru"]), "n_dara": r["n_dara_stories"], "n_daru": r["n_daru_stories"], "is_provisional": r["is_provisional"]}
+                for _, r in vtab.iterrows()
+            ]
+        )
+    )
+    man_rows = pd.read_csv(os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv"), low_memory=False)
+    man_tail = man_rows[man_rows["week"].astype(str) >= str(vtab["week"].iloc[max(0, len(vtab) - 13)])].to_dict("records")
+    scope_check = scope_sensitivity(
+        repo_root,
+        man_tail,
+        [
+            {"week": str(r["week"]), "score": float(r["active_daru"]), "n_daru": int(r["n_daru_stories"]), "denom": float(r["active_denom"])}
+            for _, r in vtab.iloc[-13:].iterrows()
+        ],
+        mu_u_cfg,
+    )
+    watch_doc = load_legal_watch(repo_root)
+    press_queue = scan_press_for_instruments(man_tail, str(watch_doc["press_triaged_through"])) if watch_doc else []
+    with open(os.path.join(repo_root, QUEUE_REL), "w", encoding="utf-8", newline="\n") as f_q:
+        json.dump({"triaged_through": watch_doc.get("press_triaged_through"), "pending_articles": press_queue}, f_q, indent=2, ensure_ascii=False)
+        f_q.write("\n")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for q_item in press_queue:
+            print(f"::warning title=Van ban moi can doi chieu::{q_item['pub_date']} {q_item['url']}")
+        for q_url in scope_check["unreviewed_urls"]:
+            print(f"::warning title=Bai nghi chi noi ve nuoc ngoai::{q_url}")
+    label_prov = label_provenance(dl_dir)
 
     manifest_frozen_rows = _count_csv_data_rows(os.path.join(dl_dir, "VN_DARU_v23_Article_Manifest_Public.csv"))
     manifest_live_rows = _count_csv_data_rows(os.path.join(dl_dir, "VN_DARU_Article_Manifest_Public.csv"))
@@ -377,6 +421,10 @@ def main() -> None:
         "next_scheduled_monday": (dt.date.fromisoformat(period_end_sunday) + dt.timedelta(days=8)).isoformat(),
         "legal_ledger_vn_reviewed_date": legal_rev_date,
         "legal_ledger_vn_verified": bool(legal_rev["verified"]),
+        "legal_watch": legal_watch,
+        "legal_press_queue_n": len(press_queue),
+        "scope_check_13w": scope_check,
+        "label_provenance_150": label_prov,
         "legal_ledger_asean_reviewed_date": "2026-12-11",
         "frozen_v235_release": {
             "version": "2.3.5",
@@ -500,6 +548,8 @@ def main() -> None:
         ],
     )
     ledger_19_records = enrich_ledger_records_vi(ledger_19_raw, editorial_doc)
+    if legal_watch:
+        enrich_rows_with_watch_vi(ledger_19_records, legal_watch["instruments"], legal_watch["checked_on_vi"])
 
     asean_cap_7_records = _read_dl_records("tab_asean_eu_capital_and_custody_comparison.csv")
     cap_vi_map = editorial_doc.get("asean_capital_7_vi", {})
@@ -752,6 +802,14 @@ def main() -> None:
         ],
         "changelog": [
             {
+                "version": "v2.5.1-web",
+                "date": "2026-12-20",
+                "title_vi": "Đính chính câu hỏi Q14b, bổ sung văn bản mới và thêm cổng chặn bài về nước ngoài",
+                "title_en": "Correction to Q14b, newly tracked instruments and a foreign-article guard",
+                "details_vi": "Giữ nguyên bản cố định v2.3.5 (308 tuần). (1) Câu Q14b từng ghi tội danh riêng về tài sản mã hóa còn bỏ ngỏ, trong khi Bộ luật Hình sự số 36/2026/QH16 đã được thông qua ngày 20/11/2026 và có Điều 190 về nội dung này. Câu hỏi chuyển sang trạng thái chờ hai tác giả xác nhận. (2) Bổ sung căn cứ mới cho Q10a, Q10b và Q11. (3) Từ tuần 14–20/12/2026, bài chỉ nói về quy định nước ngoài không được tính vào VN-DARA và VN-DARU; trang chủ công bố thêm mức trung bình khi bỏ các bài xếp nhầm đã kiểm tra. (4) Nói rõ mức trùng giữa nhãn cuối và gợi ý của AI trên mẫu 150 bài. (5) Thêm tệp CSV rút gọn có một cột điểm duy nhất, khớp với số trên trang chủ.",
+                "details_en": "Frozen v2.3.5 release (308 weeks) untouched. (1) Q14b wrongly stated that a dedicated crypto-asset offence was still missing although Penal Code No. 36/2026/QH16 (Art. 190) passed on 2026-11-20; the item now awaits co-author confirmation. (2) New legal bases for Q10a, Q10b and Q11. (3) From week 2026-12-14, articles covering only foreign rules are excluded from VN-DARA and VN-DARU, and the homepage reports the mean without confirmed misclassified articles. (4) Disclosed the overlap between final labels and the AI pre-fill on the N = 150 sample. (5) Added a reader CSV with one score column that matches the homepage.",
+            },
+            {
                 "version": "v2.5.0-web",
                 "date": "2026-12-20",
                 "title_vi": "Biên tập toàn bộ giao diện tiếng Việt, tách bản tin tự động khỏi Ghi chú thứ Hai có chữ ký tác giả và chuẩn hóa đường dẫn từng tuần",
@@ -847,6 +905,15 @@ def main() -> None:
         open_q = int(pm["open_questions_now"])
         res_q = int(pm["resolved_questions_now"])
         rev_vi_s = fmt_date_natural_vi(pm["legal_ledger_vn_reviewed_date"]) if pm["legal_ledger_vn_verified"] else "chưa xác minh"
+        other_q = int(pm["other_questions_now"])
+        lw = pm.get("legal_watch") or {}
+        if lw:
+            rev_vi_s = f"{rev_vi_s}, cập nhật ngày {lw['checked_on_vi']}"
+        queue_vi = (
+            f" Có {pm['legal_press_queue_n']} bài báo mới nhắc tới văn bản vừa ban hành, đang chờ đối chiếu."
+            if pm["legal_press_queue_n"]
+            else ""
+        )
 
         end_sun_vi = fmt_date_natural_vi(pm["period_end_sunday"])
         close_mon_vi = fmt_date_natural_vi(close_mon_dt.isoformat())
@@ -879,7 +946,9 @@ def main() -> None:
             f"{pm['peak_n_daru']} bài nêu điểm chưa rõ · Khoảng hậu nghiệm 95%: {fmt_num_vi(pm['peak_ci_lo'])} – {fmt_num_vi(pm['peak_ci_hi'])}"
         )
         kpi_open_sub_s = (
-            f"Lần rà soát ngày {rev_vi_s}: {open_q} câu cần làm rõ, {res_q} câu đã có quy định "
+            f"Lần rà soát ngày {rev_vi_s}: {open_q} câu cần làm rõ, "
+            + (f"{other_q} câu vừa có quy định mới đang chờ xác nhận, " if other_q else "")
+            + f"{res_q} câu đã có quy định "
             "(lịch rà soát văn bản tách riêng với tuần báo chí)"
         )
 
@@ -889,6 +958,7 @@ def main() -> None:
                 f"(tách riêng với tuần báo chí {_html_lib.escape(wk_win_vi)}), có {res_q} câu hỏi đã có quy định và "
                 f"<strong>{open_q}</strong> câu hỏi còn cần làm rõ "
                 f"(<code>{_html_lib.escape(', '.join(pm['open_question_ids_now']))}</code>)."
+                + _html_lib.escape((f" {lw['line_vi']}" if lw.get("line_vi") else "") + queue_vi)
             )
         else:
             aside_p1_vi = (
@@ -915,6 +985,16 @@ def main() -> None:
         html_txt = _set_by_id(html_txt, "heroBaselineExplain", _html_lib.escape(baseline_explain_vi))
         html_txt = _set_by_id(html_txt, "heroInlineCaveat", _html_lib.escape(hero_caveat_vi))
         html_txt = _set_by_id(html_txt, "kpi13wSub", _html_lib.escape(kpi1_sub_s))
+        scope_line_vi = (pm.get("scope_check_13w") or {}).get("line_vi", "")
+        html_txt = _set_by_id(html_txt, "heroScopeNote", _html_lib.escape(scope_line_vi))
+        html_txt = _set_hidden_by_id(html_txt, "heroScopeNote", not scope_line_vi)
+        lp = pm["label_provenance_150"]
+        html_txt = _set_by_id(
+            html_txt,
+            "labelProvenanceNote",
+            f"Sau khi phân xử, nhãn cuối cùng trùng với gợi ý ban đầu của AI ở {fmt_int_vi(lp['n_cells_equal_ai'])}/{fmt_int_vi(lp['n_cells'])} ô nhãn. "
+            "Vì vậy hai tỷ lệ trên cũng phụ thuộc vào chất lượng gợi ý của AI.",
+        )
 
         # 13-week change explanation static synchronization (zero-JS parity)
         chg_ok = bool(rep_vi.get("change_available") and rep_vi.get("change_math"))
@@ -1218,6 +1298,8 @@ def main() -> None:
         html_txt = _set_i18n_tag(html_txt, "lf_all", f"Tất cả ({tot_q})")
         html_txt = _set_i18n_tag(html_txt, "lf_open", f"Cần làm rõ ({open_q})")
         html_txt = _set_i18n_tag(html_txt, "lf_res", f"Đã có quy định ({res_q})")
+        html_txt = _set_by_id(html_txt, "btnLfPending", f"Chờ xác nhận ({other_q})")
+        html_txt = _set_hidden_by_id(html_txt, "btnLfPending", other_q == 0)
         html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_start", fmt_date_natural_vi(w13_mon_dt.isoformat()))
         html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_mid", f"13 tuần · {pm['latest_13w_n_daru']} bài nêu điểm chưa rõ")
         html_txt = _set_i18n_tag(html_txt, "hero_13w_legend_end", end_sun_vi)

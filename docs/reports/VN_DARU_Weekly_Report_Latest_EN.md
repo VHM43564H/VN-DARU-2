@@ -3,7 +3,7 @@
 - **Fixed Research Dataset Release:** `v2.3.5` (308 ISO weeks • Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)
 - **Dataset Co-Authors:** Huynh Tan Toi (`0009-0008-2542-6645`) & Tran Thi My Huong (`0009-0000-8579-680X`, Corresponding Author)
 - **Closing Monday Cycle:** `2026-12-14` • **File Built:** `2026-12-20 14:56 ICT` (`Repository build from current CSV release`)
-- **Legal Review Snapshot Date:** `2026-11-29` (`7 / 19` OPEN: `Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c`)
+- **Legal Review Snapshot Date:** `2026-11-29` (`6 / 19` OPEN: `Q03, Q07, Q10b, Q11, Q12, Q14c`)
 
 > Automated data bulletin disclosure: The figures and descriptive sentences below are generated deterministically from the dataset and text classifier, separate from signed author commentary in Monday Notes. Because single-week counts are often zero (152/308 baseline weeks), readers should rely on 13-week, monthly, or quarterly aggregates.
 
@@ -40,7 +40,7 @@ Single-week topic sub-index readings (reported for reference; monthly or quarter
 - `VnEconomy · 2026-12-07` — **Model did not classify this article into the domestic policy group (outside VN-DARA and VN-DARU).** (URL slug topic hint: financial market and crypto-asset developments; [Source URL](https://vneconomy.vn/ban-thao-tren-thi-truong-tien-so-co-the-de-doa-thi-truong-trai-phieu-kho-bac-my.htm))
 
 ## 2. Excluded Foreign Coverage, 19 Tracked Legal Questions & Model Limits
-Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled 3 this week (2.10 per 10,000 articles; 13-week mean: 3.59 per 10,000 articles; excluded by construction from VN-DARU). Across the 19 tracked legal questions spanning 16 statutory instruments (latest confirmed manual legal review dated 2026-11-29, separate from news data week 2026-12-07 to 2026-12-13), 12/19 items are coded RESOLVED and 7/19 items remain OPEN (codes Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c). Low weekly press volume does not imply that open statutory questions have been resolved.
+Articles covering foreign digital-asset regulation or markets across the 10 national outlets totaled 3 this week (2.10 per 10,000 articles; 13-week mean: 3.59 per 10,000 articles; excluded by construction from VN-DARU). Across the 19 tracked legal questions spanning 16 statutory instruments (latest confirmed manual legal review dated 2026-11-29 with instrument update 2026-12-20, separate from news data week 2026-12-07 to 2026-12-13), 12/19 items are coded RESOLVED, 1/19 newly answered by an enacted instrument and awaiting co-author confirmation, and 6/19 items remain OPEN (codes Q03, Q07, Q10b, Q11, Q12, Q14c). Low weekly press volume does not imply that open statutory questions have been resolved.
 
 Model limits & data status: Week 2026-12-07 to 2026-12-13 belongs to the provisional one-sided live extension (is_provisional = 1). On the N = 150 AI-assisted co-author-reviewed sample, among articles the model classified into the unresolved-points group, about 55.5% were confirmed by the authors (precision = 0.555); among articles the authors identified as mentioning unresolved points, the model found about 21.3% (recall = 0.213, 95% posterior interval [0.093, 0.427]). These sample estimates do not generalize to site-wide accuracy or exact weekly missed-article counts; VN-DARU tracks relative over-time variation in labeled coverage within the 10-outlet panel.
 

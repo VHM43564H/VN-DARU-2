@@ -136,9 +136,9 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       <h1>Phương pháp tính chỉ số và giới hạn sử dụng</h1>
       <p class="lead">Tài liệu này giải thích vì sao cùng một giai đoạn 13 tuần có hai cách tổng hợp khác nhau, mô hình phân loại có thể nhầm ở đâu và bạn nên tải tệp dữ liệu nào cho mục đích của mình.</p>
       <div class="meta-line">
-        <span class="badge">Website: 2.5.0-web</span>
+        <span class="badge">Website: 2.5.1-web</span>
         <span class="badge">Bản nghiên cứu cố định: v2.3.5 (308 tuần)</span>
-        <span class="badge">Lần rà soát văn bản gần nhất: 29/11/2026</span>
+        <span class="badge">Lần rà soát văn bản gần nhất: 29/11/2026, cập nhật ngày 20/12/2026</span>
       </div>
     </section>
 
@@ -164,6 +164,7 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
       <h2>Mô hình có thể nhầm ở đâu?</h2>
       <p>Hai tác giả đã rà soát mẫu 150 bài với sự hỗ trợ của AI. Kết quả đối chiếu cho thấy mô hình gặp hai loại sai số.</p>
       <p>Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng <strong>55,5%</strong> được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng <strong>21,3%</strong> (khoảng hậu nghiệm 95% từ <strong>9,3% đến 42,7%</strong>).</p>
+      <p>Trong 9 bài được tính ở kỳ này, có 2 bài chỉ nói về quy định của Hàn Quốc mà mô hình xếp nhầm. Nếu bỏ các bài đó, trung bình 13 tuần là 32,06 điểm.</p>
       <p>Vì vậy, một tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót. Kết quả trên mẫu kiểm tra chưa cho biết chính xác mô hình bỏ sót bao nhiêu bài trong từng tuần.</p>
 
       <details class="fold" open>
@@ -171,7 +172,8 @@ footer.sub-foot nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
         <ul>
           <li><strong>Tập huấn luyện và mô hình chạy hằng tuần:</strong> Tập huấn luyện gồm 400 bài được gán nhãn theo bộ quy tắc mã hóa bằng <em>Gemini 4</em>. Từ tập này, nhóm tác giả huấn luyện mô hình hồi quy logistic đa nhiệm có hiệu chỉnh xác suất chạy cục bộ trên máy chủ cập nhật hằng tuần, không gọi mô hình ngôn ngữ lớn trên đám mây khi tính điểm tuần mới.</li>
           <li><strong>Lấy mẫu hai pha và trọng số (<code>N = 150</code>):</strong> Mẫu kiểm tra gồm 150 bài được chọn phân tầng theo ba nhóm dự đoán (60/60 bài dự đoán nêu điểm chưa rõ; 50/109 bài dự đoán viết về chính sách nhưng không nêu điểm chưa rõ; 40/231 bài còn lại). Khi ước lượng precision, recall và tỷ lệ nhầm dương tính <code>g = 0,070</code>, các tầng được nhân trọng số nghịch đảo xác suất chọn mẫu.</li>
-          <li><strong>Vai trò của AI và phân xử của hai tác giả:</strong> Trên mẫu 150 bài, AI chỉ cung cấp gợi ý ban đầu; Huỳnh Tấn Tới và Trần Thị Mỹ Hướng độc lập đọc, chấm nhãn và trực tiếp phân xử các trường hợp khác ý kiến.</li>
+          <li><strong>Vai trò của AI và phân xử của hai tác giả:</strong> Trên mẫu 150 bài, AI đưa gợi ý nhãn trước. Huỳnh Tấn Tới và Trần Thị Mỹ Hướng đọc bài, chấm nhãn rồi phân xử 19 bài khác ý kiến. Sau phân xử, nhãn cuối cùng trùng với gợi ý của AI ở <strong>1.050/1.050</strong> ô nhãn. Vì cả hai người đều xem cùng gợi ý, hệ số đồng thuận (Krippendorff α từ 0,811 đến 0,949) có thể cao hơn mức của hai người chấm hoàn toàn độc lập. Các tỷ lệ 55,5% và 21,3% ở trên vì thế cũng phụ thuộc vào chất lượng gợi ý của AI; cần thêm một mẫu chấm mù, không có gợi ý, để kiểm tra lại.</li>
+          <li><strong>Bài chỉ nói về nước ngoài:</strong> Từ tuần 14–20/12/2026, bài có tiêu đề nêu một nước khác và phần nội dung lấy được không nhắc đến Việt Nam thì không được tính vào VN-DARA và VN-DARU. Bản cố định v2.3.5 không có bước lọc này. Khi áp dụng thử quy tắc trên đường dẫn của 310 tuần, khoảng 3% số bài nêu điểm chưa rõ thuộc nhóm bị loại, nên số liệu từ tuần 14–20/12/2026 có thể thấp hơn một chút so với mức gốc.</li>
           <li><strong>Số tuần bằng 0 và mốc so sánh năm 2024:</strong> Trong 308 tuần gốc, có 152 tuần mô hình không ghi nhận bài nào nêu điểm chưa rõ, nên chỉ một bài cũng làm điểm tuần thay đổi mạnh. Trên số bài quan sát được, tỷ suất sau mốc thay đổi năm 2024 (khoảng 15/7–25/11/2024) cao gấp <code>3,61</code> lần trước đó (khoảng hậu nghiệm 95%: <code>2,68 – 4,89</code>); nhưng nếu ước lượng tự do tỷ lệ dương tính giả <code>g</code> chỉ từ số đếm gộp thì tỷ số còn <code>0,91</code> (<code>0,14 – 7,08</code>), cho thấy kết quả phụ thuộc mạnh vào giả định sai số.</li>
           <li><strong>So sánh với GDELT:</strong> Nhóm tác giả so sánh với 47 nguồn báo chí khác trong GDELT (tương quan theo tháng <code>r = 0,885</code>; theo tuần <code>r = 0,702</code> trên 301 tuần có dữ liệu). Cả hai nhóm nguồn đều dùng cùng mô hình phân loại, nên phép so sánh này chủ yếu giúp xem kết quả có thay đổi khi đổi nguồn báo hay không.</li>
         </ul>

@@ -8,6 +8,17 @@
 
 ---
 
+## 0. `VN_DARU_Weekly_Simple.csv` (reader file)
+One row per week, one score column, no blank scores. The plain average of the last 13 `diem_vn_daru` values equals the homepage figure.
+
+| Column | Meaning |
+|---|---|
+| `tuan_bat_dau`, `tuan_ket_thuc` | Week start (Monday) and end (Sunday) |
+| `diem_vn_daru` | Weekly score (100 = mean of the 308 baseline weeks); baseline weeks use `VN_DARU`, later weeks `VN_DARU_Realtime_OneSided` |
+| `trung_binh_13_tuan` | Trailing 13-week mean; blank for the first 12 weeks |
+| `so_bai_chinh_sach`, `so_bai_neu_diem_chua_ro` | Policy articles and articles raising unresolved points, as classified by the model |
+| `tam_tinh` | 1 if provisional |
+
 ## 1. `VN_DARU_Weekly_Index.csv` (Release Alias: `VN_DARU_v23_Weekly_308wks.csv`)
 Weekly ISO time series (Monday through Sunday), covering `308` frozen historical weeks (`2021-01-04` to `2026-11-29`) plus any post-release Monday real-time extensions. Missing values are encoded as `NaN` (empty cells in CSV).
 

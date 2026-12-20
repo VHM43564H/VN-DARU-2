@@ -116,13 +116,15 @@ class TestP0StatisticsAndLedger(unittest.TestCase):
         self.assertAlmostEqual(m["ci13_lo"], 19.97, places=2)
         self.assertAlmostEqual(m["ci13_hi"], 73.66, places=2)
 
-        # Manual review 2026-11-29: 7 OPEN out of 19: Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c
+        # Review 2026-11-29 plus instrument watch 2026-12-20: 6 OPEN, 1 pending (Q14b, Penal Code 36/2026), 12 RESOLVED
         self.assertTrue(payload["legal_review"]["verified"])
         self.assertEqual(payload["legal_review"]["reviewed_date"], "2026-11-29")
-        self.assertEqual(m["open_questions"], 7)
+        self.assertEqual(m["open_questions"], 6)
+        self.assertEqual(m["other_status_questions"], 1)
         self.assertEqual(m["resolved_questions"], 12)
         self.assertEqual(m["total_questions"], 19)
-        self.assertEqual(m["open_question_ids"], ["Q03", "Q07", "Q10b", "Q11", "Q12", "Q14b", "Q14c"])
+        self.assertEqual(m["open_question_ids"], ["Q03", "Q07", "Q10b", "Q11", "Q12", "Q14c"])
+        self.assertEqual(payload["legal_watch"]["pending_question_ids"], ["Q14b"])
 
         # Narrative checks: zero Q16, zero false within-interval claim
         for lang in ("vi", "en"):

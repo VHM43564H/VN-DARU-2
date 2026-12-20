@@ -49,10 +49,16 @@ import pandas as pd
 import requests
 from scipy.sparse import csr_matrix, hstack
 
+from content_guards import (
+    LIVE_METHOD_VERSION,
+    LIVE_METHOD_VERSION_SCOPED,
+    SCOPE_GUARD_FROM_WEEK,
+    is_foreign_only,
+)
 from vndaru_stats import (
     extract_validated_weekly_table,
-    read_and_validate_ledger,
     resolve_approved_legal_review,
+    resolve_effective_ledger,
 )
 
 ICT_TZ = dt.timezone(dt.timedelta(hours=7))
@@ -514,6 +520,7 @@ def score_and_aggregate_week_v22(
     denom_flags_override: dict[str, bool] | None = None,
     seed: int = 20261202,
     out_manifest_rows: list[dict] | None = None,
+    out_scope_excluded: list[dict[str, str]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Exact v2.2 scoring, post-prediction hierarchy `DARU <= DARA \\ CrimeOnly`, and one-sided scaling."""
     stab_denoms: dict[str, float] = {}
@@ -552,6 +559,16 @@ def score_and_aggregate_week_v22(
             preds[ck] = (m_d["bal"].predict_proba(X)[:, 1] >= m_d["tau"]).astype(int)
 
         p2 = preds["1_is_reg"] * preds["2_is_vn_reg"]
+        # Articles about another country's rules are out of scope by definition. They stay in the manifest with
+        # their raw probabilities and count as foreign coverage. Applied to live weeks only.
+        if week_str >= SCOPE_GUARD_FROM_WEEK:
+            for i_s in np.flatnonzero(p2):
+                r_s = cand_df.iloc[int(i_s)]
+                ttl, led_s, bdy = (str(r_s.get(k) or "") for k in ("title", "lead", "body"))
+                if (led_s.strip() or bdy.strip()) and is_foreign_only(str(r_s.get("url", "")), ttl, led_s, bdy):
+                    p2[i_s] = 0
+                    if out_scope_excluded is not None:
+                        out_scope_excluded.append({"week": week_str, "url": str(r_s.get("url", ""))})
         pr2 = probs["1_is_reg"] * probs["2_is_vn_reg"]
         p6 = p2 * preds["6_crime_only"]
         p3 = p2 * (1 - p6) * preds["3_is_vn_strict_u"]
@@ -680,7 +697,7 @@ def score_and_aggregate_week_v22(
     bbd_cap3 = round(100.0 * float(np.mean(cap_norms)) / max(float(scaling_cfg["bbd_cap3_mu"]), 1e-6), 3)
     p10_row["VN_DARA"] = vn_dara
     p10_row["VN_DARU"] = np.nan
-    p10_row["method_version"] = "v2.3.5-realtime-obs-only"
+    p10_row["method_version"] = LIVE_METHOD_VERSION_SCOPED if week_str >= SCOPE_GUARD_FROM_WEEK else LIVE_METHOD_VERSION
     p10_row["is_provisional"] = 1
 
     wk_row: dict[str, Any] = {
@@ -722,7 +739,7 @@ def score_and_aggregate_week_v22(
         "VN_DARU_ME_exp_ci95_lo": np.nan,
         "VN_DARU_ME_exp_ci95_hi": np.nan,
         "open_questions_total": int(open_q_val),
-        "method_version": "v2.3.5-realtime-obs-only",
+        "method_version": LIVE_METHOD_VERSION_SCOPED if week_str >= SCOPE_GUARD_FROM_WEEK else LIVE_METHOD_VERSION,
         "is_provisional": 1,
     }
     for p in PAPERS_10:
@@ -815,7 +832,8 @@ def resolve_confirmed_open_questions_count(repo_root: str, week_end_iso: str) ->
         raise ValueError(
             f"Cannot finalize weekly update for period ending {week_end_iso}: no confirmed legal review snapshot available"
         )
-    led = read_and_validate_ledger(rev["csv_path"])
+    week_start = (dt.date.fromisoformat(week_end_iso) - dt.timedelta(days=6)).isoformat()
+    led, _, _ = resolve_effective_ledger(repo_root, rev, week_start, week_end_iso)
     return int(led["open_questions"]), str(rev["reviewed_date"])
 
 
@@ -1061,6 +1079,7 @@ def run_incremental_crawl(
 
             open_q_cnt, confirmed_rev_dt = resolve_confirmed_open_questions_count(str(root), w_end_s)
             wk_man_rows: list[dict[str, Any]] = []
+            wk_scope_excl: list[dict[str, str]] = []
             wk_r, p10_r = score_and_aggregate_week_v22(
                 w_s,
                 sub_c,
@@ -1071,7 +1090,9 @@ def run_incremental_crawl(
                 open_q_cnt,
                 denom_flags_override=denom_flags_w,
                 out_manifest_rows=wk_man_rows,
+                out_scope_excluded=wk_scope_excl,
             )
+            audit_weeks_report[-1]["scope_guard_excluded"] = wk_scope_excl
             audit_weeks_report[-1]["legal_review_inherited_date"] = confirmed_rev_dt
             audit_weeks_report[-1]["n_dara_stories"] = wk_r["n_dara_stories"]
             audit_weeks_report[-1]["n_daru_stories"] = wk_r["n_daru_stories"]

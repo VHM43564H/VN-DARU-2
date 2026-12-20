@@ -26,6 +26,66 @@ from bs4 import BeautifulSoup
 import pandas as pd
 
 
+def verify_content_guards(repo_root: Path, portal: dict[str, Any], legal_rev: dict[str, Any], week_start: str, week_end: str) -> list[str]:
+    """Blocks publication when the legal table, scope check, label disclosure or reader CSV drift from their sources."""
+    from content_guards import PENDING_STATUS, announces_new_instrument, label_provenance, load_legal_watch
+    from vndaru_stats import fmt_int_vi, resolve_effective_ledger
+
+    errs: list[str] = []
+    docs, dl, pm = repo_root / "docs", repo_root / "docs" / "downloads", portal["meta"]
+    watch = load_legal_watch(repo_root)
+    if not watch:
+        return ["Missing content/legal_reviews/instrument_watch.json"]
+
+    # A. Live ledger = approved snapshot + instruments not considered by that review
+    _, summary, raw = resolve_effective_ledger(repo_root, legal_rev, week_start, week_end)
+    if (dl / "tab_licensing_open_questions_ledger.csv").read_bytes() != raw:
+        errs.append("Live ledger CSV differs from approved snapshot plus instrument watch")
+    by_id = {r["question_id"]: r for r in portal["ledger_19"]}
+    for ins in summary.get("instruments", []):
+        for af in ins["affects"]:
+            row = by_id[af["question_id"]]
+            if af["effect"] == "answers_question" and row["adjudicated_status"] == "OPEN":
+                errs.append(f"{af['question_id']} is still OPEN although {ins['id']} ({ins['issued_date']}) answers it")
+            if af["note_vi"] not in row["scope_note_vi"]:
+                errs.append(f"{af['question_id']} does not show the note for {ins['id']}")
+            if row["adjudicated_status"] == PENDING_STATUS and not row.get("effective_date") and ins.get("effective_date"):
+                errs.append(f"{af['question_id']} is missing the effective date of {ins['id']}")
+
+    # B. A new review may only be approved after both authors dealt with every instrument known on that date
+    reg = json.loads((repo_root / "content" / "legal_reviews" / "review_registry.json").read_text(encoding="utf-8"))
+    for rv in reg["reviews"]:
+        if rv.get("approved") and str(rv["reviewed_date"]) >= str(watch["checked_on"]):
+            left = [i["id"] for i in watch["instruments"] if i["issued_date"] <= rv["reviewed_date"] and i["id"] not in (rv.get("instruments_considered") or [])]
+            if left:
+                errs.append(f"Review {rv['review_id']} does not list these instruments in instruments_considered: {left}")
+            if not {"huynh-tan-toi", "tran-thi-my-huong"} <= {str(a.get("id")) for a in rv.get("reviewers", [])}:
+                errs.append(f"Review {rv['review_id']} is not signed by both co-authors")
+
+    # C. The press scanner must keep recognising the headline that was missed in November 2026
+    if not announces_new_instrument("https://x.vn/bo-luat-hinh-su-sua-doi-bo-sung-toi-danh-ve-tai-san-ma-hoa-post401812.html"):
+        errs.append("Press scanner no longer detects the Penal Code headline (regression)")
+
+    # D. Method page discloses how many final labels equal the AI pre-fill
+    lp = label_provenance(dl)
+    frac = f"{fmt_int_vi(lp['n_cells_equal_ai'])}/{fmt_int_vi(lp['n_cells'])}"
+    meth = (docs / "phuong-phap" / "index.html").read_text(encoding="utf-8")
+    if frac not in meth or frac not in (docs / "index.html").read_text(encoding="utf-8"):
+        errs.append(f"Label provenance {frac} is not disclosed on the homepage and method page")
+    if "độc lập đọc, chấm nhãn" in meth:
+        errs.append("Method page claims independent labelling although both coders saw the AI suggestions")
+
+    # E. Main download button points to the reader CSV
+    if 'href="downloads/VN_DARU_Weekly_Simple.csv" id="btnHeroLiveCsv"' not in (docs / "index.html").read_text(encoding="utf-8"):
+        errs.append("Homepage download button must point to VN_DARU_Weekly_Simple.csv")
+
+    # F. Confirmed foreign-only articles are disclosed next to the headline score
+    sc = pm.get("scope_check_13w") or {}
+    if sc.get("n_foreign_confirmed") and sc.get("line_vi") not in (docs / "index.html").read_text(encoding="utf-8"):
+        errs.append("Confirmed foreign-only articles are counted but not disclosed on the homepage")
+    return errs
+
+
 def read_png_dimensions(png_path: Path) -> tuple[int, int]:
     data = png_path.read_bytes()
     if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
@@ -672,6 +732,8 @@ def verify_repository_build(repo_root: Path) -> list[str]:
         for bad_tok in ("undefined", "NaN"):
             if re.search(r"\b" + bad_tok + r"\b", clean_rtxt):
                 errors.append(f"{rel_rf}: contains leaked runtime token {bad_tok!r}")
+
+    errors.extend(verify_content_guards(repo_root, portal_data, legal_rev, period_end_monday, period_end_sunday))
 
     led_19_portal = portal_data.get("ledger_19", [])
     if len(led_19_portal) != 19:

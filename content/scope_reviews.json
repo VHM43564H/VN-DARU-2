@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "note_vi": "Kết quả đọc lại các bài bị nghi chỉ nói về nước ngoài. Không sửa nhãn trong bản cố định v2.3.5; chỉ dùng để tính phép thử loại bài xếp nhầm.",
+  "reviews": [
+    {
+      "url": "https://www.tinnhanhchungkhoan.vn/han-quoc-de-xuat-lui-danh-thue-thu-nhap-tu-tai-san-ma-hoa-sang-nam-2029-post401035.html",
+      "verdict": "foreign_only",
+      "place_vi": "Hàn Quốc",
+      "place_en": "South Korea",
+      "checked_on": "2026-12-20",
+      "checked_by": "AI hỗ trợ đọc nội dung bài; chờ tác giả xác nhận"
+    },
+    {
+      "url": "https://vtv.vn/han-quoc-lap-khuon-kho-phap-ly-cho-tai-san-ma-hoa-100261123160817852.htm",
+      "verdict": "foreign_only",
+      "place_vi": "Hàn Quốc",
+      "place_en": "South Korea",
+      "checked_on": "2026-12-20",
+      "checked_by": "AI hỗ trợ đọc nội dung bài; chờ tác giả xác nhận"
+    }
+  ]
+}

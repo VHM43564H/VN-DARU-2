@@ -161,7 +161,7 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
             self.assertTrue(r["question_vi"].endswith("?"), f"{qid} question_vi must be a natural Vietnamese question")
             self.assertTrue(len(r["topic_vi"]) >= 5)
             self.assertTrue(len(r["actor_vi"]) >= 5)
-            self.assertIn(r["status_vi"], ("Cần làm rõ", "Đã có quy định"))
+            self.assertIn(r["status_vi"], ("Cần làm rõ", "Đã có quy định", "Có quy định mới, chờ xác nhận"))
             self.assertTrue(len(r["sub_question"]) >= 10, f"{qid} must preserve original English sub_question")
 
         # Quantitative details preserved on Q05, Q08a, Q14c
@@ -176,7 +176,7 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
 
         # Case A: Reference week (VN-DARU == 0, Q03 open, 7 open questions, review date 29/11 != week 7-13/12)
         nar_a = render_automated_narrative(base_payload, editorial_doc=ed)["vi"]
-        self.assertEqual(nar_a["headline"], "Vì sao VN-DARU bằng 0 mà vẫn còn 7 câu hỏi pháp lý?")
+        self.assertEqual(nar_a["headline"], "Vì sao VN-DARU bằng 0 mà vẫn còn 6 câu hỏi pháp lý?")
         self.assertEqual(nar_a["legal_example_qid"], "Q03")
         self.assertIn("Q03", nar_a["legal_cta_label"])
         self.assertIn("29/11/2026", nar_a["legal_status_note"])
@@ -184,11 +184,11 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
 
         # Case B: Q03 closed -> selects next open question (Q07), zero Q03 reference
         st_b = copy.deepcopy(base_payload)
-        st_b["metrics"]["open_question_ids"] = ["Q07", "Q10b", "Q11", "Q12", "Q14b", "Q14c"]
-        st_b["metrics"]["open_questions"] = 6
+        st_b["metrics"]["open_question_ids"] = ["Q07", "Q10b", "Q11", "Q12", "Q14c"]
+        st_b["metrics"]["open_questions"] = 5
         st_b["metrics"]["resolved_questions"] = 13
         nar_b = render_automated_narrative(st_b, editorial_doc=ed)["vi"]
-        self.assertEqual(nar_b["headline"], "Vì sao VN-DARU bằng 0 mà vẫn còn 6 câu hỏi pháp lý?")
+        self.assertEqual(nar_b["headline"], "Vì sao VN-DARU bằng 0 mà vẫn còn 5 câu hỏi pháp lý?")
         self.assertEqual(nar_b["legal_example_qid"], "Q07")
         self.assertNotIn("Q03", nar_b["legal_example_para"])
         self.assertNotIn("Q03", nar_b["p3_regime_context"])
@@ -212,7 +212,7 @@ class TestVietnameseEditorialAcceptance(unittest.TestCase):
         st_d["metrics"]["vn_daru"] = 112.45
         nar_d = render_automated_narrative(st_d, editorial_doc=ed)["vi"]
         self.assertNotIn("bằng 0", nar_d["legal_why_heading"])
-        self.assertIn("7 câu hỏi pháp lý", nar_d["legal_why_heading"])
+        self.assertIn("6 câu hỏi pháp lý", nar_d["legal_why_heading"])
 
     def test_03_reference_numbers_no_unsafe_fallbacks_and_synthetic_next_week(self) -> None:
         portal = json.loads((REPO_ROOT / "docs" / "data" / "vndaru_portal_data.json").read_text(encoding="utf-8"))

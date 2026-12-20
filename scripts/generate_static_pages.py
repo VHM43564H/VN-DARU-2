@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from content_guards import load_legal_watch
 from editorial_vi import (
     fmt_date_natural_vi,
     fmt_span_from_to_vi,
@@ -33,6 +34,7 @@ from vndaru_stats import fmt_int_vi, fmt_num_vi
 
 
 ERRATA_WEEKS = {"2026-11-23", "2026-11-30", "2026-12-07"}
+LEGAL_ERRATUM_REL_HREF = "reports/archive/errata/ERRATUM_2026-12-20_Legal_Ledger_Q14b.md"
 ERRATUM_DATE_VI = "20/12/2026"
 ERRATUM_REL_HREF = "reports/archive/errata/ERRATUM_2026-12-20_Archive_Ledger_and_Interval.md"
 
@@ -419,6 +421,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
 
     portal_bundle = json.loads((data_dir / "vndaru_portal_data.json").read_text(encoding="utf-8"))
     pm = portal_bundle["meta"]
+    legal_watch_doc = load_legal_watch(repo_root)
     notes_cat = load_notes_catalog(repo_root)
     approved_notes = notes_cat["approved_notes"]
     notes_by_week_vi = {n["week_start"]: n for n in approved_notes if n["language"] == "vi"}
@@ -596,6 +599,22 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
             erratum_banner = f"""
     <div class="card card-erratum">
       <strong>Đính chính bản lưu trữ:</strong> Bản lưu trữ Markdown cũ của kỳ này đã có đính chính về mã câu hỏi pháp lý còn mở (<code>Q12</code> thay cho <code>Q16</code>) và cách tách điểm gộp 13 tuần. <a href="{base_path}{ERRATUM_REL_HREF}">Xem đính chính ngày {ERRATUM_DATE_VI}</a>.
+    </div>"""
+        # Bulletins published before the watch started keep their text and carry a dated correction instead.
+        missed = [
+            (af["question_id"], ins)
+            for ins in legal_watch_doc.get("instruments", [])
+            for af in ins.get("affects", [])
+            if af["effect"] == "answers_question"
+            and str(ins["issued_date"]) <= wk_end
+            and wk_start < str(legal_watch_doc["applies_from_week"])
+            and af["question_id"] in (m.get("open_question_ids") or [])
+        ]
+        if missed:
+            items = "; ".join(f"<code>{_esc(q)}</code>: {_esc(i['title_vi'])}, ban hành ngày {_esc(fmt_date_natural_vi(i['issued_date']))}" for q, i in missed)
+            erratum_banner += f"""
+    <div class="card card-erratum">
+      <strong>Đính chính về câu hỏi pháp lý:</strong> Bản tin này còn tính là chưa có quy định một câu hỏi đã có văn bản trả lời ({items}). <a href="{base_path}{LEGAL_ERRATUM_REL_HREF}">Xem đính chính ngày {ERRATUM_DATE_VI}</a>.
     </div>"""
 
         draft_prefix = nar_vi.get("share_draft_prefix") or (
@@ -819,6 +838,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
       <section class="card">
         <h2>Câu hỏi pháp lý</h2>
         <p style="margin:0;">{_esc(nar_vi.get('legal_status_note', ''))}</p>
+        {f'<p style="margin:10px 0 0;">{_esc(nar_vi["legal_watch_line"])}</p>' if nar_vi.get("legal_watch_line") else ""}
       </section>
     </div>
 
@@ -1040,6 +1060,12 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         "Trần Thị Mỹ Hướng nghiên cứu pháp luật kinh tế, quản trị các định chế tài chính và việc thực hiện thí điểm thị trường tài sản mã hóa. Chị là tác giả liên hệ của nghiên cứu.",
     )
     rev_nat_s = fmt_date_natural_vi(pm.get("legal_ledger_vn_reviewed_date")) if pm.get("legal_ledger_vn_verified") else "chưa xác minh"
+    lw = pm.get("legal_watch") or {}
+    if lw:
+        rev_nat_s = f"{rev_nat_s}, cập nhật ngày {lw['checked_on_vi']}"
+    lp = pm["label_provenance_150"]
+    scope_line = (pm.get("scope_check_13w") or {}).get("line_vi", "")
+    scope_line_html = f"<p>{_esc(scope_line)}</p>" if scope_line else ""
 
     toi_canon = f"{site_base}tac-gia/huynh-tan-toi/"
     toi_ld = {
@@ -1216,6 +1242,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
       <h2>Mô hình có thể nhầm ở đâu?</h2>
       <p>Hai tác giả đã rà soát mẫu 150 bài với sự hỗ trợ của AI. Kết quả đối chiếu cho thấy mô hình gặp hai loại sai số.</p>
       <p>Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng <strong>55,5%</strong> được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng <strong>21,3%</strong> (khoảng hậu nghiệm 95% từ <strong>9,3% đến 42,7%</strong>).</p>
+      {scope_line_html}
       <p>Vì vậy, một tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót. Kết quả trên mẫu kiểm tra chưa cho biết chính xác mô hình bỏ sót bao nhiêu bài trong từng tuần.</p>
 
       <details class="fold" open>
@@ -1223,7 +1250,8 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
         <ul>
           <li><strong>Tập huấn luyện và mô hình chạy hằng tuần:</strong> Tập huấn luyện gồm 400 bài được gán nhãn theo bộ quy tắc mã hóa bằng <em>Gemini 4</em>. Từ tập này, nhóm tác giả huấn luyện mô hình hồi quy logistic đa nhiệm có hiệu chỉnh xác suất chạy cục bộ trên máy chủ cập nhật hằng tuần, không gọi mô hình ngôn ngữ lớn trên đám mây khi tính điểm tuần mới.</li>
           <li><strong>Lấy mẫu hai pha và trọng số (<code>N = 150</code>):</strong> Mẫu kiểm tra gồm 150 bài được chọn phân tầng theo ba nhóm dự đoán (60/60 bài dự đoán nêu điểm chưa rõ; 50/109 bài dự đoán viết về chính sách nhưng không nêu điểm chưa rõ; 40/231 bài còn lại). Khi ước lượng precision, recall và tỷ lệ nhầm dương tính <code>g = 0,070</code>, các tầng được nhân trọng số nghịch đảo xác suất chọn mẫu.</li>
-          <li><strong>Vai trò của AI và phân xử của hai tác giả:</strong> Trên mẫu 150 bài, AI chỉ cung cấp gợi ý ban đầu; Huỳnh Tấn Tới và Trần Thị Mỹ Hướng độc lập đọc, chấm nhãn và trực tiếp phân xử các trường hợp khác ý kiến.</li>
+          <li><strong>Vai trò của AI và phân xử của hai tác giả:</strong> Trên mẫu {lp['n_articles']} bài, AI đưa gợi ý nhãn trước. Huỳnh Tấn Tới và Trần Thị Mỹ Hướng đọc bài, chấm nhãn rồi phân xử {lp['n_adjudicated']} bài khác ý kiến. Sau phân xử, nhãn cuối cùng trùng với gợi ý của AI ở <strong>{fmt_int_vi(lp['n_cells_equal_ai'])}/{fmt_int_vi(lp['n_cells'])}</strong> ô nhãn. Vì cả hai người đều xem cùng gợi ý, hệ số đồng thuận (Krippendorff α từ 0,811 đến 0,949) có thể cao hơn mức của hai người chấm hoàn toàn độc lập. Các tỷ lệ 55,5% và 21,3% ở trên vì thế cũng phụ thuộc vào chất lượng gợi ý của AI; cần thêm một mẫu chấm mù, không có gợi ý, để kiểm tra lại.</li>
+          <li><strong>Bài chỉ nói về nước ngoài:</strong> Từ tuần 14–20/12/2026, bài có tiêu đề nêu một nước khác và phần nội dung lấy được không nhắc đến Việt Nam thì không được tính vào VN-DARA và VN-DARU. Bản cố định v2.3.5 không có bước lọc này. Khi áp dụng thử quy tắc trên đường dẫn của 310 tuần, khoảng 3% số bài nêu điểm chưa rõ thuộc nhóm bị loại, nên số liệu từ tuần 14–20/12/2026 có thể thấp hơn một chút so với mức gốc.</li>
           <li><strong>Số tuần bằng 0 và mốc so sánh năm 2024:</strong> Trong 308 tuần gốc, có 152 tuần mô hình không ghi nhận bài nào nêu điểm chưa rõ, nên chỉ một bài cũng làm điểm tuần thay đổi mạnh. Trên số bài quan sát được, tỷ suất sau mốc thay đổi năm 2024 (khoảng 15/7–25/11/2024) cao gấp <code>3,61</code> lần trước đó (khoảng hậu nghiệm 95%: <code>2,68 – 4,89</code>); nhưng nếu ước lượng tự do tỷ lệ dương tính giả <code>g</code> chỉ từ số đếm gộp thì tỷ số còn <code>0,91</code> (<code>0,14 – 7,08</code>), cho thấy kết quả phụ thuộc mạnh vào giả định sai số.</li>
           <li><strong>So sánh với GDELT:</strong> Nhóm tác giả so sánh với 47 nguồn báo chí khác trong GDELT (tương quan theo tháng <code>r = 0,885</code>; theo tuần <code>r = 0,702</code> trên 301 tuần có dữ liệu). Cả hai nhóm nguồn đều dùng cùng mô hình phân loại, nên phép so sánh này chủ yếu giúp xem kết quả có thay đổi khi đổi nguồn báo hay không.</li>
         </ul>
@@ -1278,7 +1306,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
             <tr><td>Điểm trung bình mỗi tuần trong 13 tuần ({_esc(fmt_span_from_to_vi(pm['period_13w_start_monday'], pm['period_end_sunday'], include_from_word=False))})</td><td><strong>{_esc(fmt_num_vi(pm['latest_13w_mean']))} điểm</strong> (cộng 13 điểm tuần chia cho 13; có {pm['latest_13w_n_daru']} bài nêu điểm chưa rõ trong {pm['latest_13w_n_dara']} bài về chính sách)</td><td><code>VN_DARU_Weekly_Index.csv</code></td></tr>
             <tr><td>Điểm gộp cả kỳ 13 tuần và khoảng hậu nghiệm 95%</td><td><strong>{_esc(fmt_num_vi(pm['latest_13w_pooled']))} điểm</strong> · Khoảng hậu nghiệm 95% của điểm gộp: từ <strong>{_esc(fmt_num_vi(pm['latest_13w_ci_lo']))}</strong> đến <strong>{_esc(fmt_num_vi(pm['latest_13w_ci_hi']))}</strong> điểm</td><td><code>scripts/vndaru_stats.py</code></td></tr>
             <tr><td>Tuần có điểm cao nhất kể từ 2021</td><td><strong>{_esc(fmt_num_vi(pm['peak_bbd']))} điểm</strong> vào tuần {_esc(fmt_week_natural_vi(pm['peak_week']))} ({_esc(pm['peak_event_vi'] or 'không gắn sự kiện')}; {pm['peak_n_daru']} bài nêu điểm chưa rõ)</td><td><code>VN_DARU_v23_Weekly_308wks.csv</code></td></tr>
-            <tr><td>Câu hỏi pháp lý (rà soát ngày {_esc(rev_nat_s)})</td><td><strong>{pm['open_questions_now']} mục cần làm rõ</strong> (<code>{_esc(', '.join(pm['open_question_ids_now']))}</code>) và <strong>{pm['resolved_questions_now']} mục đã có quy định</strong> trên tổng số {pm['total_questions_now']} câu hỏi</td><td><code>tab_licensing_open_questions_ledger.csv</code></td></tr>
+            <tr><td>Câu hỏi pháp lý (rà soát ngày {_esc(rev_nat_s)})</td><td><strong>{pm['open_questions_now']} mục cần làm rõ</strong> (<code>{_esc(', '.join(pm['open_question_ids_now']))}</code>), <strong>{pm['other_questions_now']} mục vừa có quy định mới chờ xác nhận</strong> và <strong>{pm['resolved_questions_now']} mục đã có quy định</strong> trên tổng số {pm['total_questions_now']} câu hỏi</td><td><code>tab_licensing_open_questions_ledger.csv</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -1315,6 +1343,7 @@ def build_all_static_pages(repo_root: Path) -> dict[str, Any]:
     live_man_rows = int(pm.get("manifest_live_rows", 38189))
     key_files = [
         ("VN_DARU_v23_Weekly_308wks.csv", "Bản nghiên cứu cố định v2.3.5 (308 tuần từ 4/1/2021 đến 29/11/2026 — khớp DOI Zenodo)"),
+        ("VN_DARU_Weekly_Simple.csv", "Tệp rút gọn dễ dùng: mỗi tuần một dòng, một cột điểm duy nhất, khớp với số hiển thị trên trang chủ"),
         ("VN_DARU_Weekly_Index.csv", f"Tệp chỉ số tuần cập nhật ({pm['n_weeks']} tuần: 308 tuần gốc và {pm['n_appended_realtime_weeks']} tuần bổ sung; tổng cộng {pm['n_provisional_weeks']} tuần mang cờ tạm tính)"),
         ("VN_DARU_v23_Monthly_2021_2026.csv", "Tệp chỉ số theo tháng thuộc bản v2.3.5 (71 tháng, từ 1/2021 đến 11/2026)"),
         ("VN_DARU_10Papers_Panel.csv", f"Số bài theo tuần của từng báo trong 10 báo được theo dõi ({pm['n_weeks']} tuần)"),

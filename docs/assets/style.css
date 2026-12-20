@@ -2792,3 +2792,52 @@ html[data-theme="dark"] .rep-next-question .editorial-eyebrow {
     min-height: 44px;
   }
 }
+
+/* Content-guard notes, pending ledger status and folded tools */
+.hero-scope-note,
+.label-provenance {
+  margin: 10px 0 14px;
+  padding-left: 12px;
+  border-left: 3px solid #b65026;
+  font-size: 13.6px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+.badge-pending {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #1d4ed8;
+  color: #1d4ed8;
+  background: #eff4ff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+html[data-theme="dark"] .badge-pending {
+  color: #bfd3ff;
+  background: #16274f;
+  border-color: #6f97f5;
+}
+.heavy-fold {
+  margin-bottom: 22px;
+}
+.heavy-fold > summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 15px;
+}
+.heavy-fold[open] > summary {
+  margin-bottom: 12px;
+}
+.hero-inline-caveat a {
+  color: var(--primary);
+}
+.pbi-d-sec + ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}

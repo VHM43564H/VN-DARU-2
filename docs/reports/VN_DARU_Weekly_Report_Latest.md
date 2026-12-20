@@ -1,6 +1,6 @@
 **Bản tin tự động · Tuần 7–13/12/2026 · Số liệu tạm tính**
 
-# Vì sao VN-DARU bằng 0 mà vẫn còn 7 câu hỏi pháp lý?
+# Vì sao VN-DARU bằng 0 mà vẫn còn 6 câu hỏi pháp lý?
 
 > Bản tin này được tổng hợp tự động từ dữ liệu của kỳ. Đây không phải nhận định riêng của tác giả.
 
@@ -29,7 +29,7 @@ Trong 4 bài về chính sách tuần này, mô hình chưa tìm thấy bài nà
 
 ### Tin báo chí trong tuần và rà soát văn bản pháp luật
 
-Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026 cho thấy 7 trong 19 câu hỏi vẫn còn mở.
+Điểm tuần bằng 0 cho biết kết quả phân loại tin trong tuần. Để biết vấn đề nào còn cần làm rõ, nhóm tác giả đọc các văn bản pháp luật. Lần rà soát ngày 29/11/2026, cập nhật ngày 20/12/2026, cho thấy 6 trong 19 câu hỏi vẫn còn mở.
 
 Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản vay, người cho vay đăng ký biện pháp bảo đảm bằng cách nào?
 
@@ -39,7 +39,7 @@ Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản 
 | **Điểm gộp 13 tuần** | **`40,36 điểm`** | Khoảng hậu nghiệm 95% của điểm gộp: từ `19,97` đến `73,66` điểm |
 | **Điểm VN-DARU tuần `7–13/12/2026`** | `0,00 điểm` | `0` bài nêu điểm chưa rõ / `4` bài về chính sách |
 | **VN-DARA (mức độ đưa tin về chính sách)** | `35,39 điểm` | Trung bình 13 tuần: `97,76 điểm` |
-| **Câu hỏi pháp lý (rà soát ngày `29/11/2026`)** | `7 / 19` cần làm rõ | `12` câu đã có quy định · Mã cần làm rõ: `Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c` |
+| **Câu hỏi pháp lý (rà soát ngày `29/11/2026`)** | `6 / 19` cần làm rõ | `12` câu đã có quy định · Mã cần làm rõ: `Q03, Q07, Q10b, Q11, Q12, Q14c` |
 
 ---
 
@@ -55,11 +55,11 @@ Chẳng hạn, nếu dùng tài sản mã hóa để bảo đảm một khoản 
 ## Tin quốc tế và câu hỏi pháp lý
 
 - **Tin quốc tế:** Tuần này có 3 bài về thị trường hoặc quy định ở nước ngoài. Những bài này nằm ngoài phạm vi VN-DARU.
-- **Câu hỏi pháp lý:** Ở lần rà soát văn bản ngày 29/11/2026 (tách riêng với tuần báo chí 7–13/12/2026), có 12 trong 19 câu hỏi đã có quy định và 7 câu hỏi cần làm rõ (Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c).
+- **Câu hỏi pháp lý:** Ở lần rà soát văn bản ngày 29/11/2026, cập nhật ngày 20/12/2026 (tách riêng với tuần báo chí 7–13/12/2026), có 12 trong 19 câu hỏi đã có quy định, 1 câu vừa có quy định mới đang chờ hai tác giả xác nhận và 6 câu hỏi cần làm rõ (Q03, Q07, Q10b, Q11, Q12, Q14c).
 
 ## Số liệu có thể sai ở đâu?
 
-Số liệu tạm tính của tuần 7–13/12/2026 có thể thay đổi. Hai tác giả đã kiểm tra 150 bài. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng 55,5% được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng 21,3% (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót.
+Số liệu tạm tính của tuần 7–13/12/2026 có thể thay đổi. Hai tác giả đã kiểm tra 150 bài với sự hỗ trợ của AI. Trong số bài mô hình xếp vào nhóm nêu điểm chưa rõ, khoảng 55,5% được tác giả xác nhận đúng. Trong số bài tác giả xác định có nêu điểm chưa rõ, mô hình tìm được khoảng 21,3% (khoảng hậu nghiệm 95% từ 9,3% đến 42,7%). Vì vậy, tuần có điểm 0 vẫn có thể có bài mà mô hình bỏ sót.
 
 ## Bài báo để đối chiếu
 
@@ -92,7 +92,7 @@ Số liệu tạm tính của tuần 7–13/12/2026 có thể thay đổi. Hai t
 
 ## Lời chia sẻ mẫu
 
-> Tuần 7–13/12, mô hình ghi nhận 4 bài về chính sách tài sản số, nhưng không bài nào được xếp vào nhóm nêu điểm chưa rõ. Vì sao VN-DARU bằng 0 mà vẫn còn 7 câu hỏi pháp lý? Xem bản tin và căn cứ của từng câu hỏi tại https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/
+> Tuần 7–13/12, mô hình ghi nhận 4 bài về chính sách tài sản số, nhưng không bài nào được xếp vào nhóm nêu điểm chưa rõ. Vì sao VN-DARU bằng 0 mà vẫn còn 6 câu hỏi pháp lý? Xem bản tin và căn cứ của từng câu hỏi tại https://vhm43564h.github.io/VN-DARU-2/ban-tin/2026-12-07/
 
 ## Điều đáng xem vào thứ Hai tới *(Từ số liệu tuần)*
 

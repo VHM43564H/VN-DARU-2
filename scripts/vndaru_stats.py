@@ -28,6 +28,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import io
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +36,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import gamma as sp_gamma
 
-ALLOWED_LEDGER_STATUSES: tuple[str, ...] = ("OPEN", "RESOLVED")
+ALLOWED_LEDGER_STATUSES: tuple[str, ...] = ("OPEN", "RESOLVED", "PENDING_CONFIRMATION")
 
 
 def fmt_num_vi(val: float | int | None, digits: int = 2) -> str:
@@ -417,7 +418,11 @@ def read_and_validate_ledger(
     if not p.is_file():
         raise FileNotFoundError(f"Statutory ledger CSV not found: {p}")
 
-    with p.open("r", encoding="utf-8-sig", newline="") as f:
+    return _validate_ledger_text(p.read_text(encoding="utf-8-sig"), p, allowed_statuses)
+
+
+def _validate_ledger_text(text: str, p: str | Path, allowed_statuses: tuple[str, ...] = ALLOWED_LEDGER_STATUSES) -> dict[str, Any]:
+    with io.StringIO(text, newline="") as f:
         reader = csv.DictReader(f)
         if not reader.fieldnames or "question_id" not in reader.fieldnames or "adjudicated_status" not in reader.fieldnames:
             raise ValueError(f"Invalid ledger CSV schema in {p}: missing 'question_id' or 'adjudicated_status'")
@@ -461,6 +466,22 @@ def read_and_validate_ledger(
         "open_question_ids": open_ids,
         "resolved_question_ids": resolved_ids,
     }
+
+
+def resolve_effective_ledger(
+    repo_root: str | Path, legal_rev: dict[str, Any], week_start: str, week_end: str
+) -> tuple[dict[str, Any], dict[str, Any], bytes]:
+    """
+    Approved snapshot plus instruments the review has not considered (`instrument_watch.json`).
+    Returns `(ledger_info, watch_summary, csv_bytes)`; without a watch file the snapshot is returned unchanged.
+    """
+    from content_guards import active_instruments, effective_ledger_csv, load_legal_watch, watch_summary
+
+    watch = load_legal_watch(repo_root)
+    instruments = active_instruments(watch, legal_rev, week_start, week_end)
+    raw = effective_ledger_csv(legal_rev["csv_path"], instruments)
+    info = _validate_ledger_text(raw.decode("utf-8-sig"), legal_rev["csv_path"])
+    return info, watch_summary(watch, instruments, info["records"]), raw
 
 
 def resolve_approved_legal_review(
@@ -562,4 +583,5 @@ def resolve_approved_legal_review(
         "change_summary_en": chosen.get("change_summary_en", ""),
         "csv_path": snap_path,
         "sha256": expected_sha,
+        "instruments_considered": chosen.get("instruments_considered", []),
     }

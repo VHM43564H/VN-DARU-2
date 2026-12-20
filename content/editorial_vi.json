@@ -9,7 +9,8 @@
   },
   "status_vi": {
     "OPEN": "Cần làm rõ",
-    "RESOLVED": "Đã có quy định"
+    "RESOLVED": "Đã có quy định",
+    "PENDING_CONFIRMATION": "Có quy định mới, chờ xác nhận"
   },
   "sectors_vi": {
     "BANK": "Ngân hàng",
