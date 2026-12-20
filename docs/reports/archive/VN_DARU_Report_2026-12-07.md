@@ -1,3 +1,6 @@
+<!-- ERRATUM_LOCKED: 2026-12-20 -->
+> **[THÔNG BÁO ĐÍNH CHÍNH — 20/12/2026]:** Kỳ 2026-12-07..2026-12-13: (1) Câu so sánh ở mục I.1 và II.1 ghi trung bình 4 tuần (`14,92`, `n = 1`) nằm trong khoảng Jeffreys 95% gộp 13 tuần (`[19,97; 73,66]`) là **sai số học** do lỗi nhánh `else` (`14,92 < 19,97` và hai đại lượng khác cách tính); (2) Danh sách 7 câu hỏi mở bị in nhầm `Q16` thay vì `Q12` (đúng theo rà soát 29/11/2026: `Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c`). Nội dung lịch sử bên dưới được giữ nguyên trạng (không tái tạo lại bằng dữ liệu hôm nay). Xem đối chiếu hai chiều tại: [Toàn văn Thông báo đính chính](errata/ERRATUM_2026-12-20_Archive_Ledger_and_Interval.md) · [Tệp gốc nguyên bản](originals/VN_DARU_Report_2026-12-07.orig.md) · [Bản kết xuất đã đính chính](VN_DARU_Report_2026-12-07_rev1.md).
+
 # VN-DARU — Báo cáo số liệu tuần tự động / Automated Weekly Statistical Summary
 
 > **Khai báo tự động hóa: Văn bản và bảng số liệu dưới đây được tạo tự động bằng quy tắc định sẵn từ tệp dữ liệu và bộ phân loại văn bản, chưa qua biên tập thủ công của nhóm tác giả. Do chuỗi theo tuần có độ thưa cao (152/308 tuần bằng 0), người đọc nên sử dụng trung bình 13 tuần hoặc số liệu gộp theo tháng, quý.**

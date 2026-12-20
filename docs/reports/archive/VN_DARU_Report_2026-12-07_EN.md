@@ -1,3 +1,6 @@
+<!-- ERRATUM_LOCKED: 2026-12-20 -->
+> **[ERRATUM NOTICE — 2026-12-20]:** Week 2026-12-07..2026-12-13: (1) Section 1 falsely stated via an `else`-branch bug that the 4-week average (`14.92`, `n = 1`) lay within the 13-week pooled Jeffreys 95% interval (`[19.97, 73.66]`), whereas `14.92 < 19.97` and the two quantities use distinct aggregators; (2) Section 2 printed hardcoded `Q16` instead of `Q12` (actual 7 OPEN codes as of 2026-11-29: `Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c`). The historical snapshot below is preserved without regenerating past text from newer data. See: [Full Erratum Notice](errata/ERRATUM_2026-12-20_Archive_Ledger_and_Interval.md) · [Unmodified Original File](originals/VN_DARU_Report_2026-12-07_EN.orig.md) · [Corrected Revision](VN_DARU_Report_2026-12-07_EN_rev1.md).
+
 # VN-DARU Automated Weekly Statistical Summary (2026-12-07 to 2026-12-13)
 
 - **Dataset Release:** `v2.3.5` (Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)

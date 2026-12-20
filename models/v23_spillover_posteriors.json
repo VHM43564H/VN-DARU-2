@@ -1,0 +1,72 @@
+[
+  {
+    "tier_vi": "1. VN-DARU nội địa theo biến động BTC trước 03/2025 (P(|β|<0,10)=0.99)",
+    "tier_en": "1. Domestic VN-DARU on BTC volatility pre-Mar 2025 (P(|β|<0.10)=0.99)",
+    "beta": 0.01,
+    "eti_lo": -0.058,
+    "eti_hi": 0.082,
+    "posterior_sd": 0.0357,
+    "p_dir": 0.6144,
+    "p_rope": 0.9923
+  },
+  {
+    "tier_vi": "2. Tin pháp lý nước ngoài theo biến động BTC trước 03/2025 (P(>0)=1.00)",
+    "tier_en": "2. Excluded foreign reg. news on BTC volatility pre-Mar 2025 (P(>0)=1.00)",
+    "beta": 0.467,
+    "eti_lo": 0.36,
+    "eti_hi": 0.576,
+    "posterior_sd": 0.0551,
+    "p_dir": 1.0,
+    "p_rope": 0.0
+  },
+  {
+    "tier_vi": "3. Thay đổi hệ số nội địa sau 03/2025 (chưa kết luận, P(>0)=0.89)",
+    "tier_en": "3. Post-Mar 2025 domestic BTC slope change (inconclusive, P(>0)=0.89)",
+    "beta": 0.172,
+    "eti_lo": -0.102,
+    "eti_hi": 0.466,
+    "posterior_sd": 0.1449,
+    "p_dir": 0.8884,
+    "p_rope": 0.2825
+  },
+  {
+    "tier_vi": "4. Biến động VN-Index chung trên Lic-Excl quan sát (ROPE ±0,10=0.72)",
+    "tier_en": "4. Aggregate VN-Index volatility on observed Lic-Excl (ROPE ±0.10=0.72)",
+    "beta": 0.043,
+    "eti_lo": -0.122,
+    "eti_hi": 0.203,
+    "posterior_sd": 0.0829,
+    "p_dir": 0.7055,
+    "p_rope": 0.7214
+  },
+  {
+    "tier_vi": "5. Chênh lệch danh mục CTCK – đối chứng (95 tuần Lic-Excl, P(>0)=0.989)",
+    "tier_en": "5. Brokerage–control spread (95w observed Lic-Excl, P(>0)=0.989)",
+    "beta": 0.206,
+    "eti_lo": 0.032,
+    "eti_hi": 0.37,
+    "posterior_sd": 0.0862,
+    "p_dir": 0.989,
+    "p_rope": 0.1057
+  },
+  {
+    "tier_vi": "6. Chênh lệch danh mục CTCK – đối chứng (bỏ tuần 08/09/2025, P(>0)=0.89)",
+    "tier_en": "6. Brokerage–control spread (omitting 2025-09-08 week, P(>0)=0.89)",
+    "beta": 0.153,
+    "eti_lo": -0.097,
+    "eti_hi": 0.392,
+    "posterior_sd": 0.1247,
+    "p_dir": 0.8898,
+    "p_rope": 0.308
+  },
+  {
+    "tier_vi": "7. Đối chứng giả dược phi tài chính beta cao [đang nghiên cứu] (P(>0)=0.127)",
+    "tier_en": "7. High-beta non-financial placebo [ongoing study] (P(>0)=0.127)",
+    "beta": -0.0083,
+    "eti_lo": -0.0221,
+    "eti_hi": 0.006,
+    "posterior_sd": 0.0072,
+    "p_dir": 0.1273,
+    "p_rope": 1.0
+  }
+]

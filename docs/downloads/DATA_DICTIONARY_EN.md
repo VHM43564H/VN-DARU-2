@@ -15,7 +15,7 @@ Weekly ISO time series (Monday through Sunday), covering `308` frozen historical
 |---|---|---|---|
 | `week` | `YYYY-MM-DD` | ISO week start date (Monday; e.g., `2026-11-23` covers `2026-11-23` through `2026-11-29`). | None |
 | `VN_DARU` | Index (`Mean = 100`) | **Primary series (observed):** Rate of deduplicated domestic articles classified as reflecting regulatory uncertainty (`n_daru_stories / tot_10papers_stab`), scaled so the 308-week baseline mean equals `100.00`. | `NaN` on appended weeks beyond week 308 |
-| `VN_DARU_ci95_lo`, `VN_DARU_ci95_hi` | Index (`Mean = 100`) | Lower and upper bounds of the **95% uniform Jeffreys posterior interval** under a `Gamma(Y + 0.5)` prior on observed weekly counts. | `NaN` on appended weeks |
+| `VN_DARU_ci95_lo`, `VN_DARU_ci95_hi` | Index (`Mean = 100`) | Lower and upper bounds of the **95% Jeffreys posterior interval** (`Gamma(Y + 0.5, scale = 1)` posterior derived under the improper Jeffreys prior `Gamma(0.5, 0)` on observed weekly Poisson counts; zero-clipped lower-bound convention `lo = 0.00` when `Y = 0`). | `NaN` on appended weeks |
 | `VN_DARU_Realtime_OneSided` | Index (`Mean = 100` historical scale) | Observed uncertainty rate computed over the backward-looking one-sided 13-week rolling-median denominator (`tot_10papers_onesided`), used for provisional Monday extensions so frozen weeks never shift. | None |
 | `VN_DARA` | Index (`Mean = 100`) | Domestic digital-asset regulatory-attention index (rate of domestic policy/legal coverage `n_dara_stories` regardless of uncertainty, normalized to `Mean = 100.00`). | `NaN` on appended weeks |
 | `n_daru_stories` | Article count (`n`) | Weekly count of deduplicated candidate stories across the 10 national newspapers classified as domestic regulatory uncertainty (`DARU`). | None |
@@ -49,8 +49,8 @@ Copyright-safe manifest of `38,089` candidate URLs (`26` columns) containing **z
 
 ---
 
-## 4. `tab_licensing_open_questions_ledger.csv`
-Media-independent statutory ledger tracking `19` atomic digital-asset legal questions across `16` official Vietnamese statutory instruments (`2021–2026`):
+## 4. `tab_licensing_open_questions_ledger.csv` & `VN_DARU_v23_Statutory_Ledger_19_Frozen.csv`
+Media-independent tracker of `19` atomic digital-asset legal questions across `16` official Vietnamese statutory instruments (`2021–2026`). The immutable DOI-linked `v2.3.5` release snapshot (`2026-11-29`) is preserved in `VN_DARU_v23_Statutory_Ledger_19_Frozen.csv`, separated from the ongoing approved tracking file `tab_licensing_open_questions_ledger.csv`:
 - `question_id`, `sub_question`, `pillar`, `affected_actor`, `open_date`, `open_source`, `resolved_date`, `resolved_doc_clause`, `effective_date`, `scope_note`, `adjudicated_status` (`RESOLVED` = 12 codified items; `OPEN` = 7 operational items as of `2026-11-29`).
 
 ---

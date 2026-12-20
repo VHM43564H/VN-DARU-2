@@ -1,3 +1,6 @@
+<!-- ERRATUM_LOCKED: 2026-12-20 -->
+> **[ERRATUM NOTICE — 2026-12-20]:** Week 2026-11-23..2026-11-29: the OPEN question code list below printed a hardcoded string containing `Q16` (omitting `Q12`); per the 2026-11-29 review, the 7 OPEN codes are `Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c`. In addition, comparing the 4-week unweighted mean (`43.26`) against the 13-week pooled interval (`[37.04, 105.54]`) conflated two distinct estimators. The historical snapshot below is preserved without regenerating past text from newer data. See: [Full Erratum Notice](errata/ERRATUM_2026-12-20_Archive_Ledger_and_Interval.md) · [Unmodified Original File](originals/VN_DARU_Report_2026-11-23_EN.orig.md).
+
 # VN-DARU Automated Weekly Statistical Summary (2026-11-23 to 2026-11-29)
 
 - **Dataset Release:** `v2.3.5` (Release DOI: `10.5281/zenodo.24855725` • Concept DOI: `10.5281/zenodo.24855724`)

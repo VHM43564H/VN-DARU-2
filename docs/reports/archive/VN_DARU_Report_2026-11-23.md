@@ -1,3 +1,6 @@
+<!-- ERRATUM_LOCKED: 2026-12-20 -->
+> **[THÔNG BÁO ĐÍNH CHÍNH — 20/12/2026]:** Kỳ 2026-11-23..2026-11-29: danh sách mã câu hỏi mở bên dưới bị in nhầm chuỗi cố định có `Q16` (thiếu `Q12`); theo mốc rà soát 29/11/2026, 7 mã OPEN đúng là `Q03, Q07, Q10b, Q11, Q12, Q14b, Q14c`. Ngoài ra câu so sánh trung bình 4 tuần (`43,26`) với khoảng gộp 13 tuần (`[37,04; 105,54]`) trộn hai đại lượng khác công thức. Nội dung lịch sử bên dưới được giữ nguyên trạng (không tái tạo lại bằng dữ liệu hôm nay). Xem đối chiếu hai chiều tại: [Toàn văn Thông báo đính chính](errata/ERRATUM_2026-12-20_Archive_Ledger_and_Interval.md) · [Tệp gốc nguyên bản](originals/VN_DARU_Report_2026-11-23.orig.md).
+
 # VN-DARU — Báo cáo số liệu tuần tự động / Automated Weekly Statistical Summary
 
 > **Khai báo tự động hóa: Văn bản và bảng số liệu dưới đây được tạo tự động bằng quy tắc định sẵn từ tệp dữ liệu và bộ phân loại văn bản, chưa qua biên tập thủ công của nhóm tác giả. Do chuỗi theo tuần có độ thưa cao (152/308 tuần bằng 0), người đọc nên sử dụng trung bình 13 tuần hoặc số liệu gộp theo tháng, quý.**

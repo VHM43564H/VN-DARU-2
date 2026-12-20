@@ -15,7 +15,7 @@ Chuỗi chỉ số theo tuần ISO (Thứ Hai đến Chủ Nhật), gồm `308` 
 |---|---|---|---|
 | `week` | `YYYY-MM-DD` | Ngày Thứ Hai đầu tuần ISO (ví dụ `2026-11-23` tương ứng tuần `23–29/11/2026`). | Không |
 | `VN_DARU` | Chỉ số (`Mean = 100`) | **Chuỗi chính (quan sát):** Tỷ lệ bài được phân loại bất định pháp lý nội địa (`n_daru_stories / tot_10papers_stab`), chuẩn hóa để trung bình 308 tuần đóng băng bằng `100,00`. | `NaN` ở các tuần nối tiếp sau tuần thứ 308 |
-| `VN_DARU_ci95_lo`, `VN_DARU_ci95_hi` | Chỉ số (`Mean = 100`) | Cận dưới và cận trên của **khoảng hậu nghiệm Jeffreys 95%** với prior `Gamma(Y + 0,5)` tính trên số đếm quan sát từng tuần. | `NaN` ở tuần nối tiếp |
+| `VN_DARU_ci95_lo`, `VN_DARU_ci95_hi` | Chỉ số (`Mean = 100`) | Cận dưới và cận trên của **khoảng hậu nghiệm Jeffreys 95%** (phân phối hậu nghiệm `Gamma(Y + 0,5; scale = 1)` xuất phát từ tiên nghiệm Jeffreys `Gamma(0,5; 0)` trên số đếm Poisson quan sát từng tuần; quy ước đặt cận dưới `= 0,00` khi `Y = 0`). | `NaN` ở tuần nối tiếp |
 | `VN_DARU_Realtime_OneSided` | Chỉ số (`Mean = 100` lịch sử) | Chuỗi quan sát tính trên mẫu số trung vị trượt 13 tuần một phía (`tot_10papers_onesided`), dùng cho các tuần cập nhật tự động tạm tính sáng Thứ Hai. | Không |
 | `VN_DARA` | Chỉ số (`Mean = 100`) | Chỉ số chú ý pháp lý tài sản số nội địa (tỷ lệ bài báo thảo luận chính sách/pháp lý nội địa `n_dara_stories`, bất kể có bất định hay không, chuẩn hóa `Mean = 100,00`). | `NaN` ở tuần nối tiếp |
 | `n_daru_stories` | Số bài (`n`) | Số câu chuyện báo chí đã khử trùng lặp trong tuần trên 10 báo quốc gia được bộ phân loại gán nhãn bất định pháp lý nội địa (`DARU`). | Không |
@@ -49,8 +49,8 @@ Danh mục `38.089` URL ứng viên (`26` cột), **không chứa bất kỳ c�
 
 ---
 
-## 4. `tab_licensing_open_questions_ledger.csv`
-Sổ cái `19` câu hỏi pháp lý nguyên tử độc lập truyền thông qua `16` văn bản quy phạm pháp luật Việt Nam (2021–2026):
+## 4. `tab_licensing_open_questions_ledger.csv` & `VN_DARU_v23_Statutory_Ledger_19_Frozen.csv`
+Bảng theo dõi `19` câu hỏi pháp lý cần theo dõi qua `16` văn bản quy phạm pháp luật Việt Nam (2021–2026). Bản cố định gắn với DOI `v2.3.5` được bảo toàn tại `VN_DARU_v23_Statutory_Ledger_19_Frozen.csv` (mốc rà soát `29/11/2026`), tách biệt với tệp theo dõi hiện hành `tab_licensing_open_questions_ledger.csv` được cập nhật theo sổ đăng ký rà soát đã duyệt:
 - `question_id`, `sub_question`, `pillar`, `affected_actor`, `open_date`, `open_source`, `resolved_date`, `resolved_doc_clause`, `effective_date`, `scope_note`, `adjudicated_status` (`RESOLVED` = 12 mục; `OPEN` = 7 mục tính đến ngày `29/11/2026`).
 
 ---
